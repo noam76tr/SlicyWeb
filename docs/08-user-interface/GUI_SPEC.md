@@ -436,16 +436,18 @@ Duplicate (Ctrl+D) and Delete (Del) (lot 100, request of Noam) act on the select
 
 - Delete: the objects leave the scene with their analysis and their recommendation (DATA_SCHEMA.md, Object Reference Rule 6). One object is deleted at once; several objects after the Delete Confirmation. Undo puts them back at their place, selected, with their analysis as it was.
 - Duplicate: one copy of each object, with a new objectId, without analysis, recommendation or object type chosen (Object Reference Rule 7); the copy is analyzed by itself, like an imported object. The objects are copied as a block (same layout between them). The copies become the selection.
-- Place of the copy (lot 101, request of Noam on lot 100, Q10 A): a free place inside the build plate, found as for Arrange: to the right (+X) of the group, 10 mm from it (5 mm before lot 106; decision 113 of Noam, Q25 A), at the same Y, when that place is inside the plate and 10 mm away from every other object; otherwise the free place of the plate nearest to the group (the right side first on a tie). The other objects never move. When no place is free, the copy is still made, to the right of the group, 10 mm from it, and gets the warning of the Plate Check. Without a printer (no plate), the copy goes to the right of the group, 10 mm from it. A copy keeps the file name of its original: the Object Panel shows "cube (1)", "cube (2)" (IMPORT_EXPORT_SPEC.md, Duplicate Names).
+- Place of the copy (lot 101, request of Noam on lot 100, Q10 A): a free place inside the build plate, found as for Arrange: to the right (+X) of the group, at the space between the objects from it (10 mm by default; 5 mm before lot 106; decision 113 of Noam, Q25 A; the setting "Space between objects" of the Preferences window since lot 114), at the same Y, when that place is inside the plate and that space away from every other object; otherwise the free place of the plate nearest to the group (the right side first on a tie). The other objects never move. When no place is free, the copy is still made, to the right of the group, at that space from it, and gets the warning of the Plate Check. Without a printer (no plate), the copy goes to the right of the group, at that space from it. A copy keeps the file name of its original: the Object Panel shows "cube (1)", "cube (2)" (IMPORT_EXPORT_SPEC.md, Duplicate Names).
 
 Arrange (lot 101, decision 103 of Noam, Q5 to Q9 A; shortcut A; also the button Arrange of the toolbar) places all the objects of the scene on the build plate, without contact. It is disabled while the scene has no object and does nothing during a gesture.
 
 - All the objects, always; the selection is not used and does not change (Q6 A).
-- Rows: the deepest object first; each row is filled from left to right, then the next row toward the back (+Y); 10 mm between two objects (5 mm before lot 106; decision 113 of Noam, Q25 A; no space kept from the edge of the plate, Q26 A; a setting "Space between objects" will come with the Preferences window); the whole block centered on the plate. Each object is taken as its box seen from above; its orientation never changes: only Position X and Y move (Q7 A).
+- Rows: the deepest object first; each row is filled from left to right, then the next row toward the back (+Y); the space between the objects between two objects (setting "Space between objects" of the Preferences window, 10 mm by default, lot 114; 5 mm before lot 106; decision 113 of Noam, Q25 A; no space kept from the edge of the plate, Q26 A); the whole block centered on the plate. Each object is taken as its box seen from above; its orientation never changes: only Position X and Y move (Q7 A).
 - The objects that do not fit (wider, deeper or higher than the build volume, or no room left) are put in a row to the right of the plate, outside it, and keep the warning of the Plate Check (Q8 A).
 - Without a printer (no plate), Arrange still works: rows, the block centered on the origin, no limit of size (Q9 A).
-- Hidden and locked objects (lot 106, decision 112, Q7 A and Q12 A): a hidden object does not move and is not counted, the others are arranged as if it were not there; a locked object does not move, and the others are arranged around it, 10 mm away at least: when the rows touch it, each object (the deepest first) goes to the free place of the plate nearest to its place in the rows; one with no free place goes to the row to the right of the plate.
+- Hidden and locked objects (lot 106, decision 112, Q7 A and Q12 A): a hidden object does not move and is not counted, the others are arranged as if it were not there; a locked object does not move, and the others are arranged around it, the space between the objects away at least: when the rows touch it, each object (the deepest first) goes to the free place of the plate nearest to its place in the rows; one with no free place goes to the row to the right of the plate.
 - One action of the history (UNDO_REDO_SPEC.md 2.5.0, Arrange Actions); nothing is recorded when no object moves. A move does not make the analysis outdated (ADR-026).
+
+Preferences (Ctrl+, ; lot 114, Q2 A) opens the Preferences window (Preferences Window).
 
 ## Delete Confirmation
 
@@ -626,7 +628,7 @@ Phase 9 (ADR-034 D7; lot 80): Analyze Models analyzes all the objects without an
 
 Phase 10 (ADR-035 D11): the recommendation is generated by itself for each object whose analysis is up to date, once a printer and a material are selected, and again after a change of the printer, the material, the filament or the object type (DATA_SCHEMA.md, Object Reference Rules, rule 11). Generate Recommendations generates again the recommendations of the selected objects (all the objects when none is selected); it is disabled while the scene has no object, or while no printer or no material is selected. Optimize Orientation stays disabled (Phase 11).
 
-Phase 11 (ADR-036 D4; lot 98): Optimize Orientation searches the best orientation of the selected objects (all the objects when none is selected) and applies it at once (AI_ENGINE_SPEC.md 1.1.0, Rules Of Version 1.1.0). It is enabled as soon as the scene has an object; no printer is needed (with a printer, an orientation that does not fit in its build volume is never chosen). It is disabled while a search runs. The objects are searched one at a time in a Web Worker; a search is dropped when its object is removed or turned meanwhile. The orientations found are applied together as one history action (Ctrl+Z gives back the orientations of before; UNDO_REDO_SPEC.md, Orientation Optimization); position X and Y do not change and each object is placed back on the plate. An object turned takes another place: when it touches another object shown, or is less than 10 mm from it, it is moved to the free place of the plate nearest to it, found as for Arrange and Duplicate; with no free place, to the right of the plate, with the warning of the Plate Check (lot 106, decision 113 of Noam, Q20 to Q23 A, request of Noam: no object on another). The other objects never move, locked ones above all; hidden objects are not counted; the move is in the same history action. Then, as after any rotation, the analysis and the recommendation of each object turned become outdated and are computed again. The search never starts by itself (ADR-036 D6).
+Phase 11 (ADR-036 D4; lot 98): Optimize Orientation searches the best orientation of the selected objects (all the objects when none is selected) and applies it at once (AI_ENGINE_SPEC.md 1.1.0, Rules Of Version 1.1.0). It is enabled as soon as the scene has an object; no printer is needed (with a printer, an orientation that does not fit in its build volume is never chosen). It is disabled while a search runs. The objects are searched one at a time in a Web Worker; a search is dropped when its object is removed or turned meanwhile. The orientations found are applied together as one history action (Ctrl+Z gives back the orientations of before; UNDO_REDO_SPEC.md, Orientation Optimization); position X and Y do not change and each object is placed back on the plate. An object turned takes another place: when it touches another object shown, or is less than the space between the objects from it (setting of the Preferences window, 10 mm by default; lot 114), it is moved to the free place of the plate nearest to it, found as for Arrange and Duplicate; with no free place, to the right of the plate, with the warning of the Plate Check (lot 106, decision 113 of Noam, Q20 to Q23 A, request of Noam: no object on another). The other objects never move, locked ones above all; hidden objects are not counted; the move is in the same history action. Then, as after any rotation, the analysis and the recommendation of each object turned become outdated and are computed again. The search never starts by itself (ADR-036 D6).
 
 
 
@@ -1441,7 +1443,7 @@ Lot 93 (idea of Noam, 2026-11-07; PASSATION.md decision 90, answers Q1 to Q6 A):
 
 ```text
 Project            above the tabs, always visible (one line)
-Printer tab        Printer, Material, Filament, Costs (Phase 12)
+Printer tab        Printer, Material, Filament (Costs from Phase 12 to lot 114: Preferences Window)
 Object tab         Object, Transform, Analysis
 Settings tab       Print Preset, Recommendations, Estimation (Phase 12)
 ```
@@ -1506,7 +1508,7 @@ Details (Phase 7; DATA_SCHEMA.md 3.5.0, Printer Schema):
 - Profiles (Phase 7 lot 62): a discreet line under the selector gives the Official profiles in use: "Profiles v1.0.0 (SlicyWeb repository)" when they come from the profile repository, "Profiles v1.0.0 of the application" (or "Profiles of the application" without a tag) for the copy shipped with the application.
 - Printer > Refresh Profiles checks the repository at once and shows the result after this line (role status): "Checking the profiles…", then "Profiles up to date.", "Profiles updated (v1.0.1).", "Repository unreachable, current profiles kept." (network error, no answer, HTTP error other than 404), "No published version of the profiles yet, current profiles kept." (the repository answers that index.json or the tag does not exist) or "Profiles of the repository refused (invalid file), current profiles kept." The check at start (at most once a day) shows a message only when the profiles were updated. Updated profiles replace the list at once, without restart; a selected printer no longer listed is no longer selected.
 - Materials and filaments (Phase 8 lot 72; ADR-033, D7): Refresh Profiles and the check at start also check the lists of materials and of filaments, with one message for the three lists: a refused or unreachable list gives its message first, then "Profiles updated (tag)" with the tag of the first list updated (printers, then materials, then filaments), then "Profiles up to date.", then "No published version…" when no list is published. Updated materials and filaments replace the lists of the Material section at once; a material or filament no longer listed is no longer selected. The profiles line still gives the printer profiles.
-- Under the profiles line, a check box "Check for profile updates automatically" (printer.autoCheckProfiles, checked by default; USER_SETTINGS_SPEC.md). Unchecked, the check at start is not made; Printer > Refresh Profiles still works. It moves to the Preferences window when that window exists.
+- Under the profiles line, a check box "Check for profile updates automatically" (printer.autoCheckProfiles, checked by default; USER_SETTINGS_SPEC.md). Unchecked, the check at start is not made; Printer > Refresh Profiles still works. Since lot 114 (Q8 A), this check box is in the General page of the Preferences window, no longer in the Printer section.
 
 
 
@@ -1653,7 +1655,7 @@ Phase 8 (ADR-033 D9; lot 70): a selector of the filaments of the selected family
 
 # Cost Section
 
-Phase 12 (ADR-037; answers of Noam to lot 107, Q7 to Q11 A; USER_SETTINGS_SPEC.md 2.3.0, Cost Settings). Section "Costs" of the Printer tab, under Filament. It moves to the Preferences window when that window exists.
+Phase 12 (ADR-037; answers of Noam to lot 107, Q7 to Q11 A; USER_SETTINGS_SPEC.md 2.3.0, Cost Settings). Section "Costs" of the Printer tab, under Filament, from Phase 12 to lot 114. Since lot 114 (ADR-039, Q7 A), the same fields, with the same rules, are the Costs page of the Preferences window (Preferences Window); the Printer tab no longer has a Costs section.
 
 ```text
 Currency                       list: Euro (EUR), US dollar (USD), Israeli shekel (ILS),
@@ -1670,6 +1672,27 @@ Price per kg of the filament €/kg field, for the selected filament ("Select a 
 - A value refused (a price below 0 or above 1 000 000, a power of 0 or above 10 000 W, words) shows its error under the field, in red, and is not kept.
 - The price of a filament of the user is its field pricePerKg (the same as in the Filament Manager); the price of a shipped filament is kept in the preferences.
 - Each change computes the estimations again (Estimation Section).
+
+---
+
+# Preferences Window
+
+Lot 114 (ADR-039; PASSATION.md decision 123 of Noam, Q1 to Q12 A; USER_SETTINGS_SPEC.md 2.5.0). A window of the application, opened by Edit > Preferences and Ctrl+, .
+
+```text
+Start side: the pages        General, Plate, Costs, Project
+End side: the page chosen    its title, then its settings
+Bottom: Close (and the cross at the top)
+```
+
+- The window opens on the last page seen during the session; General at start (Q1 A). In right-to-left (Hebrew), the pages are on the right.
+- General: Language (the same list as the Language menu, which stays); "Choose the last printer again at start" (printer.autoloadLastPrinter) and "Choose the last material and filament again at start" (material.autoloadLastMaterial), checked by default (Q10 A); "Check for profile updates automatically" (printer.autoCheckProfiles; moved from the Printer section, Q8 A).
+- Plate: "Space between objects", in mm, 0 to 50, decimals allowed, 10 by default (layout.objectGap, Q4 and Q5 A), with the line "Used by Arrange, Duplicate, Optimize and the import. The objects already placed do not move." (Q6 A). The field cannot be empty.
+- Costs: the fields of the Cost Section, with the same rules (Q7 A): currency, electricity price, power of the selected printer, price per kg of the selected filament.
+- Project: "Automatic save of the project" (project.autoSave) and "Interval of the automatic save", in whole minutes, 1 to 60, 5 by default (stored in seconds), greyed while the automatic save is off, with a line saying that the copy is kept in the folder of SlicyWeb, never in the file of the user, and offered again after a forced close (Q8 and Q9 A).
+- Each value is kept at once (Q3 A): a check box when it is clicked, a field when it is left (Tab, a click elsewhere) or with Enter; Escape in a field gives the saved value back and does not close the window. A value refused shows its error under the field, in red, and is not kept ("A number from 0 to 50.", "A whole number from 1 to 60."). A comma is accepted as decimal separator; the values are shown in the format of the language, the number before its unit in every language.
+- One button, Close; Escape (outside a field) and the cross close the window too. No button "Default values" (Q11 A). The preferences are not part of Undo / Redo (UNDO_REDO_SPEC.md).
+- Theme and units are not shown: there is one theme (dark) and one unit (millimeters).
 
 ---
 
@@ -2202,9 +2225,11 @@ CTRL + D     Duplicate (lot 100)
 
 A            Arrange (lot 101)
 
+CTRL + ,     Preferences (lot 114)
+
 ```
 
-Delete and Ctrl+D act on the selected objects, not in a text field (the keys keep their usual meaning there), nor in an open window or menu (lot 100). The letter D is read from the key typed, or from the key position when the layout has no Latin letters (Hebrew). A arranges all the objects (Edit Menu, Arrange), with the same rules; Ctrl+A still selects all the objects.
+Delete and Ctrl+D act on the selected objects, not in a text field (the keys keep their usual meaning there), nor in an open window or menu (lot 100). The letter D is read from the key typed, or from the key position when the layout has no Latin letters (Hebrew). A arranges all the objects (Edit Menu, Arrange), with the same rules; Ctrl+A still selects all the objects. Ctrl+, (Cmd+, on a Mac) opens the Preferences window (lot 114, Q2 A): it works in a text field too, the comma key is read from its position when the layout gives another character (Hebrew), and nothing is done while a window or a menu is open.
 
 
 

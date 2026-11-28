@@ -36,6 +36,10 @@ import { TransformService } from "../../../src/services/TransformService";
 import { useHistoryStore } from "../../../src/state/historyStore";
 import { useObjectStore } from "../../../src/state/objectStore";
 import { usePlateCheckStore } from "../../../src/state/plateCheckStore";
+import {
+  DEFAULT_PREFERENCES_VALUES,
+  usePreferencesStore,
+} from "../../../src/state/preferencesStore";
 import { usePrinterStore } from "../../../src/state/printerStore";
 
 import type { Printer } from "../../../src/types/Printer";
@@ -96,6 +100,7 @@ beforeEach(() => {
   GeometryRegistry.clear();
   TransformService.clearHistory();
   usePrinterStore.getState().setSelectedPrinter(null);
+  usePreferencesStore.getState().setValues(DEFAULT_PREFERENCES_VALUES);
   stop = PlateCheckService.start();
 });
 
@@ -282,5 +287,49 @@ describe("Duplicate inside the plate", () => {
         }),
       ).toBe(false);
     }
+  });
+});
+
+describe("Space between objects of the preferences (lot 114, Q4 to Q6 A)", () => {
+  it("Arrange and Duplicate use the space chosen; the objects placed do not move when it changes", () => {
+    selectPrinter(200, 200);
+    addCube("a", 0);
+    addCube("b", 0);
+    usePreferencesStore.getState().setValues({ objectGap: 4 });
+
+    // Changing the space moves nothing (Q6 A)
+    expect(find("a").transform.position.x).toBe(0);
+    expect(find("b").transform.position.x).toBe(0);
+
+    expect(ArrangeService.arrange()).toBe(true);
+    let a = objectBounds(find("a"))!;
+    let b = objectBounds(find("b"))!;
+    expect(b.min.x - a.max.x).toBeCloseTo(4);
+    // One row of 10 + 4 + 10 = 24, centered
+    expect(a.min.x).toBeCloseTo(-12);
+
+    // 0 mm: side by side
+    usePreferencesStore.getState().setValues({ objectGap: 0 });
+    expect(ArrangeService.arrange()).toBe(true);
+    a = objectBounds(find("a"))!;
+    b = objectBounds(find("b"))!;
+    expect(b.min.x - a.max.x).toBeCloseTo(0);
+
+    // Duplicate: to the right of the group, the space chosen from it
+    useObjectStore.getState().clearObjects();
+    GeometryRegistry.clear();
+    addCube("c", 0);
+    usePreferencesStore.getState().setValues({ objectGap: 25.5 });
+    const [copy] = ObjectEditService.duplicate(["c"]);
+    expect(find(copy).transform.position).toEqual({ x: 35.5, y: 0, z: 5 });
+  });
+
+  it("Duplicate without a printer uses the space chosen too", () => {
+    addCube("a", 0);
+    usePreferencesStore.getState().setValues({ objectGap: 3 });
+
+    const [copy] = ObjectEditService.duplicate(["a"]);
+
+    expect(find(copy).transform.position).toEqual({ x: 13, y: 0, z: 5 });
   });
 });

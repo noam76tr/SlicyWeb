@@ -21,7 +21,9 @@
  *   Phase 7 lot 62). load() asks for it in the background when the
  *   setting printer.autoCheckProfiles is true (at most once a day,
  *   decided by the main process); Printer > Refresh Profiles forces it,
- *   whatever the setting. setAutoCheckProfiles() saves the setting. When the profiles were updated, the printers are read
+ *   whatever the setting. setAutoCheckProfiles() saves the setting
+ *   (Preferences window since lot 114), setAutoloadLastPrinter() the
+ *   setting autoloadLastPrinter (lot 114, Q10 A). When the profiles were updated, the printers are read
  *   again (a printer no longer listed is no longer selected). The
  *   origin and tag of the profiles and the message of the last check
  *   are kept in the printer store; a failed check in the background
@@ -464,6 +466,19 @@ export const PrinterSelectionService = {
     }
 
     await savePrinterSettings(bridge, { defaultPrinter: printer?.id ?? null });
+  },
+
+  /**
+   * Saves the setting "Choose the last printer again at start"
+   * (printer.autoloadLastPrinter; Preferences window, lot 114, Q10 A);
+   * the next start follows it, the last printer stays saved.
+   */
+  async setAutoloadLastPrinter(enabled: boolean): Promise<void> {
+    const bridge = getBridge();
+
+    if (bridge) {
+      await savePrinterSettings(bridge, { autoloadLastPrinter: enabled });
+    }
   },
 
   /**

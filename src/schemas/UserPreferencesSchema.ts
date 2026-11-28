@@ -13,6 +13,8 @@
  * - DATA_SCHEMA.md 3.15.0 (User Preferences Schema: cost)
  * - DATA_SCHEMA.md 3.16.0 (User Preferences Schema: project, files;
  *   lot 111, Q17 A and Q18 A)
+ * - DATA_SCHEMA.md 3.17.0 (User Preferences Schema: layout; lot 114,
+ *   Q4 and Q5 A)
  * - PASSATION.md (decision 90: tabs of the Properties Panel; lot 95, Q3 B:
  *   the open tab is not stored, gui is no longer part of the preferences)
  */
@@ -31,6 +33,10 @@ import {
   DEFAULT_UNITS,
   MAX_RECENT_PROJECTS,
 } from "../constants/ApplicationConstants";
+import {
+  DEFAULT_OBJECT_GAP_MM,
+  OBJECT_GAP_LIMITS,
+} from "../constants/LayoutConstants";
 import { AUTOSAVE_INTERVAL_LIMITS } from "../constants/ProjectConstants";
 
 import type { UserPreferences } from "../types/UserPreferences";
@@ -117,6 +123,23 @@ export const FilePreferencesSchema = z
   })
   .strict();
 
+/** Space between two objects: 0 to 50 mm, decimals (Q5 A) */
+export const ObjectGapSchema = z
+  .number()
+  .finite()
+  .min(OBJECT_GAP_LIMITS.min)
+  .max(OBJECT_GAP_LIMITS.max);
+
+/**
+ * Layout of the objects (DATA_SCHEMA.md 3.17.0, User Preferences Schema:
+ * layout; lot 114, Q4 A)
+ */
+export const LayoutPreferencesSchema = z
+  .object({
+    objectGap: ObjectGapSchema,
+  })
+  .strict();
+
 /**
  * Tabs of the Properties Panel (GUI_SPEC.md, Properties Tabs). Not stored
  * in settings.json since lot 95 (DATA_SCHEMA.md 3.12.0): the Printer tab
@@ -137,13 +160,14 @@ export const UserPreferencesSchema = z
     cost: CostPreferencesSchema,
     project: ProjectPreferencesSchema,
     files: FilePreferencesSchema,
+    layout: LayoutPreferencesSchema,
   })
   .strict();
 
 /**
  * Partial update of the preferences (settings:update).
- * Unknown fields are refused (gui too, since lot 95). printer, material
- * and cost are replaced as a whole: an update of one of them gives all of
+ * Unknown fields are refused (gui too, since lot 95). printer, material,
+ * cost, project and layout are replaced as a whole: an update of one of them gives all of
  * its fields.
  */
 export const UserPreferencesUpdateSchema = UserPreferencesSchema.omit({
@@ -178,6 +202,9 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   },
   files: {
     recentProjects: [],
+  },
+  layout: {
+    objectGap: DEFAULT_OBJECT_GAP_MM,
   },
 };
 

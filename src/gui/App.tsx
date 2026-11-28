@@ -61,6 +61,12 @@
  * "Save the changes?" (UnsavedChangesDialog) and the recovery
  * (RecoveryDialog).
  *
+ * The Preferences window (lot 114, ADR-039): Edit > Preferences and
+ * Ctrl+, (usePreferencesShortcut) open it (PreferencesDialog); its
+ * settings are read at start (PreferencesService), so that Arrange,
+ * Duplicate, Optimize and the import use the space between the objects
+ * chosen.
+ *
  * Based on:
  * - ARCHITECTURE.md
  * - GUI_SPEC.md
@@ -76,6 +82,7 @@ import { CostEstimationService } from "../services/CostEstimationService";
 import { CostSettingsService } from "../services/CostSettingsService";
 import { MaterialSelectionService } from "../services/MaterialSelectionService";
 import { PlateCheckService } from "../services/PlateCheckService";
+import { PreferencesService } from "../services/PreferencesService";
 import { PrinterSelectionService } from "../services/PrinterSelectionService";
 import { ProjectService } from "../services/ProjectService";
 import { RecommendationService } from "../services/RecommendationService";
@@ -86,11 +93,13 @@ import { useIsModified, useProjectStore } from "../state/projectStore";
 import MainLayout from "./MainLayout";
 import DeleteObjectsDialog from "./dialogs/DeleteObjectsDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
+import PreferencesDialog from "./dialogs/PreferencesDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
 import RecoveryDialog from "./dialogs/RecoveryDialog";
 import UnsavedChangesDialog from "./dialogs/UnsavedChangesDialog";
 import { useEditShortcuts } from "./hooks/useEditShortcuts";
 import { useObjectStateShortcuts } from "./hooks/useObjectStateShortcuts";
+import { usePreferencesShortcut } from "./hooks/usePreferencesShortcut";
 import { useProjectShortcuts } from "./hooks/useProjectShortcuts";
 import { useTranslation } from "./hooks/useTranslation";
 import { useSelectAllShortcut } from "./hooks/useSelectAllShortcut";
@@ -118,6 +127,7 @@ export default function App(): JSX.Element {
   useEditShortcuts();
   useObjectStateShortcuts();
   useProjectShortcuts();
+  usePreferencesShortcut();
   const projectName = useProjectStore((state) => state.projectName);
   const modified = useIsModified();
   const renameRequest = useRenameStore((state) => state.request);
@@ -147,6 +157,7 @@ export default function App(): JSX.Element {
     void MaterialSelectionService.load();
     void RecommendationService.loadPresets();
     void CostSettingsService.load();
+    void PreferencesService.load();
   }, []);
 
   useEffect(() => AnalysisService.start(), []);
@@ -221,6 +232,7 @@ export default function App(): JSX.Element {
         rightPanel={<RightSidebar />}
         statusBar={<StatusBar />}
       />
+      <PreferencesDialog />
       <PrinterManagerDialog />
       <FilamentManagerDialog />
       <DeleteObjectsDialog />

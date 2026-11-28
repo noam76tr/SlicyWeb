@@ -35,6 +35,8 @@
  * - Edit > Arrange (A) (lot 101, Q5 A): all the objects placed on the
  *   build plate without contact (ArrangeService); disabled while the scene
  *   has no object;
+ * - Edit > Preferences (Ctrl+,) (lot 114, Q2 A): opens the Preferences
+ *   window (PreferencesDialog);
  * - Printer > Select Printer (Phase 7): moves the focus to the printer
  *   selector of the Properties Panel (PrinterSection), when the menu
  *   closes (otherwise the menu gives the focus back to its title);
@@ -119,6 +121,7 @@ import { LANGUAGE_NAME_KEYS, useTranslation } from "../hooks/useTranslation";
 import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
 import { deleteSelectedObjects } from "../dialogs/DeleteObjectsDialog";
 import { openFilamentManager } from "../dialogs/FilamentManagerDialog";
+import { openPreferences } from "../dialogs/PreferencesDialog";
 import { openPrinterManager } from "../dialogs/PrinterManagerDialog";
 import { FILAMENT_SELECTOR_ID } from "../sidebar/FilamentSection";
 import { MATERIAL_SELECTOR_ID } from "../sidebar/MaterialSection";
@@ -293,7 +296,13 @@ const MENUS: MenuDefinition[] = [
           action: () => useObjectStore.getState().selectObject(null),
         },
       ],
-      [{ key: "edit.preferences" }],
+      [
+        {
+          key: "edit.preferences",
+          shortcut: "Ctrl+,",
+          action: openPreferences,
+        },
+      ],
     ],
   },
   {

@@ -8,7 +8,8 @@
  * (PlateLayout.arrangeLayout):
  * - all the objects, always; the selection is not used and not changed
  *   (Q6 A);
- * - rows, the deepest object first, OBJECT_GAP_MM between two objects,
+ * - rows, the deepest object first, the space of the preferences
+ *   between two objects (layout.objectGap, 10 mm by default; lot 114),
  *   the orientation never changed: only X and Y move (Q7 A);
  * - the objects that do not fit are put in a row to the right of the
  *   plate and keep the warning (Q8 A);
@@ -31,12 +32,9 @@
  */
 
 import { objectBounds } from "../scene/ObjectBounds";
-import {
-  arrangeLayout,
-  OBJECT_GAP_MM,
-  type LayoutItem,
-} from "../scene/PlateLayout";
+import { arrangeLayout, type LayoutItem } from "../scene/PlateLayout";
 import { useObjectStore } from "../state/objectStore";
+import { currentObjectGap } from "../state/preferencesStore";
 import { usePrinterStore } from "../state/printerStore";
 
 import type { Transform } from "../types/Object3D";
@@ -70,7 +68,7 @@ export const ArrangeService = {
 
     const volume =
       usePrinterStore.getState().selectedPrinter?.buildVolume ?? null;
-    const shifts = arrangeLayout(items, volume, OBJECT_GAP_MM, obstacles);
+    const shifts = arrangeLayout(items, volume, currentObjectGap(), obstacles);
     const transforms: Record<string, Transform> = {};
 
     for (const object of objects) {

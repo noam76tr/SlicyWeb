@@ -39,7 +39,14 @@ import path from "node:path";
 import en from "../../public/locales/en.json";
 import fr from "../../public/locales/fr.json";
 
-import { cubeStl, expect, importFiles, objectRows, test } from "./fixtures";
+import {
+  cubeStl,
+  expect,
+  importFiles,
+  objectRows,
+  openPreferences,
+  test,
+} from "./fixtures";
 
 const printer = {
   id: "e2e-test-printer",
@@ -160,6 +167,7 @@ test("keeps the language of a settings.json without printer", async ({
     },
     project: { autoSave: true, autoSaveInterval: 300 },
     files: { recentProjects: [] },
+    layout: { objectGap: 10 },
   });
   expect(errors).toEqual([]);
 });
@@ -440,8 +448,14 @@ test("shows the profiles in use and refreshes them", async ({ launch }) => {
   await selector.selectOption({ label: "X1 Carbon" });
   await expect(page.locator("footer")).toContainText("Bambu Lab X1 Carbon");
 
-  // The setting "Check for profile updates automatically", on by default
-  const autoCheck = page.getByLabel(en["printer.profiles.autoCheck"]);
+  // The setting "Check for profile updates automatically", on by default,
+  // in the General page of the Preferences window (lot 114, Q8 A), no
+  // longer in the Printer tab
+  await expect(page.getByLabel(en["printer.profiles.autoCheck"])).toHaveCount(
+    0,
+  );
+  const preferences = await openPreferences(page, "general");
+  const autoCheck = preferences.getByLabel(en["printer.profiles.autoCheck"]);
   await expect(autoCheck).toBeChecked();
   await autoCheck.uncheck();
   await expect

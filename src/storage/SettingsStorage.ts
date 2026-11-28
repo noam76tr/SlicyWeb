@@ -34,6 +34,9 @@
  *   3.16.0 takes the automatic save every 300 s and no recent project;
  *   each field is read on its own, and each path of recentProjects on its
  *   own (an invalid one, or a repeat, is left out; 10 at most).
+ * - layout (3.17.0, lot 114, Q4 A): a settings.json written before 3.17.0
+ *   (no layout) takes a space of 10 mm between the objects; an invalid
+ *   objectGap takes 10 mm.
  * - gui (written by lot 93, DATA_SCHEMA.md 3.11.0, gui.propertiesTab) is
  *   no longer part of the preferences (3.12.0, lot 95): it is ignored at
  *   reading, the other fields are kept, and it is no longer in the file
@@ -61,6 +64,7 @@ import {
   CostPriceSchema,
   defaultCostPreferences,
   DEFAULT_USER_PREFERENCES,
+  LayoutPreferencesSchema,
   MaterialPreferencesSchema,
   PrinterPowerSchema,
   PrinterPreferencesSchema,
@@ -94,6 +98,7 @@ export class SettingsStorage {
         cost: readCost(undefined, DEFAULT_USER_PREFERENCES.language),
         project: readProject(undefined),
         files: readFiles(undefined),
+        layout: readLayout(undefined),
       };
     }
 
@@ -122,6 +127,7 @@ export class SettingsStorage {
       cost: readCost(entries.cost, language),
       project: readProject(entries.project),
       files: readFiles(entries.files),
+      layout: readLayout(entries.layout),
     };
   }
 
@@ -161,6 +167,7 @@ export class SettingsStorage {
       cost: defaultCostPreferences(DEFAULT_USER_PREFERENCES.language),
       project: { ...DEFAULT_USER_PREFERENCES.project },
       files: { recentProjects: [] },
+      layout: { ...DEFAULT_USER_PREFERENCES.layout },
     });
   }
 
@@ -291,6 +298,25 @@ function readProject(value: unknown): UserPreferences["project"] {
       shape.autoSaveInterval,
       entries.autoSaveInterval,
       fallback.autoSaveInterval,
+    ),
+  };
+}
+
+/** Space between the objects (3.17.0); 10 mm when missing or invalid */
+function readLayout(value: unknown): UserPreferences["layout"] {
+  const fallback = DEFAULT_USER_PREFERENCES.layout;
+
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { ...fallback };
+  }
+
+  const entries = value as Record<string, unknown>;
+
+  return {
+    objectGap: readField(
+      LayoutPreferencesSchema.shape.objectGap,
+      entries.objectGap,
+      fallback.objectGap,
     ),
   };
 }

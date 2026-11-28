@@ -37,7 +37,8 @@
  *
  * Lot 106 (decision 113 of Noam, Q20 to Q24 A): an object turned takes
  * another place on the plate; when it touches another object shown, or is
- * OBJECT_GAP_MM or less from it, it is moved to the free place nearest to
+ * the space between the objects or less from it (layout.objectGap of the
+ * preferences, 10 mm by default; lot 114, Q6 A), it is moved to the free place nearest to
  * it, as Arrange and Duplicate (PlateLayout.separateLayout); the other
  * objects, locked ones above all, never move; hidden objects are not
  * counted. The move is part of the same action OPTIMIZATION (one Ctrl+Z),
@@ -76,6 +77,7 @@ import { separateLayout, type LayoutItem } from "../scene/PlateLayout";
 import { rotateAroundPoint, type Bounds } from "../scene/ObjectTransform";
 import { OptimizationSchema } from "../schemas/RecommendationSchema";
 import { useObjectStore } from "../state/objectStore";
+import { currentObjectGap } from "../state/preferencesStore";
 import {
   useOptimizationTaskStore,
   type OptimizationLine,
@@ -202,7 +204,7 @@ export function separateTurned(
     }
   }
 
-  const shifts = separateLayout(items, others, volume);
+  const shifts = separateLayout(items, others, volume, currentObjectGap());
   const result = { ...transforms };
 
   for (const [objectId, shift] of Object.entries(shifts)) {

@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.10.0
+Version: 2.11.0
 
 Status: Approved
 
@@ -186,6 +186,7 @@ Requires:
 | ADM-032 | Orientation Optimization | Optimization | High | Approved |
 | ADM-033 | Cost Estimation | Cost Estimation | Medium | Approved |
 | ADM-034 | Project Persistence | Project Management | High | Approved |
+| ADM-035 | Preferences Window | GUI, Storage | Medium | Approved |
 
 ---
 
@@ -986,6 +987,31 @@ Benefits:
 - A project complete in one file, a file refused or a save that fails never changes the scene or the file
 - No path to write sent by the window
 - At most 5 minutes of work lost after a crash
+
+---
+
+ADM-035
+
+Title:
+
+Preferences Window
+
+Decision:
+
+Edit > Preferences and Ctrl+, open a window of the application with four pages (General, Plate, Costs, Project). Each value is kept at once in settings.json through the existing channel settings:update. New block layout of the User Preferences Schema (objectGap, 0 to 50 mm, 10 by default), read by Arrange, Duplicate, the move after Optimize and the import, never stored in the project. The Costs section and the check of the profiles leave the Printer tab for the window; the settings of the start and of the automatic save are shown there.
+
+Rationale:
+
+The settings of the user were spread in the Properties Panel or could not be changed at all; the space between the objects was fixed in the code.
+
+Reference:
+
+ADR-039 (DECISIONS.md)
+
+Benefits:
+
+- One place for the settings of the user
+- No new IPC channel, no change of the WYPROJ format
 
 ---
 

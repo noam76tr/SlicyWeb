@@ -217,7 +217,7 @@ User preferences (DATA_SCHEMA.md, User Preferences Schema), stored in settings.j
 | Channel | Payload | Response data |
 |---|---|---|
 | `settings:get` | none | `{ settings }` |
-| `settings:update` | partial preferences (`theme`, `language`, `units`, `printer` with all of its fields, `material` with all of its fields: defaultMaterial, defaultFilament, autoloadLastMaterial); unknown fields refused, `gui` too since DATA_SCHEMA.md 3.12.0 (lot 95: the tab of the Properties Panel is no longer saved) | `{ settings }` |
+| `settings:update` | partial preferences (`theme`, `language`, `units`, `printer` with all of its fields, `material` with all of its fields: defaultMaterial, defaultFilament, autoloadLastMaterial; `cost`, `project` and `layout` with all of their fields: `layout.objectGap`, 0 to 50 mm, since DATA_SCHEMA.md 3.17.0, lot 114); unknown fields refused, `gui` too since DATA_SCHEMA.md 3.12.0 (lot 95: the tab of the Properties Panel is no longer saved), `files` too (written by the main process only, lot 111) | `{ settings }` |
 | `settings:reset` | none | `{ settings }` (default preferences) |
 | `settings:theme` | `{ theme }`: dark, light or system | `{ settings }` |
 | `settings:language` | `{ language }`: en, fr or he | `{ settings }` |

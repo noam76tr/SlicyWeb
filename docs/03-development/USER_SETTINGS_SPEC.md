@@ -3,7 +3,7 @@
 # USER SETTINGS SPECIFICATION
 
 
-Version: 2.4.0
+Version: 2.5.0
 
 Status: Approved
 
@@ -59,6 +59,8 @@ Printer
 Material
 
 Cost
+
+Layout
 
 AI
 
@@ -132,6 +134,8 @@ RecoveryManager
 - autoSaveInterval: seconds, an integer from 5 to 3600, 300 by default.
 - restoreLastSession is removed (Q19 A): a normal start shows an empty scene; the last project is not opened by itself. It may come back with the Preferences window (later).
 - These settings are not shown in the GUI yet (Preferences window, later).
+
+2.5.0 (lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q8 and Q9 A): autoSave and autoSaveInterval are shown in the Project page of the Preferences window (GUI_SPEC.md, Preferences Window): a check box "Automatic save of the project", and the interval in whole minutes, 1 to 60, 5 by default, greyed while the automatic save is off. The interval stays stored in seconds (a value of the file that is not a whole number of minutes, such as 90, is shown "1.5" and stays valid). A change starts the automatic save again at once with the new setting.
 
 ---
 
@@ -302,7 +306,9 @@ No GUI setting is stored today: rememberLayout, showTooltips and showStatusBar c
 
 defaultPrinter: id of the last printer selected, or null (none selected yet). With autoloadLastPrinter true, this printer is selected again at startup (Phase 7, ADR-032; DATA_SCHEMA.md, User Preferences Schema).
 
-autoCheckProfiles: "Check for profile updates automatically", true by default (Phase 7 lot 62, DATA_SCHEMA.md 3.6.0). When true, the SlicyWeb profile repository is checked at start, in the background, at most once every 24 hours (the printers, and since Phase 8 lot 72 the materials and the filaments, each list on its own). When false, it is checked only with Printer > Refresh Profiles. The setting is a check box in the Printer section (GUI_SPEC.md), until a Preferences window exists.
+autoCheckProfiles: "Check for profile updates automatically", true by default (Phase 7 lot 62, DATA_SCHEMA.md 3.6.0). When true, the SlicyWeb profile repository is checked at start, in the background, at most once every 24 hours (the printers, and since Phase 8 lot 72 the materials and the filaments, each list on its own). When false, it is checked only with Printer > Refresh Profiles. The setting is a check box in the General page of the Preferences window since 2.5.0 (lot 114, Q8 A; in the Printer section before).
+
+autoloadLastPrinter: "Choose the last printer again at start", true by default; a check box of the General page of the Preferences window since 2.5.0 (lot 114, Q10 A). False: no printer is chosen at start; the last printer stays saved.
 
 
 
@@ -334,6 +340,8 @@ autoCheckProfiles: "Check for profile updates automatically", true by default (P
 
 defaultMaterial: id of the last material (family) selected, or null (none selected yet). defaultFilament: id of the last filament selected, or null. With autoloadLastMaterial true, they are selected again at startup (Phase 8, ADR-033 D9; DATA_SCHEMA.md 3.7.0, User Preferences Schema). An id no longer in the database is ignored.
 
+autoloadLastMaterial: "Choose the last material and filament again at start", true by default; a check box of the General page of the Preferences window since 2.5.0 (lot 114, Q10 A). False: no material and no filament are chosen at start; the last choice stays saved.
+
 
 
 ---
@@ -364,7 +372,7 @@ defaultMaterial: id of the last material (family) selected, or null (none select
 
 ```
 
-Phase 12 (ADR-037; DATA_SCHEMA.md 3.15.0, User Preferences Schema; answers of Noam to lot 107, Q7 to Q11 A). Set in the Costs section of the Printer tab (GUI_SPEC.md, Cost Section), until a Preferences window exists; each value is saved when its field is left or with Enter:
+Phase 12 (ADR-037; DATA_SCHEMA.md 3.15.0, User Preferences Schema; answers of Noam to lot 107, Q7 to Q11 A). Set in the Costs page of the Preferences window since 2.5.0 (lot 114, Q7 A; GUI_SPEC.md, Preferences Window and Cost Section; in the Costs section of the Printer tab before); each value is saved when its field is left or with Enter:
 
 - currency: EUR, USD, ILS, GBP, CHF, CAD, AUD or JPY. At the first start (no cost in settings.json): EUR in French, ILS in Hebrew, USD in English; then only the choice of the user counts (a change of language does not change it). The prices typed before are not converted when it changes.
 - electricityPrice: price of a kWh in the currency, from 0 to 1 000 000; empty (null) = not given: no cost of electricity.
@@ -378,6 +386,24 @@ A value refused (a negative price, a power of 0, words) shows its error under th
 ---
 
 
+
+# Layout Settings
+
+```json
+{
+  "layout": {
+    "objectGap": 10
+  }
+}
+```
+
+2.5.0 (lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q4 to Q6 A; DATA_SCHEMA.md 3.17.0, User Preferences Schema: layout). "Space between objects", in the Plate page of the Preferences window:
+
+- objectGap: millimeters, from 0 to 50, decimals allowed (a comma is accepted as decimal separator), 10 by default (lot 106, decision 113). The field cannot be empty; a value refused shows "A number from 0 to 50." under it and is not saved.
+- Used by Arrange, Duplicate (the copy is placed this space to the right of the group), the move to a free place after Optimize, and the import of new objects. The objects already placed never move when it changes (Q6 A). No space is kept from the edge of the plate (lot 106, Q26 A).
+- A setting of the user, for every project: not stored in the project file.
+
+---
 
 # AI Settings
 
@@ -522,7 +548,7 @@ The language choice is saved at each change and restored at the next start.
 
 Old settings must migrate automatically.
 
-A settings.json without printer (written before DATA_SCHEMA.md 3.5.0) loads without error: theme, language and units are kept, printer takes its default value (defaultPrinter null, autoloadLastPrinter true, autoCheckProfiles true). A printer without autoCheckProfiles (written before DATA_SCHEMA.md 3.6.0) keeps its other fields, with autoCheckProfiles true. A settings.json without material (written before DATA_SCHEMA.md 3.7.0) loads in the same way, with defaultMaterial null, defaultFilament null and autoloadLastMaterial true. A settings.json written by lot 93 (DATA_SCHEMA.md 3.11.0), with gui (propertiesTab), loads without error: gui is ignored, every other setting is kept, and gui is no longer in the file after the next write; the Printer tab is open, as at every start (3.12.0, lot 95). A settings.json without cost (written before DATA_SCHEMA.md 3.15.0) loads without error, with the currency of its language, no price and no power; each entry of printerPower and filamentPrices is read on its own, an invalid one is left out (Phase 12, lot 108). An invalid field takes its default value; the other fields are kept.
+A settings.json without printer (written before DATA_SCHEMA.md 3.5.0) loads without error: theme, language and units are kept, printer takes its default value (defaultPrinter null, autoloadLastPrinter true, autoCheckProfiles true). A printer without autoCheckProfiles (written before DATA_SCHEMA.md 3.6.0) keeps its other fields, with autoCheckProfiles true. A settings.json without material (written before DATA_SCHEMA.md 3.7.0) loads in the same way, with defaultMaterial null, defaultFilament null and autoloadLastMaterial true. A settings.json written by lot 93 (DATA_SCHEMA.md 3.11.0), with gui (propertiesTab), loads without error: gui is ignored, every other setting is kept, and gui is no longer in the file after the next write; the Printer tab is open, as at every start (3.12.0, lot 95). A settings.json without cost (written before DATA_SCHEMA.md 3.15.0) loads without error, with the currency of its language, no price and no power; each entry of printerPower and filamentPrices is read on its own, an invalid one is left out (Phase 12, lot 108). A settings.json without layout (written before DATA_SCHEMA.md 3.17.0) loads without error, with a space of 10 mm between the objects (lot 114). An invalid field takes its default value; the other fields are kept.
 
 
 

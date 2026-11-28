@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.16.0
+Version: 3.17.0
 
 Status: Approved
 
@@ -2484,6 +2484,12 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 
      "recentProjects": []
 
+   },
+
+   "layout": {
+
+     "objectGap": 10
+
    }
 
  }
@@ -2493,6 +2499,8 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 ```
 
 project (3.16.0, lot 111, ADR-038, Q18 A; USER_SETTINGS_SPEC.md Project Settings): autoSave is a boolean, true by default: a copy of the project modified is written in the recovery folder of the user data folder (never in the file of the user). autoSaveInterval is the time between two copies, in seconds, an integer from 5 to 3600, 300 by default. Each field is read on its own; an invalid one takes its default value. Not shown in the GUI yet (Preferences window, later).
+
+layout (3.17.0, lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q4 to Q6 A; USER_SETTINGS_SPEC.md Layout Settings): objectGap is the space kept between two objects placed by SlicyWeb (Arrange, Duplicate, the move to a free place after Optimize, the import), in millimeters, a number from 0 to 50 (decimals allowed), 10 by default; no space is kept from the edge of the plate. It is a setting of the user, for every project: it is not stored in the project file (WYPROJ 3.0.0 unchanged). A settings.json without layout (written before 3.17.0), or with an invalid objectGap, loads with 10. The objects already placed never move when it changes.
 
 files (3.16.0, lot 111, Q17 A; USER_SETTINGS_SPEC.md File Settings): recentProjects is the list of the paths of the last projects opened or saved, the most recent first, 10 at most, without repeats (texts of 1 to 4096 characters; an invalid entry is left out). Written by the main process only: settings:update refuses files.
 

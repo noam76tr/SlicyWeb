@@ -17,8 +17,9 @@
  *   Z = 0; each object gets the position of its center.
  * - Free place (lot 106, decision 114 of Noam, Q31 to Q33 A): when the new
  *   object (or the block of the objects of one 3MF, layout kept) would
- *   touch an object already on the plate, or be OBJECT_GAP_MM or less from
- *   it, it goes to the free place of the plate nearest to the center, as
+ *   touch an object already on the plate, or be the space between the
+ *   objects or less from it (layout.objectGap of the preferences, 10 mm by
+ *   default; lot 114, Q6 A), it goes to the free place of the plate nearest to the center, as
  *   Arrange (PlateLayout.separateLayout); with no free place, to the right
  *   of the plate (warning of the Plate Check). The objects already on the
  *   plate never move; hidden objects are not counted, locked ones are;
@@ -41,6 +42,7 @@ import * as THREE from "three";
 import { normalizeName } from "../constants/ObjectConstants";
 import { ObjectFactory } from "../object_manager/ObjectFactory";
 import { useObjectStore } from "../state/objectStore";
+import { currentObjectGap } from "../state/preferencesStore";
 import { usePrinterStore } from "../state/printerStore";
 
 import { GeometryRegistry } from "./GeometryRegistry";
@@ -113,7 +115,12 @@ function freePlaceShift(
     usePrinterStore.getState().selectedPrinter?.buildVolume ?? null;
 
   return (
-    separateLayout([{ id: "new", bounds: block }], others, volume).new ?? {
+    separateLayout(
+      [{ id: "new", bounds: block }],
+      others,
+      volume,
+      currentObjectGap(),
+    ).new ?? {
       dx: 0,
       dy: 0,
     }

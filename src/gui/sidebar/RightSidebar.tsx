@@ -32,8 +32,9 @@
  * display only, the choice of a preset comes in Phase 15).
  *
  * Phase 12 (ADR-037, Q11 and Q12 A): the Costs section of the Printer tab
- * keeps the currency, the price of a kWh, the power of the printer and
- * the price per kg of the filament (CostSection.tsx); the Estimation
+ * kept the currency, the price of a kWh, the power of the printer and
+ * the price per kg of the filament; since lot 114 (Q7 A), they are in
+ * the Costs page of the Preferences window (CostPage.tsx); the Estimation
  * section of the Settings tab shows the estimation of the selected
  * objects (EstimationSection.tsx).
  *
@@ -79,7 +80,6 @@ import { useTranslation } from "../hooks/useTranslation";
 import { projectDisplayName } from "../project/projectFormat";
 
 import AnalysisSection from "./AnalysisSection";
-import CostSection from "./CostSection";
 import EstimationSection from "./EstimationSection";
 import FilamentSection from "./FilamentSection";
 import MaterialSection from "./MaterialSection";
@@ -237,10 +237,6 @@ export default function RightSidebar(): JSX.Element {
 
           <SidebarSection title={t("filament.title")}>
             <FilamentSection />
-          </SidebarSection>
-
-          <SidebarSection title={t("cost.title")}>
-            <CostSection />
           </SidebarSection>
         </TabsContent>
 

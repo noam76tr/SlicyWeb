@@ -14,10 +14,13 @@
  * lot 95, Q3 B). A file written before 3.15.0, without cost, takes the
  * currency of its language and no price; the fields of cost are read one
  * by one, each entry of printerPower and filamentPrices on its own
- * (Phase 12, lot 108, ADR-037, Q7 A).
+ * (Phase 12, lot 108, ADR-037, Q7 A). A file written before 3.17.0,
+ * without layout, takes a space of 10 mm between the objects; an invalid
+ * objectGap takes 10 mm (lot 114, ADR-039, Q4 and Q5 A).
  *
  * Based on:
- * - DATA_SCHEMA.md (User Preferences Schema 3.5.0, 3.7.0, 3.12.0, 3.15.0)
+ * - DATA_SCHEMA.md (User Preferences Schema 3.5.0, 3.7.0, 3.12.0, 3.15.0,
+ *   3.17.0)
  * - USER_SETTINGS_SPEC.md (Printer Settings, Material Settings)
  * - TEST_PLAN.md
  */
@@ -75,6 +78,7 @@ describe("Settings storage", () => {
       },
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
+      layout: { objectGap: 10 },
     });
   });
 
@@ -150,6 +154,7 @@ describe("Settings storage", () => {
       },
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
+      layout: { objectGap: 10 },
     };
 
     expect(new SettingsStorage(filePath).load()).toEqual(defaults);
@@ -226,6 +231,7 @@ describe("Settings storage", () => {
       },
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
+      layout: { objectGap: 10 },
     };
     const storage = new SettingsStorage(filePath);
 
@@ -321,5 +327,53 @@ describe("Settings storage", () => {
       printerPower: {},
       filamentPrices: {},
     });
+  });
+
+  it("gives 10 mm to a settings.json without layout and keeps a space chosen", () => {
+    writeSettings({
+      preferences: { theme: "dark", language: "fr", units: "metric" },
+    });
+    const storage = new SettingsStorage(filePath);
+    const loaded = storage.load();
+
+    expect(loaded.layout).toEqual({ objectGap: 10 });
+
+    // A space chosen (decimals) is saved and read again
+    storage.save({ ...loaded, layout: { objectGap: 2.5 } });
+    expect(new SettingsStorage(filePath).load().layout).toEqual({
+      objectGap: 2.5,
+    });
+
+    // 0 is a valid space (objects side by side)
+    storage.save({ ...loaded, layout: { objectGap: 0 } });
+    expect(new SettingsStorage(filePath).load().layout.objectGap).toBe(0);
+  });
+
+  it("gives 10 mm to an invalid space and keeps the other settings", () => {
+    for (const objectGap of [-1, 50.5, "10", null]) {
+      writeSettings({
+        preferences: {
+          theme: "dark",
+          language: "he",
+          units: "metric",
+          layout: { objectGap },
+          project: { autoSave: false, autoSaveInterval: 600 },
+        },
+      });
+      const loaded = new SettingsStorage(filePath).load();
+
+      expect(loaded.layout).toEqual({ objectGap: 10 });
+      expect(loaded.language).toBe("he");
+      expect(loaded.project).toEqual({
+        autoSave: false,
+        autoSaveInterval: 600,
+      });
+    }
+
+    // A space above 50 mm is refused at the write
+    const storage = new SettingsStorage(filePath);
+    expect(() =>
+      storage.save({ ...storage.load(), layout: { objectGap: 51 } }),
+    ).toThrow();
   });
 });

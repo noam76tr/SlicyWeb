@@ -2962,6 +2962,81 @@ Reason:
 ---
 
 
+# ADR-039
+
+Title: Preferences Window
+
+Status: Accepted
+
+Date: 2026-11-26
+
+## Context
+
+Edit > Preferences was shown without action. The space between two objects placed by SlicyWeb was fixed at 10 mm in the code (lot 106, decision 113). The cost settings of Phase 12 (ADR-037) were in a Costs section of the Printer tab, and the check box "Check for profile updates automatically" in the Printer section, both "until a Preferences window exists" (GUI_SPEC.md). The settings of the automatic save (ADR-038) and of the start (autoloadLastPrinter, autoloadLastMaterial) were saved but could not be changed in the application. Questions of lot 114 (LOT114-QUESTIONS.md), answers of Noam Q1 to Q12 (2026-11-26, all A; decision 123 of PASSATION.md).
+
+## Decision
+
+- Window (Q1): a window of the application, pages General, Plate, Costs, Project on the start side; it opens on the last page seen during the session (General at start).
+- Opening (Q2): Edit > Preferences and Ctrl+, (Ctrl+P stays free).
+- Keeping a value (Q3): at once, as the Costs section (a field when it is left or with Enter, a check box when it is clicked; Escape in a field gives the saved value back; a value refused shows its error and is not kept); one button, Close.
+- Space between objects (Q4 to Q6): new block layout of the User Preferences Schema, objectGap in mm, 0 to 50, decimals, 10 by default (DATA_SCHEMA.md 3.17.0); a setting of the user for every project, not stored in the project file (WYPROJ 3.0.0 unchanged). Used by the next Arrange, Duplicate, move to a free place after Optimize and import; the objects already placed do not move; no space from the edge of the plate.
+- Costs (Q7): the Costs section moves as it was to the Costs page (power of the selected printer, price of the selected filament); the Printer tab no longer has it.
+- Other settings (Q8 to Q10): General shows the language (the Language menu stays), "Choose the last printer again at start", "Choose the last material and filament again at start" (two check boxes) and "Check for profile updates automatically" (no longer in the Printer section); Project shows the automatic save and its interval in whole minutes, 1 to 60 (stored in seconds). No theme (one theme) and no units (millimeters only).
+- No button "Default values" (Q11).
+- Code (Q12): CostSection.tsx moves to the window (CostPage.tsx, with a field shared by the pages, SettingField.tsx); the check box of the Printer section and DUPLICATE_GAP_MM are removed; OBJECT_GAP_MM stays as the default value. settings:update accepts layout; no new channel (35). The preferences are not part of Undo / Redo.
+- Taken alone in lot 114 (LOT114.md): the settings of the window are read again at each opening; a change of the automatic save starts it again at once; the text typed is shown again in the format of the language as soon as it is kept ("25,5" becomes "25.5" in English).
+
+## Consequences
+
+Advantages:
+
+- One place for the settings of the user, as in the other slicers
+- The space between the objects fits small plates (less) or the removal of large prints (more)
+- The Printer tab is shorter
+
+Disadvantages:
+
+- The power of a printer and the price of a filament are given for the selected ones only: to give another one, select it first
+- The language can be chosen in two places (menu and window)
+
+## Alternatives Considered
+
+Space between objects in the project file (Q4, option B)
+
+Rejected
+
+Reason:
+
+- A change of the WYPROJ format for a setting of the user
+
+OK and Cancel buttons (Q3, option B)
+
+Rejected
+
+Reason:
+
+- Not the way the Costs section already worked; a value refused would be found only at OK
+
+Lists of all the printers and all the filaments in the Costs page (Q7, option C)
+
+Rejected
+
+Reason:
+
+- 82 printers: a long list for a value given once
+
+## Related Documents
+
+- DATA_SCHEMA.md 3.17.0 (User Preferences Schema: layout)
+- USER_SETTINGS_SPEC.md 2.5.0 (Layout Settings, Project Settings, Printer Settings, Material Settings, Cost Settings)
+- GUI_SPEC.md (Preferences Window, Edit Menu, Keyboard Shortcuts, Cost Section, Printer Section)
+- IMPORT_EXPORT_SPEC.md 3.3.0 (place of a new object), API_SPEC.md (settings:update)
+- ADR-037, ADR-038
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-035)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

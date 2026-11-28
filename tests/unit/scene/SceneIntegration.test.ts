@@ -29,6 +29,10 @@ import {
   type ImportedMesh,
 } from "../../../src/scene/SceneIntegration";
 import { useObjectStore } from "../../../src/state/objectStore";
+import {
+  DEFAULT_PREFERENCES_VALUES,
+  usePreferencesStore,
+} from "../../../src/state/preferencesStore";
 import { usePrinterStore } from "../../../src/state/printerStore";
 import type { Printer } from "../../../src/types/Printer";
 
@@ -102,6 +106,7 @@ beforeEach(() => {
   useObjectStore.getState().clearObjects();
   GeometryRegistry.clear();
   usePrinterStore.getState().setSelectedPrinter(null);
+  usePreferencesStore.getState().setValues(DEFAULT_PREFERENCES_VALUES);
 });
 
 describe("Import at a free place (lot 106, decision 114, Q31 to Q33 A)", () => {
@@ -185,5 +190,15 @@ describe("Import at a free place (lot 106, decision 114, Q31 to Q33 A)", () => {
     const id = registerImportedObject("b.stl", "stl", cube());
 
     expect(gapBetween(boxOf(first), boxOf(id))).toBeCloseTo(OBJECT_GAP_MM);
+  });
+});
+
+describe("Import with the space of the preferences (lot 114, Q6 A)", () => {
+  it("a new object is placed the space chosen away from the others", () => {
+    usePreferencesStore.getState().setValues({ objectGap: 30 });
+    const first = registerImportedObject("a.stl", "stl", cube());
+    const id = registerImportedObject("b.stl", "stl", cube());
+
+    expect(gapBetween(boxOf(first), boxOf(id))).toBeCloseTo(30);
   });
 });

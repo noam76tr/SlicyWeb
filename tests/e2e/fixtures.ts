@@ -15,7 +15,9 @@
  * - at the end, the windows are destroyed before the application is
  *   closed: a project modified would stop the close (lot 111);
  * - openTab(): opens a tab of the Properties Panel (lot 93); the Printer
- *   tab is open at start.
+ *   tab is open at start;
+ * - openPreferences(), closePreferences(): the Preferences window, on a
+ *   page (lot 114).
  *
  * On Linux, the application is started without the Chromium sandbox and
  * with the software renderer (SwiftShader), for machines without a
@@ -35,6 +37,7 @@ import {
   expect,
   test as base,
   type ElectronApplication,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -226,6 +229,38 @@ export async function openTab(
 
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-selected", "true");
+}
+
+/** Page of the Preferences window (lot 114) */
+export type PreferencesPage = "general" | "plate" | "costs" | "project";
+
+/**
+ * Opens the Preferences window with Ctrl+, on this page, and returns the
+ * window (lot 114)
+ */
+export async function openPreferences(
+  window: Page,
+  page: PreferencesPage,
+): Promise<Locator> {
+  const dialog = window.locator("[data-preferences]");
+
+  // Not while a menu is open or closing (Ctrl+, does nothing there)
+  await expect(window.getByRole("menu")).toHaveCount(0);
+  await window.keyboard.press("Control+Comma");
+  await expect(dialog).toBeVisible();
+  const button = dialog.locator(`[data-preferences-page="${page}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-current", "page");
+
+  return dialog;
+}
+
+/** Closes the Preferences window with its Close button */
+export async function closePreferences(window: Page): Promise<void> {
+  const dialog = window.locator("[data-preferences]");
+
+  await dialog.locator('[data-slot="dialog-footer"] button').click();
+  await expect(dialog).toHaveCount(0);
 }
 
 /** Imports files with the Import button of the toolbar (file dialog) */

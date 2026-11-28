@@ -44,6 +44,10 @@ import { TransformService } from "../../../src/services/TransformService";
 import { useHistoryStore } from "../../../src/state/historyStore";
 import { useObjectStore } from "../../../src/state/objectStore";
 import { useOptimizationTaskStore } from "../../../src/state/optimizationTaskStore";
+import {
+  DEFAULT_PREFERENCES_VALUES,
+  usePreferencesStore,
+} from "../../../src/state/preferencesStore";
 import type { Object3D, Transform } from "../../../src/types/Object3D";
 import type { BuildVolume } from "../../../src/types/Printer";
 
@@ -246,6 +250,7 @@ beforeEach(() => {
   GeometryRegistry.clear();
   TransformService.clearHistory();
   useOptimizationTaskStore.setState({ running: false, messages: [] });
+  usePreferencesStore.getState().setValues(DEFAULT_PREFERENCES_VALUES);
   h = harness();
 });
 
@@ -579,6 +584,25 @@ function gapBetween(a: Bounds, b: Bounds): number {
 }
 
 describe("OptimizationService: no object on another (lot 106, decision 113, Q20 to Q24 A)", () => {
+  it("the move to a free place keeps the space of the preferences (lot 114, Q6 A)", async () => {
+    usePreferencesStore.getState().setValues({ objectGap: 20 });
+    h.setBuildVolume({ x: 200, y: 200, z: 200 });
+    addObject(h, "tower", tower(), 0, 0);
+    addObject(h, "locked", cube(), 40, 0);
+    useObjectStore.getState().updateObjectStates({ locked: { locked: true } });
+
+    h.service.optimize(["tower", "locked"]);
+    await settle(h);
+
+    expect(direction("tower", [0, 0, 1])).toEqual([-1, 0, 0]);
+    expect(
+      gapBetween(
+        objectBounds(objectOf("tower"))!,
+        objectBounds(objectOf("locked"))!,
+      ),
+    ).toBeGreaterThanOrEqual(20 - 1e-6);
+  });
+
   it("case of Noam: 3 objects, one locked; the tower laid down moves to a free place, 10 mm from all", async () => {
     h.setBuildVolume({ x: 200, y: 200, z: 200 });
     // Laid down, the tower goes from -50 to 50 in X: onto the locked cube

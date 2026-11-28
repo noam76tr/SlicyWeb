@@ -1102,6 +1102,47 @@ Manual (Noam, lot 111, LOT111.md): forced close with the Task Manager
   close; a large model saved and opened on the PC of Noam
 ```
 
+Preferences Window (lot 114, ADR-039; DATA_SCHEMA.md 3.17.0, User Preferences Schema: layout; decision 123 of Noam, Q1 to Q12 A):
+
+```text
+Settings file (unit, tests/unit/storage/SettingsStorage.test.ts): a
+  settings.json without layout gives 10 mm; a space chosen (2.5, 0) kept;
+  an invalid space (-1, 50.5, a text, null) gives 10 mm, the other
+  settings kept; a space above 50 mm refused at the write
+
+Preferences service (unit, tests/unit/services/Preferences.test.ts):
+  space typed: 0 to 50 mm, decimals, comma, never empty; interval typed:
+  whole minutes 1 to 60, given in seconds; settings:update accepts layout
+  and refuses an unknown field or a space out of range; the settings
+  read; each change saved as a whole block, the other fields of printer
+  and material kept; the automatic save started again; a refused save
+  reads the settings again; outside Electron, kept in memory
+
+Space between objects (unit, tests/unit/services/Arrange.test.ts,
+  tests/unit/scene/SceneIntegration.test.ts,
+  tests/unit/services/OptimizationService.test.ts): Arrange at 4 mm and
+  0 mm; Duplicate at 25.5 mm, with and without a printer; the objects
+  placed do not move when the space changes; the import at 30 mm; the
+  object turned by Optimize 20 mm from the locked one
+
+End to end (tests/e2e/preferences.spec.ts): Edit > Preferences shows
+  Ctrl+, and opens the window; four pages in order; Ctrl+, opens it on
+  the last page seen; Escape and Close close it; no Costs section in the
+  Printer tab; Hebrew: pages on the right; space refused (60, -1, empty,
+  letters) with its error, Escape gives 10 back without closing; 25,5
+  kept and shown 25.5; Ctrl+D puts the copy 25.5 mm from the cube; kept
+  after a restart; last printer and last material at start, automatic
+  save and its interval (0, 61, 1.5 refused; 2 kept as 120 s; greyed
+  when off); the language of the General page; the last printer not
+  chosen again at the next start. tests/e2e/estimation.spec.ts and
+  tests/e2e/hebrew-units.spec.ts use the Costs page;
+  tests/e2e/printer.spec.ts the check of the profiles in the General
+  page.
+
+Manual (Noam, lot 114, LOT114.md): look of the window in French and in
+  Hebrew; the automatic save at the interval chosen, under Windows
+```
+
 ---
 
 # Project Management Unit Tests

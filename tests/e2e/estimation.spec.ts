@@ -5,7 +5,8 @@
  * Estimation of Phase 12 in the built application (lot 108, ADR-037;
  * answers of Noam to lot 107, Q6 to Q13 A): the Estimation section of the
  * Settings tab comes by itself after the recommendation; without prices,
- * no cost; the Costs section of the Printer tab keeps the currency, the
+ * no cost; the Costs page of the Preferences window (Costs section of the
+ * Printer tab before lot 114) keeps the currency, the
  * price of a kWh, the power of the printer and the price of a shipped
  * filament, saved in settings.json for the next start; a value refused
  * shows its error; the plate in the status bar counts the visible objects
@@ -23,9 +24,11 @@ import fr from "../../public/locales/fr.json";
 
 import {
   closeApp,
+  closePreferences,
   cubeStl,
   expect,
   importFiles,
+  openPreferences,
   openTab,
   test,
 } from "./fixtures";
@@ -93,9 +96,9 @@ test("estimates the cube by itself, then counts the costs given", async ({
   await expect(row(window, title, en["estimation.total"])).toHaveText("—");
   await expect(plate(window)).toContainText(/≈ .* min · ≈ .* g/);
 
-  // Costs section: English gives US dollars at the first start
-  await openTab(window, "printer");
-  const costs = section(window, en["cost.title"]);
+  // Costs page of the Preferences window (lot 114, Q7 A): English gives
+  // US dollars at the first start
+  const costs = await openPreferences(window, "costs");
   await expect(costs.getByLabel(en["cost.currency"])).toHaveValue("USD");
 
   // A power of 0 is refused, its error is shown
@@ -108,7 +111,9 @@ test("estimates the cube by itself, then counts the costs given", async ({
   await expect(costs.getByRole("alert")).toHaveCount(0);
   await type(window, en["cost.electricityPrice"], "0.25");
   await type(window, en["cost.filamentPrice"], "25");
+  await closePreferences(window);
   // The price of the shipped filament is shown in its section too
+  await openTab(window, "printer");
   await expect(section(window, en["filament.title"])).toContainText("$25.00");
 
   await openTab(window, "settings");
@@ -147,6 +152,7 @@ test("estimates the cube by itself, then counts the costs given", async ({
   await again.window
     .getByLabel(en["printer.selector"])
     .selectOption("prusa_mk4s");
+  await openPreferences(again.window, "costs");
   await expect(
     again.window.getByLabel(en["cost.electricityPrice"]),
   ).toHaveValue("0.25");
@@ -173,10 +179,11 @@ test("shows the amounts in the format of the language", async ({
     .click();
 
   // The currency chosen stays: a change of language never changes it
-  const costs = section(window, fr["cost.title"]);
+  const costs = await openPreferences(window, "costs");
   await costs.getByLabel(fr["cost.currency"]).selectOption("EUR");
   await type(window, fr["cost.filamentPrice"], "25,5");
   await expect(window.getByLabel(fr["cost.filamentPrice"])).toHaveValue("25,5");
+  await closePreferences(window);
 
   await openTab(window, "settings");
   await expect(

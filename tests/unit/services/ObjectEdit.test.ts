@@ -8,7 +8,7 @@
  * they were (place in the list, analysis, triangles beyond 45 degrees),
  * redo deletes them again; a copy has a new objectId, the same file name,
  * no analysis (rule 7), its own geometry, is placed right of the group
- * (DUPLICATE_GAP_MM) and selected, one action DUPLICATE; undo takes the
+ * (the space between the objects, 10 mm by default) and selected, one action DUPLICATE; undo takes the
  * copies out, redo puts them back with what they got since.
  *
  * Based on:
@@ -23,10 +23,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ObjectDuplicator } from "../../../src/object_manager/ObjectDuplicator";
 import { ObjectFactory } from "../../../src/object_manager/ObjectFactory";
 import { GeometryRegistry } from "../../../src/scene/GeometryRegistry";
-import {
-  DUPLICATE_GAP_MM,
-  ObjectEditService,
-} from "../../../src/services/ObjectEditService";
+import { DEFAULT_OBJECT_GAP_MM } from "../../../src/constants/LayoutConstants";
+import { ObjectEditService } from "../../../src/services/ObjectEditService";
 import { TransformService } from "../../../src/services/TransformService";
 import { useAnalysisStore } from "../../../src/state/analysisStore";
 import { useAnalysisTaskStore } from "../../../src/state/analysisTaskStore";
@@ -192,7 +190,7 @@ describe("Duplicate", () => {
     expect(ids()).toEqual(["a", "b", "c", copyId]);
     expect(copy.fileName).toBe("b.stl");
     expect(copy.transform.position).toEqual({
-      x: 10 + DUPLICATE_GAP_MM,
+      x: 10 + DEFAULT_OBJECT_GAP_MM,
       y: 3,
       z: 5,
     });
@@ -210,7 +208,7 @@ describe("Duplicate", () => {
 
   it("copies a group as a block right of the group", () => {
     const copies = ObjectEditService.duplicate(["c", "a"]);
-    const shift = 50 + DUPLICATE_GAP_MM;
+    const shift = 50 + DEFAULT_OBJECT_GAP_MM;
 
     expect(copies.map((id) => find(id).fileName)).toEqual(["a.stl", "c.stl"]);
     expect(find(copies[0]).transform.position.x).toBe(-20 + shift);

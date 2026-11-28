@@ -4269,7 +4269,7 @@ Release Type:
 Test Configuration (delays of the unit tests)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-11-26
@@ -4285,6 +4285,54 @@ Date:
 ## Validation Result
 
 - Linux (2026-11-26): see LOT113.md
+- Windows 11 (2026-11-26): lot 113 on GitHub (6cd6440, the 6 files identical to the lot; SessionRestorer.ts and ProjectStorage.ts removed from main at last); npm test 731 passed + 1 skipped (Noam)
+
+---
+
+# VERSION 0.1.114
+
+Release Type:
+Feature (Preferences window, outside the phases)
+
+Status:
+In Progress
+
+Date:
+2026-11-26
+
+## Added
+
+- Preferences window (ADR-039; answers of Noam to lot 114, Q1 to Q12 A, decision 123): Edit > Preferences and Ctrl+, ; pages General, Plate, Costs, Project; opens on the last page seen; each value kept at once; one button Close
+- Setting "Space between objects" (layout.objectGap, 0 to 50 mm, 10 by default; DATA_SCHEMA.md 3.17.0): used by Arrange, Duplicate, the move to a free place after Optimize and the import; the objects already placed do not move
+- General page: language, "Choose the last printer again at start", "Choose the last material and filament again at start", "Check for profile updates automatically"; Project page: automatic save and its interval in whole minutes (1 to 60)
+- src/gui/dialogs/PreferencesDialog.tsx, src/gui/dialogs/preferences/CostPage.tsx, src/gui/dialogs/preferences/SettingField.tsx, src/gui/hooks/usePreferencesShortcut.ts, src/services/PreferencesService.ts, src/state/preferencesStore.ts, src/constants/LayoutConstants.ts
+- PrinterSelectionService.setAutoloadLastPrinter, MaterialSelectionService.setAutoloadLastMaterial
+- 15 translation keys preferences.* (590 keys)
+
+## Changed
+
+- The Costs section leaves the Printer tab for the Costs page of the window (Q7 A); the check box of the profiles leaves the Printer section for the General page (Q8 A)
+- ArrangeService, ObjectEditService, OptimizationService, SceneIntegration: the space of the preferences instead of 10 mm fixed; OBJECT_GAP_MM stays the default value (PlateLayout)
+- UserPreferences, UserPreferencesSchema, SettingsStorage: block layout (a settings.json without it: 10 mm); settings:update accepts layout (no new channel, 35)
+- MenuBar: Edit > Preferences opens the window, shortcut Ctrl+, shown; App: the window, the shortcut, the settings read at start
+- DECISIONS.md (ADR-039), ARCHITECTURE_DECISION_MATRIX.md 2.11.0 (ADM-035), DATA_SCHEMA.md 3.17.0, USER_SETTINGS_SPEC.md 2.5.0 (Layout Settings), IMPORT_EXPORT_SPEC.md 3.3.0, GUI_SPEC.md (Preferences Window, Edit Menu, Keyboard Shortcuts, Cost Section, Printer Section, Arrange, Duplicate, Optimize), API_SPEC.md (settings:update), TEST_PLAN.md, FILE_STRUCTURE.md, DIRECTORY_PURPOSES.md, PHASES_IMPLEMENTATION_PLAN.md
+- PASSATION.md: decisions 122 (lot 113 validated) and 123 (answers to lot 114)
+- 0.1.113 Completed with the results of Noam
+- docs/lots/LOT114.md, docs/lots/LOT114-QUESTIONS.md
+
+## Removed
+
+- src/gui/sidebar/CostSection.tsx (moved to the window as CostPage.tsx; Q12 A)
+- DUPLICATE_GAP_MM (ObjectEditService; Q12 A)
+
+## Tests
+
+- tests/unit/services/Preferences.test.ts (9 tests, new); tests/unit/storage/SettingsStorage.test.ts (2 tests), tests/unit/services/Arrange.test.ts (2 tests), tests/unit/scene/SceneIntegration.test.ts (1 test), tests/unit/services/OptimizationService.test.ts (1 test): 746 + 1 tests
+- tests/e2e/preferences.spec.ts (3 tests, new); estimation.spec.ts, hebrew-units.spec.ts, printer.spec.ts, fixtures.ts adapted, none removed (86 e2e)
+
+## Validation Result
+
+- Linux (2026-11-26): see LOT114.md
 
 ---
 

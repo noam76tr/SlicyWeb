@@ -139,6 +139,30 @@ async function saveSelection(
 }
 
 /**
+ * Saves the setting "Choose the last material and filament again at
+ * start" (material.autoloadLastMaterial; Preferences window, lot 114,
+ * Q10 A). material is replaced as a whole: the last choice stays saved.
+ */
+async function saveAutoload(bridge: Bridge, enabled: boolean): Promise<void> {
+  try {
+    const settings = await readMaterialSettings(bridge);
+    const response = (await bridge.invoke("settings:update", {
+      material: {
+        defaultMaterial: settings?.defaultMaterial ?? null,
+        defaultFilament: settings?.defaultFilament ?? null,
+        autoloadLastMaterial: enabled,
+      },
+    })) as { success?: boolean; errors?: unknown };
+
+    if (response.success !== true) {
+      console.error("Material settings could not be saved.", response.errors);
+    }
+  } catch (error) {
+    console.error("Material settings could not be saved.", error);
+  }
+}
+
+/**
  * Materials in the order of the reference list of the families
  * (MATERIAL_PROFILE_SPEC.md, Material Families: PLA, PETG, ABS…)
  */
@@ -309,6 +333,15 @@ async function change(
 }
 
 export const MaterialSelectionService = {
+  /** Saves material.autoloadLastMaterial (Preferences window) */
+  async setAutoloadLastMaterial(enabled: boolean): Promise<void> {
+    const bridge = getBridge();
+
+    if (bridge) {
+      await saveAutoload(bridge, enabled);
+    }
+  },
+
   async load(): Promise<void> {
     const bridge = getBridge();
 

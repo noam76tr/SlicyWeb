@@ -79,7 +79,7 @@ export interface CostPreferences {
  * Automatic save (DATA_SCHEMA.md 3.16.0, User Preferences Schema:
  * project; lot 111, Q18 A): a copy of the project modified, every
  * autoSaveInterval seconds, in the user data folder (never the file of the
- * user). Not shown in the window until the Preferences window.
+ * user). Shown in the Preferences window since lot 114 (Project page).
  */
 export interface ProjectPreferences {
   autoSave: boolean;
@@ -94,6 +94,16 @@ export interface ProjectPreferences {
  */
 export interface FilePreferences {
   recentProjects: string[];
+}
+
+/**
+ * Layout of the objects (DATA_SCHEMA.md 3.17.0, User Preferences Schema:
+ * layout; lot 114, decision 123 of Noam, Q4 to Q6 A): space between two
+ * objects placed by Arrange, Duplicate, Optimize and the import.
+ */
+export interface LayoutPreferences {
+  /** Millimeters, 0 to 50; 10 by default */
+  objectGap: number;
 }
 
 export type PropertiesTab =
@@ -114,4 +124,5 @@ export interface UserPreferences {
   cost: CostPreferences;
   project: ProjectPreferences;
   files: FilePreferences;
+  layout: LayoutPreferences;
 }

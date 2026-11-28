@@ -22,7 +22,15 @@ import type { Page } from "@playwright/test";
 import en from "../../public/locales/en.json";
 import he from "../../public/locales/he.json";
 
-import { cubeStl, expect, importFiles, openTab, test } from "./fixtures";
+import {
+  closePreferences,
+  cubeStl,
+  expect,
+  importFiles,
+  openPreferences,
+  openTab,
+  test,
+} from "./fixtures";
 
 /** Result of one screen: values checked and values drawn wrong */
 interface Scan {
@@ -292,34 +300,41 @@ test("draws every number at the left of its unit in Hebrew", async ({
     window.getByRole("menubar").getByRole("menuitem").first(),
   ).toHaveText(he["menu.file"]);
 
-  // Printer tab: printer, material, filament, costs in euros
+  // Printer tab: printer, material, filament; costs in euros in the
+  // Costs page of the Preferences window (lot 114, Q7 A)
   await openTab(window, "printer");
   await window.getByLabel(he["printer.selector"]).selectOption("prusa_mk4s");
   await window
     .getByLabel(he["filament.selector"])
     .selectOption("prusament_pla");
-  await window.getByLabel(he["cost.currency"]).selectOption("EUR");
+  const preferences = await openPreferences(window, "costs");
+  await preferences.getByLabel(he["cost.currency"]).selectOption("EUR");
   for (const [label, value] of [
     [he["cost.electricityPrice"], "0.25"],
     [he["cost.printerPower"], "120"],
     [he["cost.filamentPrice"], "25"],
   ]) {
-    const field = window.getByLabel(label);
+    const field = preferences.getByLabel(label);
     await field.fill(value);
     await field.press("Enter");
   }
+
+  // The error of a power refused: "10,000 W"
+  const power = preferences.getByLabel(he["cost.printerPower"]);
+  await power.fill("0");
+  await power.press("Enter");
+  await expect(preferences.getByRole("alert")).toBeVisible();
+  await look("preferences, costs, power refused");
+  // Escape in the field gives the value back; the window stays open
+  await power.press("Escape");
+  await expect(power).toHaveValue("120");
+  await expect(preferences).toBeVisible();
+  await closePreferences(window);
+
   await expect(
     window.locator('[data-status-field="plate-estimation"]'),
   ).toContainText("€", { timeout: 30_000 });
   await look("printer tab, plate and status bar");
-
-  // The error of a power refused: "10,000 W"
-  const power = window.getByLabel(he["cost.printerPower"]);
-  await power.fill("0");
-  await power.press("Enter");
-  await expect(window.getByRole("alert")).toBeVisible();
-  await look("costs, power refused");
-  await power.press("Escape");
 
   // Object tab of each object (Analysis section)
   const rows = window

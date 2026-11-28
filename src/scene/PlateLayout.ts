@@ -43,15 +43,18 @@
  * - GUI_SPEC.md (Plate Check, Arrange, Edit Menu: Duplicate)
  */
 
+import { DEFAULT_OBJECT_GAP_MM } from "../constants/LayoutConstants";
 import type { BuildVolume } from "../types/Printer";
 import type { Bounds } from "./ObjectTransform";
 
 /**
  * Space between two objects arranged, copied or turned by the
- * optimization, in millimeters (lot 101 Q7 A: 5 mm; lot 106, decision 113
- * of Noam, Q25 A: 10 mm; Q26 A: none from the edge of the plate)
+ * optimization, in millimeters, when no other is given (lot 101 Q7 A:
+ * 5 mm; lot 106, decision 113 of Noam, Q25 A: 10 mm; Q26 A: none from the
+ * edge of the plate). Since lot 114 (Q4 to Q6 A), the services give the
+ * setting "Space between objects" (layout.objectGap) of the preferences.
  */
-export const OBJECT_GAP_MM = 10;
+export const OBJECT_GAP_MM = DEFAULT_OBJECT_GAP_MM;
 
 /** Rounding tolerance of the comparisons, in millimeters */
 const TOLERANCE_MM = 0.001;

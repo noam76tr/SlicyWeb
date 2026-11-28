@@ -14,11 +14,12 @@
  *   selection (lot 100, Q2); one action DUPLICATE; undo takes the copies
  *   out. Place of the block (lot 101, decision 103 of Noam, Q10 A): a free
  *   place inside the build plate, found as for Arrange (PlateLayout.
- *   findFreePlace): to the right (+X) of the group, DUPLICATE_GAP_MM from
- *   it, same Y, when that place is free; otherwise the free place nearest
- *   to the group. The other objects never move. No free place, or no
- *   printer (no plate): to the right of the group, DUPLICATE_GAP_MM from
- *   it, as in lot 100; the copy then gets the off-plate warning when it
+ *   findFreePlace): to the right (+X) of the group, the space between the
+ *   objects of the preferences from it (layout.objectGap, 10 mm by
+ *   default; lot 114, Q6 A), same Y, when that place is free; otherwise
+ *   the free place nearest to the group. The other objects never move. No
+ *   free place, or no printer (no plate): to the right of the group, the
+ *   same space from it, as in lot 100; the copy then gets the off-plate warning when it
  *   goes out of the plate (PlateCheckService).
  *
  * Nothing is done during a gesture (drag, gizmo). The confirmation asked
@@ -40,19 +41,14 @@ import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { objectBounds } from "../scene/ObjectBounds";
 import type { Bounds } from "../scene/ObjectTransform";
 import { snapshotObjects, takeOut } from "../scene/ObjectSnapshots";
-import { findFreePlace, OBJECT_GAP_MM, type Shift } from "../scene/PlateLayout";
+import { findFreePlace, type Shift } from "../scene/PlateLayout";
 import { useHistoryStore } from "../state/historyStore";
 import { useObjectStore } from "../state/objectStore";
+import { currentObjectGap } from "../state/preferencesStore";
 import { usePrinterStore } from "../state/printerStore";
 import type { Object3D } from "../types/Object3D";
 
 import { TransformService } from "./TransformService";
-
-/**
- * Space between the group and its copy, in millimeters (lot 100, Q1); the
- * same space as between two objects arranged (lot 101)
- */
-export const DUPLICATE_GAP_MM = OBJECT_GAP_MM;
 
 const duplicator = new ObjectDuplicator();
 
@@ -92,7 +88,10 @@ function unionOf(boxes: Bounds[]): Bounds | null {
  * selected.
  */
 function placeOfCopies(originals: Object3D[], groupWidth: number): Shift {
-  const right: Shift = { dx: groupWidth + DUPLICATE_GAP_MM, dy: 0 };
+  // Space between the group and its copy: the space between the objects
+  // (lot 100, Q1; lot 101; lot 114, Q6 A)
+  const gap = currentObjectGap();
+  const right: Shift = { dx: groupWidth + gap, dy: 0 };
   const volume = usePrinterStore.getState().selectedPrinter?.buildVolume;
   const block = unionOf(
     originals.flatMap((object) => {
@@ -112,10 +111,17 @@ function placeOfCopies(originals: Object3D[], groupWidth: number): Shift {
   });
 
   return (
-    findFreePlace(block, others, volume, right, {
-      x: (block.min.x + block.max.x) / 2,
-      y: (block.min.y + block.max.y) / 2,
-    }) ?? right
+    findFreePlace(
+      block,
+      others,
+      volume,
+      right,
+      {
+        x: (block.min.x + block.max.x) / 2,
+        y: (block.min.y + block.max.y) / 2,
+      },
+      gap,
+    ) ?? right
   );
 }
 

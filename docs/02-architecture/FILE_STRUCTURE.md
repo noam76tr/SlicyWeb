@@ -398,7 +398,6 @@ src/gui/
 │   ├── FilamentSection.tsx    = Filament section of the Properties Panel (Phase 8)
 │   ├── AnalysisSection.tsx    = Analysis section of the Properties Panel (Phase 9)
 │   ├── RecommendationSection.tsx = Recommendation section of the Properties Panel (Phase 10)
-│   ├── CostSection.tsx        = Costs section of the Printer tab: currency, prices, power (Phase 12)
 │   ├── EstimationSection.tsx  = Estimation section of the Settings tab (Phase 12)
 │   ├── estimationFormat.ts    = values of the estimation with "≈" and their unit (Phase 12)
 │   ├── profileRows.tsx        = rows of values of the Material and Filament sections (Phase 8)
@@ -423,6 +422,10 @@ src/gui/
 │   ├── DeleteObjectsDialog.tsx = confirmation before deleting several objects (lot 100)
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
 │   ├── filamentForm.ts        = form of the Filament Manager and its conversion to a filament
+│   ├── PreferencesDialog.tsx  = Preferences window: pages General, Plate, Costs, Project (lot 114)
+│   ├── preferences/
+│   │   ├── CostPage.tsx       = Costs page: currency, prices, power (Phase 12; Printer tab until lot 114)
+│   │   └── SettingField.tsx   = a number of the window, kept when left or with Enter, error under it (lot 114)
 │   ├── PrinterManagerDialog.tsx = Printer Manager: printers entered by the user (Phase 7)
 │   ├── printerForm.ts         = form of the Printer Manager and its conversion to a printer
 │   ├── RecoveryDialog.tsx     = "SlicyWeb did not close normally": Recover or Ignore (Phase 13)
@@ -443,6 +446,7 @@ src/gui/
 ├── hooks/
 │   ├── useEditShortcuts.ts    = Delete, Ctrl+D (lot 100)
 │   ├── useObjectStateShortcuts.ts = F2, H, Alt+H (lot 106)
+│   ├── usePreferencesShortcut.ts = Ctrl+, (lot 114)
 │   ├── useProjectShortcuts.ts = Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S (Phase 13)
 │   ├── useSelectAllShortcut.ts = Ctrl+A (Phase 6)
 │   ├── useTranslation.ts      = access to translations from GUI components
@@ -816,6 +820,7 @@ src/services/
 ├── CostSettingsService.ts     = currency, prices and powers of the cost settings, saved in the preferences (Phase 12)
 ├── CostEstimationService.ts   = estimation of the objects whose recommendation is up to date, sum of the plate (Phase 12)
 ├── PlateCheckService.ts       = objects out of the build volume, as soon as they go out (lot 101)
+├── PreferencesService.ts      = space between the objects, settings of the start and of the automatic save, saved in the preferences (lot 114)
 ├── TransformService.ts        = the only way to change the transform of an object (Phase 6)
 ├── PrinterSelectionService.ts = printers of the window, last printer (Phase 7)
 ├── MaterialSelectionService.ts = materials and filaments of the window, last choice (Phase 8)
@@ -846,6 +851,7 @@ src/state/
 ├── importStore.ts             = imports in progress and their result
 ├── historyStore.ts            = undo and redo stacks (Phase 6; Delete and Duplicate, lot 100; Arrange, lot 101)
 ├── plateCheckStore.ts         = objects out of the build volume (lot 101), not saved
+├── preferencesStore.ts        = space between the objects and settings of the window read from the preferences (lot 114)
 ├── costSettingsStore.ts       = cost settings read from the preferences (Phase 12)
 ├── estimationStore.ts         = estimations of the objects (Phase 12), not saved
 ├── propertiesPanelStore.ts    = open tab of the Properties Panel (lot 93)
@@ -948,6 +954,7 @@ src/constants
 ├── RecommendationConstants.ts = numbers of the recommendation rules (Phase 10)
 ├── OptimizationConstants.ts   = numbers of the orientation search (Phase 11)
 ├── HistoryConstants.ts        = MAX_HISTORY_SIZE (undo and redo)
+├── LayoutConstants.ts         = space between the objects: 10 mm by default, 0 to 50 mm; minutes of the automatic save (lot 114)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```
@@ -1013,15 +1020,16 @@ tests/
 │   ├── schemas/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
 │   ├── storage/
-│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12)
+│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114)
 │   └── services/
-│       ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101)
+│       ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
 │       ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
 │       ├── AnalysisService.test.ts = automatic analysis, gesture, dropped computation, ANA_001, ANA_002, Tools menu (Phase 9)
 │       ├── GroupTransform.test.ts = several objects selected (Phase 6)
 │       ├── ObjectEdit.test.ts = Delete and Duplicate, undo and redo (lot 100)
 │       ├── ObjectState.test.ts = Rename, Hide, Lock, Arrange around a locked object, undo and redo (lot 106)
 │       ├── MaterialSelection.test.ts = materials and filaments of the window, last choice, families of a printer (Phase 8)
+│       ├── Preferences.test.ts = values typed in the Preferences window, settings saved, settings:update with layout (lot 114)
 │       ├── PrinterSelection.test.ts = printers of the window, last printer, profiles (Phase 7)
 │       ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
 │       ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
@@ -1029,16 +1037,17 @@ tests/
 │       └── UndoRedo.test.ts = undo and redo of the transform changes
 ├── integration/
 └── e2e/
-    ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel
+    ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window
     ├── analysis.spec.ts = analysis shown after the import and a change of scale, ANA_002, Tools menu (Phase 9)
     ├── app.spec.ts = main window, languages, numbers in the format of the language
-    ├── estimation.spec.ts = Estimation section, Costs section, Plate in the status bar, amounts in three languages (Phase 12)
+    ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
     ├── hebrew-units.spec.ts = in Hebrew, every number drawn at the left of its unit, on every screen (lot 109)
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
     ├── import.spec.ts = STL and 3MF import, refused files
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)
     ├── material.spec.ts = materials and filaments served by the main process (Phase 8)
+    ├── preferences.spec.ts = Preferences window: menu and Ctrl+, pages, space between objects, start and automatic save, Hebrew (lot 114)
     ├── preset.spec.ts = presets served by the main process (Phase 10)
     ├── printer.spec.ts = printers served by the main process, Printer section, Printer Manager, profiles (Phase 7)
     ├── tabs.spec.ts = tabs of the Properties Panel, Printer at start, red dot (lots 93 and 95)
