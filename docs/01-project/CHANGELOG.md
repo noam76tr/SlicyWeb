@@ -4295,7 +4295,7 @@ Release Type:
 Feature (Preferences window, outside the phases)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-11-26
@@ -4334,6 +4334,7 @@ Date:
 ## Validation Result
 
 - Linux (2026-11-26): see LOT114.md
+- Windows 11 (2026-11-28): lot 114 v2 on GitHub (f6dde0e, the 50 files identical to the lot; src/gui/sidebar/CostSection.tsx removed); 590 keys, 35 channels, typecheck and lint without error, npm test 746 passed + 1 skipped, 86 e2e, manual checks 1 to 4 passed (Noam)
 
 ---
 
