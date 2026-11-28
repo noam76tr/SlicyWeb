@@ -7,7 +7,8 @@
  * - Edit > Preferences and Ctrl+, open it; four pages in order (General,
  *   Plate, Costs, Project); it opens again on the last page seen; Close
  *   and Escape close it; the Costs section is no longer in the Printer
- *   tab; in Hebrew, the pages are on the right;
+ *   tab; in Hebrew, the pages are on the right; the unit of each field
+ *   right after its label, at its left in Hebrew (lot 114 v2);
  * - Space between objects: a value refused shows its error, Escape in the
  *   field gives the saved value back without closing the window; Ctrl+D
  *   puts the copy the space chosen from the object; the space is kept in
@@ -24,7 +25,7 @@
  * - USER_SETTINGS_SPEC.md (2.5.0)
  */
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import en from "../../public/locales/en.json";
 import fr from "../../public/locales/fr.json";
@@ -41,6 +42,7 @@ import {
   openTab,
   test,
   transformField,
+  unitPlacement,
 } from "./fixtures";
 
 interface Response {
@@ -49,6 +51,23 @@ interface Response {
 
 function preferencesWindow(window: Page) {
   return window.locator("[data-preferences]");
+}
+
+/**
+ * The unit of each field of the pages Plate, Project and Costs, right
+ * after its label (request of Noam, 2026-11-28, lot 114 v2). No printer
+ * and no filament are chosen: one field with a unit on each page.
+ */
+async function checkUnits(dialog: Locator): Promise<void> {
+  for (const name of ["plate", "project", "costs"]) {
+    const button = dialog.locator(`[data-preferences-page="${name}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-current", "page");
+    expect(await unitPlacement(dialog), name).toEqual({
+      measured: 1,
+      wrong: [],
+    });
+  }
 }
 
 async function settingsOf(page: Page): Promise<Record<string, unknown>> {
@@ -104,6 +123,11 @@ test("opens by Edit > Preferences and Ctrl+, on the last page seen", async ({
   await window.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
+  // English: the unit right after the label of each field, at its right
+  await checkUnits(await openPreferences(window, "general"));
+  await window.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
   // Hebrew, chosen in the General page: the pages on the right
   const general = await openPreferences(window, "general");
   await general.getByLabel(en["language.title"]).selectOption("he");
@@ -115,6 +139,9 @@ test("opens by Edit > Preferences and Ctrl+, on the last page seen", async ({
     .getByRole("region", { name: he["preferences.page.general"] })
     .boundingBox();
   expect(pages!.x).toBeGreaterThan(page!.x);
+
+  // Hebrew: the unit right after the label, at its left
+  await checkUnits(general);
 
   expect(started.errors).toEqual([]);
 });

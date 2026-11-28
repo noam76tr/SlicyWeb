@@ -255,6 +255,53 @@ export async function openPreferences(
   return dialog;
 }
 
+/**
+ * Place of the unit of each field of a page of the Preferences window
+ * (request of Noam, 2026-11-28, lot 114 v2): right after its label, one
+ * space between them, on the same line; at the right of the label from
+ * left to right, at its left from right to left (Hebrew). Gives one text
+ * per field drawn wrong, and the number of fields measured.
+ */
+export async function unitPlacement(
+  dialog: Locator,
+): Promise<{ measured: number; wrong: string[] }> {
+  return dialog.evaluate((root) => {
+    const wrong: string[] = [];
+    const labels = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-setting-label]"),
+    ).filter((label) => label.offsetParent !== null);
+
+    for (const label of labels) {
+      const text = label.firstElementChild as HTMLElement;
+      const unit = label.querySelector<HTMLElement>("[data-setting-unit]");
+      const name = `${label.dataset.settingLabel ?? "?"} "${label.textContent ?? ""}"`;
+
+      if (!unit) {
+        wrong.push(`${name}: no unit`);
+        continue;
+      }
+
+      const rtl = getComputedStyle(label).direction === "rtl";
+      // The last line of the label, where the unit follows it
+      const lines = Array.from(text.getClientRects());
+      const last = lines[lines.length - 1];
+      const box = unit.getBoundingClientRect();
+      const middle = (r: DOMRect) => (r.top + r.bottom) / 2;
+      const gap = rtl ? last.left - box.right : box.left - last.right;
+
+      if (Math.abs(middle(last) - middle(box)) > 3) {
+        wrong.push(`${name}: not on the line of the label`);
+      } else if (gap < 0) {
+        wrong.push(`${name}: on the wrong side of the label`);
+      } else if (gap > 8) {
+        wrong.push(`${name}: ${Math.round(gap)} px from the label`);
+      }
+    }
+
+    return { measured: labels.length, wrong };
+  });
+}
+
 /** Closes the Preferences window with its Close button */
 export async function closePreferences(window: Page): Promise<void> {
   const dialog = window.locator("[data-preferences]");

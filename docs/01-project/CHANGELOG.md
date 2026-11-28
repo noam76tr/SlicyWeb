@@ -4316,7 +4316,8 @@ Date:
 - UserPreferences, UserPreferencesSchema, SettingsStorage: block layout (a settings.json without it: 10 mm); settings:update accepts layout (no new channel, 35)
 - MenuBar: Edit > Preferences opens the window, shortcut Ctrl+, shown; App: the window, the shortcut, the settings read at start
 - DECISIONS.md (ADR-039), ARCHITECTURE_DECISION_MATRIX.md 2.11.0 (ADM-035), DATA_SCHEMA.md 3.17.0, USER_SETTINGS_SPEC.md 2.5.0 (Layout Settings), IMPORT_EXPORT_SPEC.md 3.3.0, GUI_SPEC.md (Preferences Window, Edit Menu, Keyboard Shortcuts, Cost Section, Printer Section, Arrange, Duplicate, Optimize), API_SPEC.md (settings:update), TEST_PLAN.md, FILE_STRUCTURE.md, DIRECTORY_PURPOSES.md, PHASES_IMPLEMENTATION_PLAN.md
-- PASSATION.md: decisions 122 (lot 113 validated) and 123 (answers to lot 114)
+- PASSATION.md: decisions 122 (lot 113 validated), 123 (answers to lot 114) and 124 (lot 114 v2)
+- Lot 114 v2 (request of Noam, 2026-11-28, check 3): the unit of each field of the window right after its label, one space between them, at the left of the label in Hebrew ("מרווח בין עצמים mm"), isolated left to right; GUI_SPEC.md (Preferences Window); e2e preferences.spec.ts and hebrew-units.spec.ts measure it (no new test)
 - 0.1.113 Completed with the results of Noam
 - docs/lots/LOT114.md, docs/lots/LOT114-QUESTIONS.md
 

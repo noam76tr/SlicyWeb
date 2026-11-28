@@ -14,7 +14,9 @@
  * every text shown is read; for each number followed by a unit, the
  * place where the number and the unit are drawn is measured: the number
  * must be at the left of its unit, on the same line. A currency symbol
- * or a unit written before its number is refused.
+ * or a unit written before its number is refused. In the Preferences
+ * window, the unit of each field is right after its label, at its left
+ * (request of Noam, 2026-11-28, lot 114 v2).
  */
 
 import type { Page } from "@playwright/test";
@@ -30,6 +32,7 @@ import {
   openPreferences,
   openTab,
   test,
+  unitPlacement,
 } from "./fixtures";
 
 /** Result of one screen: values checked and values drawn wrong */
@@ -318,6 +321,10 @@ test("draws every number at the left of its unit in Hebrew", async ({
     await field.fill(value);
     await field.press("Enter");
   }
+
+  // The unit of the three fields right after the label, at its left
+  // (request of Noam, 2026-11-28, lot 114 v2)
+  expect(await unitPlacement(preferences)).toEqual({ measured: 3, wrong: [] });
 
   // The error of a power refused: "10,000 W"
   const power = preferences.getByLabel(he["cost.printerPower"]);

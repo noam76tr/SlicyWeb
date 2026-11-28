@@ -5,7 +5,11 @@
  * A number of the Preferences window (lot 114, decision 123 of Noam,
  * Q3 A; GUI_SPEC.md, Preferences Window), as the fields of the Costs
  * section of Phase 12 (GUI_SPEC.md, Cost Section):
- * - the label, then the unit at the end of the line (kept left to right);
+ * - the label, then its unit right after it, separated by one space, in
+ *   the direction of reading: at the right of the label in English and
+ *   French, at its left in Hebrew ("מרווח בין עצמים mm"); the unit is
+ *   isolated left to right, so it never moves to the other side of the
+ *   label (request of Noam, 2026-11-28, lot 114 v2);
  * - a value is kept when the field is left (Tab, a click elsewhere) or
  *   with Enter; Escape gives the saved value back;
  * - parse() reads the text typed (a comma is accepted as decimal
@@ -131,11 +135,15 @@ export default function SettingField({
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="flex items-center justify-between gap-2">
-        <span className="font-medium text-foreground">{label}</span>
-        <span className="shrink-0 text-muted-foreground" dir="ltr">
+      <label htmlFor={id} className="block" data-setting-label={id}>
+        <span className="font-medium text-foreground">{label}</span>{" "}
+        <bdi
+          className="whitespace-nowrap text-muted-foreground"
+          dir="ltr"
+          data-setting-unit
+        >
           {unit}
-        </span>
+        </bdi>
       </label>
       <input
         id={id}
