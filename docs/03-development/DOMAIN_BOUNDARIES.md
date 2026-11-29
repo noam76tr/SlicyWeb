@@ -2,7 +2,7 @@
 
 # DOMAIN BOUNDARIES
 
-Version: 2.0.0
+Version: 2.1.0
 
 Status: Approved
 
@@ -115,6 +115,7 @@ Local Storage / Cache
 Notification
 Cost Estimation
 Project Management
+Slicer Export
 Internationalization
 Security
 Testing
@@ -999,6 +1000,50 @@ Boundary:
 
 ```text
 Cost Estimation Only
+```
+
+---
+
+# SLICER EXPORT DOMAIN
+
+Version 2.1.0 (lot 116, ADR-040, SLICER_EXPORT_SPEC.md 2.0.0).
+
+Purpose:
+
+Export of the objects and their settings to a target slicer
+
+Responsibilities:
+
+- Validation before an export
+- Mapping of the settings of SlicyWeb to the names and values of each slicer
+- Writing of the export files of each slicer family
+- Export report
+
+Owns:
+
+```text
+src/slicer_export/
+src/schemas/SlicerMappingSchema.ts
+src/types/SlicerExport.ts
+data/templates/
+```
+
+Must Not:
+
+```text
+Change a recommendation or a setting value (only documented conversions)
+
+Modify the project, the profiles or the user's slicer installation
+
+Write files from the GUI
+
+Depend on Electron (KI-024 B): the IPC Domain calls it in the main process
+```
+
+Boundary:
+
+```text
+Slicer Export Only
 ```
 
 ---

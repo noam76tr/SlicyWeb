@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -187,6 +187,7 @@ Requires:
 | ADM-033 | Cost Estimation | Cost Estimation | Medium | Approved |
 | ADM-034 | Project Persistence | Project Management | High | Approved |
 | ADM-035 | Preferences Window | GUI, Storage | Medium | Approved |
+| ADM-036 | Target Slicer Export | Slicer Export | High | Approved |
 
 ---
 
@@ -1012,6 +1013,31 @@ Benefits:
 
 - One place for the settings of the user
 - No new IPC channel, no change of the WYPROJ format
+
+---
+
+ADM-036
+
+Title:
+
+Target Slicer Export
+
+Decision:
+
+SlicyWeb exports the visible objects of the plate and their settings to OrcaSlicer, Bambu Studio, Cura and PrusaSlicer (Export For Slicer only). The settings of each object go with the object; the common settings go in a profile that inherits from the slicer's own printer and filament, named by their name (names only, never a value of a slicer). The logic lives in src/slicer_export/ without Electron and runs in the main process; the mapping files of data/templates/ are the only place of the slicer names. Two channels, export:slicer and export:showInFolder (37).
+
+Rationale:
+
+The slicer must receive everything SlicyWeb computes, without a guessed value and without copying the profiles of the slicers.
+
+Reference:
+
+ADR-040 (DECISIONS.md), SLICER_EXPORT_SPEC.md 2.0.0
+
+Benefits:
+
+- The user prints without typing the settings again
+- A change of a slicer touches its mapping file and its exporter only (Rule V3)
 
 ---
 

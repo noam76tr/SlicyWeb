@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -2068,6 +2068,19 @@ Existing project data remains backward compatible.
 
 # TARGET SLICER EXPORT
 
+Status: In Progress (analysis lot 115, documentation and test files lot 116)
+
+Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A with four precisions; LOT115-QUESTIONS.md; decision 126):
+
+- Scope: OrcaSlicer, Bambu Studio, Cura and PrusaSlicer, Export For Slicer only; the command line of the slicer (G-Code) stays outside (Q2 A)
+- What arrives: the visible objects at their place, the settings of each object, and the common settings in a profile that inherits from the slicer's own printer and filament, named by their name only (Q4, Q5 A); a printer without equivalent exports the objects and their settings with a warning (Q6 A)
+- Checks: outside the build volume and objects touching block the export (EXP_013, EXP_014); the window waits for the recommendations in progress (Q19 to Q22 A)
+- Interface: File > Export To Slicer (Ctrl+E), the Export button, one window with the report (Q23 to Q26 A); the slicer chosen is kept in the project (targetSlicer, DATA_SCHEMA.md 3.18.0) and the last one in settings.json (Q27 A)
+- Security: logic without Electron in the main process, two channels (37) (Q30 A)
+- Versions on the PC of Noam (Q3): Cura 5.13.0, OrcaSlicer 2.5.2 (portable); Bambu Studio and PrusaSlicer not installed: Noam installs them for a short test in their lot (decision 127)
+- Lots (Q36, order of Noam): 115 analysis; 116 documentation and test files; 117 OrcaSlicer and Bambu Studio; 118 Cura (the main slicer of Noam); 119 PrusaSlicer; 120 closure; KI-032 measured with Cura (Q34)
+- KI-019 moves to Phase 15 (Q33 A); KI-012 and KI-029 resolved in the documentation of lot 116
+
 ## Objectives
 
 Export the model and its generated print settings to the target slicer selected by the user.
@@ -2104,9 +2117,9 @@ data/templates/
 
 ## Prerequisites
 
-Every mapping entry used is Verified (SLICER_EXPORT_SPEC.md, Rule V1).
+Every mapping entry used is Verified (source) at least, and Verified (file) after the manual checks of its lot (SLICER_EXPORT_SPEC.md 2.0.0, Rule V1).
 
-The data model extensions listed in SLICER_EXPORT_SPEC.md are documented and implemented.
+The data model extensions of SLICER_EXPORT_SPEC.md 2.0.0 are documented (DATA_SCHEMA.md 3.18.0: targetSlicer, vaseMode, export.lastSlicer) and implemented in lot 117.
 
 ## Validation
 

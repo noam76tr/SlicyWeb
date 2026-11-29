@@ -3037,6 +3037,77 @@ Reason:
 ---
 
 
+# ADR-040
+
+Title: Target Slicer Export
+
+Status: Accepted
+
+Date: 2026-11-29
+
+## Context
+
+ADR-024 accepted the export to the target slicer, but SLICER_EXPORT_SPEC.md 1.2.0 was a draft: every setting name was Unverified, nothing said how the temperatures and the printer reach the slicer without copying its profiles (decision 47 of PASSATION.md), nor what to do when two objects of the plate have different settings. Nothing existed in the code. Lot 115 read the source code of the four slicers and asked 36 questions (LOT115-QUESTIONS.md); answers of Noam on 2026-11-28: all A, with the versions of his slicers (Cura 5.13.0, OrcaSlicer 2.5.2; Bambu Studio and PrusaSlicer not installed), the order of the lots 117 OrcaSlicer and Bambu Studio, 118 Cura, 119 PrusaSlicer, 120 closure, a note in KI-023 for the mark "Application", and the duration measured with Cura (decision 126). Bambu Studio and PrusaSlicer cannot be downloaded in the cloud environment: Noam installs them for a short test (decision 127).
+
+## Decision
+
+- Scope (Q1, Q2): OrcaSlicer, Bambu Studio, Cura, PrusaSlicer; Export For Slicer only, no G-Code through the command line of a slicer.
+- What arrives (Q4): the visible objects at their place, the settings of each object as settings of that object in the slicer, and the common settings (temperatures, fan, retraction, travel, minimum layer time) in a profile that inherits from the slicer's own printer and filament; everything else stays the value of the slicer. A partial file that replaces the whole configuration of the slicer is never written.
+- Slicer profile names (Q5): only the names, as references, in the mapping files of data/templates/, with their source in SOURCES.md; never a value of a slicer profile. A printer without equivalent exports the objects and their settings, with the warning EXP_016 (Q6); without a filament, the generic filament of the slicer for the family (Q7).
+- Mark "Application" of the 3MF for OrcaSlicer and Bambu Studio (Q8): written, as a mark of format for compatibility; SlicyWeb is named in Designer and in the report; noted in KI-023.
+- Values (Q9 to Q18): the bed temperature for every plate type; the objects keep their place (center of the plate of SlicyWeb = center of the plate of the slicer); one export for the plate, a value of the whole plate taken by the rules smallest layer height, strongest adhesion, tree supports (EXP_015); a skirt of one loop; the brim width of the slicer; fan minimum = maximum; no retraction for an extruder of unknown type; automatic supports of the slicer; vaseMode in the recommended profile (DATA_SCHEMA.md 3.18.0, KI-029 resolved); no Z-hop nor ironing.
+- Checks (Q19 to Q22): the window waits for the recommendations in progress; outside the build volume (EXP_013) and objects touching, boxes seen from above (EXP_014), block the export; a critical warning does not.
+- Interface (Q23 to Q27): File > Export To Slicer (Ctrl+E) and the Export button; one window with the settings, the warnings and the report (not stored); name and folder as Save As; targetSlicer in the project, export.lastSlicer in settings.json.
+- Files (Q28, Q29): PrusaSlicer 3MF only; Cura a 3MF and a .curaprofile.
+- Security and architecture (Q30, Q31): new Slicer Export Domain, src/slicer_export/ without Electron, run in the main process; two channels export:slicer and export:showInFolder (37); codes EXP_001 to EXP_016 (ERROR_CODES_SPEC.md 2.9.0).
+- Organization (Q32 to Q36): data/templates/readme removed in lot 117; KI-019 moves to Phase 15; KI-032 measured with Cura; test files opened by Noam in his slicers before the code of each family (Rule V1).
+
+## Consequences
+
+Advantages:
+
+- The user prints without typing the settings again in the slicer
+- The slicer keeps the full printer it knows (G-Code, plate, accelerations)
+- No value of a slicer profile is copied in SlicyWeb
+
+Disadvantages:
+
+- OrcaSlicer and Bambu Studio need two profile files imported once by the user, beside the 3MF (unless the test files show that one 3MF is safe)
+- The names of the slicer profiles must follow the slicers (mapping files)
+- With Cura, a value of the whole plate may differ from the value of an object (EXP_015)
+
+## Alternatives Considered
+
+Objects and settings of each object only, the common settings typed by the user (Q4, option B)
+
+Rejected
+
+Reason:
+
+- The temperatures would not arrive; the goal of SlicyWeb is no manual configuration
+
+Blocking the export for a printer without equivalent (Q6, option B; EXP_002 of version 1.2.0)
+
+Rejected
+
+Reason:
+
+- The printers of the user could never be exported
+
+## Related Documents
+
+- SLICER_EXPORT_SPEC.md 2.0.0
+- DATA_SCHEMA.md 3.18.0 (targetSlicer, vaseMode, export.lastSlicer)
+- ERROR_CODES_SPEC.md 2.9.0 (Export Errors)
+- RECOMMENDATION_RULES.md 1.2.0 (skirt, brim, Vase Mode)
+- PROJECT_SPEC.md 2.2.0 (4.7)
+- DOMAIN_BOUNDARIES.md 2.1.0, DOMAINS_DEPENDENCY_MATRIX.md 2.3.0, FILE_OWNERSHIP_MATRIX.md 2.1.0 (Slicer Export Domain)
+- ADR-024
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-036)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.17.0
+Version: 3.18.0
 
 Status: Approved
 
@@ -993,10 +993,33 @@ Represents an entire workspace.
   "preset": null,
   "printer": null,
   "material": null,
-  "filament": null
+  "filament": null,
+  "targetSlicer": null
 }
 
 ```
+
+Target Slicer (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, answers to lot 115, Q27 A; PROJECT_SPEC.md 4.7, SLICER_EXPORT_SPEC.md 2.0.0, Project Data):
+
+```text
+targetSlicer   the target slicer chosen for this project (Target Slicer
+               Values), or null while none was chosen; optional in the
+               file: a project written before 3.18.0 (without the field)
+               is read with null; the WYPROJ format stays 3.0.0
+```
+
+A new project starts with the last target slicer chosen (User Preferences Schema, export.lastSlicer), or null. A change of targetSlicer is a change of the project (it is written in the file, the project becomes modified). The output mode is not stored (one mode, Export For Slicer). The export report is not stored (Q25 A). An export never changes any other field of the project.
+
+Target Slicer Values (3.18.0):
+
+```text
+orcaslicer     OrcaSlicer
+bambustudio    Bambu Studio
+prusaslicer    PrusaSlicer
+cura           Cura
+```
+
+Any other value refuses the file (PROJ_002). The names of the slicers are not translated (they are product names).
 
 Analysis And Recommendations Indexing (ADR-026):
 
@@ -1973,10 +1996,13 @@ Compatibility (3.10.0, ADR-035 D8): the fields required, density and overhangThr
     "temperature": {},
     "infillDensity": 0,
     "infillPattern": "",
+    "vaseMode": false,
     "confidenceScore": 0
   }
 }
 ```
+
+Vase Mode (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, Q18 A; resolves KI-029): vaseMode is a boolean, true when the preset of the recommendation is Vase (RECOMMENDATION_RULES.md 1.2.0, Vase Mode), false otherwise. It means a continuous spiral wall (one wall, no top layer, no infill), exported to the vase mode of the target slicer (SLICER_EXPORT_SPEC.md 2.0.0). A recommendation stored without vaseMode (written before 3.18.0) is read with the value given by its preset (true for Vase), so that an older project stays valid.
 
 Temperature Settings (3.10.0, ADR-035 D7):
 
@@ -2490,6 +2516,12 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 
      "objectGap": 10
 
+   },
+
+   "export": {
+
+     "lastSlicer": null
+
    }
 
  }
@@ -2501,6 +2533,8 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 project (3.16.0, lot 111, ADR-038, Q18 A; USER_SETTINGS_SPEC.md Project Settings): autoSave is a boolean, true by default: a copy of the project modified is written in the recovery folder of the user data folder (never in the file of the user). autoSaveInterval is the time between two copies, in seconds, an integer from 5 to 3600, 300 by default. Each field is read on its own; an invalid one takes its default value. Not shown in the GUI yet (Preferences window, later).
 
 layout (3.17.0, lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q4 to Q6 A; USER_SETTINGS_SPEC.md Layout Settings): objectGap is the space kept between two objects placed by SlicyWeb (Arrange, Duplicate, the move to a free place after Optimize, the import), in millimeters, a number from 0 to 50 (decimals allowed), 10 by default; no space is kept from the edge of the plate. It is a setting of the user, for every project: it is not stored in the project file (WYPROJ 3.0.0 unchanged). A settings.json without layout (written before 3.17.0), or with an invalid objectGap, loads with 10. The objects already placed never move when it changes.
+
+export (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, Q27 A): lastSlicer is the last target slicer chosen in the Export window (Target Slicer Values of the Project Schema), or null when none was chosen; a new project starts with it. A settings.json without export (written before 3.18.0), or with an invalid lastSlicer, loads with null. The last folder of an export is kept for the session only, as the folder of Save As (not stored).
 
 files (3.16.0, lot 111, Q17 A; USER_SETTINGS_SPEC.md File Settings): recentProjects is the list of the paths of the last projects opened or saved, the most recent first, 10 at most, without repeats (texts of 1 to 4096 characters; an invalid entry is left out). Written by the main process only: settings:update refuses files.
 

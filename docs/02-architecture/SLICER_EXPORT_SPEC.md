@@ -2,9 +2,9 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 1.2.0
+Version: 2.0.0
 
-Status: Draft
+Status: Approved (file formats to be confirmed by the test files of lot 116)
 
 Priority: High
 
@@ -12,17 +12,17 @@ Priority: High
 
 # Purpose
 
-This document defines how SlicyWeb exports a model and its generated print settings to the target slicer selected by the user.
+This document defines how SlicyWeb exports the objects of the plate and their print settings to the target slicer selected by the user.
 
 It defines:
 
-- Supported target slicers
-- Export formats
-- Output modes
-- Settings mapping rules
-- Value conversion rules
-- Validation rules
-- Warning and error handling
+- Supported target slicers and versions
+- Export files for each slicer family
+- Settings mapping and value conversion rules
+- Settings of each object and settings of the whole plate
+- Validation rules before an export
+- Export window and export report
+- Warning and error codes
 - Security rules
 - Architecture and module placement
 
@@ -30,21 +30,11 @@ This document is the detailed reference requested by:
 
 ```text
 PROJECT_SPEC.md (section 3 and section 4.7)
-DECISIONS.md (ADR-024)
+DECISIONS.md (ADR-024, ADR-040)
 IMPORT_EXPORT_SPEC.md (Target Slicer Export)
 ```
 
----
-
-# Status Notice
-
-This specification is a Draft.
-
-The slicer file formats and setting names listed in this document come from public slicer documentation and must be verified against the source code or exported files of each target slicer before implementation.
-
-Every mapping entry carries a verification status.
-
-An entry marked Unverified must not be implemented until it has been verified (see Rule V1).
+Version 2.0.0 (lot 116, ADR-040) follows the answers of Noam to the questions of lot 115 (docs/lots/LOT115-QUESTIONS.md; PASSATION.md decision 126: all A, Q3 versions given, Q8 noted in KI-023, Q34 measured with Cura, Q36 order of the lots). It replaces the draft 1.2.0.
 
 ---
 
@@ -52,512 +42,394 @@ An entry marked Unverified must not be implemented until it has been verified (s
 
 SlicyWeb generates print settings.
 
-SlicyWeb does not slice models.
+SlicyWeb does not slice models and does not generate G-Code. The target slicer generates the G-Code.
 
-SlicyWeb does not generate G-Code itself.
+In scope (Phase 14):
 
-The target slicer generates the G-Code.
-
-In scope:
-
-- Export of the model and its print settings to a target slicer file
-- Optional G-Code generation through the target slicer command line (pending decision)
+- Export For Slicer (Mode 1): SlicyWeb writes the files; the user opens them in the target slicer
 
 Out of scope:
 
-- Native G-Code generation (see GCODE_ENGINE_SPEC.md, docs/07-future)
-- Creation of printer (machine) definitions for a target slicer
-- Modification of the user's slicer installation or existing slicer profiles
+- Export And Generate G-Code (Mode 2, command line of the slicer): not implemented (Q2 A); ADR-024 keeps it Proposed
+- Native G-Code generation (GCODE_ENGINE_SPEC.md, docs/07-future)
+- Creation of printer (machine) definitions in a target slicer
+- Any change of the user's slicer installation or of the slicer's own profiles
 - Sending files to a printer
+- Export of the objects alone as STL or 3MF without settings (IMPORT_EXPORT_SPEC.md, Planned Export Formats)
 
 ---
 
 # Supported Target Slicers
 
-```text
-OrcaSlicer
-Bambu Studio
-PrusaSlicer
-Cura
-```
+| Target Slicer | Value (DATA_SCHEMA.md 3.18.0) | Family | Version checked | Lot |
+|---------------|-------------------------------|--------|-----------------|-----|
+| OrcaSlicer | orcaslicer | Bambu Family | 2.5.2 (portable, on the PC of Noam) | 117 |
+| Bambu Studio | bambustudio | Bambu Family | latest version on the day of the test (not installed on the PC of Noam) | 117 |
+| Cura | cura | Cura Family | 5.13.0 (on the PC of Noam) | 118 |
+| PrusaSlicer | prusaslicer | Prusa Family | latest version on the day of the test (not installed on the PC of Noam) | 119 |
 
-Slicer families:
+Order of the lots (Q36, answer of Noam): 117 OrcaSlicer and Bambu Studio, 118 Cura (the main slicer of Noam), 119 PrusaSlicer, 120 closure.
 
-| Family | Target Slicers | Shared Format |
-|--------|----------------|---------------|
-| Bambu Family | OrcaSlicer, Bambu Studio | 3MF project with JSON settings |
-| Prusa Family | PrusaSlicer | 3MF project or INI profile with key = value settings |
-| Cura Family | Cura | Cura profile and model file |
+Bambu Studio and PrusaSlicer: they cannot be downloaded in the cloud environment of Claude (checked on 2026-11-29). Noam installs them for a short test (open the test file, read 2 or 3 values) in the lot of their family.
 
-OrcaSlicer is derived from Bambu Studio. Both use the same 3MF project structure. A shared Bambu Family exporter is allowed, with slicer-specific differences isolated.
+Each mapping file declares the versions it covers (Rule V2). An export to a version outside this range gives the warning EXP_010.
 
 ---
 
 # User Workflow
 
 ```text
-User imports a model
+User imports the objects
 ↓
-User selects printer, material and filament
+User selects printer, material (and filament)
 ↓
-SlicyWeb analyzes the model and generates a Recommendation
+SlicyWeb analyzes each object and generates its recommendation
 ↓
-User selects the target slicer
+User opens File > Export To Slicer (Ctrl+E) or the Export button
 ↓
-User reviews the generated settings
+User selects the target slicer and reviews the settings
 ↓
-User selects the output mode
+SlicyWeb waits for the analyses and recommendations in progress
 ↓
-User confirms the export
+User clicks Export…, chooses the file in the Save dialog of Windows
 ↓
-SlicyWeb validates, maps and exports
+SlicyWeb validates, maps and writes the files
 ↓
-SlicyWeb displays the export report
+SlicyWeb shows the export report in the same window
 ```
 
-No export starts without user confirmation.
+No export starts without the confirmation of the user (button Export… and the Save dialog).
 
 ---
 
-# Output Modes
+# What The Slicer Receives
 
-## Mode 1 - Export For Slicer
+Answer Q4 A of Noam: everything SlicyWeb computes arrives in the slicer, without typing.
 
-Status: Accepted
+```text
+Objects            the visible objects of the plate, at their place, with
+                   their name (hidden objects are not exported)
+Object settings    the settings of each object, as settings of that object
+                   in the slicer (Settings Of Each Object)
+Common settings    temperatures, fan, retraction, travel, minimum layer
+                   time: in a profile of the slicer that inherits from the
+                   slicer's own printer and filament, named by their name
+                   (Slicer Profile Names); the slicer keeps everything else
+                   of its printer (G-Code, plate, accelerations)
+Other settings     every setting SlicyWeb does not compute (first layer,
+                   bridges, accelerations, seam…) stays the value of the
+                   slicer profile; the report says it in one line (Q12 A)
+```
 
-SlicyWeb writes the export file.
+PROJECT_SPEC.md 4.7 ("3MF project with embedded print, filament and printer settings") means: the printer of the slicer named by its name, never copied, plus the values computed by SlicyWeb.
 
-The user opens the file in the target slicer.
-
-The target slicer generates the G-Code.
-
-## Mode 2 - Export And Generate G-Code
-
-Status: Proposed (pending decision, DECISIONS.md ADR-024)
-
-SlicyWeb writes the export file, then calls the target slicer command line to produce the G-Code.
-
-Requirements:
-
-- The target slicer must be installed on the user's computer
-- The user must configure the slicer executable path in the application settings
-- The user must confirm each execution
-
-Availability per slicer:
-
-| Target Slicer | Command Line Slicing | Notes |
-|---------------|----------------------|-------|
-| OrcaSlicer | Available | Documented CLI (`--slice`, `--load-settings`, `--load-filaments`, `--outputdir`) |
-| Bambu Studio | Expected | Same CLI origin as OrcaSlicer. To be verified |
-| PrusaSlicer | Available | Documented CLI (`--export-gcode`, `--load`) |
-| Cura | Not supported in version 1 | The Cura application has no documented headless mode. CuraEngine requires machine definition files that SlicyWeb does not generate |
-
-Until the decision is made, Mode 2 must not be implemented.
+A partial settings file that replaces the whole configuration of the slicer is never written: the settings it does not contain would take the factory values of the program, not those of the printer (read in the source code of OrcaSlicer 2.5.2, PresetBundle). The test file essai-orca-un-fichier.3mf of lot 116 checks this point before any decision to use it.
 
 ---
 
-# Export Formats
+# Export Files
 
 ## Bambu Family (OrcaSlicer, Bambu Studio)
 
-Format:
-
 ```text
-3MF project (.3mf)
+<name>.3mf                        the objects and the settings of each object
+<name> - filament.json            the common settings of the filament
+                                  (inherits the slicer's filament)
+<name> - process.json             the common settings of the plate
+                                  (inherits the slicer's process profile)
 ```
 
-Known structure:
+3MF structure (read in bbs_3mf.cpp of OrcaSlicer 2.5.2):
 
 ```text
 [Content_Types].xml
 _rels/.rels
-3D/3dmodel.model                     = Geometry (standard 3MF XML)
-Metadata/project_settings.config     = All resolved settings (flat JSON object)
-Metadata/model_settings.config       = Plate and object structure (XML)
+3D/3dmodel.model                  geometry (3MF core), build items with
+                                  their transform
+Metadata/model_settings.config    one <object> per object: name and its
+                                  own settings (<metadata key value>),
+                                  one <part> per volume
 ```
 
-SlicyWeb writes:
-
-- The geometry of the exported objects
-- The generated settings in Metadata/project_settings.config
-- The plate structure in Metadata/model_settings.config
-
-The base structure of the file is provided by the template stored in:
+Metadata of 3D/3dmodel.model:
 
 ```text
-data/templates/bambu_family/
+Application              "OrcaSlicer-<version>" or "BambuStudio-<version>"
+                         (Q8 A): without it, the slicer reads the geometry
+                         only and ignores model_settings.config; it is a
+                         mark of format for compatibility, noted in KI-023
+                         (legal advice)
+BambuStudio:3mfVersion   1
+Designer                 SlicyWeb (the program that wrote the file)
+Title                    the name of the project
 ```
 
-## Prusa Family (PrusaSlicer)
+The two profile files are JSON user presets (name, version, inherits, from "User", and the values of SlicyWeb). The user imports them with File > Import > Import Configs, then selects them. The importer of OrcaSlicer 2.5.2 builds such a preset from the preset it inherits plus the values of the file (PresetBundle::import_json_presets).
 
-Formats:
-
-```text
-3MF project (.3mf) with embedded configuration
-INI profile (.ini)
-```
-
-Known structure of the 3MF project:
-
-```text
-3D/3dmodel.model                     = Geometry
-Metadata/Slic3r_PE.config            = Settings (key = value lines)
-Metadata/Slic3r_PE_model.config      = Object settings
-```
-
-INI profile:
-
-```text
-key = value
-```
-
-One setting per line.
-
-The 3MF project is the default format.
-
-The INI profile is exported when the user requests settings only.
-
-Template location:
-
-```text
-data/templates/prusa_family/
-```
+The file route above is the route of the test files of lot 116. If the test files show that one 3MF can carry everything safely (essai-orca-un-fichier.3mf), lot 117 uses one file instead, after a question to Noam.
 
 ## Cura Family (Cura)
 
-Format:
+Answer Q29 A:
 
 ```text
-Model file (.stl or .3mf)
-+
-Cura profile (.curaprofile)
+<name>.3mf            the objects and the settings of each object
+<name>.curaprofile    the common settings (a custom profile of Cura)
 ```
 
-A Cura profile stores user-changed settings as instance containers (.inst.cfg) for the global stack and for each extruder.
+The report says: import the profile in Cura (Preferences > Profiles > Import), then open the 3MF.
 
-The exact internal structure of the .curaprofile file must be verified before implementation (Rule V1).
+3MF: the settings of an object are 3MF metadata of the object, in the namespace of Cura (xmlns:cura="http://software.ultimaker.com/xml/cura/3mf/2015/10"), in a metadatagroup, name "cura:<setting>" (read in libSavitar SceneNode.cpp and ThreeMFReader.py of Cura 5.13.0). Cura reads them from any 3MF.
 
-The user imports the profile in Cura, then opens the model.
+.curaprofile: a zip with one instance container (quality_changes): [general] version 4, name, definition (the quality definition of the machine in Cura, for example biqu_base for the BIQU B1); [metadata] type quality_changes, quality_type (a quality type of that machine, for example standard), setting_version (27 for Cura 5.13.0); [values]. Cura 5.13.0 moves the settings of the extruder to the extruder itself, and adapts the definition to the active printer when it differs (CuraContainerRegistry.importProfile); a quality type unknown to the active printer is refused by Cura.
 
-Template location:
+## Prusa Family (PrusaSlicer)
+
+Answer Q28 A: 3MF only in Phase 14 (no INI profile).
 
 ```text
-data/templates/cura_family/
+3D/3dmodel.model                   geometry; metadata slic3rpe:Version3mf
+Metadata/Slic3r_PE_model.config    the settings of each object
 ```
+
+The common settings use the same route as the Bambu Family (a profile that inherits from the slicer's own printer and filament). The exact files are decided in lot 119 after the test of Noam.
+
+## Template And Mapping Data
+
+```text
+data/templates/bambu_family/mapping.json
+data/templates/cura_family/mapping.json
+data/templates/prusa_family/mapping.json
+data/templates/SOURCES.md          where each slicer profile name was read,
+                                   and when
+```
+
+data/templates/readme (empty placeholder) is removed when these folders are created (Q32 A, lot 117).
 
 ---
 
-# Settings Sources
+# Placement Of The Objects
 
-The exported settings come only from validated SlicyWeb data:
-
-| Source | Type | Location |
-|--------|------|----------|
-| Recommended profile | RecommendedProfile | src/types/Recommendation.ts |
-| Print preset | PrintPreset | src/types/PrintPreset.ts |
-| Material | Material | src/types/Material.ts |
-| Filament | Filament | src/types/Filament.ts |
-| Printer | Printer | src/types/Printer.ts |
-
-SlicyWeb never invents a value that is not present in these sources.
-
----
-
-# Required Data Model Extensions
-
-The current data model does not contain every value required by a target slicer.
-
-| Missing Value | Current Situation | Required Change |
-|---------------|-------------------|-----------------|
-| Nozzle temperature | Resolved (DATA_SCHEMA.md 3.10.0, ADR-035 D7): temperature.nozzle of the recommended profile | - |
-| Bed temperature | Resolved (DATA_SCHEMA.md 3.10.0, ADR-035 D7): temperature.bed of the recommended profile | - |
-| Vase mode | The Vase preset gives one wall, no top layer and no infill, but no field says "continuous spiral wall" (ADR-035 D5) | Add a vase mode value to the recommended profile (Phase 14) |
-| Z-Hop | Defined in PRINT_SETTINGS_SPEC.md, absent from RecommendedProfile | Add to RetractionSettings |
-| Ironing | Defined in PRINT_SETTINGS_SPEC.md, absent from RecommendedProfile | Add to the recommended profile |
-| Target slicer selection | Not stored | Add to the WYPROJ project data |
-
-These extensions require updates to:
+Answer Q10 A: each object keeps its place. The center of the plate of SlicyWeb (origin of DATA_SCHEMA.md, Transform Schema) becomes the center of the plate of the slicer:
 
 ```text
-DATA_SCHEMA.md
-src/types/Recommendation.ts
-src/schemas/RecommendationSchema.ts
+translation = position + (buildVolume.x / 2, buildVolume.y / 2, 0)
+              (the origin of the slicer at the front left corner of its plate)
+matrix      = (R · S) transposed (decision 24, toThreeMfTransform)
+mesh        = in the coordinate system of the object, in millimeters
 ```
 
-They must follow the governance process (impact analysis, documentation first).
-
-Until these extensions exist, the missing values are reported as warnings and are not exported.
+The slicer does not arrange the objects. The plate size used is the build volume of the SlicyWeb printer.
 
 ---
 
 # Settings Mapping
 
-Each SlicyWeb setting is mapped to the setting name used by each target slicer.
-
-Verification status values:
+Status values:
 
 ```text
-Verified    = Checked against the target slicer source code or an exported file
-Unverified  = Taken from public documentation, must be verified before implementation
+Verified (source)   the name and the values were read in the source code of
+                    the slicer (2026-11-28 and 2026-11-29)
+Verified (file)     a test file opened in the slicer shows the expected value
+Unverified          not read; must not be implemented (Rule V1)
 ```
 
-All entries below are currently Unverified.
+Every entry below is Verified (source). An entry becomes Verified (file) after the manual check of the lot of its family. Source read: OrcaSlicer 2.5.2 and main, Bambu Studio master (PrintConfig.cpp, bbs_3mf.cpp, PresetBundle.cpp), PrusaSlicer 2.9.2 (PrintConfig.cpp, 3mf.cpp), Cura 5.13.0 (fdmprinter.def.json, CuraContainerRegistry.py, ThreeMFReader.py) and libSavitar.
 
-## Quality
+## Settings Of Each Object
 
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| quality.layerHeight | layer_height | layer_height | layer_height | Unverified |
-| quality.wallCount | wall_loops | perimeters | wall_line_count | Unverified |
-| quality.topLayers | top_shell_layers | top_solid_layers | top_layers | Unverified |
-| quality.bottomLayers | bottom_shell_layers | bottom_solid_layers | bottom_layers | Unverified |
+| SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Conversion |
+|----------|---------------------------|-------------|------|------------|
+| quality.layerHeight | layer_height | layer_height | layer_height (plate only) | mm |
+| quality.wallCount | wall_loops | perimeters | wall_line_count | count |
+| quality.topLayers | top_shell_layers | top_solid_layers | top_layers | count |
+| quality.bottomLayers | bottom_shell_layers | bottom_solid_layers | bottom_layers | count |
+| infillDensity | sparse_infill_density | fill_density | infill_sparse_density | "15%" (Orca, Bambu, Prusa), 15 (Cura) |
+| infillPattern | sparse_infill_pattern | fill_pattern | infill_pattern | gyroid, lightning, cubic: same name in the four slicers |
+| supports.enabled | enable_support | support_material | support_enable | 1 / 0 (Orca, Bambu, Prusa), True / False (Cura) |
+| supports.type | support_type | support_material_style | support_structure (plate only) | Support Types |
+| adhesion = brim | brim_type | brim_type | adhesion_type (plate only) | Adhesion |
+| adhesion = raft | raft_layers | raft_layers | adhesion_type (plate only) | Adhesion |
+| speed.outerWall | outer_wall_speed | external_perimeter_speed | speed_wall_0 | mm/s |
+| speed.innerWall | inner_wall_speed | perimeter_speed | speed_wall_x | mm/s |
+| speed.infill | sparse_infill_speed | infill_speed | speed_infill | mm/s |
+| speed.print | (no single equivalent: EXP_007, not exported) | (no single equivalent: EXP_007) | speed_print | mm/s |
+| vaseMode | spiral_mode (plate) | spiral_vase (plate) | magic_spiralize (plate) | 1 / 0, True / False |
 
-## Infill
+## Settings Of The Whole Plate
 
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| infillDensity | sparse_infill_density | fill_density | infill_sparse_density | Unverified |
-| infillPattern | sparse_infill_pattern | fill_pattern | infill_pattern | Unverified |
+These values come from the printer, the material and the filament. They are the same for every object of SlicyWeb (one printer, one material, one filament).
 
-## Supports
+| SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Conversion |
+|----------|---------------------------|-------------|------|------------|
+| temperature.nozzle | nozzle_temperature, nozzle_temperature_initial_layer (filament) | temperature, first_layer_temperature | material_print_temperature, material_print_temperature_layer_0 | °C |
+| temperature.bed | every plate type (Q9 A): cool_plate_temp, eng_plate_temp, hot_plate_temp, textured_plate_temp, supertack_plate_temp, textured_cool_plate_temp, and the same with _initial_layer (filament; the last two in OrcaSlicer only) | bed_temperature, first_layer_bed_temperature | material_bed_temperature, material_bed_temperature_layer_0 | °C |
+| cooling.fanSpeed | fan_min_speed and fan_max_speed, the same value (Q15 A) | min_fan_speed and max_fan_speed, the same value | cool_fan_speed_min and cool_fan_speed_max, the same value | % |
+| cooling.minimumLayerTime | slow_down_layer_time (filament) | slowdown_below_layer_time | cool_min_layer_time | s |
+| retraction.distance | filament_retraction_length (filament override) | retract_length | retraction_amount | mm (Retraction) |
+| retraction.speed | filament_retraction_speed (filament override) | retract_speed | retraction_speed | mm/s (Retraction) |
+| speed.travel | travel_speed (process) | travel_speed | speed_travel | mm/s |
+| adhesion = skirt | skirt_loops = 1 (process) | skirts = 1 | adhesion_type = skirt, skirt_line_count = 1 | RECOMMENDATION_RULES.md 1.2.0 (Q13 A) |
 
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| supports.enabled | enable_support | support_material | support_enable | Unverified |
-| supports.type | support_type | support_material_style | support_structure | Unverified |
+## Support Types
 
-## Adhesion
-
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| adhesion = skirt | skirt_loops | skirts | adhesion_type | Unverified |
-| adhesion = brim | brim_type | brim_width | adhesion_type | Unverified |
-| adhesion = raft | raft_layers | raft_layers | adhesion_type | Unverified |
-
-## Speed
-
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| speed.print | (no single equivalent) | (no single equivalent) | speed_print | Unverified |
-| speed.outerWall | outer_wall_speed | external_perimeter_speed | speed_wall_0 | Unverified |
-| speed.innerWall | inner_wall_speed | perimeter_speed | speed_wall_x | Unverified |
-| speed.infill | sparse_infill_speed | infill_speed | speed_infill | Unverified |
-| speed.travel | travel_speed | travel_speed | speed_travel | Unverified |
-
-## Cooling
-
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| cooling.fanSpeed | fan_max_speed | max_fan_speed | cool_fan_speed_max | Unverified |
-| cooling.minimumLayerTime | slow_down_layer_time | slowdown_below_layer_time | cool_min_layer_time | Unverified |
-
-## Retraction
-
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| retraction.distance | retraction_length | retract_length | retraction_amount | Unverified |
-| retraction.speed | retraction_speed | retract_speed | retraction_speed | Unverified |
-
-## Temperature (temperature.nozzle, temperature.bed; DATA_SCHEMA.md 3.10.0)
-
-| SlicyWeb Setting | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Status |
-|------------------|---------------------------|-------------|------|--------|
-| temperature.nozzle | nozzle_temperature | temperature | material_print_temperature | Unverified |
-| temperature.bed | Depends on plate type (one setting per plate type) | bed_temperature | material_bed_temperature | Unverified |
-
-## Mapping Storage
-
-The mapping tables are stored as data, one file per slicer family:
-
-```text
-data/templates/bambu_family/mapping.json
-data/templates/prusa_family/mapping.json
-data/templates/cura_family/mapping.json
-```
-
-Each mapping file declares:
-
-```json
-{
-  "slicerFamily": "",
-  "supportedSlicerVersions": "",
-  "version": "",
-  "entries": [
-    {
-      "slicywebSetting": "",
-      "slicerSetting": "",
-      "conversion": "",
-      "status": "Unverified"
-    }
-  ]
-}
-```
-
-Mapping files must be validated with a Zod schema before use.
-
----
-
-# Value Conversion Rules
-
-## Units
-
-SlicyWeb internal units:
-
-```text
-Length       = millimeters
-Speed        = millimeters per second
-Temperature  = degrees Celsius
-Percentage   = number from 0 to 100
-Time         = seconds
-```
-
-Each mapping entry defines the conversion to the target slicer format.
-
-Examples of known differences (Unverified):
-
-```text
-Percentage written as text with a percent sign ("15%")  : OrcaSlicer, Bambu Studio, PrusaSlicer
-Percentage written as a number (15)                      : Cura
-```
-
-## Enumerations
-
-Values such as infill pattern, support type and adhesion type must be translated with an explicit table.
-
-Example (support type, Unverified):
+Answer Q17 A (resolves KI-012): the supports are the automatic supports of the slicer; the slicer places them with its own angle.
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
 |----------|---------------------------|-------------|------|
-| none | enable_support = false | support_material = 0 | support_enable = false |
-| standard | normal | grid | normal |
-| tree | tree | organic | tree |
+| enabled false | enable_support = 0 | support_material = 0 | support_enable = False |
+| tree | support_type = tree(auto) | support_material_style = organic | support_structure = tree |
+| standard | support_type = normal(auto) | support_material_style = grid | support_structure = normal |
 
-Version 1.1.0 (ADR-035 D5, decision of Noam): tree is the only name of the tree supports in SlicyWeb (also called organic); the value organic is removed from the Support Type values (DATA_SCHEMA.md 3.10.0). The values of this table stay Unverified until Phase 14 (KI-012).
+The values normal and tree of version 1.2.0 for OrcaSlicer and Bambu Studio were wrong: the slicer only accepts normal(auto), tree(auto), normal(manual), tree(manual).
 
-An enumeration value without an explicit translation must not be guessed.
+## Adhesion
 
-It produces a warning and the slicer default is kept.
+| SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
+|----------|---------------------------|-------------|------|
+| none | brim_type = no_brim, skirt_loops = 0 | brim_width = 0, skirts = 0 | adhesion_type = none |
+| skirt | skirt_loops = 1, brim_type = no_brim | skirts = 1, brim_width = 0 | adhesion_type = skirt |
+| brim | brim_type = outer_only (width of the slicer, Q14 A) | brim_type = outer_only (width of the slicer) | adhesion_type = brim |
+| raft | raft_layers: not exported in Phase 14 (no raft is recommended, RECOMMENDATION_RULES.md) | idem | idem |
 
-## Settings Without Equivalent
+## Retraction
 
-When a target slicer has no equivalent setting:
+Answer Q16 A: when printer.extruder.type is unknown (24 printers on 2026-11-28, every Bambu Lab printer among them), the retraction is not exported: the slicer keeps its own value, made for the machine; the report says it (EXP_009).
 
-- The setting is not exported
-- A warning is added to the export report
+## Values Never Guessed
 
-Example:
-
-```text
-speed.print has no single equivalent in OrcaSlicer, Bambu Studio and PrusaSlicer.
-Its value is represented by the individual speeds (outer wall, inner wall, infill).
-```
+A value of a list without an explicit translation in the mapping file is not guessed: the value of the slicer is kept, with the warning EXP_008. A setting without equivalent is not exported, with the warning EXP_007. Z-hop and ironing are not exported in Phase 14 (Q18 A).
 
 ---
 
-# Printer Profiles In The Target Slicer
+# Settings Of Several Objects
 
-SlicyWeb does not create printer (machine) definitions for the target slicer.
+Answer Q11 A: one export for the whole plate. Each object gets its own settings when the slicer accepts them for one object (Settings Of Each Object).
 
-The export references the target slicer's own system printer profile that matches the selected printer.
+When a value exists for the whole plate only in the target slicer (Cura: layer height, support type, adhesion; every slicer: the skirt and the vase mode) and the objects differ:
 
-The matching uses the printer brand and model (Printer.brand, Printer.model).
+```text
+layer height    the smallest one
+adhesion        the strongest one: raft, then brim, then skirt, then none
+support type    tree when an object with supports uses tree, otherwise
+                standard
+vase mode       on only when every object is in vase mode
+```
 
-If no matching printer profile is known for the target slicer:
+and the warning EXP_015 names the objects that do not get their own value.
 
-- The export is blocked
-- Error EXP_002 is reported
+---
 
-The list of known printer profile names per slicer is stored in the mapping data and must be verified (Rule V1).
+# Slicer Profile Names
+
+Answer Q5 A: to name the printer and the filament of the slicer (as "BIQU B1 (0.4 nozzle)" and "Generic PLA @System" in OrcaSlicer, or the definition biqu_base in Cura), SlicyWeb keeps a table in its mapping files:
+
+```text
+SlicyWeb printer id   -> name of the printer profile of each slicer
+                         (and its process profile, its quality type in Cura)
+material family       -> name of the generic filament of each slicer
+```
+
+Only the names are kept, as references; never a value of a slicer profile (PASSATION.md decision 47 unchanged). Where each name was read, and when, is written in data/templates/SOURCES.md. KI-023 (legal advice) covers these names.
+
+Material without filament (Q7 A): the profile inherits from the generic filament of the slicer for the family of the material, with the temperatures of SlicyWeb.
+
+Printer without equivalent (Q6 A): the export is done with the objects and their own settings; the common settings are not exported; warning EXP_016 "Choose your printer in the slicer". A printer of the user (Local Custom) is always in this case.
 
 ---
 
 # Validation Rules
 
-Before export, verify:
+Before writing any file:
 
 ```text
-A Recommendation exists for every exported object
-The Recommendation passed ValidationEngine
-Every exported value is inside the printer limits (Printer.motion, Printer.thermal)
-Every exported value is inside the material limits (Material.temperature)
-The target slicer is supported
-The output mode is allowed for the target slicer
-The mapping file is valid and supports the target slicer version
-A matching printer profile exists in the target slicer
-Every exported object is inside the build volume of the printer
-No exported object collides with another exported object
+1. The target slicer is supported (EXP_001)
+2. The mapping file is valid and covers the slicer (EXP_005; EXP_010 is a
+   warning)
+3. Every visible object has a recommendation up to date (EXP_003): the
+   Export window first waits for the analyses and recommendations in
+   progress, with a Cancel button (Q19 A)
+4. Every exported value is inside the limits of the printer and of the
+   material (EXP_004)
+5. Every visible object is inside the build volume of the printer
+   (EXP_013, same test as the Plate Check SCN_001; Q20 A)
+6. No two visible objects touch: their boxes seen from above do not overlap
+   (EXP_014, the boxes of Arrange; Q21 A)
 ```
 
-Any failed rule blocks the export and reports an error.
+Any failed rule stops the export before any file is written; the window says why.
 
-Scene checks (every exported object inside the build volume of the printer, no collision between objects) are performed again before every export.
+A critical warning of a recommendation (as TEMPERATURE_UNSUPPORTED) does not stop the export; it is shown in red in the Export window before the confirmation (Q22 A).
 
-Reason: moving an object does not make its analysis outdated (DATA_SCHEMA.md, Object Reference Rules, rule 8).
+Hidden objects (visible false) are not exported and not checked; the report says how many ("1 hidden object not exported"). The name of an object is the name shown in the Object Panel.
 
-Objects exported (1.2.0, lot 106, PASSATION.md decision 112 of Noam, Q1 A and Q8 A; DATA_SCHEMA.md 3.14.0, Object Schema):
-
-```text
-Hidden object (visible false)  not exported; not checked by the rules above;
-                               the Export Report says how many objects
-                               hidden were not exported ("1 hidden object
-                               not exported")
-Name of an object              the name shown in the Object Panel (name
-                               given by the user, otherwise the file name;
-                               IMPORT_EXPORT_SPEC.md, Object Naming)
-```
-
-Nothing of this is implemented before Phase 14 (Slicer Export).
+Scene checks (rules 5 and 6) are done again at every export: moving an object does not make its analysis outdated (DATA_SCHEMA.md, Object Reference Rules, rule 8).
 
 ---
 
-# Export Report
+# Export Window
 
-Every export produces a report displayed to the user.
-
-The report contains:
+Answers Q23 to Q26 A. The details of the window are written in GUI_SPEC.md in lot 117, with the code.
 
 ```text
-Target slicer
-Output mode
-Export file path
-Exported settings (with values)
-Settings not exported (with reason)
-Warnings
-Errors
+Opening      File > Export To Slicer… (Ctrl+E) and the button Export of
+             the toolbar, after Generate; disabled while no object is
+             visible, or no printer or no material is selected
+Window       the target slicer (list of the four), the exported objects
+             with their main settings (the rest under "Details"), the
+             warnings and what blocks, the button Export…
+Save         the Save dialog of Windows; name: the name of the project,
+             otherwise the name of the first object, otherwise "Untitled";
+             folder: the last folder of an export during the session,
+             otherwise the folder of the project, otherwise Documents;
+             Windows asks before replacing a file
+Report       in the same window: the files written (name, folder, button
+             "Show in folder"), what was exported, what was not (with the
+             reason), the warnings, what to do in the slicer
 ```
 
-Warnings use the Warning type (src/types/Warning.ts):
-
-```json
-{
-  "code": "",
-  "severity": "",
-  "message": ""
-}
-```
-
-All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
+The report is not stored (Q25 A).
 
 ---
 
-# Error And Warning Codes
+# Project Data
 
-New code family to add to ERROR_CODES_SPEC.md:
+Answer Q27 A (DATA_SCHEMA.md 3.18.0):
+
+```text
+targetSlicer (project)          the slicer chosen for the project, or null
+export.lastSlicer (settings)    the last slicer chosen; a new project
+                                starts with it
+```
+
+The output mode and the report are not stored. An export never changes the settings of the project; choosing another slicer marks the project modified.
+
+---
+
+# Warning And Error Codes
+
+Family EXP of ERROR_CODES_SPEC.md 2.9.0 (Q31 A):
 
 | Code | Severity | Meaning |
 |------|----------|---------|
 | EXP_001 | Error | Unsupported target slicer |
-| EXP_002 | Error | No matching printer profile in the target slicer |
-| EXP_003 | Error | Recommendation missing or not validated |
-| EXP_004 | Error | Value outside printer or material limits |
+| EXP_002 | Reserved | Replaced by EXP_016 (a printer without equivalent does not block) |
+| EXP_003 | Error | Recommendation missing or not up to date |
+| EXP_004 | Error | Value outside the printer or material limits |
 | EXP_005 | Error | Invalid or unsupported mapping file |
 | EXP_006 | Error | Export file could not be written |
 | EXP_007 | Warning | Setting without equivalent in the target slicer (not exported) |
-| EXP_008 | Warning | Enumeration value without translation (slicer default kept) |
-| EXP_009 | Warning | Required value missing from the data model (not exported) |
+| EXP_008 | Warning | Value of a list without translation (slicer value kept) |
+| EXP_009 | Warning | Value missing from the data of SlicyWeb (slicer value kept) |
 | EXP_010 | Warning | Target slicer version not covered by the mapping file |
-| EXP_011 | Error | Command line slicing failed (Mode 2) |
-| EXP_012 | Error | Slicer executable not configured or not found (Mode 2) |
+| EXP_011 | Reserved | Command line slicing failed (Mode 2, not implemented) |
+| EXP_012 | Reserved | Slicer executable not found (Mode 2, not implemented) |
+| EXP_013 | Error | Object outside the build volume |
+| EXP_014 | Error | Objects touching (boxes seen from above overlap) |
+| EXP_015 | Warning | Common value different between the objects |
+| EXP_016 | Warning | Printer without equivalent in the target slicer |
+
+All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 
 ---
 
@@ -565,107 +437,67 @@ New code family to add to ERROR_CODES_SPEC.md:
 
 The export system must:
 
-- Never modify the user's slicer installation
-- Never modify or overwrite existing slicer profiles
-- Write only to the location selected by the user
-- Never overwrite an existing file without user confirmation
-- Never download or install a slicer automatically
+- Never modify the user's slicer installation or the slicer's own profiles
+- Write only the files chosen by the user in the Save dialog
+- Never overwrite an existing file without the confirmation of Windows
+- Never download, install or start a slicer
 
-Command line execution (Mode 2 only):
+Answer Q30 A:
 
-- Runs only in the Electron main process
-- Runs only after explicit user confirmation
-- Uses only the executable path configured by the user
-- Passes arguments as a list, never through a shell command string
-- Applies a timeout
-- Never executes content read from imported files
+- The export logic lives in src/slicer_export/, without any dependency on Electron (KI-024 B), and runs in the main process
+- The mapping files are read and validated (Zod, SlicerMappingSchema) by the main process
+- The window sends the objects (with their triangles, as for the project) and their settings; the main process opens the Save dialog and writes; the window receives only the name and the folder to show
+- Two channels: export:slicer and export:showInFolder (37 channels); export:slicerGcode is not created (Mode 2)
+- Every IPC payload is validated with Zod before use
 
-Reference:
-
-```text
-SECURITY_SPEC.md
-```
+Reference: SECURITY_SPEC.md
 
 ---
 
 # Architecture
 
-The export follows the mandatory communication flow:
-
 ```text
-GUI
+GUI (Export window)
 ↓
-IPC Layer
+IPC Layer (export:slicer)
 ↓
-SlicerExportService
+SlicerExportService (main process)
 ↓
-Slicer Exporters
+SlicerExportManager → ExportValidator → SettingsMapper → Family exporter
 ↓
-File Writing (Electron main process)
+File writing (main process, Save dialog)
 ```
 
-Planned modules (not yet created):
+Modules (created in lots 117 to 119):
 
 ```text
-src/services/SlicerExportService.ts
-
+src/services/SlicerExportService.ts        window side: collects the
+                                           objects and opens the window
 src/slicer_export/
-├── SlicerExportManager.ts         = Orchestrates validation, mapping and export
-├── SettingsMapper.ts              = Applies mapping files and value conversions
-├── ExportValidator.ts             = Validation rules before export
-├── ExportReportBuilder.ts         = Builds the export report
-├── BambuFamilyExporter.ts         = OrcaSlicer and Bambu Studio 3MF export
-├── PrusaFamilyExporter.ts         = PrusaSlicer 3MF and INI export
-└── CuraFamilyExporter.ts          = Cura profile and model export
-
-src/schemas/SlicerMappingSchema.ts = Zod schema for mapping files
-src/types/SlicerExport.ts          = Export types (target slicer, output mode, report)
-
-data/templates/
-├── bambu_family/
-├── prusa_family/
-└── cura_family/
+├── SlicerExportManager.ts                 orchestrates validation, mapping
+│                                          and export
+├── SettingsMapper.ts                      applies the mapping files and the
+│                                          conversions, the plate rules
+├── ExportValidator.ts                     Validation Rules
+├── ExportReportBuilder.ts                 the export report
+├── BambuFamilyExporter.ts                 OrcaSlicer and Bambu Studio
+├── CuraFamilyExporter.ts                  Cura
+└── PrusaFamilyExporter.ts                 PrusaSlicer
+src/schemas/SlicerMappingSchema.ts         Zod schema of the mapping files
+src/types/SlicerExport.ts                  target slicer, report
+src/electron/ipc/ExportIPC.ts              the two channels
 ```
 
-Planned IPC channels:
-
-```text
-export:slicer          = Mode 1, Export For Slicer
-export:slicerGcode     = Mode 2, Export And Generate G-Code (pending decision)
-```
-
-IPC payloads must be validated with Zod before use.
+The zip files are written with fflate (already a dependency). No new npm package.
 
 Rules:
 
-- The GUI never writes export files directly
+- The GUI never writes export files
 - Exporters contain no recommendation logic
-- Exporters never change a setting value except through a documented conversion
-- The mapping data is the only place where slicer setting names are defined
+- Exporters never change a value except through a documented conversion
+- The mapping data is the only place where slicer setting names and slicer profile names are defined
 
-When these modules are created, the following documents must be updated in the same change:
-
-```text
-FILE_STRUCTURE.md
-DIRECTORY_PURPOSES.md
-API_SPEC.md (IPC channels)
-```
-
----
-
-# Project Data
-
-The WYPROJ project stores:
-
-```text
-Selected target slicer
-Selected output mode
-Last export report
-```
-
-The source settings remain in the WYPROJ project.
-
-An export never changes the project settings.
+When these modules are created, FILE_STRUCTURE.md, DIRECTORY_PURPOSES.md, API_SPEC.md (channels), GUI_SPEC.md (File menu, toolbar, Export window), USER_SETTINGS_SPEC.md (export.lastSlicer), IMPORT_EXPORT_SPEC.md and TEST_PLAN.md are updated in the same lot.
 
 ---
 
@@ -673,31 +505,19 @@ An export never changes the project settings.
 
 Unit tests:
 
-- Each mapping entry
-- Each value conversion
-- Each enumeration translation
+- Each mapping entry, conversion and translation of a list
+- The plate rules (Settings Of Several Objects)
 - Each validation rule
+- The placement (a cube at x = -20 mm on a plate of 235 mm is at 97.5 mm in the slicer)
+- The files written: structure of the zip, XML and JSON read back
 
-Integration tests:
+End-to-end tests:
 
-- Complete export for each slicer family
-- Export report content
+- File > Export To Slicer, the window, a file written in a temporary folder, the report
 
-Manual validation (for each supported slicer version):
+Manual checks (5 or 6 at most per lot, Noam): open the files in the slicer and read the values. A mapping entry becomes Verified (file) after this check.
 
-```text
-Open the exported file in the target slicer
-Verify that every exported setting appears with the expected value
-Verify that the slicer reports no file error
-```
-
-A mapping entry becomes Verified only after manual validation or verification against the slicer source code.
-
-Reference:
-
-```text
-TEST_PLAN.md
-```
+Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 118 or 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
 
 ---
 
@@ -705,13 +525,11 @@ TEST_PLAN.md
 
 ## Rule V1
 
-A mapping entry, a file structure or a printer profile name marked Unverified must not be implemented until it is verified against the target slicer source code or an exported file.
+A mapping entry, a file structure or a slicer profile name marked Unverified is not implemented. Verified (source) entries are implemented; their lot checks them in the slicer (Verified (file)).
 
 ## Rule V2
 
-Each mapping file declares the slicer versions it supports.
-
-An export to a slicer version outside this range produces warning EXP_010.
+Each mapping file declares the slicer versions it covers. An export to a version outside this range gives the warning EXP_010.
 
 ## Rule V3
 
@@ -721,44 +539,15 @@ When a target slicer changes a setting name or a file format, only the mapping d
 
 # Implementation Phase
 
-Target slicer export depends on:
+Phase 14 of PHASES_IMPLEMENTATION_PLAN.md (Target Slicer Export):
 
 ```text
-Model Analysis
-Object Classification
-Recommendation Engine
-Project Persistence (WYPROJ)
-```
-
-Planned release:
-
-```text
-CHANGELOG.md, version 1.0.0
-```
-
-The functional phase must be added to ROADMAP.md.
-
----
-
-# Impacted Documents
-
-Creating or changing this specification requires review of:
-
-```text
-PROJECT_SPEC.md
-DECISIONS.md
-IMPORT_EXPORT_SPEC.md
-DATA_SCHEMA.md
-ERROR_CODES_SPEC.md
-API_SPEC.md
-SECURITY_SPEC.md
-USER_SETTINGS_SPEC.md
-TEST_PLAN.md
-ROADMAP.md
-FILE_STRUCTURE.md
-DIRECTORY_PURPOSES.md
-PROJECT_DOCUMENTATION_INDEX.md
-CHANGELOG.md
+Lot 115   analysis and questions (Q1 to Q36)
+Lot 116   documentation (this version) and test files
+Lot 117   OrcaSlicer and Bambu Studio: export, window, report, project
+Lot 118   Cura
+Lot 119   PrusaSlicer
+Lot 120   closure (KI-032 measured with Cura)
 ```
 
 ---
@@ -767,10 +556,11 @@ CHANGELOG.md
 
 ```text
 PROJECT_SPEC.md
-DECISIONS.md
+DECISIONS.md (ADR-024, ADR-040)
 IMPORT_EXPORT_SPEC.md
 PRINT_SETTINGS_SPEC.md
 PRINT_PRESETS_SPEC.md
+RECOMMENDATION_RULES.md
 PRINTER_PROFILE_SPEC.md
 MATERIAL_PROFILE_SPEC.md
 FILAMENT_SETTINGS_SPEC.md

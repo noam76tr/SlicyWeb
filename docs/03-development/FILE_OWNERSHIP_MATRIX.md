@@ -2,7 +2,7 @@
 
 # FILE OWNERSHIP MATRIX
 
-Version: 2.0.0
+Version: 2.1.0
 
 Status: Approved
 
@@ -1283,6 +1283,33 @@ Related Files:
 - FILAMENT_SETTINGS_SPEC.md
 - RECOMMENDATION_RULES.md
 - TECHNICAL_OVERVIEW.md
+- CHANGELOG.md
+
+---
+
+# SLICER_EXPORT_DOMAIN
+
+Primary Owner: Slicer Export Domain
+
+Secondary Owners: Recommendation Domain, IPC Domain
+
+Related Domains: Slicer Export, Recommendation, Scene, Profiles, IPC, Security
+
+Purpose: Target Slicer Export, Settings Mapping, Export Files, Export Report (version 2.1.0, lot 116, ADR-040)
+
+Mandatory Review When:
+- Mapping Changes
+- Export File Format Changes
+- Target Slicer Version Changes
+- Export Validation Changes
+
+Related Files:
+- SLICER_EXPORT_SPEC.md
+- DATA_SCHEMA.md
+- RECOMMENDATION_RULES.md
+- ERROR_CODES_SPEC.md
+- SECURITY_SPEC.md
+- API_SPEC.md
 - CHANGELOG.md
 
 ---

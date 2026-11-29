@@ -2,7 +2,7 @@
 
 # RECOMMENDATION RULES
 
-Version: 1.1.4
+Version: 1.2.0
 
 Status: Approved
 
@@ -438,6 +438,30 @@ adhesion:
   otherwise the adhesion of the preset (skirt)
   never a raft in Phase 10
 ```
+
+Skirt and brim (1.2.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, answers to lot 115, Q13 A and Q14 A):
+
+```text
+skirt   one loop around the objects (the profiles of some slicers have
+        no loop by default: the skirt would be lost at export)
+brim    enabled; its width is the width of the target slicer (SlicyWeb
+        gives no width)
+```
+
+## Vase Mode
+
+1.2.0, lot 116, ADR-040 (PASSATION.md decision 126 of Noam, Q18 A; resolves KI-029).
+
+```text
+vaseMode (recommended profile): true when the preset of the recommendation
+  is Vase (PRINT_PRESETS_SPEC.md: one wall, no top layer, no infill),
+  false otherwise
+meaning: a continuous spiral wall; exported to the vase mode of the
+  target slicer (SLICER_EXPORT_SPEC.md 2.0.0)
+no warning of its own (VASE_SUPPORTS_IGNORED stays)
+```
+
+Z-hop and ironing are not chosen by the recommendation in version 1.2.0: they stay the values of the target slicer (Q18 A).
 
 ---
 

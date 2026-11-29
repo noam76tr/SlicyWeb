@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -833,6 +833,188 @@ PROJ_005  "Project too large": larger than 500 MB
 
 Each error of the main process is sent as success false, errors [message starting with the code], data { code, params } (API_SPEC.md, ProjectIPC Channels).
 
+
+
+---
+
+# Export Errors
+
+Lot 116 (2.9.0, ADR-040; decision 126 of Noam, answers to lot 115, Q31 A): the export to the target slicer (SLICER_EXPORT_SPEC.md 2.0.0). Every message is translated; an error stops the export before any file is written; the warnings are listed in the export report.
+
+## EXP_001
+
+```text
+
+Unsupported Target Slicer
+
+```
+
+Severity: Error, blocking. The target slicer is not one of the Target Slicer Values (DATA_SCHEMA.md 3.18.0).
+
+
+## EXP_002
+
+```text
+
+No Matching Printer Profile (Reserved)
+
+```
+
+Severity: Not used since 2.9.0: a printer without an equivalent in the target slicer gives the warning EXP_016 and does not block (decision 126 of Noam, lot 115 Q6 A).
+
+
+## EXP_003
+
+```text
+
+Recommendation Missing Or Not Up To Date
+
+```
+
+Severity: Error, blocking, for one object. A visible object has no recommendation up to date when the export is confirmed. Before that, the Export window waits for the analyses and recommendations in progress (lot 115 Q19 A); EXP_003 is given only when one cannot be made (no printer, no material, analysis failed).
+
+
+## EXP_004
+
+```text
+
+Value Outside The Limits
+
+```
+
+Severity: Error, blocking. A value to export is outside the limits of the printer or of the material (SLICER_EXPORT_SPEC.md, Validation Rules).
+
+
+## EXP_005
+
+```text
+
+Invalid Mapping File
+
+```
+
+Severity: Error, blocking. A mapping file of data/templates/ is missing, unreadable or refused by its schema (SlicerMappingSchema); reported in the log of the main process.
+
+
+## EXP_006
+
+```text
+
+Export File Not Written
+
+```
+
+Severity: Error, blocking. The file (or one of the files) cannot be written in the folder chosen; nothing is left half written.
+
+
+## EXP_007
+
+```text
+
+Setting Without Equivalent
+
+```
+
+Severity: Warning, non-blocking. A setting of SlicyWeb has no equivalent in the target slicer: it is not exported, the report names it.
+
+
+## EXP_008
+
+```text
+
+Value Without Translation
+
+```
+
+Severity: Warning, non-blocking. A value of a list (pattern, support type) has no translation for the target slicer: the value of the slicer is kept, the report names it.
+
+
+## EXP_009
+
+```text
+
+Value Missing From The Data
+
+```
+
+Severity: Warning, non-blocking. A value needed by the target slicer is not in the data of SlicyWeb (for example the retraction of an extruder of unknown type, lot 115 Q16 A): the value of the slicer is kept.
+
+
+## EXP_010
+
+```text
+
+Slicer Version Not Covered
+
+```
+
+Severity: Warning, non-blocking. The mapping file does not cover the version of the target slicer (Rule V2).
+
+
+## EXP_011
+
+```text
+
+Command Line Slicing Failed (Reserved)
+
+```
+
+Severity: Reserved for the mode Export And Generate G-Code, not implemented (lot 115 Q2 A).
+
+
+## EXP_012
+
+```text
+
+Slicer Executable Not Found (Reserved)
+
+```
+
+Severity: Reserved for the mode Export And Generate G-Code, not implemented (lot 115 Q2 A).
+
+
+## EXP_013
+
+```text
+
+Object Outside The Build Volume
+
+```
+
+Severity: Error, blocking (lot 115 Q20 A). A visible object goes out of the build volume of the printer (same test as SCN_001). The message names the object and says to use Edit > Arrange.
+
+
+## EXP_014
+
+```text
+
+Objects Touching
+
+```
+
+Severity: Error, blocking (lot 115 Q21 A). The boxes of two visible objects seen from above overlap (the same boxes as Arrange). The message names both objects.
+
+
+## EXP_015
+
+```text
+
+Common Value Different Between Objects
+
+```
+
+Severity: Warning, non-blocking (lot 115 Q11 A). The target slicer accepts one value for the whole plate and the objects differ: the smallest layer height, the strongest adhesion (raft, brim, skirt, none) and the tree supports when an object with supports uses them are exported; the report names the objects that do not get their own value.
+
+
+## EXP_016
+
+```text
+
+Printer Without Equivalent In The Slicer
+
+```
+
+Severity: Warning, non-blocking (lot 115 Q6 A). The printer has no known equivalent in the target slicer (always for a printer of the user): the objects and their own settings are exported, the common settings are not; the report says to choose the printer in the slicer.
 
 
 ---

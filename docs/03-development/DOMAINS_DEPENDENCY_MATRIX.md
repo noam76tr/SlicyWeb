@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.2.0
+Version: 2.3.0
 
 Status: Approved
 
@@ -124,6 +124,7 @@ Validation
 Notification
 Cost Estimation
 Project Management
+Slicer Export
 Internationalization
 Security
 Testing
@@ -890,6 +891,36 @@ Cannot Depend On:
 GUI Domain
 RepositorySync Domain
 ```
+
+---
+
+# SLICER EXPORT DOMAIN
+
+Version 2.3.0 (lot 116, ADR-040): export to the target slicer (SLICER_EXPORT_SPEC.md 2.0.0).
+
+Purpose:
+
+Validation, mapping and writing of the export files.
+
+Can Depend On:
+
+```text
+Recommendation Domain (the recommendations, read only)
+Analysis Domain (the dimensions, read only)
+Scene Domain (the transform and the geometry of the objects)
+Profiles Domain (the printer, the material, the filament, read only)
+Validation Domain
+```
+
+Cannot Depend On:
+
+```text
+GUI Domain
+Project Management Domain (an export never changes the project)
+RepositorySync Domain
+```
+
+The IPC Domain calls the Slicer Export Domain in the main process (export:slicer); the GUI reaches it only through the IPC Domain.
 
 ---
 

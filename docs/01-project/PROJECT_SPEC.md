@@ -2,7 +2,7 @@
 
 # Project Specification
 
-Version: 2.1.0
+Version: 2.2.0
 
 Status: Approved
 
@@ -442,6 +442,8 @@ Export Formats:
 | PrusaSlicer | 3MF project with embedded configuration, or INI profile |
 | Cura | Cura profile and model file |
 
+Printer settings (version 2.2.0, lot 116, ADR-040; answer Q4 A of Noam): the printer of the target slicer, named by its name, never copied, plus the values computed by SlicyWeb; SlicyWeb never writes the full settings of a printer. PrusaSlicer: 3MF only in Phase 14 (Q28 A). Cura: a 3MF and a Cura profile (Q29 A). Details: SLICER_EXPORT_SPEC.md 2.0.0.
+
 Output Mode:
 
 The user chooses the output mode through a selection list and confirms it before export:
@@ -449,7 +451,7 @@ The user chooses the output mode through a selection list and confirms it before
 - Export For Slicer: SlicyWeb writes the export file; the user opens it in the target slicer
 - Export And Generate G-Code: SlicyWeb calls the target slicer's command line to produce the G-Code (optional, requires the slicer to be installed)
 
-Status: The availability of Export And Generate G-Code is pending decision (see DECISIONS.md).
+Status: Export And Generate G-Code is not implemented in Phase 14 (ADR-040, Q2 A); there is one output mode, Export For Slicer, and no selection list.
 
 Rules:
 

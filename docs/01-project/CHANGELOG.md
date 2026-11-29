@@ -4338,6 +4338,46 @@ Date:
 
 ---
 
+# VERSION 0.1.116
+
+Release Type:
+Documentation (Phase 14, Target Slicer Export)
+
+Status:
+In Progress
+
+Date:
+2026-11-29
+
+## Added
+
+- DECISIONS.md: ADR-040 (Target Slicer Export; answers of Noam to lot 115, Q1 to Q36 all A, decision 126)
+- Slicer Export Domain: DOMAIN_BOUNDARIES.md 2.1.0, DOMAINS_DEPENDENCY_MATRIX.md 2.3.0, FILE_OWNERSHIP_MATRIX.md 2.1.0
+- ERROR_CODES_SPEC.md 2.9.0: Export Errors EXP_001 to EXP_016 (EXP_002, EXP_011, EXP_012 reserved)
+- Test files for OrcaSlicer 2.5.2 and Cura 5.13.0 (lot folder, not in the repository): two cubes with their own settings, profiles that inherit from the slicer's printer and filament (LOT116.md)
+
+## Changed
+
+- SLICER_EXPORT_SPEC.md 2.0.0: versions of the slicers, what the slicer receives, files of each family, placement, mapping Verified (source) from the source code of the slicers (support types corrected), settings of each object and of the plate, plate rules, profile names, validation, Export window, project data, codes, security, architecture, order of the lots
+- DATA_SCHEMA.md 3.18.0: targetSlicer of the Project Schema (Target Slicer Values), vaseMode of the Recommended Profile Schema, block export (lastSlicer) of the User Preferences Schema; WYPROJ 3.0.0 unchanged
+- RECOMMENDATION_RULES.md 1.2.0: skirt of one loop, brim width of the slicer, Vase Mode
+- PROJECT_SPEC.md 2.2.0 (4.7): the printer of the slicer named by its name, one output mode, PrusaSlicer 3MF only, Cura 3MF and profile
+- PHASES_IMPLEMENTATION_PLAN.md 2.4.0: Phase 14 In Progress, decisions and lots 115 to 120
+- ARCHITECTURE_DECISION_MATRIX.md 2.12.0 (ADM-036)
+- KNOWN ISSUES: KI-012 and KI-029 documented (removed with the code of lot 117), KI-019 moved to Phase 15, KI-023 also covers the slicer profile names and the mark "Application", KI-032 measured with Cura
+- PASSATION.md: decisions 126 and 127
+- 0.1.114 Completed (lot 115); docs/lots/LOT116.md
+
+## Tests
+
+- No code changed: tests unchanged (746 + 1, 86 e2e)
+
+## Validation Result
+
+- Linux (2026-11-29): see LOT116.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -5143,7 +5183,7 @@ Affected Module: docs/02-architecture/SLICER_EXPORT_SPEC.md, src/recommendation_
 
 Issue: The support type "organic" was forced when overhangs were detected and the preset had no supports (no longer since 0.1.88: organic is removed from the code in 0.1.87, the supports follow RECOMMENDATION_RULES.md 1.1.2). SLICER_EXPORT_SPEC.md has no value table for supports.type per target slicer (Value Conversion Rules, Enumerations); Cura has no "organic" support type (Cura equivalent: tree).
 
-Planned Resolution: Add the supports.type value table per target slicer to SLICER_EXPORT_SPEC.md (Cura: organic = tree). Since 0.1.85 (ADR-035 D5 and D8, decision of Noam): one name, tree, for the tree supports (organic removed from the Support Type values); supports only above 60 degrees or a bridge above 50 mm, with the type of the preset (lot 87). The table of SLICER_EXPORT_SPEC.md 1.1.0 stays Unverified until Phase 14.
+Planned Resolution: Add the supports.type value table per target slicer to SLICER_EXPORT_SPEC.md (Cura: organic = tree). Since 0.1.116 (lot 116, ADR-040, Q17 A): the table is in SLICER_EXPORT_SPEC.md 2.0.0, Support Types, read in the source code of the slicers (OrcaSlicer and Bambu Studio tree(auto) and normal(auto), PrusaSlicer organic and grid, Cura tree and normal); this issue is removed in the version that exports the supports (lot 117). Since 0.1.85 (ADR-035 D5 and D8, decision of Noam): one name, tree, for the tree supports (organic removed from the Support Type values); supports only above 60 degrees or a bridge above 50 mm, with the type of the preset (lot 87). The table of SLICER_EXPORT_SPEC.md 1.1.0 stays Unverified until Phase 14.
 
 Resolve Before: Phase 14 - Target Slicer Export (technical plan); Roadmap Phase 12
 
@@ -5175,7 +5215,7 @@ Affected Module: src/importer/ThreeMFParser.ts, src/scene/SceneIntegration.ts
 
 Issue: A Bambu Studio (or OrcaSlicer) project with several build plates stores the objects of every plate in one build, each plate placed beside the previous one. The import keeps the layout of the file (ADR-030): the objects of the different plates are far from each other, and the group can be larger than the build plate.
 
-Resolve Before: Phase 14 - Target Slicer Export (technical plan, Bambu Family)
+Resolve Before: Phase 15 - Advanced Features (technical plan; moved from Phase 14 in 0.1.116, answer Q33 A of Noam: the import is another subject, the export always writes one plate)
 
 Planned Resolution: Read the plate of each object (Metadata/model_settings.config of Bambu Studio), then import one plate chosen by the user or place each plate on the build plate; or keep the layout and let the user arrange the objects (Phase 6 - Transform System).
 
@@ -5210,6 +5250,8 @@ Issue: The printer profiles, materials and filaments of SlicyWeb are written fro
 Resolve Before: Phase 16 - Production Release (technical plan)
 
 Planned Resolution: Legal review of the printer profiles, materials and filaments, of the SOURCES.md files and of the licences before the public release.
+
+Also covered (0.1.116, ADR-040, answers of Noam to lot 115, Q5 A and Q8 A): the names of the slicer profiles kept as references in data/templates/ (names only, never a value, sources in data/templates/SOURCES.md); and the mark "Application" of the 3MF files exported for OrcaSlicer and Bambu Studio ("OrcaSlicer-<version>" or "BambuStudio-<version>"), written for compatibility only, because without it these slicers ignore the settings of each object; SlicyWeb is named in the metadata Designer and in the export report (request of Noam, 2026-11-28).
 
 
 ---
@@ -5290,7 +5332,7 @@ Issue: The Vase preset gives one wall, no top layer and no infill (PRINT_PRESETS
 
 Resolve Before: Phase 14 - Target Slicer Export (technical plan)
 
-Planned Resolution: Add a vase mode value to the recommended profile (DATA_SCHEMA.md), set by the Vase preset, and map it in SLICER_EXPORT_SPEC.md.
+Planned Resolution: Add a vase mode value to the recommended profile (DATA_SCHEMA.md), set by the Vase preset, and map it in SLICER_EXPORT_SPEC.md. Documented in 0.1.116 (lot 116, Q18 A): vaseMode in DATA_SCHEMA.md 3.18.0 and RECOMMENDATION_RULES.md 1.2.0 (Vase Mode), mapped in SLICER_EXPORT_SPEC.md 2.0.0; this issue is removed in the version that sets it in the code (lot 117).
 
 ---
 
@@ -5332,7 +5374,7 @@ Issue: The accuracy of the estimated print time is not measured. One try only (c
 
 Resolve Before: Phase 14 - Target Slicer Export (technical plan)
 
-Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam.
+Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120.
 
 ---
 
