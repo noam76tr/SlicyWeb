@@ -120,6 +120,7 @@ import {
 import { LANGUAGE_NAME_KEYS, useTranslation } from "../hooks/useTranslation";
 import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
 import { deleteSelectedObjects } from "../dialogs/DeleteObjectsDialog";
+import { openExport } from "../dialogs/ExportDialog";
 import { openFilamentManager } from "../dialogs/FilamentManagerDialog";
 import { openPreferences } from "../dialogs/PreferencesDialog";
 import { openPrinterManager } from "../dialogs/PrinterManagerDialog";
@@ -161,7 +162,8 @@ interface MenuItemDefinition {
     | "recommend"
     | "optimize"
     | "hidden"
-    | "project";
+    | "project"
+    | "export";
 
   /** The submenu of the recent projects (lot 111, Q17 A) */
   recent?: boolean;
@@ -225,6 +227,14 @@ const MENUS: MenuDefinition[] = [
         {
           key: "project.import3mf",
           action: () => openImportDialog(IMPORT_ACCEPT.threeMf),
+        },
+      ],
+      [
+        {
+          key: "export.menu",
+          shortcut: "Ctrl+E",
+          needs: "export",
+          action: openExport,
         },
       ],
       [
@@ -446,6 +456,9 @@ export default function MenuBar(): JSX.Element {
   const hasHidden = useObjectStore((state) =>
     state.objects.some((object) => !object.visible),
   );
+  const hasVisible = useObjectStore((state) =>
+    state.objects.some((object) => object.visible),
+  );
   const hasPrinter = usePrinterStore((state) => state.selectedPrinter !== null);
   const hasMaterial = useMaterialStore(
     (state) => state.selectedMaterial !== null,
@@ -485,7 +498,8 @@ export default function MenuBar(): JSX.Element {
     (item.needs === "recommend" && !(hasObjects && canRecommend)) ||
     (item.needs === "optimize" && !(hasObjects && !optimizing)) ||
     (item.needs === "hidden" && !hasHidden) ||
-    (item.needs === "project" && !hasProject);
+    (item.needs === "project" && !hasProject) ||
+    (item.needs === "export" && !(hasVisible && canRecommend));
 
   // File > Recent Projects (lot 111, Q17 A): name, full path on hover
   const renderRecent = (item: MenuItemDefinition): JSX.Element => (

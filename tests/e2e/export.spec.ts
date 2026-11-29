@@ -1,0 +1,182 @@
+/**
+ * SlicyWeb
+ * Slicer Export End-To-End Tests
+ *
+ * Phase 14, lot 117 (decision 126 of Noam; SLICER_EXPORT_SPEC.md 2.1.0):
+ * - File > Export To Slicer… and Ctrl+E open the Export window; the
+ *   window checks the plate, names the profiles of the slicer;
+ * - Export… writes the 3MF and the two profiles in the folder chosen,
+ *   the report names the files and the steps in the slicer, "Show in
+ *   folder" shows the 3MF;
+ * - the slicer chosen is kept by the project;
+ * - an object out of the plate stops the export (EXP_013);
+ * - without printer, the menu item and the button are off.
+ *
+ * The Windows dialogs of the main process are replaced by test functions.
+ *
+ * Based on:
+ * - GUI_SPEC.md (File Menu, Export Window)
+ * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - TEST_PLAN.md (End-To-End Testing, Slicer Export)
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+
+import type { ElectronApplication, Page } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
+
+import en from "../../public/locales/en.json";
+
+import {
+  cubeStl,
+  expect,
+  expectObjectCount,
+  importFiles,
+  openTab,
+  test,
+  transformField,
+} from "./fixtures";
+
+/** The next Save dialog answers this file; "Show in folder" is recorded */
+async function answerSave(app: ElectronApplication, file: string): Promise<void> {
+  await app.evaluate(({ dialog, shell }, filePath) => {
+    const record = globalThis as unknown as { shown: string[] };
+
+    record.shown = [];
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    shell.showItemInFolder = (shown: string) => {
+      record.shown.push(shown);
+    };
+  }, file);
+}
+
+async function shownFiles(app: ElectronApplication): Promise<string[]> {
+  return app.evaluate(
+    () => (globalThis as unknown as { shown: string[] }).shown,
+  );
+}
+
+function exportWindow(window: Page) {
+  return window.locator("[data-export-window]");
+}
+
+/** Imports a cube, selects the Creality K1 and a PLA */
+async function cubeOnK1(window: Page, files: (name: string, content: string) => string) {
+  await importFiles(window, [files("cube.stl", cubeStl("cube", 20))]);
+  await expectObjectCount(window, 1);
+  await openTab(window, "printer");
+  await window.getByLabel(en["printer.selector"]).selectOption("creality_k1");
+  await window
+    .getByLabel(en["filament.selector"])
+    .selectOption("bambu_pla_basic");
+}
+
+test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
+  started,
+  files,
+}) => {
+  const { app, window, errors } = started;
+  const target = files("export/Support.3mf", "");
+
+  fs.rmSync(target);
+  await cubeOnK1(window, files);
+
+  await window.keyboard.press("Control+e");
+  const dialog = exportWindow(window);
+
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-export-slicer="orcaslicer"]')).toBeChecked();
+  await expect(dialog.locator("[data-export-profiles]")).toContainText(
+    "Creality K1 (0.4 nozzle)",
+  );
+  await expect(dialog.locator("[data-export-objects] tbody tr")).toHaveCount(1);
+  await expect(dialog.locator('[data-export-issue="EXP_007"]')).toHaveCount(1);
+
+  await answerSave(app, target);
+  await dialog.locator("[data-export-confirm]").click();
+
+  const report = dialog.locator("[data-export-report]");
+
+  await expect(report).toBeVisible();
+  await expect(report.locator("[data-export-file]")).toHaveText([
+    "Support.3mf",
+    "Support - filament.json",
+    "Support - process.json",
+  ]);
+  await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
+
+  const folder = path.dirname(target);
+
+  expect(fs.readdirSync(folder).sort()).toEqual([
+    "Support - filament.json",
+    "Support - process.json",
+    "Support.3mf",
+  ]);
+
+  const model = unzipSync(fs.readFileSync(target));
+
+  expect(strFromU8(model["3D/3dmodel.model"])).toContain("OrcaSlicer-2.5.2");
+  expect(strFromU8(model["Metadata/model_settings.config"])).toContain(
+    '<metadata key="layer_height" value="0.2"/>',
+  );
+
+  const process = JSON.parse(
+    fs.readFileSync(path.join(folder, "Support - process.json"), "utf8"),
+  );
+
+  expect(process.inherits).toBe("0.20mm Standard @Creality K1 (0.4 nozzle)");
+
+  await report.getByRole("button", { name: en["export.showInFolder"] }).click();
+  await expect.poll(() => shownFiles(app)).toEqual([target]);
+
+  // Back to the settings, then Bambu Studio: its profile names
+  await dialog.getByRole("button", { name: en["export.again"] }).click();
+  await dialog.locator('[data-export-slicer="bambustudio"]').check();
+  await expect(dialog.locator("[data-export-profiles]")).toContainText(
+    "Creality K1 0.4 nozzle",
+  );
+  await dialog.getByRole("button", { name: en["action.cancel"] }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // The slicer chosen is shown at the next opening
+  await window.getByRole("menuitem", { name: en["menu.file"] }).click();
+  await window.getByRole("menuitem", { name: en["export.menu"] }).click();
+  await expect(
+    exportWindow(window).locator('[data-export-slicer="bambustudio"]'),
+  ).toBeChecked();
+
+  expect(errors).toEqual([]);
+});
+
+test("stops the export of an object out of the plate (EXP_013)", async ({
+  started,
+  files,
+}) => {
+  const { window } = started;
+
+  await cubeOnK1(window, files);
+  await openTab(window, "object");
+  const field = transformField(window, "position", "x");
+
+  await field.fill("150");
+  await field.press("Enter");
+
+  await window.getByRole("button", { name: en["toolbar.export"] }).click();
+  const dialog = exportWindow(window);
+
+  await expect(dialog.locator('[data-export-issue="EXP_013"]')).toHaveCount(1);
+  await expect(dialog.locator("[data-export-confirm]")).toBeDisabled();
+});
+
+test("turns the export off without objects", async ({ started }) => {
+  const { window } = started;
+
+  await expect(
+    window.getByRole("button", { name: en["toolbar.export"] }),
+  ).toBeDisabled();
+  await window.getByRole("menuitem", { name: en["menu.file"] }).click();
+  await expect(
+    window.getByRole("menuitem", { name: en["export.menu"] }),
+  ).toBeDisabled();
+});

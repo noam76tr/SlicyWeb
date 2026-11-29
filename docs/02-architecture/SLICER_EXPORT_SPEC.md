@@ -2,9 +2,9 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.0.0
+Version: 2.1.0
 
-Status: Approved (file formats to be confirmed by the test files of lot 116)
+Status: Approved (Bambu Family implemented in lot 117; Cura and PrusaSlicer in lots 118 and 119)
 
 Priority: High
 
@@ -166,7 +166,37 @@ Title                    the name of the project
 
 The two profile files are JSON user presets (name, version, inherits, from "User", and the values of SlicyWeb). The user imports them with File > Import > Import Configs, then selects them. The importer of OrcaSlicer 2.5.2 builds such a preset from the preset it inherits plus the values of the file (PresetBundle::import_json_presets).
 
-The file route above is the route of the test files of lot 116. If the test files show that one 3MF can carry everything safely (essai-orca-un-fichier.3mf), lot 117 uses one file instead, after a question to Noam.
+Route kept by Noam (PASSATION.md decision 128, 2026-11-29): the 3MF plus the two profiles to import, as in the checks 1 and 2 of lot 116. No single-file 3MF, no project_settings.config: without it, OrcaSlicer and Bambu Studio keep their own configuration and read only the settings of each object (skip_project_config, read in Plater.cpp of OrcaSlicer 2.5.2 and of Bambu Studio master).
+
+Values written (2.1.0, lot 117):
+
+```text
+Application        "OrcaSlicer-2.5.2" or "BambuStudio-02.00.00.00"; Bambu
+                   Studio shows a message when the version of the file is
+                   newer than its own, and converts a file older than 2.0
+                   as an old file
+version (profiles) "2.5.2.0" (OrcaSlicer), "2.0.0.0" (Bambu Studio)
+name (profiles)    "<name> - SlicyWeb", the same for the two profiles
+filament profile   type "filament", inherits the generic filament,
+                   filament_settings_id ["<name> - SlicyWeb"], each value
+                   a list of one text (["215"])
+process profile    type "process", inherits the process profile of the
+                   printer, print_settings_id "<name> - SlicyWeb", each
+                   value a text ("150", "15%")
+```
+
+A profile is written only when the profile it inherits from is known (Slicer Profile Names); otherwise only the 3MF is written (EXP_016). The slicer imports a profile only when the printer it is made for is installed: the report asks to add the printer first.
+
+Steps in the slicer, shown by the report:
+
+```text
+1. Add the printer named in the report, if it is not in the slicer yet
+2. File > Import > Import Configs…: choose the two .json files
+3. Select the printer, then the filament and the process "<name> - SlicyWeb"
+4. File > Open Project…: choose <name>.3mf
+```
+
+Open Project, not Import: Bambu Studio drops the settings of each object of a 3MF imported as geometry only (Plater.cpp of Bambu Studio master); OrcaSlicer 2.5.2 keeps them in both cases. Without the profiles (printer without equivalent), the steps are: choose your printer and your filament, then Open Project.
 
 ## Cura Family (Cura)
 
@@ -203,6 +233,8 @@ data/templates/prusa_family/mapping.json
 data/templates/SOURCES.md          where each slicer profile name was read,
                                    and when
 ```
+
+Format of a mapping file: DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; cura_family and prusa_family come with lots 118 and 119.
 
 data/templates/readme (empty placeholder) is removed when these folders are created (Q32 A, lot 117).
 
@@ -258,12 +290,12 @@ Every entry below is Verified (source). An entry becomes Verified (file) after t
 
 ## Settings Of The Whole Plate
 
-These values come from the printer, the material and the filament. They are the same for every object of SlicyWeb (one printer, one material, one filament).
+These values come from the printer, the material and the filament. They are the same for every object of SlicyWeb (one printer, one material, one filament). When the recommendations of two objects still differ on one of them, the values of the first object (order of the Object Panel) are written, with the warning EXP_015 naming the others (2.1.0, lot 117).
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Conversion |
 |----------|---------------------------|-------------|------|------------|
 | temperature.nozzle | nozzle_temperature, nozzle_temperature_initial_layer (filament) | temperature, first_layer_temperature | material_print_temperature, material_print_temperature_layer_0 | °C |
-| temperature.bed | every plate type (Q9 A): cool_plate_temp, eng_plate_temp, hot_plate_temp, textured_plate_temp, supertack_plate_temp, textured_cool_plate_temp, and the same with _initial_layer (filament; the last two in OrcaSlicer only) | bed_temperature, first_layer_bed_temperature | material_bed_temperature, material_bed_temperature_layer_0 | °C |
+| temperature.bed | every plate type (Q9 A): cool_plate_temp, eng_plate_temp, hot_plate_temp, textured_plate_temp, supertack_plate_temp, textured_cool_plate_temp, and the same with _initial_layer (filament; textured_cool_plate_temp and textured_cool_plate_temp_initial_layer in OrcaSlicer only; supertack_plate_temp exists in both, corrected in 2.1.0) | bed_temperature, first_layer_bed_temperature | material_bed_temperature, material_bed_temperature_layer_0 | °C |
 | cooling.fanSpeed | fan_min_speed and fan_max_speed, the same value (Q15 A) | min_fan_speed and max_fan_speed, the same value | cool_fan_speed_min and cool_fan_speed_max, the same value | % |
 | cooling.minimumLayerTime | slow_down_layer_time (filament) | slowdown_below_layer_time | cool_min_layer_time | s |
 | retraction.distance | filament_retraction_length (filament override) | retract_length | retraction_amount | mm (Retraction) |
@@ -314,6 +346,9 @@ adhesion        the strongest one: raft, then brim, then skirt, then none
 support type    tree when an object with supports uses tree, otherwise
                 standard
 vase mode       on only when every object is in vase mode
+skirt           on when one object has a skirt (2.1.0: the objects
+                without adhesion get it too, named by EXP_015)
+common values   those of the first object (Settings Of The Whole Plate)
 ```
 
 and the warning EXP_015 names the objects that do not get their own value.
@@ -336,6 +371,22 @@ Material without filament (Q7 A): the profile inherits from the generic filament
 
 Printer without equivalent (Q6 A): the export is done with the objects and their own settings; the common settings are not exported; warning EXP_016 "Choose your printer in the slicer". A printer of the user (Local Custom) is always in this case.
 
+Material family without a generic filament for the printer in the slicer (2.1.0): the process profile is written, the filament profile is not; warning EXP_016 "Choose your filament in the slicer". The family is the category of the material (PLA, PETG, ABS, ASA, TPU).
+
+How a name is chosen (2.1.0, lot 117; read in the profiles of OrcaSlicer 2.5.2 and of Bambu Studio master on 2026-11-29):
+
+```text
+printer    the system printer profile of the slicer (instantiation true)
+           for the same brand and model, nozzle 0.4 mm; a model with
+           another name (as "+" models) is not taken
+process    the default process of that printer when it exists and is
+           made for it, otherwise its only "0.20mm Standard" process
+filament   "Generic <family>" made for that printer, otherwise the
+           generic filament made for every printer ("@System")
+```
+
+Lot 117: 58 printers of SlicyWeb have names in OrcaSlicer, 19 in Bambu Studio (Bambu Studio has no BIQU printer). The printers without names, and why, are listed in data/templates/SOURCES.md.
+
 ---
 
 # Validation Rules
@@ -344,13 +395,16 @@ Before writing any file:
 
 ```text
 1. The target slicer is supported (EXP_001)
-2. The mapping file is valid and covers the slicer (EXP_005; EXP_010 is a
-   warning)
+2. The mapping file is valid and covers the slicer (EXP_005); EXP_010 is
+   never given: SlicyWeb does not read the version of the installed
+   slicer, the window shows the versions covered (Rule V2, 2.1.0)
 3. Every visible object has a recommendation up to date (EXP_003): the
    Export window first waits for the analyses and recommendations in
    progress, with a Cancel button (Q19 A)
-4. Every exported value is inside the limits of the printer and of the
-   material (EXP_004)
+4. Every exported value is inside the limits of the printer (speeds,
+   temperatures; the layer height at most the nozzle diameter) and inside
+   the ranges of the Recommended Profile Schema (EXP_004); a temperature
+   outside the range of the material stays a critical warning (Q22 A)
 5. Every visible object is inside the build volume of the printer
    (EXP_013, same test as the Plate Check SCN_001; Q20 A)
 6. No two visible objects touch: their boxes seen from above do not overlap
@@ -369,13 +423,16 @@ Scene checks (rules 5 and 6) are done again at every export: moving an object do
 
 # Export Window
 
-Answers Q23 to Q26 A. The details of the window are written in GUI_SPEC.md in lot 117, with the code.
+Answers Q23 to Q26 A. The details of the window are in GUI_SPEC.md 2.2.0 (Export Window).
 
 ```text
 Opening      File > Export To Slicer… (Ctrl+E) and the button Export of
              the toolbar, after Generate; disabled while no object is
              visible, or no printer or no material is selected
-Window       the target slicer (list of the four), the exported objects
+Window       the target slicer (the slicers exported by this version:
+             OrcaSlicer and Bambu Studio in lot 117; at the opening the
+             slicer of the project, otherwise the last one chosen,
+             otherwise OrcaSlicer), the exported objects
              with their main settings (the rest under "Details"), the
              warnings and what blocks, the button Export…
 Save         the Save dialog of Windows; name: the name of the project,
@@ -408,7 +465,7 @@ The output mode and the report are not stored. An export never changes the setti
 
 # Warning And Error Codes
 
-Family EXP of ERROR_CODES_SPEC.md 2.9.0 (Q31 A):
+Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 
 | Code | Severity | Meaning |
 |------|----------|---------|
@@ -427,7 +484,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.9.0 (Q31 A):
 | EXP_013 | Error | Object outside the build volume |
 | EXP_014 | Error | Objects touching (boxes seen from above overlap) |
 | EXP_015 | Warning | Common value different between the objects |
-| EXP_016 | Warning | Printer without equivalent in the target slicer |
+| EXP_016 | Warning | Printer, or material family, without equivalent in the target slicer |
 
 All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 
@@ -457,15 +514,13 @@ Reference: SECURITY_SPEC.md
 # Architecture
 
 ```text
-GUI (Export window)
+GUI (Export window) → SlicerExportService (window)
 ↓
-IPC Layer (export:slicer)
-↓
-SlicerExportService (main process)
+IPC Layer (export:slicer) → ExportIPC (main process, Save dialog)
 ↓
 SlicerExportManager → ExportValidator → SettingsMapper → Family exporter
 ↓
-File writing (main process, Save dialog)
+File writing (main process)
 ```
 
 Modules (created in lots 117 to 119):
@@ -480,6 +535,7 @@ src/slicer_export/
 │                                          conversions, the plate rules
 ├── ExportValidator.ts                     Validation Rules
 ├── ExportReportBuilder.ts                 the export report
+├── ExportError.ts                         EXP_001, EXP_005, EXP_006
 ├── BambuFamilyExporter.ts                 OrcaSlicer and Bambu Studio
 ├── CuraFamilyExporter.ts                  Cura
 └── PrusaFamilyExporter.ts                 PrusaSlicer
@@ -515,7 +571,7 @@ End-to-end tests:
 
 - File > Export To Slicer, the window, a file written in a temporary folder, the report
 
-Manual checks (5 or 6 at most per lot, Noam): open the files in the slicer and read the values. A mapping entry becomes Verified (file) after this check.
+Manual checks (Noam, 2026-11-29): only what the automatic tests cannot check and can break the use (opening the files in the slicer, Windows dialogs), at most 3 per lot, each in a few steps. A mapping entry becomes Verified (file) after this check.
 
 Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 118 or 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
 
@@ -529,7 +585,7 @@ A mapping entry, a file structure or a slicer profile name marked Unverified is 
 
 ## Rule V2
 
-Each mapping file declares the slicer versions it covers. An export to a version outside this range gives the warning EXP_010.
+Each mapping file declares the slicer versions it covers. An export to a version outside this range gives the warning EXP_010. SlicyWeb does not read the version of the installed slicer (it never starts a slicer): the Export window shows the versions covered, and EXP_010 is not given (2.1.0, lot 117).
 
 ## Rule V3
 

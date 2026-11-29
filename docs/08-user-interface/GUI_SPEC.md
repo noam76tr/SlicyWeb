@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.1.0
+Version: 2.2.0
 
 Status: Approved
 
@@ -352,6 +352,8 @@ Import STL
 
 Import 3MF
 
+Export To Slicer…
+
 Close Project
 
 Exit
@@ -367,6 +369,7 @@ Phase 13 (lot 111; DECISIONS.md, ADR-038; decision 119 of Noam, Q8 to Q19 A):
 - Open WYPROJ and Export WYPROJ are removed (Q8 A): WYPROJ is the only project format.
 - Exit (and the close button of the window) asks "Save the changes?" first when the project is modified.
 - Before New, Open, a recent project, a .wyproj dropped, Close and Exit, the Unsaved Changes Dialog is shown when the project is modified.
+- Export To Slicer… (Ctrl+E; Phase 14, lot 117, ADR-040; decision 126 of Noam, Q23 A), in its own group after Import 3MF, opens the Export Window. Disabled while no object is visible, or no printer or no material is selected; Ctrl+E then does nothing.
 
 Modified (Q11 A): the project is modified by every change written in the file: import, delete, duplicate, move, rotate, scale, rename, hide, lock, arrange, optimize, a change of printer, material or filament, a type of object chosen. The selection, the camera, the tab, the overhang display, the costs and the language do not count. Undo or Redo back to the state saved removes the mark (the place of the history at the save is kept). An empty project never saved is never modified.
 
@@ -726,6 +729,10 @@ Arrange
 
 Generate
 
+
+
+Export
+
 ```
 
 Undo and Redo (Phase 6) undo and redo the last change of transform, disabled while their history is empty (UNDO_REDO_SPEC.md). Analyze (Phase 9, lot 80) does the same as Tools > Analyze Models, disabled while the scene has no object. Move, Rotate and Scale are not in the toolbar: they are shown over the 3D viewport only, at the top on the start side (decision of Noam, Phase 6). They choose the mode of the gizmo of the selected object (Move by default, shortcuts G, R, S); the active button is highlighted. They are active only when an object is selected, and grayed out otherwise. Next to them, in its own group, the button Overhangs (lot 82) turns the Overhang Display on and off (pressed while it is on), like View > Show Overhangs; it is grayed out while the scene has no object. The messages over the viewport never pass under these buttons (Error Handling UI, Messages Over The Viewport; lot 104).
@@ -735,6 +742,8 @@ Generate (Phase 10, ADR-035 D11) does the same as Tools > Generate Recommendatio
 Optimize (Phase 11, ADR-036 D4) does the same as Tools > Optimize Orientation, with the same rule to be enabled.
 
 Arrange (lot 101, Q5 A), next to Optimize, does the same as Edit > Arrange (shortcut A), disabled while the scene has no object.
+
+Export (Phase 14, lot 117, Q23 A), after Generate, does the same as File > Export To Slicer…, with the same rule to be enabled.
 
 
 
@@ -1697,6 +1706,32 @@ Bottom: Close (and the cross at the top)
 
 ---
 
+# Export Window
+
+Phase 14, lot 117 (ADR-040; PASSATION.md decision 126 of Noam, Q19 and Q22 to Q27 A; SLICER_EXPORT_SPEC.md 2.1.0). A window of the application, opened by File > Export To Slicer… (Ctrl+E) and the button Export of the toolbar.
+
+```text
+Top        Slicer: the slicers exported by this version (OrcaSlicer, Bambu
+           Studio in lot 117), one choice; under it "Files made for
+           <slicer> <versions>."
+Middle     what blocks the export (red), the critical warnings of the
+           recommendations (red), the exported objects, the profiles of
+           the slicer, the warnings (orange), one line on the files
+Bottom     Cancel, Export…
+```
+
+- At the opening, the slicer chosen is the slicer of the project (targetSlicer), otherwise the last one chosen (export.lastSlicer), otherwise OrcaSlicer. Choosing another slicer keeps it in the project (the project becomes modified) and in the settings.
+- While an analysis or a recommendation of a visible object is in progress: "Waiting for the analyses and the recommendations…" (Q19 A); Cancel closes the window. Then the window checks the plate ("Checking the plate…"), again 150 ms after each change of the objects, the recommendations, the printer, the material or the filament.
+- What blocks (Validation Rules, EXP_003, EXP_004, EXP_013, EXP_014): one line each, naming the object; Export… is disabled while one is shown. The critical warnings of the recommendations do not block (Q22 A): "<object>: <warning>".
+- Exported objects: a table, one line per visible object: name, layer height, walls, infill, supports, adhesion ("Vase mode" for a vase). "Details" opens a second table: top and bottom layers, speeds (outer wall · inner wall · infill · travel), nozzle and bed temperatures, fan, retraction (distance · speed). Under the table: "Hidden objects, not exported: <count>" when there are some.
+- Profiles: "Printer in <slicer>: <name>. Filament: <name>." The warnings of the export (EXP_007, EXP_008, EXP_009, EXP_015, EXP_016) follow, one line each.
+- Export… opens the Save dialog of Windows (title "Export To Slicer", filter "3MF file"): name and folder as SLICER_EXPORT_SPEC.md, Export Window; Windows asks before replacing a file. Cancelled: the window stays as it was.
+- Report, in the same window (Q24 A): "Export done for <slicer>: <count> objects.", the files written and their folder, the button "Show in folder" (the folder window of Windows, the 3MF selected), the hidden objects not exported, the warnings, then "In <slicer>": the steps of SLICER_EXPORT_SPEC.md 2.1.0 (add the printer, Import Configs, select the profiles, Open Project), and the line "Every other setting (first layer, bridges, accelerations, seam…) stays the value of the <slicer> profile." Buttons: "Back to the settings" and Close.
+- A file that cannot be written (EXP_006) or a damaged mapping file (EXP_005): the message in red, nothing written.
+- Escape and the cross close the window, except while the files are written. The export is not part of Undo / Redo.
+
+---
+
 # Filament Manager
 
 Phase 8 (ADR-033 D10; lot 71). A dialog opened by Filament > Manage Filaments and by the "Manage…" button of the Filament Section. It adds, changes and removes the filaments entered by the user (Local Custom, FILAMENT_SETTINGS_SPEC.md), as the Printer Manager does for the printers.
@@ -2191,6 +2226,8 @@ CTRL + O     Open Project
 CTRL + S     Save Project
 
 CTRL + SHIFT + S     Save As
+
+CTRL + E     Export To Slicer (lot 117)
 
 ```
 

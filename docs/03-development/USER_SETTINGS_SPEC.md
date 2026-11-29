@@ -3,7 +3,7 @@
 # USER SETTINGS SPECIFICATION
 
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved
 
@@ -61,6 +61,8 @@ Material
 Cost
 
 Layout
+
+Export
 
 AI
 
@@ -405,6 +407,24 @@ A value refused (a negative price, a power of 0, words) shows its error under th
 
 ---
 
+# Export Settings
+
+```json
+{
+  "export": {
+    "lastSlicer": null
+  }
+}
+```
+
+2.6.0 (lot 117, ADR-040; PASSATION.md decision 126 of Noam, Q27 A; DATA_SCHEMA.md 3.18.0, User Preferences Schema: export). Not shown in the Preferences window:
+
+- lastSlicer: the last target slicer chosen in the Export window ("orcaslicer", "bambustudio", "cura", "prusaslicer"), or null. Saved at each choice in the window (settings:update).
+- A new project starts with it (targetSlicer of the project); the Export window opens on the slicer of the project, otherwise on lastSlicer, otherwise on OrcaSlicer.
+- The folder of the last export is kept for the session only, never stored.
+
+---
+
 # AI Settings
 
 
@@ -548,7 +568,7 @@ The language choice is saved at each change and restored at the next start.
 
 Old settings must migrate automatically.
 
-A settings.json without printer (written before DATA_SCHEMA.md 3.5.0) loads without error: theme, language and units are kept, printer takes its default value (defaultPrinter null, autoloadLastPrinter true, autoCheckProfiles true). A printer without autoCheckProfiles (written before DATA_SCHEMA.md 3.6.0) keeps its other fields, with autoCheckProfiles true. A settings.json without material (written before DATA_SCHEMA.md 3.7.0) loads in the same way, with defaultMaterial null, defaultFilament null and autoloadLastMaterial true. A settings.json written by lot 93 (DATA_SCHEMA.md 3.11.0), with gui (propertiesTab), loads without error: gui is ignored, every other setting is kept, and gui is no longer in the file after the next write; the Printer tab is open, as at every start (3.12.0, lot 95). A settings.json without cost (written before DATA_SCHEMA.md 3.15.0) loads without error, with the currency of its language, no price and no power; each entry of printerPower and filamentPrices is read on its own, an invalid one is left out (Phase 12, lot 108). A settings.json without layout (written before DATA_SCHEMA.md 3.17.0) loads without error, with a space of 10 mm between the objects (lot 114). An invalid field takes its default value; the other fields are kept.
+A settings.json without printer (written before DATA_SCHEMA.md 3.5.0) loads without error: theme, language and units are kept, printer takes its default value (defaultPrinter null, autoloadLastPrinter true, autoCheckProfiles true). A printer without autoCheckProfiles (written before DATA_SCHEMA.md 3.6.0) keeps its other fields, with autoCheckProfiles true. A settings.json without material (written before DATA_SCHEMA.md 3.7.0) loads in the same way, with defaultMaterial null, defaultFilament null and autoloadLastMaterial true. A settings.json written by lot 93 (DATA_SCHEMA.md 3.11.0), with gui (propertiesTab), loads without error: gui is ignored, every other setting is kept, and gui is no longer in the file after the next write; the Printer tab is open, as at every start (3.12.0, lot 95). A settings.json without cost (written before DATA_SCHEMA.md 3.15.0) loads without error, with the currency of its language, no price and no power; each entry of printerPower and filamentPrices is read on its own, an invalid one is left out (Phase 12, lot 108). A settings.json without layout (written before DATA_SCHEMA.md 3.17.0) loads without error, with a space of 10 mm between the objects (lot 114). A settings.json without export (written before DATA_SCHEMA.md 3.18.0), or with a lastSlicer that is not a target slicer, loads with lastSlicer null (lot 117). An invalid field takes its default value; the other fields are kept.
 
 
 

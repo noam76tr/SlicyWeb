@@ -177,6 +177,9 @@ export class WYPROJImporter {
       );
     }
 
-    return { project, meshes: this.validator.readMeshes(project) };
+    return {
+      project: ProjectDeserializer.withDefaults(project),
+      meshes: this.validator.readMeshes(project),
+    };
   }
 }

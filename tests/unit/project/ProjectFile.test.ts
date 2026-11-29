@@ -381,3 +381,40 @@ describe("Files refused (Q16 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
     );
   });
 });
+
+describe("Target slicer and vase mode (Phase 14, lot 117)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
+  it("keeps the slicer of the last export", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "cube.wyproj");
+
+    await manager.save(filePath, { ...content(), targetSlicer: "bambustudio" }, null);
+
+    const opened = await manager.open(filePath);
+
+    expect(opened.project.targetSlicer).toBe("bambustudio");
+    expect(opened.project.recommendations.a.recommendedProfile.vaseMode).toBe(
+      false,
+    );
+  });
+
+  it("opens a project of lot 116 or before: no slicer, vase mode from the preset", async () => {
+    const filePath = await changedFile((file) => {
+      delete file.project.targetSlicer;
+      delete file.project.recommendations.a.recommendedProfile.vaseMode;
+    });
+    const opened = await new ProjectManager().open(filePath);
+
+    expect(opened.project.targetSlicer).toBeNull();
+    expect(opened.project.recommendations.a.recommendedProfile.vaseMode).toBe(
+      false,
+    );
+  });
+
+  it("refuses a slicer that is not a target slicer (PROJ_002)", async () => {
+    const filePath = await changedFile((file) => {
+      file.project.targetSlicer = "simplify3d";
+    });
+
+    expect(await codeOf(new ProjectManager().open(filePath))).toBe("PROJ_002");
+  });
+});

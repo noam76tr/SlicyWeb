@@ -20,6 +20,7 @@
  * - DATA_SCHEMA.md
  */
 
+import { VASE_PRESET_CATEGORY } from "../constants/PresetConstants";
 import type { Project } from "../types/Project";
 
 import { ProjectError } from "./ProjectError";
@@ -58,5 +59,38 @@ export class ProjectDeserializer {
     }
 
     return parsed as Project;
+  }
+
+  /**
+   * The fields added after 3.16.0, for a project validated that was
+   * written without them (DATA_SCHEMA.md 3.19.0; WYPROJ stays 3.0.0):
+   * targetSlicer null, and the vaseMode of each recommendation given by
+   * its preset (true for Vase).
+   */
+  public static withDefaults(project: Project): Project {
+    const recommendations: Project["recommendations"] = {};
+
+    for (const [objectId, recommendation] of Object.entries(
+      project.recommendations,
+    )) {
+      const profile = recommendation.recommendedProfile;
+
+      recommendations[objectId] =
+        typeof profile.vaseMode === "boolean"
+          ? recommendation
+          : {
+              ...recommendation,
+              recommendedProfile: {
+                ...profile,
+                vaseMode: profile.preset.category === VASE_PRESET_CATEGORY,
+              },
+            };
+    }
+
+    return {
+      ...project,
+      recommendations,
+      targetSlicer: project.targetSlicer ?? null,
+    };
   }
 }

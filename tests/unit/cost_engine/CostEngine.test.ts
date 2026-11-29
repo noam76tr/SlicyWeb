@@ -82,6 +82,7 @@ function profile(change: Partial<RecommendedProfile> = {}): RecommendedProfile {
     temperature: { nozzle: 215, bed: 60 },
     infillDensity: 15,
     infillPattern: "gyroid",
+    vaseMode: false,
     confidenceScore: 100,
     ...change,
   };

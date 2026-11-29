@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.4.0
+Version: 2.5.0
 
 Status: Approved
 
@@ -2080,6 +2080,8 @@ Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A wit
 - Versions on the PC of Noam (Q3): Cura 5.13.0, OrcaSlicer 2.5.2 (portable); Bambu Studio and PrusaSlicer not installed: Noam installs them for a short test in their lot (decision 127)
 - Lots (Q36, order of Noam): 115 analysis; 116 documentation and test files; 117 OrcaSlicer and Bambu Studio; 118 Cura (the main slicer of Noam); 119 PrusaSlicer; 120 closure; KI-032 measured with Cura (Q34)
 - KI-019 moves to Phase 15 (Q33 A); KI-012 and KI-029 resolved in the documentation of lot 116
+- Lot 116 test files: check 3 (one 3MF only) not done; Noam keeps the 3MF plus the profiles to import (decision 128, 2026-11-29)
+- Lot 117 (2026-11-29): OrcaSlicer 2.5 and Bambu Studio 2 exported (File > Export To Slicer…, Ctrl+E, button Export, Export window and report, targetSlicer and export.lastSlicer, vaseMode); KI-012 and KI-029 removed
 
 ## Objectives
 

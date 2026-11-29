@@ -40,6 +40,7 @@ import {
 import { AUTOSAVE_INTERVAL_LIMITS } from "../constants/ProjectConstants";
 
 import type { UserPreferences } from "../types/UserPreferences";
+import { TargetSlicerSchema } from "./SlicerMappingSchema";
 
 export const ThemeSchema = z.enum(["dark", "light", "system"]);
 
@@ -141,6 +142,16 @@ export const LayoutPreferencesSchema = z
   .strict();
 
 /**
+ * Export to the target slicer (DATA_SCHEMA.md 3.19.0, User Preferences
+ * Schema: export; lot 117)
+ */
+export const ExportPreferencesSchema = z
+  .object({
+    lastSlicer: TargetSlicerSchema.nullable(),
+  })
+  .strict();
+
+/**
  * Tabs of the Properties Panel (GUI_SPEC.md, Properties Tabs). Not stored
  * in settings.json since lot 95 (DATA_SCHEMA.md 3.12.0): the Printer tab
  * is open at every start.
@@ -161,13 +172,14 @@ export const UserPreferencesSchema = z
     project: ProjectPreferencesSchema,
     files: FilePreferencesSchema,
     layout: LayoutPreferencesSchema,
+    export: ExportPreferencesSchema,
   })
   .strict();
 
 /**
  * Partial update of the preferences (settings:update).
  * Unknown fields are refused (gui too, since lot 95). printer, material,
- * cost, project and layout are replaced as a whole: an update of one of them gives all of
+ * cost, project, layout and export are replaced as a whole: an update of one of them gives all of
  * its fields.
  */
 export const UserPreferencesUpdateSchema = UserPreferencesSchema.omit({
@@ -205,6 +217,9 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   },
   layout: {
     objectGap: DEFAULT_OBJECT_GAP_MM,
+  },
+  export: {
+    lastSlicer: null,
   },
 };
 

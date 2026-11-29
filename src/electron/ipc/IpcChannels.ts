@@ -20,6 +20,8 @@
  */
 
 export const INVOKE_CHANNELS = [
+  "export:showInFolder",
+  "export:slicer",
   "filament:add",
   "filament:getAll",
   "filament:remove",

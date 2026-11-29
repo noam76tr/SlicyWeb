@@ -8,6 +8,7 @@
  */
 
 import type { Currency } from "../constants/CostConstants";
+import type { TargetSlicer } from "../constants/SlicerExportConstants";
 
 export type Theme =
   | "dark"
@@ -106,6 +107,15 @@ export interface LayoutPreferences {
   objectGap: number;
 }
 
+/**
+ * Export to the target slicer (DATA_SCHEMA.md 3.19.0, User Preferences
+ * Schema: export; lot 115, Q27 A)
+ */
+export interface ExportPreferences {
+  /** Last target slicer chosen in the Export window, or null */
+  lastSlicer: TargetSlicer | null;
+}
+
 export type PropertiesTab =
   | "printer"
   | "object"
@@ -125,4 +135,5 @@ export interface UserPreferences {
   project: ProjectPreferences;
   files: FilePreferences;
   layout: LayoutPreferences;
+  export: ExportPreferences;
 }

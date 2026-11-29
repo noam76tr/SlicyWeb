@@ -38,6 +38,7 @@ import { FilamentSchema } from "./FilamentSchema";
 import { MaterialSchema } from "./MaterialSchema";
 import { PrinterSchema } from "./PrinterSchema";
 import { RecommendationSchema } from "./RecommendationSchema";
+import { TargetSlicerSchema } from "./SlicerMappingSchema";
 
 export { ResultStatusSchema };
 
@@ -202,6 +203,9 @@ export const ProjectSchema = z
     printer: PrinterSchema.nullable(),
     material: MaterialSchema.nullable(),
     filament: FilamentSchema.nullable(),
+    // DATA_SCHEMA.md 3.19.0: optional (a project of 3.16.0 or 3.17.0 has
+    // none); any other value refuses the file (PROJ_002)
+    targetSlicer: TargetSlicerSchema.nullable().optional(),
   })
   .strict()
   .superRefine((project, context) => {

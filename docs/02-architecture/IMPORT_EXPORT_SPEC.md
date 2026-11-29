@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.3.0
+Version: 3.4.0
 
 Status: Approved
 
@@ -418,6 +418,7 @@ Version 1:
 
 ```text
 WYPROJ
+3MF for a target slicer (Phase 14, lot 117: OrcaSlicer and Bambu Studio)
 ```
 
 ---
@@ -442,8 +443,8 @@ The target slicer generates the G-Code.
 
 | Target Slicer | Export Format |
 |---------------|---------------|
-| OrcaSlicer | 3MF project with embedded print, filament and printer settings |
-| Bambu Studio | 3MF project with embedded print, filament and printer settings |
+| OrcaSlicer | 3MF with the settings of each object, plus a filament profile and a process profile to import (lot 117) |
+| Bambu Studio | 3MF with the settings of each object, plus a filament profile and a process profile to import (lot 117) |
 | PrusaSlicer | 3MF project with embedded configuration, or INI profile |
 | Cura | Cura profile and model file |
 
@@ -454,6 +455,8 @@ Rules:
 - The user's slicer installation and existing profiles are never modified
 
 Reference: PROJECT_SPEC.md, section 4.7, and SLICER_EXPORT_SPEC.md (detailed rules)
+
+3.4.0 (lot 117, ADR-040; PASSATION.md decisions 126 and 128 of Noam): File > Export To Slicer… (Ctrl+E) exports the visible objects of the plate, at their place, with their name and the settings of their recommendation, for OrcaSlicer 2.5 and Bambu Studio 2 (SLICER_EXPORT_SPEC.md 2.1.0, Bambu Family). Three files are written in the folder chosen in the Save dialog: <name>.3mf, <name> - filament.json, <name> - process.json. The 3MF is opened with File > Open Project of the slicer after the two profiles are imported (File > Import > Import Configs). The export is checked before any file is written (Validation Rules; EXP_001 to EXP_016, ERROR_CODES_SPEC.md 2.10.0). Cura (lot 118) and PrusaSlicer (lot 119) follow.
 
 A native G-Code engine is not part of the current scope (DECISIONS.md, ADR-006 and ADR-024).
 

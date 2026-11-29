@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.1.0
+Version: 2.2.0
 
 Status: Approved
 
@@ -808,6 +808,23 @@ IPC error handling must never expose internal paths, raw stack traces, or sensit
 The preload bridge accepts only the channels of the allow list (API_SPEC.md, Allowed IPC Channels).
 
 Project channels (Phase 13, Q20 A; API_SPEC.md, ProjectIPC Channels): the window never sends a path to write. The Windows dialogs are opened by the main process; an opened or saved project is known by the window through a token (random UUID) that the main process maps to its path; a token not known is refused (PROJ_002). Only two paths are read from the window: a number of the list of recent projects, and the absolute path of a file dropped, accepted only when it ends with .wyproj. Every payload is validated with a strict schema; an invalid payload is refused with PROJ_002 without throwing.
+
+Export channels (Phase 14, lot 117; API_SPEC.md, ExportIPC Channels): the window never sends a path. The Save dialog is opened by the main process, which writes the 3MF and the two profiles next to it, in the folder chosen only; "Show in folder" takes an export id (random UUID) known by the main process, never a path. The request is validated with a strict schema: target slicer, at most 500 objects, triangles as finite numbers (9 per triangle, 20 000 000 at most in all), printer, material, filament and recommendations by their schemas. An invalid payload is refused with EXP_006 without throwing.
+
+---
+
+# Slicer Export Security
+
+Phase 14 (lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.1.0, Security Rules):
+
+```text
+The mapping files of data/templates/ are read only, validated (SlicerMappingSchema) before use; an invalid file stops the export (EXP_005)
+The slicer, its installation and its own profiles are never read, changed, started or downloaded
+The files are written only in the folder chosen in the Save dialog; Windows asks before replacing a file
+Each file is written to a temporary file of the same folder, then renamed; a failure removes the temporary files (EXP_006)
+The names written in the files (objects, project) are escaped for XML; the name proposed for the files has no character forbidden by Windows
+No value of a slicer profile is copied: only the names of the profiles the exported profiles inherit from (decision 47)
+```
 
 
 

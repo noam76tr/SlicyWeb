@@ -34,6 +34,7 @@
 
 import { Fragment } from "react";
 import {
+  FileOutput,
   LayoutGrid,
   Redo2,
   RotateCcw,
@@ -58,6 +59,7 @@ import { useOptimizationTaskStore } from "../../state/optimizationTaskStore";
 import { usePrinterStore } from "../../state/printerStore";
 import { useTranslation } from "../hooks/useTranslation";
 import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
+import { openExport } from "../dialogs/ExportDialog";
 
 interface ToolbarButtonDefinition {
   /** Dictionary key of the button label */
@@ -85,6 +87,9 @@ interface ToolbarButtonDefinition {
 
   /** Disabled while an orientation search runs */
   needsNoSearch?: boolean;
+
+  /** Enabled only when an object is visible (Export, lot 117) */
+  needsVisibleObjects?: boolean;
 }
 
 /** Groups of buttons, separated by a line */
@@ -150,6 +155,14 @@ const TOOLBAR_GROUPS: ToolbarButtonDefinition[][] = [
       needsPrinterAndMaterial: true,
       action: generateRecommendations,
     },
+    {
+      key: "toolbar.export",
+      icon: FileOutput,
+      needsVisibleObjects: true,
+      needsPrinterAndMaterial: true,
+      shortcut: "Ctrl+E",
+      action: openExport,
+    },
   ],
 ];
 
@@ -163,6 +176,9 @@ export default function Toolbar(): JSX.Element {
     (state) => state.selectedMaterial !== null,
   );
   const optimizing = useOptimizationTaskStore((state) => state.running);
+  const hasVisible = useObjectStore((state) =>
+    state.objects.some((object) => object.visible),
+  );
 
   const notAvailable = t("app.notAvailable");
 
@@ -192,7 +208,8 @@ export default function Toolbar(): JSX.Element {
               (button.needsObjects === true && !hasObjects) ||
               (button.needsPrinterAndMaterial === true &&
                 !(hasPrinter && hasMaterial)) ||
-              (button.needsNoSearch === true && optimizing);
+              (button.needsNoSearch === true && optimizing) ||
+              (button.needsVisibleObjects === true && !hasVisible);
             const disabled = notYet || empty;
             const title = notYet
               ? `${label} (${notAvailable})`

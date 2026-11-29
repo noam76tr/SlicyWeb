@@ -79,6 +79,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
+      export: { lastSlicer: null },
     });
   });
 
@@ -155,6 +156,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
+      export: { lastSlicer: null },
     };
 
     expect(new SettingsStorage(filePath).load()).toEqual(defaults);
@@ -232,6 +234,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
+      export: { lastSlicer: null },
     };
     const storage = new SettingsStorage(filePath);
 
@@ -375,5 +378,31 @@ describe("Settings storage", () => {
     expect(() =>
       storage.save({ ...storage.load(), layout: { objectGap: 51 } }),
     ).toThrow();
+  });
+  it("keeps the slicer of the last export and ignores an unknown one (lot 117)", () => {
+    writeSettings({
+      preferences: { theme: "dark", language: "fr", units: "metric" },
+    });
+    const storage = new SettingsStorage(filePath);
+
+    expect(storage.load().export).toEqual({ lastSlicer: null });
+
+    storage.save({ ...storage.load(), export: { lastSlicer: "bambustudio" } });
+    expect(new SettingsStorage(filePath).load().export).toEqual({
+      lastSlicer: "bambustudio",
+    });
+
+    writeSettings({
+      preferences: {
+        theme: "dark",
+        language: "fr",
+        units: "metric",
+        export: { lastSlicer: "simplify3d" },
+      },
+    });
+    const loaded = new SettingsStorage(filePath).load();
+
+    expect(loaded.export).toEqual({ lastSlicer: null });
+    expect(loaded.language).toBe("fr");
   });
 });

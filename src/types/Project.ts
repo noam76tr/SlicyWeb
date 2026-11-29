@@ -21,6 +21,7 @@ import type { Printer } from "./Printer";
 import type { Material } from "./Material";
 import type { Filament } from "./Filament";
 import type { Object3D } from "./Object3D";
+import type { TargetSlicer } from "../constants/SlicerExportConstants";
 
 /**
  * Settings of the project: none yet (DATA_SCHEMA.md 3.16.0; lot 111,
@@ -64,4 +65,10 @@ export interface Project {
   printer: Printer | null;
   material: Material | null;
   filament: Filament | null;
+  /**
+   * Target slicer chosen for the project, or null (DATA_SCHEMA.md 3.19.0;
+   * lot 115, Q27 A). Optional in a file: a project written before 3.18.0
+   * is read with null (ProjectDeserializer.withDefaults).
+   */
+  targetSlicer: TargetSlicer | null;
 }

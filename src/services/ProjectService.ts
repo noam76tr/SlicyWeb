@@ -51,9 +51,11 @@ import { MaterialSchema } from "../schemas/MaterialSchema";
 import { PrinterSchema } from "../schemas/PrinterSchema";
 import { ProjectObjectFieldsSchema } from "../schemas/ProjectSchema";
 import { RecommendationSchema } from "../schemas/RecommendationSchema";
+import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
 import { ProjectPreferencesSchema } from "../schemas/UserPreferencesSchema";
 import { useAnalysisStore } from "../state/analysisStore";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
+import { useExportStore } from "../state/exportStore";
 import { useFilamentStore } from "../state/filamentStore";
 import { useHistoryStore } from "../state/historyStore";
 import { useMaterialStore } from "../state/materialStore";
@@ -76,6 +78,7 @@ import type { Printer } from "../types/Printer";
 import type { Recommendation } from "../types/Recommendation";
 
 import { RecommendationService } from "./RecommendationService";
+import { SlicerExportService } from "./SlicerExportService";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
@@ -109,6 +112,8 @@ const OpenedSchema = z.object({
     printer: PrinterSchema.nullable(),
     material: MaterialSchema.nullable(),
     filament: FilamentSchema.nullable(),
+    // Lot 117 (DATA_SCHEMA.md 3.19.0); null in a project without it
+    targetSlicer: TargetSlicerSchema.nullable().optional(),
   }),
   meshes: z.record(z.string(), z.instanceof(Float32Array)),
   token: z.string().nullable(),
@@ -288,6 +293,7 @@ export function collectContent(): Record<string, unknown> {
     printer: usePrinterStore.getState().selectedPrinter,
     material: useMaterialStore.getState().selectedMaterial,
     filament: useFilamentStore.getState().selectedFilament,
+    targetSlicer: useExportStore.getState().targetSlicer,
   };
 }
 
@@ -401,6 +407,8 @@ function resetProject(): void {
     clearScene();
     forgetProjectProfiles();
     RecommendationService.flush();
+    // A new project starts with the last target slicer chosen (3.18.0)
+    SlicerExportService.setProjectSlicer("last");
   } finally {
     applying = false;
   }
@@ -437,6 +445,7 @@ export function applyProject(opened: Opened, recovered: boolean): void {
   try {
     clearScene();
     forgetProjectProfiles();
+    SlicerExportService.setProjectSlicer(project.targetSlicer ?? null);
 
     // Profiles (Q3 A); settings.json is not changed
     const printer = resolveProfile(
@@ -754,6 +763,9 @@ export const ProjectService = {
    * function that stops it.
    */
   start(): () => void {
+    // The choice of a target slicer is a change of the project (3.18.0)
+    SlicerExportService.setMarkChanged(() => ProjectService.markChanged());
+
     const unsubscribes = [
       usePrinterStore.subscribe((state, before) => {
         if (state.selectedPrinter?.id !== before.selectedPrinter?.id) {

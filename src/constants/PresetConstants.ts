@@ -32,6 +32,12 @@ export const PRESET_CATEGORIES = [
 ] as const;
 
 /**
+ * Category of the Vase preset: its recommendations are in vase mode
+ * (DATA_SCHEMA.md 3.19.0, Vase Mode; RECOMMENDATION_RULES.md 1.2.0)
+ */
+export const VASE_PRESET_CATEGORY: PresetCategory = "vase";
+
+/**
  * Default preset category
  * (PRINT_PRESETS_SPEC.md, Default Preset).
  */

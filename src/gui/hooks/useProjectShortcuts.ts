@@ -19,6 +19,7 @@
 import { useEffect } from "react";
 
 import { ProjectService } from "../../services/ProjectService";
+import { openExport } from "../dialogs/ExportDialog";
 
 /** Element of an open window or menu */
 function isIgnoredTarget(target: EventTarget | null): boolean {
@@ -63,6 +64,10 @@ export function useProjectShortcuts(): void {
       } else if (!event.shiftKey && letter === "o") {
         event.preventDefault();
         void ProjectService.open();
+      } else if (!event.shiftKey && letter === "e") {
+        // File > Export To Slicer (lot 117); nothing when it is disabled
+        event.preventDefault();
+        openExport();
       }
     };
 

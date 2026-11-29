@@ -47,6 +47,7 @@ import type { Object3D } from "../types/Object3D";
 import type { Printer } from "../types/Printer";
 import type { Project, ProjectObject } from "../types/Project";
 import type { Recommendation } from "../types/Recommendation";
+import type { TargetSlicer } from "../constants/SlicerExportConstants";
 
 import { MeshDataCodec } from "./MeshDataCodec";
 import { ProjectDeserializer } from "./ProjectDeserializer";
@@ -67,6 +68,8 @@ export interface ProjectContent {
   printer: Printer | null;
   material: Material | null;
   filament: Filament | null;
+  /** Target slicer of the project, or null (DATA_SCHEMA.md 3.19.0) */
+  targetSlicer?: TargetSlicer | null;
 }
 
 /** Identity of a project already saved */
@@ -184,6 +187,7 @@ export class ProjectManager {
       printer: content.printer,
       material: content.material,
       filament: content.filament,
+      targetSlicer: content.targetSlicer ?? null,
     };
 
     this.validator.validate(project);

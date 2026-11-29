@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.18.0
+Version: 3.19.0
 
 Status: Approved
 
@@ -2448,6 +2448,94 @@ A file or an id is listed once
 Version rule: tags are ordered by their three numbers (v1.0.10 is more recent than v1.0.9). The application uses the profiles of the repository only when their tag is the same as, or more recent than, the tag of its own copy (data/printers/index.json, data/materials/index.json or data/filaments/index.json): a list shipped with a new version of the application is never replaced by an older one.
 
 The index is refused, and no profile is used, when one of these rules fails, when index.json and the profiles exceed 20 MB in all, when a file of the index cannot be read at the tag, or when a file differs from its sha256, fails the Repository Data Schema and the schema of its list (Printer Schema, Complete Material Schema or Filament Schema), is not of the type of the list or of source Official, or has another id.
+
+---
+
+# Slicer Mapping Schema
+
+A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.1.0, Template And Mapping Data, Slicer Profile Names): data/templates/bambu_family/mapping.json for OrcaSlicer and Bambu Studio. It is shipped with the application, read only, and validated by the main process before any export (SlicerMappingSchema; EXP_005 when it is invalid). It holds names only: names of slicer settings, of slicer values and of slicer profiles, never a value of a slicer profile (PASSATION.md decision 47).
+
+```json
+{
+  "family": "bambu",
+  "version": "1.0.0",
+  "settings": {
+    "object": {
+      "layerHeight": "layer_height",
+      "wallCount": "wall_loops",
+      "topLayers": "top_shell_layers",
+      "bottomLayers": "bottom_shell_layers",
+      "infillDensity": "sparse_infill_density",
+      "infillPattern": "sparse_infill_pattern",
+      "supportEnabled": "enable_support",
+      "supportType": "support_type",
+      "brim": "brim_type",
+      "outerWallSpeed": "outer_wall_speed",
+      "innerWallSpeed": "inner_wall_speed",
+      "infillSpeed": "sparse_infill_speed"
+    },
+    "process": {
+      "travelSpeed": "travel_speed",
+      "skirtLoops": "skirt_loops",
+      "vaseMode": "spiral_mode"
+    },
+    "filament": {
+      "nozzleTemperature": ["nozzle_temperature", "nozzle_temperature_initial_layer"],
+      "fanSpeed": ["fan_min_speed", "fan_max_speed"],
+      "minimumLayerTime": ["slow_down_layer_time"],
+      "retractionDistance": ["filament_retraction_length"],
+      "retractionSpeed": ["filament_retraction_speed"]
+    }
+  },
+  "values": {
+    "infillPattern": { "gyroid": "gyroid", "lightning": "lightning", "cubic": "cubic" },
+    "supportType": { "tree": "tree(auto)", "standard": "normal(auto)" },
+    "brim": { "none": "no_brim", "skirt": "no_brim", "brim": "outer_only" },
+    "boolean": { "true": "1", "false": "0" }
+  },
+  "slicers": {
+    "orcaslicer": {
+      "versions": ["2.5"],
+      "application": "OrcaSlicer-2.5.2",
+      "presetVersion": "2.5.2.0",
+      "bedTemperature": ["cool_plate_temp", "cool_plate_temp_initial_layer"],
+      "printers": {
+        "biqu_b1": {
+          "printer": "BIQU B1 (0.4 nozzle)",
+          "process": "0.20mm Standard @BIQU B1 (0.4 nozzle)",
+          "filaments": { "PLA": "Generic PLA @System" }
+        }
+      }
+    },
+    "bambustudio": {}
+  }
+}
+```
+
+Required fields: every field shown, in every object (bambustudio has the same fields as orcaslicer); no other field is accepted.
+
+Rules:
+
+```text
+family is "bambu" (the files of the Cura and Prusa families come with lots 118 and 119)
+version is the version of the file format: three numbers
+settings.object: the names of the settings of each object (Settings Of Each Object)
+settings.process: the names of the common settings of the process profile
+settings.filament: the names of the common settings of the filament profile; one value of SlicyWeb is written in every name of its list
+values.infillPattern: the infill patterns of SlicyWeb (Print Preset Schema) and their names in the slicer; a pattern missing is not exported (EXP_008)
+values.supportType, values.brim, values.boolean: the names of these values in the slicer
+a setting name: lowercase letters, digits and "_", starting with a letter, 80 characters at most
+slicers: one entry per slicer of the family (orcaslicer, bambustudio: Target Slicer Values)
+versions: the versions covered, as "2.5" (every 2.5.x) or "2" (every 2.x), at least one (SLICER_EXPORT_SPEC.md, Rule V2)
+application: the Application mark written in the 3MF, "OrcaSlicer-" or "BambuStudio-" then the version
+presetVersion: the version written in the profiles, four numbers
+bedTemperature: the names of the bed temperature of every plate type of the slicer, at least one
+printers: by id of a printer of SlicyWeb (Printer Schema); a printer missing has no profile name (EXP_016)
+printer, process: the names of the system printer profile and of the process profile of the slicer, 1 to 200 characters, without control character, " < > or &
+filaments: by material family (PLA, PETG, ABS, ASA, TPU: the category of the material in capitals); a family missing has no generic filament (EXP_016)
+```
+
+Where each name was read, and when: data/templates/SOURCES.md.
 
 ---
 

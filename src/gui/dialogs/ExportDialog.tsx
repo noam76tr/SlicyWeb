@@ -1,0 +1,560 @@
+/**
+ * SlicyWeb
+ * Export Dialog
+ *
+ * The Export window (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0, Export
+ * Window; GUI_SPEC.md, Export Window; lot 115 Q23 to Q26 A):
+ * - the target slicer (OrcaSlicer, Bambu Studio in this version), and the
+ *   versions the files are made for;
+ * - while analyses run: "Waiting…" and Cancel (Q19 A);
+ * - the exported objects with their main settings, the rest under
+ *   Details; the hidden objects not exported; what blocks (in red), the
+ *   critical warnings of the recommendations (in red, they do not block,
+ *   Q22 A), the warnings of the export;
+ * - Export…: the Save dialog of Windows (main process);
+ * - the report in the same window: the files written, their folder and
+ *   "Show in folder", what was exported, the warnings, what to do in the
+ *   slicer.
+ *
+ * Presentation only: SlicerExportService does the work.
+ *
+ * Based on:
+ * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - GUI_SPEC.md (Export Window)
+ */
+
+import { useEffect } from "react";
+
+import { formatQuantity } from "../../i18n/NumberFormatter";
+import {
+  EXPORTED_SLICERS,
+  SLICER_NAMES,
+} from "../../constants/SlicerExportConstants";
+import {
+  SlicerExportService,
+  canExport,
+  shownSlicer,
+} from "../../services/SlicerExportService";
+import { useExportStore } from "../../state/exportStore";
+import { useObjectStore } from "../../state/objectStore";
+import { useRecommendationStore } from "../../state/recommendationStore";
+import type { ExportIssue } from "../../types/SlicerExport";
+import type { Object3D } from "../../types/Object3D";
+import { Button } from "../components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
+import { useTranslation } from "../hooks/useTranslation";
+import { getDisplayNames } from "../sidebar/objectNames";
+
+/** Labels of the settings named by EXP_004 */
+const SETTING_KEYS: Record<string, string> = {
+  layerHeight: "recommendation.layerHeight",
+  wallCount: "recommendation.walls",
+  topLayers: "recommendation.topBottomLayers",
+  bottomLayers: "recommendation.topBottomLayers",
+  infillDensity: "recommendation.infill",
+  outerWallSpeed: "recommendation.speed.outerWall",
+  innerWallSpeed: "recommendation.speed.innerWall",
+  infillSpeed: "recommendation.speed.infill",
+  travelSpeed: "recommendation.speed.travel",
+  nozzleTemperature: "recommendation.nozzleTemperature",
+  bedTemperature: "recommendation.bedTemperature",
+  fanSpeed: "recommendation.fan",
+  minimumLayerTime: "export.minimumLayerTime",
+  retractionDistance: "recommendation.retraction",
+  retractionSpeed: "recommendation.retraction",
+};
+
+function namesOf(objects: Object3D[]): (objectId: string) => string {
+  const names = getDisplayNames(objects);
+
+  return (objectId) => names.get(objectId) ?? objectId;
+}
+
+/** Opens the Export window (File > Export To Slicer, Ctrl+E, Export) */
+export function openExport(): void {
+  SlicerExportService.openWindow(namesOf(useObjectStore.getState().objects));
+}
+
+/** The Export window may be opened */
+export { canExport };
+
+function IssueList({
+  issues,
+  tone,
+  label,
+}: {
+  issues: ExportIssue[];
+  tone: "error" | "warning";
+  label: string;
+}): JSX.Element | null {
+  const { t } = useTranslation();
+
+  if (issues.length === 0) {
+    return null;
+  }
+
+  const text = (issue: ExportIssue): string => {
+    const params: Record<string, string> = { ...issue.params };
+
+    if (params.setting) {
+      params.setting = t(SETTING_KEYS[params.setting] ?? params.setting);
+    }
+
+    return t(issue.key, params);
+  };
+
+  return (
+    <section aria-label={label} className="space-y-1">
+      <h3 className="font-medium text-foreground">{label}</h3>
+      <ul className="space-y-0.5">
+        {issues.map((issue, index) => (
+          <li
+            key={`${issue.code}-${index}`}
+            data-export-issue={issue.code}
+            className={
+              tone === "error" ? "text-destructive font-medium" : "text-warning"
+            }
+          >
+            <span dir="auto">{text(issue)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The objects exported and their main settings, the rest under Details */
+function PlateSettings(): JSX.Element {
+  const { t, language } = useTranslation();
+  const objects = useObjectStore((state) => state.objects);
+  const recommendations = useRecommendationStore(
+    (state) => state.recommendations,
+  );
+  const names = getDisplayNames(objects);
+  const visible = objects.filter((object) => object.visible);
+  const hidden = objects.length - visible.length;
+
+  const cell = "px-2 py-1 text-start";
+
+  return (
+    <section aria-label={t("export.objects")} className="space-y-2">
+      <h3 className="font-medium text-foreground">{t("export.objects")}</h3>
+      <div className="max-h-48 overflow-auto rounded border border-border">
+        <table className="w-full text-xs" data-export-objects>
+          <thead className="bg-muted">
+            <tr>
+              <th className={cell}>{t("export.object")}</th>
+              <th className={cell}>{t("recommendation.layerHeight")}</th>
+              <th className={cell}>{t("recommendation.walls")}</th>
+              <th className={cell}>{t("recommendation.infill")}</th>
+              <th className={cell}>{t("recommendation.supports")}</th>
+              <th className={cell}>{t("recommendation.adhesion")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((object) => {
+              const profile =
+                recommendations[object.objectId]?.recommendedProfile;
+
+              return (
+                <tr key={object.objectId} data-export-object={object.objectId}>
+                  <td className={cell}>
+                    <span dir="auto">{names.get(object.objectId)}</span>
+                  </td>
+                  {profile ? (
+                    <>
+                      <td className={cell}>
+                        {formatQuantity(profile.quality.layerHeight, "mm", language)}
+                      </td>
+                      <td className={cell}>{profile.quality.wallCount}</td>
+                      <td className={cell}>
+                        {formatQuantity(profile.infillDensity, "%", language)}
+                      </td>
+                      <td className={cell}>
+                        {profile.supports.enabled &&
+                        profile.supports.type !== "none"
+                          ? t("recommendation.supportsYes", {
+                              type: t(
+                                `recommendation.supportType.${profile.supports.type}`,
+                              ),
+                            })
+                          : t("recommendation.supportsNo")}
+                      </td>
+                      <td className={cell}>
+                        {profile.vaseMode
+                          ? t("export.vaseMode")
+                          : t(`recommendation.adhesionType.${profile.adhesion}`)}
+                      </td>
+                    </>
+                  ) : (
+                    <td className={cell} colSpan={5}>
+                      {t("export.noRecommendation")}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {hidden > 0 && (
+        <p data-export-hidden>{t("export.hidden", { count: hidden })}</p>
+      )}
+
+      <details>
+        <summary className="cursor-pointer">{t("recommendation.details")}</summary>
+        <div className="mt-1 max-h-40 overflow-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-muted">
+              <tr>
+                <th className={cell}>{t("export.object")}</th>
+                <th className={cell}>{t("recommendation.topBottomLayers")}</th>
+                <th className={cell}>{t("recommendation.speeds")}</th>
+                <th className={cell}>{t("recommendation.nozzleTemperature")}</th>
+                <th className={cell}>{t("recommendation.bedTemperature")}</th>
+                <th className={cell}>{t("recommendation.fan")}</th>
+                <th className={cell}>{t("recommendation.retraction")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((object) => {
+                const profile =
+                  recommendations[object.objectId]?.recommendedProfile;
+
+                return profile ? (
+                  <tr key={object.objectId}>
+                    <td className={cell}>
+                      <span dir="auto">{names.get(object.objectId)}</span>
+                    </td>
+                    <td className={cell}>
+                      {profile.quality.topLayers} / {profile.quality.bottomLayers}
+                    </td>
+                    <td className={cell}>
+                      {[
+                        profile.speed.outerWall,
+                        profile.speed.innerWall,
+                        profile.speed.infill,
+                        profile.speed.travel,
+                      ]
+                        .map((speed) => formatQuantity(speed, "mm/s", language))
+                        .join(" · ")}
+                    </td>
+                    <td className={cell}>
+                      {formatQuantity(profile.temperature.nozzle, "°C", language)}
+                    </td>
+                    <td className={cell}>
+                      {formatQuantity(profile.temperature.bed, "°C", language)}
+                    </td>
+                    <td className={cell}>
+                      {formatQuantity(profile.cooling.fanSpeed, "%", language)}
+                    </td>
+                    <td className={cell}>
+                      {formatQuantity(profile.retraction.distance, "mm", language)}
+                      {" · "}
+                      {formatQuantity(profile.retraction.speed, "mm/s", language)}
+                    </td>
+                  </tr>
+                ) : null;
+              })}
+            </tbody>
+          </table>
+          <p className="mt-1 text-muted-foreground">{t("export.speedsOrder")}</p>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+/** Critical warnings of the recommendations: in red, they do not block */
+function CriticalWarnings(): JSX.Element | null {
+  const { t } = useTranslation();
+  const objects = useObjectStore((state) => state.objects);
+  const recommendations = useRecommendationStore(
+    (state) => state.recommendations,
+  );
+  const names = getDisplayNames(objects);
+  const lines = objects
+    .filter((object) => object.visible)
+    .flatMap((object) =>
+      (recommendations[object.objectId]?.warnings ?? [])
+        .filter((warning) => warning.severity === "critical")
+        .map((warning) => ({
+          objectId: object.objectId,
+          code: warning.code,
+          text: t("export.criticalWarning", {
+            object: names.get(object.objectId) ?? "",
+            warning: t(`warning.${warning.code}`),
+          }),
+        })),
+    );
+
+  if (lines.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className="space-y-0.5" aria-label={t("recommendation.warnings")}>
+      {lines.map((line) => (
+        <li
+          key={`${line.objectId}-${line.code}`}
+          data-export-critical={line.code}
+          className="font-medium text-destructive"
+        >
+          <span dir="auto">{line.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Report(): JSX.Element | null {
+  const { t } = useTranslation();
+  const report = useExportStore((state) => state.report);
+
+  if (!report) {
+    return null;
+  }
+
+  const slicer = SLICER_NAMES[report.slicer];
+  const model = report.files[0];
+  const steps: string[] = [];
+
+  if (report.presetName && report.printerProfile) {
+    steps.push(
+      t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+      t("export.step.importConfigs", { count: report.files.length - 1 }),
+      t("export.step.selectProfiles", {
+        printer: report.printerProfile,
+        name: report.presetName,
+      }),
+    );
+  } else if (report.printerProfile) {
+    steps.push(
+      t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+    );
+  } else {
+    steps.push(t("export.step.choosePrinter"));
+  }
+
+  steps.push(t("export.step.openProject", { file: model }));
+
+  return (
+    <div className="space-y-3" data-export-report>
+      <p className="font-medium text-foreground" role="status">
+        {t("export.done", { count: report.objects.length, slicer })}
+      </p>
+
+      <section aria-label={t("export.files")} className="space-y-1">
+        <h3 className="font-medium text-foreground">{t("export.files")}</h3>
+        <ul className="space-y-0.5">
+          {report.files.map((file) => (
+            <li key={file} data-export-file>
+              <span dir="auto">{file}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground" data-export-folder>
+          <span dir="auto">{report.folder}</span>
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void SlicerExportService.showInFolder()}
+        >
+          {t("export.showInFolder")}
+        </Button>
+      </section>
+
+      {report.hiddenCount > 0 && (
+        <p>{t("export.hiddenNotExported", { count: report.hiddenCount })}</p>
+      )}
+
+      <IssueList
+        issues={report.warnings}
+        tone="warning"
+        label={t("recommendation.warnings")}
+      />
+
+      <section aria-label={t("export.inSlicer", { slicer })} className="space-y-1">
+        <h3 className="font-medium text-foreground">
+          {t("export.inSlicer", { slicer })}
+        </h3>
+        <ol className="list-decimal space-y-0.5 ps-5" data-export-steps>
+          {steps.map((step) => (
+            <li key={step}>
+              <span dir="auto">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-muted-foreground">{t("export.otherSettings", { slicer })}</p>
+      </section>
+    </div>
+  );
+}
+
+export default function ExportDialog(): JSX.Element {
+  const { t } = useTranslation();
+  const open = useExportStore((state) => state.open);
+  const step = useExportStore((state) => state.step);
+  const check = useExportStore((state) => state.check);
+  const failure = useExportStore((state) => state.failure);
+  // The slicer shown follows the project and the last choice
+  useExportStore((state) => state.targetSlicer);
+  useExportStore((state) => state.lastSlicer);
+  const objects = useObjectStore((state) => state.objects);
+  const slicer = shownSlicer();
+
+  // The names of the Object Panel, read again when they change
+  useEffect(() => {
+    if (open) {
+      SlicerExportService.setNames(namesOf(objects));
+    }
+  }, [open, objects]);
+
+  const close = (): void => {
+    SlicerExportService.closeWindow();
+  };
+
+  const busy = step === "exporting";
+  const blocked = (check?.errors.length ?? 0) > 0;
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !busy) close();
+      }}
+    >
+      <DialogContent
+        closeLabel={t("action.close")}
+        data-export-window=""
+        className="grid max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] text-xs sm:max-w-3xl"
+      >
+        <DialogHeader>
+          <DialogTitle>{t("export.title")}</DialogTitle>
+          <DialogDescription>{t("export.description")}</DialogDescription>
+        </DialogHeader>
+
+        <div className="min-h-0 space-y-3 overflow-y-auto pe-1">
+          <fieldset className="space-y-1" disabled={busy}>
+            <legend className="font-medium text-foreground">
+              {t("export.slicer")}
+            </legend>
+            <div className="flex flex-wrap gap-4" role="radiogroup">
+              {EXPORTED_SLICERS.map((item) => (
+                <label key={item} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="export-slicer"
+                    value={item}
+                    checked={item === slicer}
+                    data-export-slicer={item}
+                    onChange={() => void SlicerExportService.chooseSlicer(item)}
+                  />
+                  <span>{SLICER_NAMES[item]}</span>
+                </label>
+              ))}
+            </div>
+            {check && check.versions.length > 0 && step !== "done" && (
+              <p className="text-muted-foreground">
+                {t("export.versions", {
+                  slicer: SLICER_NAMES[slicer],
+                  versions: check.versions.join(", "),
+                })}
+              </p>
+            )}
+          </fieldset>
+
+          {step === "waiting" && <p role="status">{t("export.waiting")}</p>}
+          {step === "checking" && <p role="status">{t("export.checking")}</p>}
+          {step === "failed" && failure && (
+            <p className="font-medium text-destructive" role="alert" data-export-failure={failure}>
+              {t(`export.error.${failure}`)}
+            </p>
+          )}
+
+          {(step === "ready" || step === "exporting") && check && (
+            <>
+              <IssueList
+                issues={check.errors}
+                tone="error"
+                label={t("export.blocked")}
+              />
+              <CriticalWarnings />
+              <PlateSettings />
+              {(check.printerProfile || check.filamentProfile) && (
+                <p data-export-profiles>
+                  {check.printerProfile &&
+                    t("export.printerProfile", {
+                      slicer: SLICER_NAMES[slicer],
+                      printer: check.printerProfile,
+                    })}
+                  {check.filamentProfile && (
+                    <>
+                      {" "}
+                      {t("export.filamentProfile", {
+                        filament: check.filamentProfile,
+                      })}
+                    </>
+                  )}
+                </p>
+              )}
+              <IssueList
+                issues={check.warnings}
+                tone="warning"
+                label={t("recommendation.warnings")}
+              />
+              <p className="text-muted-foreground">{t("export.filesInfo")}</p>
+            </>
+          )}
+
+          {step === "done" && <Report />}
+        </div>
+
+        <DialogFooter>
+          {step === "done" ? (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => SlicerExportService.back()}
+              >
+                {t("export.again")}
+              </Button>
+              <Button size="sm" onClick={close}>
+                {t("action.close")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={close} disabled={busy}>
+                {t("action.cancel")}
+              </Button>
+              <Button
+                size="sm"
+                data-export-confirm
+                disabled={step !== "ready" || blocked || !canExport()}
+                onClick={() =>
+                  void SlicerExportService.exportPlate({
+                    title: t("export.dialog.title"),
+                    filterName: t("export.dialog.filterName"),
+                  })
+                }
+              >
+                {t("export.confirm")}
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -76,6 +76,7 @@ import { asProjectError } from "../../project/ProjectError";
 import type { ImportedProject } from "../../project/WYPROJImporter";
 import { AutoSaveService } from "../../recovery/AutoSaveService";
 import { RecoveryManager } from "../../recovery/RecoveryManager";
+import { TargetSlicerSchema } from "../../schemas/SlicerMappingSchema";
 import type { RecentProjectsStorage } from "../../storage/RecentProjectsStorage";
 
 // Zod schema for IPC payloads
@@ -111,6 +112,8 @@ const ContentSchema = z
     printer: z.record(z.unknown()).nullable(),
     material: z.record(z.unknown()).nullable(),
     filament: z.record(z.unknown()).nullable(),
+    // Lot 117 (DATA_SCHEMA.md 3.19.0): the target slicer of the project
+    targetSlicer: TargetSlicerSchema.nullable().optional(),
   })
   .strict();
 
@@ -245,6 +248,14 @@ export class ProjectIPC {
       this.projectManager,
     );
     this.dialogs = options.dialogs ?? electronDialogs;
+  }
+
+  /**
+   * Path of the project of a token, or null (the folder proposed by the
+   * Save dialog of the export, lot 117)
+   */
+  public pathOf(token: string): string | null {
+    return this.tokens.get(token) ?? null;
   }
 
   /** Removes the copy of the automatic save (normal close) */

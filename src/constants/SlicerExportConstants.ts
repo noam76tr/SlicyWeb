@@ -1,0 +1,57 @@
+/**
+ * SlicyWeb
+ * Slicer Export Constants
+ *
+ * Target Slicer Values (DATA_SCHEMA.md 3.19.0, Project Schema:
+ * targetSlicer; User Preferences Schema: export.lastSlicer) and the
+ * slicers exported by this version (SLICER_EXPORT_SPEC.md 2.1.0, Supported
+ * Target Slicers: lot 117 OrcaSlicer and Bambu Studio, lot 118 Cura, lot
+ * 119 PrusaSlicer).
+ *
+ * The names of the slicers are product names: they are not translated
+ * (DATA_SCHEMA.md 3.19.0, Target Slicer Values).
+ *
+ * Based on:
+ * - DATA_SCHEMA.md 3.19.0
+ * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - DECISIONS.md (ADR-040)
+ */
+
+/** Target Slicer Values, in the order of the Export window */
+export const TARGET_SLICERS = [
+  "orcaslicer",
+  "bambustudio",
+  "cura",
+  "prusaslicer",
+] as const;
+
+export type TargetSlicer = (typeof TARGET_SLICERS)[number];
+
+/** The slicers exported by this version (lot 117) */
+export const EXPORTED_SLICERS: readonly TargetSlicer[] = [
+  "orcaslicer",
+  "bambustudio",
+];
+
+/** Names of the slicers (product names, not translated) */
+export const SLICER_NAMES: Record<TargetSlicer, string> = {
+  orcaslicer: "OrcaSlicer",
+  bambustudio: "Bambu Studio",
+  cura: "Cura",
+  prusaslicer: "PrusaSlicer",
+};
+
+/** Material families of the generic filaments of the slicers */
+export const EXPORT_MATERIAL_FAMILIES = [
+  "PLA",
+  "PETG",
+  "ABS",
+  "ASA",
+  "TPU",
+] as const;
+
+/** Largest number of objects of one export */
+export const MAX_EXPORT_OBJECTS = 500;
+
+/** Largest number of triangles of one export (all objects) */
+export const MAX_EXPORT_TRIANGLES = 20_000_000;

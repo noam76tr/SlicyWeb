@@ -44,6 +44,7 @@ import { SettingsStorage } from "../storage/SettingsStorage";
 import type { LoadedProfiles } from "../types/ProfileSync";
 import { StorageManager } from "../storage/StorageManager";
 
+import { ExportIPC } from "./ipc/ExportIPC";
 import { ProjectIPC } from "./ipc/ProjectIPC";
 import { FilamentIPC } from "./ipc/FilamentIPC";
 import { ImportIPC } from "./ipc/ImportIPC";
@@ -210,6 +211,12 @@ function loadPresets(presetLoader: PresetLoader): void {
   }
 }
 
+/**
+ * Mapping files of the export to the target slicer (SLICER_EXPORT_SPEC.md
+ * 2.1.0, Template And Mapping Data): data/templates/, read only.
+ */
+const BUNDLED_TEMPLATES = path.join(__dirname, "../../data/templates");
+
 async function registerIPCHandlers(): Promise<void> {
   const importIPC = new ImportIPC();
   importIPC.register();
@@ -295,6 +302,16 @@ async function registerIPCHandlers(): Promise<void> {
     recentProjects: new RecentProjectsStorage(settingsStorage),
   });
   projectIPC.register();
+
+  // Export to the target slicer (Phase 14, ADR-040): the mapping files of
+  // data/templates/ (read only); the Save dialog proposes the folder of
+  // the project
+  const openedProjects = projectIPC;
+  const exportIPC = new ExportIPC({
+    templatesFolder: BUNDLED_TEMPLATES,
+    projectPath: (token) => openedProjects.pathOf(token),
+  });
+  exportIPC.register();
 }
 
 function createWindow(): void {

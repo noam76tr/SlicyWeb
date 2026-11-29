@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.2.0
+Version: 2.3.0
 
 Status: Approved
 
@@ -297,7 +297,7 @@ Projects (DATA_SCHEMA.md 3.16.0, Project File; IMPORT_EXPORT_SPEC.md 3.2.0; DECI
 
 A project read is sent as `{ project, meshes, token, projectName, recentProjects }`: project without the meshData of its objects; meshes = the triangles of each object as a Float32Array, by objectId; projectName = the file name without .wyproj.
 
-content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament }`: meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null. identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
+content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament, targetSlicer }`: meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null; targetSlicer is a Target Slicer Value or null (DATA_SCHEMA.md 3.18.0; lot 117, optional for a window of an older version). identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
 
 | Channel | Payload | Response data |
 |---|---|---|
@@ -317,13 +317,33 @@ Errors: `success: false`, `errors: [message]`, `data: { code, params }` with cod
 
 ---
 
+## ExportIPC Channels
+
+Export to a target slicer (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0; DECISIONS.md, ADR-040; src/electron/ipc/ExportIPC.ts). The mapping file is read and validated, the Save dialog is opened and the files are written by the main process only. The window never sends a path: the main process gives an export id (random UUID) for the 3MF written.
+
+request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, material, filament }`: slicer a Target Slicer Value; name the name proposed for the files (the project, otherwise the first object, at most 200 characters); objects the visible objects, 1 to 500, each `{ objectId, name, transform, positions, recommendation }` with positions the triangles as a Float32Array (9 finite numbers per triangle, 20 000 000 triangles at most in all) and recommendation the Recommendation Schema or null; hiddenCount the number of hidden objects; printer, material (Printer Schema, Complete Material Schema) and filament (Filament Schema or null) selected. Each object is validated strictly.
+
+| Channel | Payload | Response data |
+|---|---|---|
+| `export:slicer` | `{ action: "check", request, projectToken }` | `{ check }`: `{ errors, warnings, versions, printerProfile, filamentProfile }`; nothing is written |
+| `export:slicer` | `{ action: "export", request, projectToken, dialog: { title, filterName } }` | the plate is checked again; a rule failed: `{ blocked: true, errors }` and no dialog; dialog cancelled: `{ cancelled: true }`; otherwise `{ report, exportId }` (the Export Report: files, folder, objects, profiles, warnings) |
+| `export:showInFolder` | `{ exportId }` | `{}`: the folder window of Windows opens with the 3MF selected; an unknown id: EXP_006 |
+
+projectToken is the token of the project opened or saved (ProjectIPC Channels), or null: the folder proposed is the folder of the last export of the session, otherwise the folder of the project, otherwise Documents. .3mf is added when missing; the two profiles are written next to the 3MF.
+
+An error and a warning are `{ code, severity, key, params }`: code EXP_001 to EXP_016 (ERROR_CODES_SPEC.md 2.10.0), key the translation key of the message, params the names and values it shows.
+
+Errors: `success: false`, `errors: [message]`, `data: { code, params }` with code EXP_001, EXP_005 or EXP_006. An invalid payload returns EXP_006 without throwing.
+
+---
+
 ## Allowed IPC Channels
 
 The preload bridge (src/electron/preload.ts, window.slicyWeb) accepts only the channels of the allow list src/electron/ipc/IpcChannels.ts:
 
 | Bridge method | Allow list | Channels |
 |---|---|---|
-| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (35): `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:getAll`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
+| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (37): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:getAll`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
 | `send(channel, data)` | SEND_CHANNELS | none yet |
 | `on(channel, callback)` | RECEIVE_CHANNELS | none yet |
 
@@ -338,7 +358,7 @@ the callback of on receives the data only, never the Electron event
 
 The model import does not use the channels import:stl, import:3mf and import:validate: the files chosen by the user are read and parsed in the renderer (DECISIONS.md, ADR-029). These channels stay registered for a later use.
 
-A new IPC handler is added to the allow list in the same change. `npm run check:ipc` (scripts/build/check-ipc-channels.mjs) compares INVOKE_CHANNELS with the ipcMain.handle and this.handle registrations of src/electron/ipc/ (this.handle: helper of ProjectIPC that calls ipcMain.handle).
+A new IPC handler is added to the allow list in the same change. `npm run check:ipc` (scripts/build/check-ipc-channels.mjs) compares INVOKE_CHANNELS with the ipcMain.handle and this.handle registrations of src/electron/ipc/ (this.handle: helper of ProjectIPC and ExportIPC that calls ipcMain.handle).
 
 ---
 

@@ -1,0 +1,128 @@
+/**
+ * SlicyWeb
+ * Slicer Mapping Schema
+ *
+ * Zod schema of the mapping files of data/templates/ (SLICER_EXPORT_SPEC.md
+ * 2.1.0, Template And Mapping Data; Rule V3: the mapping data is the only
+ * place where the names of the slicer settings and of the slicer profiles
+ * are written). A file refused by this schema gives EXP_005.
+ *
+ * bambu_family/mapping.json (lot 117): OrcaSlicer and Bambu Studio.
+ *
+ * Based on:
+ * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - DATA_SCHEMA.md 3.19.0 (Target Slicer Values)
+ * - ERROR_CODES_SPEC.md 2.10.0 (EXP_005)
+ */
+
+import { z } from "zod";
+
+import {
+  EXPORT_MATERIAL_FAMILIES,
+  TARGET_SLICERS,
+} from "../constants/SlicerExportConstants";
+
+export const TargetSlicerSchema = z.enum(TARGET_SLICERS);
+
+/** A name of a slicer setting or profile: printable text */
+const SlicerName = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine(
+    (value) => !/["<>&]/.test(value) && [...value].every((char) => char.charCodeAt(0) >= 32),
+    "Printable text without \" < > &",
+  );
+
+const SettingName = z.string().regex(/^[a-z][a-z0-9_]*$/).max(80);
+
+/** Profiles of the slicer for one SlicyWeb printer (Slicer Profile Names) */
+export const SlicerPrinterNamesSchema = z
+  .object({
+    printer: SlicerName,
+    process: SlicerName,
+    /** Generic filament of each family; a family missing has none */
+    filaments: z.record(z.enum(EXPORT_MATERIAL_FAMILIES), SlicerName),
+  })
+  .strict();
+
+export const SlicerTargetSchema = z
+  .object({
+    /** Versions covered (Rule V2), as "2.5" (every 2.5.x) or "2" */
+    versions: z.array(z.string().regex(/^\d+(\.\d+){0,2}$/)).min(1),
+    /** Application mark of 3D/3dmodel.model (lot 115, Q8 A) */
+    application: z.string().regex(/^(OrcaSlicer|BambuStudio)-[0-9.]+$/),
+    /** version of the profiles written (a version the slicer reads) */
+    presetVersion: z.string().regex(/^\d+\.\d+\.\d+\.\d+$/),
+    /** Bed temperature settings: every plate type (lot 115, Q9 A) */
+    bedTemperature: z.array(SettingName).min(1),
+    /** By SlicyWeb printer id */
+    printers: z.record(z.string().min(1).max(200), SlicerPrinterNamesSchema),
+  })
+  .strict();
+
+export const BambuMappingSchema = z
+  .object({
+    family: z.literal("bambu"),
+    version: z.string().regex(/^\d+\.\d+\.\d+$/),
+    settings: z
+      .object({
+        object: z
+          .object({
+            layerHeight: SettingName,
+            wallCount: SettingName,
+            topLayers: SettingName,
+            bottomLayers: SettingName,
+            infillDensity: SettingName,
+            infillPattern: SettingName,
+            supportEnabled: SettingName,
+            supportType: SettingName,
+            brim: SettingName,
+            outerWallSpeed: SettingName,
+            innerWallSpeed: SettingName,
+            infillSpeed: SettingName,
+          })
+          .strict(),
+        process: z
+          .object({
+            travelSpeed: SettingName,
+            skirtLoops: SettingName,
+            vaseMode: SettingName,
+          })
+          .strict(),
+        filament: z
+          .object({
+            nozzleTemperature: z.array(SettingName).min(1),
+            fanSpeed: z.array(SettingName).min(1),
+            minimumLayerTime: z.array(SettingName).min(1),
+            retractionDistance: z.array(SettingName).min(1),
+            retractionSpeed: z.array(SettingName).min(1),
+          })
+          .strict(),
+      })
+      .strict(),
+    values: z
+      .object({
+        /** Infill patterns of SlicyWeb and their names in the slicer */
+        infillPattern: z.record(z.string().min(1), SettingName),
+        supportType: z
+          .object({ tree: SlicerName, standard: SlicerName })
+          .strict(),
+        brim: z
+          .object({ none: SettingName, skirt: SettingName, brim: SettingName })
+          .strict(),
+        boolean: z.object({ true: z.string(), false: z.string() }).strict(),
+      })
+      .strict(),
+    slicers: z
+      .object({
+        orcaslicer: SlicerTargetSchema,
+        bambustudio: SlicerTargetSchema,
+      })
+      .strict(),
+  })
+  .strict();
+
+export type BambuMapping = z.infer<typeof BambuMappingSchema>;
+
+export type SlicerTarget = z.infer<typeof SlicerTargetSchema>;

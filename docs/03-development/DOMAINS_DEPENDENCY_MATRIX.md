@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -922,6 +922,8 @@ RepositorySync Domain
 
 The IPC Domain calls the Slicer Export Domain in the main process (export:slicer); the GUI reaches it only through the IPC Domain.
 
+Version 2.4.0 (lot 117): the Target Slicer Values (src/constants/SlicerExportConstants.ts, TargetSlicerSchema of src/schemas/SlicerMappingSchema.ts) are data of this domain that the Project Management Domain and the Storage Domain may read, to validate targetSlicer of a project and export.lastSlicer of the settings. The window side of the export (SlicerExportService, exportStore) is in the Services and State layers; it calls the main process only through export:slicer and export:showInFolder.
+
 ---
 
 # PROJECT MANAGEMENT DOMAIN
@@ -939,6 +941,7 @@ Scene Domain
 Analysis Domain (data only)
 Recommendation Domain (data only)
 Profiles Domain (data only)
+Slicer Export Domain (the Target Slicer Values only, 2.4.0)
 ```
 
 Phase 13 (2.2.0; DECISIONS.md, ADR-038; decision 119 of Noam, Q22 A): Project Management reads and writes the analyses, the recommendations and the copies of the printer, material and filament profiles of a project (their schemas and types), and never computes them: the analysis, the recommendation and the selection of the profiles stay in their domains.

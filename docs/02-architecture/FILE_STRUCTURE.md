@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.1.0
+Version: 2.2.0
 
 Status: Approved
 
@@ -86,7 +86,7 @@ data/
 │   ├── materials/                      = profils de matériaux Official (un fichier JSON par famille, SOURCES.md, index.json)
 │   ├── presets/                        = presets Official (un fichier JSON par catégorie, 11 presets, phase 10)
 │   ├── printers/                       = profils d'imprimantes Official (un fichier JSON par imprimante, SOURCES.md, index.json)
-│   └── templates/
+│   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117)
 
 docs/
 │
@@ -286,6 +286,7 @@ src/
 ├── preset_engine/
 ├── recovery/
 ├── cost_engine/
+├── slicer_export/
 ├── notifications/
 ├── repositories/
 ├── schemas/
@@ -339,6 +340,7 @@ src/electron/
 ├── preload.ts
 
 └── ipc/
+    ├── ExportIPC.ts           = export:slicer, export:showInFolder; Save dialog and files of the export (Phase 14)
     ├── FilamentIPC.ts         = filament:getAll, filament:add, filament:update, filament:remove (Phase 8)
     ├── ImportIPC.ts
     ├── IpcChannels.ts         = allow list of the IPC channels (API_SPEC.md)
@@ -420,6 +422,7 @@ src/gui/
 ├── windows/
 ├── dialogs/
 │   ├── DeleteObjectsDialog.tsx = confirmation before deleting several objects (lot 100)
+│   ├── ExportDialog.tsx       = Export window: slicer, check of the plate, Export…, report (Phase 14)
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
 │   ├── filamentForm.ts        = form of the Filament Manager and its conversion to a filament
 │   ├── PreferencesDialog.tsx  = Preferences window: pages General, Plate, Costs, Project (lot 114)
@@ -437,7 +440,7 @@ src/gui/
 │   ├── ContextMenu.tsx        = menu of the right click: object and scene (lot 105)
 │   └── MenuBar.tsx            = the nine menus of GUI_SPEC.md
 ├── toolbars/
-│   ├── Toolbar.tsx            = the eight toolbar buttons of GUI_SPEC.md
+│   ├── Toolbar.tsx            = the toolbar buttons of GUI_SPEC.md (Export, lot 117)
 │   └── TransformModeBar.tsx   = buttons Move, Rotate, Scale over the viewport, the only mode buttons (Phase 6)
 ├── components/
 │   ├── I18nProvider.tsx       = translations, language and text direction for the GUI
@@ -447,7 +450,7 @@ src/gui/
 │   ├── useEditShortcuts.ts    = Delete, Ctrl+D (lot 100)
 │   ├── useObjectStateShortcuts.ts = F2, H, Alt+H (lot 106)
 │   ├── usePreferencesShortcut.ts = Ctrl+, (lot 114)
-│   ├── useProjectShortcuts.ts = Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S (Phase 13)
+│   ├── useProjectShortcuts.ts = Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S (Phase 13), Ctrl+E (lot 117)
 │   ├── useSelectAllShortcut.ts = Ctrl+A (Phase 6)
 │   ├── useTranslation.ts      = access to translations from GUI components
 │   └── useUndoRedoShortcuts.ts = Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z (Phase 6)
@@ -565,6 +568,7 @@ src/schemas/
 ├── ProfileRepositorySchema.ts = index.json of the profile repository (printers, materials, filaments), cache.json, last check (Phases 7 and 8)
 ├── ProjectSchema.ts
 ├── RecommendationSchema.ts
+├── SlicerMappingSchema.ts     = mapping file of a family of target slicers (Phase 14)
 └── UserPreferencesSchema.ts
 ```
 
@@ -772,6 +776,23 @@ src/cost_engine/
 
 ---
 
+# Slicer Export
+
+```text
+src/slicer_export/
+
+├── SlicerExportManager.ts     = mapping file read once (EXP_005), check, export, files written through temporary files (EXP_006) (Phase 14, ADR-040)
+├── ExportValidator.ts         = Validation Rules: EXP_001, EXP_003, EXP_004, EXP_013, EXP_014
+├── SettingsMapper.ts          = settings of each object and of the plate with the names of the slicer, profile names, EXP_007 to EXP_016
+├── BambuFamilyExporter.ts     = 3MF and the two profiles of OrcaSlicer and Bambu Studio
+├── ExportReportBuilder.ts     = the export report
+└── ExportError.ts             = export errors with their code (EXP_001, EXP_005, EXP_006)
+```
+
+Without Electron (KI-024 B); run by the main process (ExportIPC). CuraFamilyExporter.ts and PrusaFamilyExporter.ts come with lots 118 and 119.
+
+---
+
 # Notifications
 
 ```text
@@ -813,6 +834,7 @@ src/services/
 ├── PrinterService.ts
 ├── ProjectService.ts          = New, Open, Save, Save As, Close, recent projects, automatic save and recovery for the window (Phase 13)
 ├── RecommendationService.ts  = recommendation of one object through the engine (Phase 10)
+├── SlicerExportService.ts     = Export window: slicer of the project and last slicer, check of the plate, export through export:slicer (Phase 14)
 ├── ImportService.ts           = import queue, progress, cancel and errors for the GUI (ADR-029)
 ├── ObjectEditService.ts       = Edit > Delete and Edit > Duplicate, one history action each (lot 100), copy inside the plate (lot 101)
 ├── ObjectStateService.ts      = Rename, Hide and Show, Lock and Unlock, one history action each (lot 106)
@@ -854,6 +876,7 @@ src/state/
 ├── preferencesStore.ts        = space between the objects and settings of the window read from the preferences (lot 114)
 ├── costSettingsStore.ts       = cost settings read from the preferences (Phase 12)
 ├── estimationStore.ts         = estimations of the objects (Phase 12), not saved
+├── exportStore.ts             = Export window: open, step, check, report, slicer of the project, last slicer (Phase 14), the report not saved
 ├── propertiesPanelStore.ts    = open tab of the Properties Panel (lot 93)
 ├── projectStore.ts            = project of the window: token, name, place of the history saved, modified, messages, recent projects (Phase 13)
 └── viewportStore.ts           = projection and view presets of the viewport, Overhang Display on or off (lot 82)
@@ -880,6 +903,7 @@ src/types/
 ├── Notification.ts
 ├── Optimization.ts
 ├── CostEstimation.ts
+├── SlicerExport.ts            = request, issues, mapped plate, export report (Phase 14)
 ├── ProfileSync.ts             = origin of the profiles, ProfileCacheStore contract (Phase 7)
 └── UserPreferences.ts
 ```
@@ -952,6 +976,7 @@ src/constants
 ├── PresetConstants.ts
 ├── PrinterConstants.ts
 ├── RecommendationConstants.ts = numbers of the recommendation rules (Phase 10)
+├── SlicerExportConstants.ts   = target slicers, slicers exported, names, material families, limits of a request (Phase 14)
 ├── OptimizationConstants.ts   = numbers of the orientation search (Phase 11)
 ├── HistoryConstants.ts        = MAX_HISTORY_SIZE (undo and redo)
 ├── LayoutConstants.ts         = space between the objects: 10 mm by default, 0 to 50 mm; minutes of the automatic save (lot 114)
@@ -983,6 +1008,7 @@ tests/
 │   ├── cost_engine/
 │   │   └── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
 │   ├── electron/
+│   │   ├── ExportIPC.test.ts = export:slicer, export:showInFolder, Save dialog replaced (Phase 14)
 │   │   ├── MaterialIPC.test.ts = material:getAll, filament:* channels (Phase 8)
 │   │   └── PrinterIPC.test.ts = printer:* channels (Phase 7)
 │   ├── gui/
@@ -1017,10 +1043,13 @@ tests/
 │   │   ├── ObjectTransform.test.ts = Transform Rules (ADR-031)
 │   │   ├── PlateLayout.test.ts = out of the build volume, Arrange, free place of a copy (lot 101); objects turned moved apart, 10 mm (lot 106)
 │   │   └── SceneIntegration.test.ts = place of a new object: center, or the nearest free place (lot 106)
+│   ├── slicer_export/
+│   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
+│   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
 │   ├── storage/
-│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114)
+│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117)
 │   └── services/
 │       ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
 │       ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
@@ -1043,6 +1072,7 @@ tests/
     ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
     ├── hebrew-units.spec.ts = in Hebrew, every number drawn at the left of its unit, on every screen (lot 109)
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
+    ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14)
     ├── import.spec.ts = STL and 3MF import, refused files
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)

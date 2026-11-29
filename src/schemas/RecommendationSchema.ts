@@ -104,6 +104,10 @@ export const RecommendedProfileSchema =
 
     infillPattern: z.string(),
 
+    // DATA_SCHEMA.md 3.19.0: optional in a file written before 3.18.0, read
+    // with the value of its preset (ProjectDeserializer.withDefaults)
+    vaseMode: z.boolean().optional(),
+
     confidenceScore: z.number()
   });
 

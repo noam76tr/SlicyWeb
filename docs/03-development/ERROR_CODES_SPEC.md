@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -882,7 +882,7 @@ Value Outside The Limits
 
 ```
 
-Severity: Error, blocking. A value to export is outside the limits of the printer or of the material (SLICER_EXPORT_SPEC.md, Validation Rules).
+Severity: Error, blocking. A value to export is outside the limits of the printer or of the material (SLICER_EXPORT_SPEC.md, Validation Rules). Since 2.10.0 (lot 117): the limits of the printer (speeds, temperatures; the layer height at most the nozzle diameter) and the ranges of the Recommended Profile Schema; a temperature outside the range of the material stays a critical warning of the recommendation (lot 115 Q22 A). The message names the object, the setting, the value and the limit.
 
 
 ## EXP_005
@@ -948,7 +948,7 @@ Slicer Version Not Covered
 
 ```
 
-Severity: Warning, non-blocking. The mapping file does not cover the version of the target slicer (Rule V2).
+Severity: Warning, non-blocking. The mapping file does not cover the version of the target slicer (Rule V2). Not given since 2.10.0 (lot 117): SlicyWeb does not read the version of the installed slicer; the Export window shows the versions covered.
 
 
 ## EXP_011
@@ -1003,18 +1003,20 @@ Common Value Different Between Objects
 
 ```
 
-Severity: Warning, non-blocking (lot 115 Q11 A). The target slicer accepts one value for the whole plate and the objects differ: the smallest layer height, the strongest adhesion (raft, brim, skirt, none) and the tree supports when an object with supports uses them are exported; the report names the objects that do not get their own value.
+Severity: Warning, non-blocking (lot 115 Q11 A). The target slicer accepts one value for the whole plate and the objects differ: the smallest layer height, the strongest adhesion (raft, brim, skirt, none) and the tree supports when an object with supports uses them are exported; the report names the objects that do not get their own value. Since 2.10.0 (lot 117): also the skirt (on for the whole plate when one object has it), the vase mode (off unless every object is a vase) and the common values (temperatures, fan, minimum layer time, retraction, travel), taken from the first object when the objects differ.
 
 
 ## EXP_016
 
 ```text
 
-Printer Without Equivalent In The Slicer
+Printer Or Filament Without Equivalent In The Slicer
 
 ```
 
 Severity: Warning, non-blocking (lot 115 Q6 A). The printer has no known equivalent in the target slicer (always for a printer of the user): the objects and their own settings are exported, the common settings are not; the report says to choose the printer in the slicer.
+
+Since 2.10.0 (lot 117): also a material family without a generic filament of the slicer for that printer (for example ABS on the Bambu Lab A1 mini in Bambu Studio): the process profile is exported, the filament profile is not; the report says to choose the filament in the slicer.
 
 
 ---

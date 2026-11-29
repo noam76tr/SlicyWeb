@@ -4344,7 +4344,7 @@ Release Type:
 Documentation (Phase 14, Target Slicer Export)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-11-29
@@ -4375,6 +4375,54 @@ Date:
 ## Validation Result
 
 - Linux (2026-11-29): see LOT116.md
+- Windows 11 (2026-11-29): lot 116 on GitHub (1bdeddc, the 14 files identical to the lot); the manual checks of the test files were not done, by choice of Noam (decision 128): check 3 (one 3MF only) not done, the route of checks 1 and 2 is kept (the 3MF plus the profiles to import); the mapping entries stay Verified (source) until the checks of lot 117
+
+---
+
+# VERSION 0.1.117
+
+Release Type:
+Feature (Phase 14, Target Slicer Export: OrcaSlicer and Bambu Studio)
+
+Status:
+In Progress
+
+Date:
+2026-11-29
+
+## Added
+
+- Export to OrcaSlicer 2.5 and Bambu Studio 2 (ADR-040; decisions 126 and 128 of Noam; SLICER_EXPORT_SPEC.md 2.1.0): File > Export To Slicer… (Ctrl+E) and the button Export of the toolbar open the Export window; the plate is checked (EXP_003, EXP_004, EXP_013, EXP_014 block), the exported objects, the profiles of the slicer and the warnings are shown; Export… opens the Save dialog of Windows and writes <name>.3mf (the settings of each object, the place on the plate, the mark "Application") and <name> - filament.json and <name> - process.json (profiles "<name> - SlicyWeb" that inherit from the printer and the filament of the slicer); the report lists the files, "Show in folder" and the steps in the slicer
+- src/slicer_export/ (SlicerExportManager.ts, ExportValidator.ts, SettingsMapper.ts, BambuFamilyExporter.ts, ExportReportBuilder.ts, ExportError.ts), without Electron (KI-024 B); src/schemas/SlicerMappingSchema.ts, src/types/SlicerExport.ts, src/constants/SlicerExportConstants.ts
+- src/electron/ipc/ExportIPC.ts: channels export:slicer and export:showInFolder (37 channels); the window never sends a path
+- src/services/SlicerExportService.ts, src/state/exportStore.ts, src/gui/dialogs/ExportDialog.tsx
+- data/templates/bambu_family/mapping.json (DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema): names of the settings, of their values and of the slicer profiles; 58 printers named in OrcaSlicer, 19 in Bambu Studio; data/templates/SOURCES.md (where each name was read, the printers without names and why)
+- targetSlicer of the project (written in the file, a new project starts with export.lastSlicer), vaseMode of the recommended profile (true for the Vase preset; an older project reads it from its preset), export.lastSlicer of the settings (DATA_SCHEMA.md 3.18.0)
+- 52 translation keys export.* and toolbar.export (642 keys)
+
+## Changed
+
+- ProjectSchema, ProjectSerializer, ProjectDeserializer (withDefaults), WYPROJImporter, ProjectManager, ProjectIPC, ProjectService: targetSlicer; WYPROJ format 3.0.0 unchanged (the field is optional)
+- Recommendation, RecommendationSchema, DecisionEngine, PresetConstants (VASE_PRESET_CATEGORY): vaseMode
+- UserPreferences, UserPreferencesSchema, SettingsStorage: block export (lastSlicer)
+- MenuBar, Toolbar, useProjectShortcuts, App, main.ts (ExportIPC), IpcChannels
+- DATA_SCHEMA.md 3.19.0 (Slicer Mapping Schema), SLICER_EXPORT_SPEC.md 2.1.0 (route of decision 128, values written, steps in the slicer, Open Project, how a profile name is chosen, textured_cool_plate_temp the only setting of OrcaSlicer only, EXP_010 not given, plate rules of the skirt and of the common values, manual checks), ERROR_CODES_SPEC.md 2.10.0 (EXP_004, EXP_010, EXP_015, EXP_016 also for the filament), GUI_SPEC.md 2.2.0 (File Menu, Toolbar Buttons, Export Window, Keyboard Shortcuts), API_SPEC.md 2.3.0 (ExportIPC Channels), USER_SETTINGS_SPEC.md 2.6.0 (Export Settings), IMPORT_EXPORT_SPEC.md 3.4.0, TEST_PLAN.md 2.2.0, FILE_STRUCTURE.md 2.2.0, DIRECTORY_PURPOSES.md 2.3.0, DOMAINS_DEPENDENCY_MATRIX.md 2.4.0, SECURITY_SPEC.md 2.2.0 (Slicer Export Security), PHASES_IMPLEMENTATION_PLAN.md 2.5.0
+- PASSATION.md: decision 128; rule of the manual checks (critical ones only, at most 3 per lot)
+- KNOWN ISSUES: KI-012 (support types per target slicer) and KI-029 (vase mode) resolved, removed
+- 0.1.116 Completed with the results of Noam; docs/lots/LOT117.md
+
+## Removed
+
+- data/templates/readme (empty placeholder; lot 115 Q32 A)
+
+## Tests
+
+- tests/unit/slicer_export/SlicerExport.test.ts (37 tests, new), tests/unit/slicer_export/exportTestData.ts (new), tests/unit/electron/ExportIPC.test.ts (8 tests, new), tests/unit/project/ProjectFile.test.ts (3 tests), tests/unit/storage/SettingsStorage.test.ts (1 test); CostEngine.test.ts, Preferences.test.ts, SettingsStorage.test.ts adapted: 795 + 1 tests
+- tests/e2e/export.spec.ts (3 tests, new); app.spec.ts (10 toolbar buttons) and printer.spec.ts (export in the settings) adapted, none removed (89 e2e)
+
+## Validation Result
+
+- Linux (2026-11-29): see LOT117.md
 
 ---
 
@@ -5175,22 +5223,6 @@ Planned Resolution: Documentation lot, with the API_SPEC.md 3.0.0 decision
 ---
 
 
-Identifier: KI-012
-
-Since: 0.1.23
-
-Affected Module: docs/02-architecture/SLICER_EXPORT_SPEC.md, src/recommendation_engine/DecisionEngine.ts
-
-Issue: The support type "organic" was forced when overhangs were detected and the preset had no supports (no longer since 0.1.88: organic is removed from the code in 0.1.87, the supports follow RECOMMENDATION_RULES.md 1.1.2). SLICER_EXPORT_SPEC.md has no value table for supports.type per target slicer (Value Conversion Rules, Enumerations); Cura has no "organic" support type (Cura equivalent: tree).
-
-Planned Resolution: Add the supports.type value table per target slicer to SLICER_EXPORT_SPEC.md (Cura: organic = tree). Since 0.1.116 (lot 116, ADR-040, Q17 A): the table is in SLICER_EXPORT_SPEC.md 2.0.0, Support Types, read in the source code of the slicers (OrcaSlicer and Bambu Studio tree(auto) and normal(auto), PrusaSlicer organic and grid, Cura tree and normal); this issue is removed in the version that exports the supports (lot 117). Since 0.1.85 (ADR-035 D5 and D8, decision of Noam): one name, tree, for the tree supports (organic removed from the Support Type values); supports only above 60 degrees or a bridge above 50 mm, with the type of the preset (lot 87). The table of SLICER_EXPORT_SPEC.md 1.1.0 stays Unverified until Phase 14.
-
-Resolve Before: Phase 14 - Target Slicer Export (technical plan); Roadmap Phase 12
-
-
----
-
-
 Identifier: KI-015
 
 Since: 0.1.35
@@ -5321,20 +5353,6 @@ Planned Resolution: Update eslint, typescript-eslint and shadcn when their versi
 
 ---
 
-
-Identifier: KI-029
-
-Since: 0.1.85
-
-Affected Module: DATA_SCHEMA.md (Recommended Profile Schema), docs/02-architecture/SLICER_EXPORT_SPEC.md
-
-Issue: The Vase preset gives one wall, no top layer and no infill (PRINT_PRESETS_SPEC.md 1.3.0), but the recommended profile has no field for the vase mode itself (continuous spiral wall: spiral_mode in OrcaSlicer and Bambu Studio, spiral_vase in PrusaSlicer, magic_spiralize in Cura, Unverified). The export cannot turn it on (ADR-035 D5).
-
-Resolve Before: Phase 14 - Target Slicer Export (technical plan)
-
-Planned Resolution: Add a vase mode value to the recommended profile (DATA_SCHEMA.md), set by the Vase preset, and map it in SLICER_EXPORT_SPEC.md. Documented in 0.1.116 (lot 116, Q18 A): vaseMode in DATA_SCHEMA.md 3.18.0 and RECOMMENDATION_RULES.md 1.2.0 (Vase Mode), mapped in SLICER_EXPORT_SPEC.md 2.0.0; this issue is removed in the version that sets it in the code (lot 117).
-
----
 
 Identifier: KI-030
 

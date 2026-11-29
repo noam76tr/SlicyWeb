@@ -86,12 +86,14 @@ import { PreferencesService } from "../services/PreferencesService";
 import { PrinterSelectionService } from "../services/PrinterSelectionService";
 import { ProjectService } from "../services/ProjectService";
 import { RecommendationService } from "../services/RecommendationService";
+import { SlicerExportService } from "../services/SlicerExportService";
 import { TransformService } from "../services/TransformService";
 import { usePrinterStore } from "../state/printerStore";
 import { useIsModified, useProjectStore } from "../state/projectStore";
 
 import MainLayout from "./MainLayout";
 import DeleteObjectsDialog from "./dialogs/DeleteObjectsDialog";
+import ExportDialog from "./dialogs/ExportDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
@@ -158,6 +160,7 @@ export default function App(): JSX.Element {
     void RecommendationService.loadPresets();
     void CostSettingsService.load();
     void PreferencesService.load();
+    void SlicerExportService.load();
   }, []);
 
   useEffect(() => AnalysisService.start(), []);
@@ -236,6 +239,7 @@ export default function App(): JSX.Element {
       <PrinterManagerDialog />
       <FilamentManagerDialog />
       <DeleteObjectsDialog />
+      <ExportDialog />
       <UnsavedChangesDialog />
       <RecoveryDialog />
       <ContextMenu />

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.1.0
+Version: 2.2.0
 
 Status: Approved
 
@@ -270,6 +270,7 @@ Classification
 Recommendation
 Optimization
 Cost Estimation
+Slicer Export
 Notifications
 Recovery
 ```
@@ -1141,6 +1142,72 @@ End to end (tests/e2e/preferences.spec.ts): Edit > Preferences shows
 
 Manual (Noam, lot 114, LOT114.md): look of the window in French and in
   Hebrew; the automatic save at the interval chosen, under Windows
+```
+
+Slicer Export, Phase 14 (lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.1.0; DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema; decisions 126 and 128 of Noam):
+
+```text
+Mapping and plate rules (unit, tests/unit/slicer_export/SlicerExport.test.ts):
+  the mapping file is valid, names only printers of data/printers/,
+  refuses an unknown field and a name with a quote; numbers (4 decimals,
+  no -0), percentages, XML text escaped; file and profile names; the
+  settings of each object by their slicer names; the bed temperature of
+  every plate type (textured_cool in OrcaSlicer only); supports
+  tree(auto) / normal(auto), brim outer_only; EXP_007 (print speed,
+  raft), EXP_008 (pattern without name), EXP_009 (extruder unknown, no
+  retraction), EXP_016 (printer without profile: objects only; ABS on
+  the A1 mini in Bambu Studio: no filament profile); EXP_015 (skirt for
+  the whole plate, vase mode only when every object is a vase, common
+  values of the first object)
+
+Validation Rules (same file): a cube in the middle accepted; EXP_001
+  (Cura in lot 117); EXP_003 (no recommendation, another material,
+  outdated); EXP_004 (infill speed above the printer, layer height above
+  the nozzle, with the limit); EXP_013 (a cube of 20 mm at x = 105 on the
+  220 mm plate of the K1 is out, at x = 99 it is in); EXP_014 (two
+  cubes overlapping, not two cubes side by side); boxes seen from above
+
+Files (same file): the 3MF read back with fflate: its 4 parts,
+  Application OrcaSlicer-2.5.2 or BambuStudio-02.00.00.00, the name
+  escaped, 8 shared vertices and 12 triangles per cube, the place on the
+  plate (a cube at x = -20 mm is at 97.5 mm on the 235 mm plate of the
+  BIQU B1, at 90 mm on the 220 mm plate of the K1), the settings of each object
+  in model_settings.config; the two profiles (inherits, version, name,
+  filament_settings_id, print_settings_id); only the 3MF for a printer
+  without profile; the manager: a check writes nothing, the 3 files and
+  the report, a file replaced without temporary file left, nothing
+  written when a rule fails, EXP_006 (missing folder), EXP_005 (damaged
+  or invalid mapping file)
+
+Channels (unit, tests/unit/electron/ExportIPC.test.ts): the name of the
+  file cleaned; a check without dialog; an export to the file chosen
+  (.3mf added), the folder of the project proposed, then the folder of
+  the last export, Documents without project; "Show in folder" by export
+  id only; a dialog cancelled writes nothing; a plate that fails opens
+  no dialog; EXP_006; a payload with a path, bad triangles or an unknown
+  export id refused without throwing
+
+Project and settings (unit, tests/unit/project/ProjectFile.test.ts,
+  tests/unit/storage/SettingsStorage.test.ts): targetSlicer saved and
+  opened; a project of lot 116 or before (without targetSlicer and
+  vaseMode) opens with null and the vase mode of its preset; an unknown
+  slicer refused (PROJ_002); export.lastSlicer kept, unknown one gives
+  null
+
+End to end (tests/e2e/export.spec.ts): Ctrl+E opens the window on
+  OrcaSlicer, the printer profile of the K1 named, one object, EXP_007;
+  Export… writes the 3 files in the folder answered by the Save dialog
+  (replaced by a test function), the 3MF read back, the process profile
+  inherits the K1 profile; the report lists the files and 4 steps; Show
+  in folder shows the 3MF; Back to the settings, Bambu Studio names its
+  K1 profile; File > Export To Slicer… opens again on Bambu Studio; an
+  object out of the plate blocks (EXP_013) with Export… disabled; the
+  menu item and the button disabled without objects
+
+Manual (Noam, lot 117, LOT117.md; at most 3, only what the tests cannot
+  check): the files opened in OrcaSlicer 2.5.2 (profiles imported, Open
+  Project, values of two objects, their place); a short test in Bambu
+  Studio; the Save dialog of Windows (replace, Show in folder)
 ```
 
 ---

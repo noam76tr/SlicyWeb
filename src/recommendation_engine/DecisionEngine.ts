@@ -28,7 +28,8 @@
  */
 import {
   CLASSIFICATION_PRESET_CATEGORIES,
-  DEFAULT_PRESET_CATEGORY
+  DEFAULT_PRESET_CATEGORY,
+  VASE_PRESET_CATEGORY
 } from "../constants/PresetConstants";
 import {
   CONFIDENCE_REDUCTIONS,
@@ -182,6 +183,9 @@ export class DecisionEngine {
       infillDensity: settings.infillDensity,
 
       infillPattern: settings.infillPattern,
+
+      // Vase preset: continuous spiral wall (RECOMMENDATION_RULES.md 1.2.0)
+      vaseMode: preset.category === VASE_PRESET_CATEGORY,
 
       confidenceScore: values.confidenceScore,
     };

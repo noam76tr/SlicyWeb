@@ -60,6 +60,7 @@ export class ProjectSerializer {
       printer: project.printer,
       material: project.material,
       filament: project.filament,
+      targetSlicer: project.targetSlicer ?? null,
     };
   }
 }

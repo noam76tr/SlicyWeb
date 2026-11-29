@@ -92,6 +92,14 @@ export interface RecommendedProfile {
 
   infillPattern: string;
 
+  /**
+   * Vase mode (DATA_SCHEMA.md 3.19.0, ADR-040): true when the preset is
+   * Vase (continuous spiral wall); exported to the vase mode of the target
+   * slicer. A recommendation stored before 3.18.0 is read with the value
+   * of its preset (ProjectDeserializer).
+   */
+  vaseMode: boolean;
+
   confidenceScore: number;
 }
 
