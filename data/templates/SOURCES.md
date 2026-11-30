@@ -1,6 +1,6 @@
 # Slicer Profile Names
 
-Where the names of the slicer profiles of data/templates/ were read, and when (SLICER_EXPORT_SPEC.md 2.1.0, Slicer Profile Names; lot 117).
+Where the names of the slicer profiles of data/templates/ were read, and when (SLICER_EXPORT_SPEC.md 2.2.0, Slicer Profile Names; lot 117, Cura in lot 118).
 
 Only the names are kept, as references to the profiles installed with each slicer. No value of a slicer profile is copied (PASSATION.md decision 47). KI-023 (legal advice) covers these names and the Application mark of the 3MF files.
 
@@ -10,6 +10,7 @@ Only the names are kept, as references to the profiles installed with each slice
 |--------|--------|---------|
 | OrcaSlicer | github.com/SoftFever/OrcaSlicer, tag v2.5.2, resources/profiles/ (vendors Anycubic, Artillery, BBL, BIQU, Creality, Elegoo, Flashforge, Prusa, Qidi, Raise3D, Snapmaker, Sovol, UltiMaker, OrcaFilamentLibrary) | 2026-11-29 |
 | Bambu Studio | github.com/bambulab/BambuStudio, branch master (version 02.09.02.62), resources/profiles/ (vendors BBL, Creality, Anycubic, Elegoo, Prusa, Qidi; no profile of the other brands of SlicyWeb) | 2026-11-29 |
+| Cura | github.com/Ultimaker/Cura, tag 5.13.0, resources/definitions/ and resources/quality/ (the printers, their quality definition, their qualities and their plate size) | 2026-11-29 |
 
 ## How A Name Was Chosen
 
@@ -215,3 +216,110 @@ ultimaker_s8                     no printer profile of 0.4 mm with one nozzle un
 Printers of the user (Local Custom) never have a name (EXP_016).
 
 Not taken although a profile with a near name exists (the name is not clear; to check with the maker before an addition): bambu_h2c (two nozzles in the slicer), prusa_core_one_plus, prusa_core_one_l_plus, prusa_mini_plus, prusa_xl_plus (profiles without "+"), prusa_mk4s in OrcaSlicer (no process profile found), qidi_max4, qidi_plus4, qidi_plus5 (profiles "Qidi X-Max 4", "Qidi X-Plus 4", "Qidi X-Plus 5"), raise3d_pro3, raise3d_pro3_plus (profiles for the left, right or both heads), snapmaker_j1, snapmaker_u1 (profiles "(0.4 nozzle)" with several heads), ultimaker_s5 (two profiles).
+
+## Cura
+
+How a printer was chosen (lot 118):
+
+```text
+printer      a visible definition of Cura 5.13.0 (resources/definitions/)
+             whose name is the brand and the model of the SlicyWeb
+             printer; its name as Cura lists it. The Ender-3 V2 of
+             SlicyWeb is "Creality Ender-3 / Ender-3 v2" in Cura
+definition   its quality_definition, or the printer itself when it has
+             its own qualities (has_machine_quality), otherwise
+             fdmprinter
+qualityType  the quality of 0.2 mm of that definition: standard first,
+             then draft, then the quality of 0.2 mm of the brand
+plate        machine_width and machine_depth of the printer in Cura,
+             used only to place the objects (decision 129)
+```
+
+25 printers of SlicyWeb have a printer in Cura.
+
+| SlicyWeb printer | Definition of the printer | Printer in Cura | Quality definition | Quality type | Plate in Cura (mm) |
+|------------------|---------------------------|-----------------|--------------------|--------------|--------------------|
+| anycubic_kobra3_v2 | anycubic_kobra3v2 | Anycubic Kobra 3 v2 | fdmprinter | draft | 250 × 250 |
+| anycubic_kobra_s1 | anycubic_kobra_s1 | Anycubic Kobra S1 | anycubic_kobra_s1 | standard | 250 × 250 |
+| biqu_b1 | biqu_b1 | Biqu B1 | biqu_base | standard | 235 × 235 |
+| biqu_bx | biqu_bx_abl | Biqu BX | biqu_base | standard | 250 × 250 |
+| biqu_hurakan | biqu_hurakan | Biqu Hurakan | biqu_base | standard | 235 × 235 |
+| creality_ender3_pro | creality_ender3pro | Creality Ender-3 Pro | creality_base | standard | 220 × 220 |
+| creality_ender3_s1 | creality_ender3s1 | Creality Ender-3 S1 | creality_base | standard | 220 × 220 |
+| creality_ender3_s1_pro | creality_ender3s1pro | Creality Ender-3 S1 Pro | creality_base | standard | 220 × 220 |
+| creality_ender3_v2 | creality_ender3 | Creality Ender-3 / Ender-3 v2 | creality_base | standard | 235 × 235 |
+| creality_ender3_v2_neo | creality_ender3v2neo | Creality Ender-3 v2 Neo | creality_base | standard | 230 × 230 |
+| creality_ender3_v3_ke | creality_ender3v3ke | Creality Ender-3 V3 KE | creality_base | standard | 220 × 220 |
+| creality_ender3_v3_se | creality_ender3v3se | Creality Ender-3 V3 SE | creality_base | standard | 220 × 220 |
+| creality_k1_max | creality_k1max | Creality K1 Max | creality_base | standard | 300 × 300 |
+| elegoo_centauri_carbon | elegoo_centauri_carbon | ELEGOO Centauri Carbon | elegoo_centauri_carbon | elegoo_cc_layer_020 | 257 × 257 |
+| elegoo_neptune4 | elegoo_neptune_4 | ELEGOO NEPTUNE 4 | elegoo_neptune_4 | Elegoo_layer_020 | 235 × 230 |
+| elegoo_neptune4_max | elegoo_neptune_4max | ELEGOO NEPTUNE 4 Max | elegoo_neptune_4 | Elegoo_layer_020 | 430 × 430 |
+| elegoo_neptune4_plus | elegoo_neptune_4plus | ELEGOO NEPTUNE 4 Plus | elegoo_neptune_4 | Elegoo_layer_020 | 330 × 330 |
+| elegoo_neptune4_pro | elegoo_neptune_4pro | ELEGOO NEPTUNE 4 Pro | elegoo_neptune_4 | Elegoo_layer_020 | 235 × 230 |
+| makerbot_sketch_sprint | ultimaker_sketch_sprint | MakerBot Sketch Sprint | ultimaker_sketch_sprint | draft | 221.5 × 221.5 |
+| sovol_sv08 | sovol_sv08 | Sovol SV08 | sovol_sv08 | standard | 350 × 350 |
+| ultimaker_factor_4_plus | ultimaker_factor4_plus | UltiMaker Factor 4+ | ultimaker_factor4_plus | draft | 330 × 240 |
+| ultimaker_s5 | ultimaker_s5 | UltiMaker S5 | ultimaker_s5 | draft | 330 × 240 |
+| ultimaker_s6 | ultimaker_s6 | UltiMaker S6 | ultimaker_s8 | draft | 330 × 240 |
+| ultimaker_s7 | ultimaker_s7 | UltiMaker S7 | ultimaker_s5 | draft | 330 × 240 |
+| ultimaker_s8 | ultimaker_s8 | UltiMaker S8 | ultimaker_s8 | draft | 330 × 240 |
+
+Without a printer in Cura (EXP_016):
+
+```text
+anycubic_kobra2_max              a printer with a near name only (another model): not taken
+anycubic_kobra2_neo              a printer with a near name only (another model): not taken
+anycubic_kobra2_plus             a printer with a near name only (another model): not taken
+anycubic_kobra2_pro              a printer with a near name only (another model): not taken
+anycubic_kobra3                  a printer with a near name only (another model): not taken
+anycubic_kobra3_max              a printer with a near name only (another model): not taken
+anycubic_kobra_s1_max            a printer with a near name only (another model): not taken
+anycubic_kobra_x                 no visible definition of Cura 5.13.0 under this brand and model
+artillery_sidewinder_x4_plus     a printer with a near name only (another model): not taken
+artillery_sidewinder_x4_pro      a printer with a near name only (another model): not taken
+bambu_a1                         no visible definition of Cura 5.13.0 under this brand and model
+bambu_a1_mini                    no visible definition of Cura 5.13.0 under this brand and model
+bambu_h2c                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_p1p                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_p1s                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_x1c                        no visible definition of Cura 5.13.0 under this brand and model
+creality_ender3_neo              no visible definition of Cura 5.13.0 under this brand and model
+creality_ender3_v3               no visible definition of Cura 5.13.0 under this brand and model
+creality_ender3_v3_plus          no visible definition of Cura 5.13.0 under this brand and model
+creality_ender5_max              no visible definition of Cura 5.13.0 under this brand and model
+creality_hi                      no visible definition of Cura 5.13.0 under this brand and model
+creality_k1                      a printer with a near name only (another model): not taken
+creality_k1_se                   a printer with a near name only (another model): not taken
+creality_k1c                     no visible definition of Cura 5.13.0 under this brand and model
+creality_k2                      no visible definition of Cura 5.13.0 under this brand and model
+creality_k2_plus                 no visible definition of Cura 5.13.0 under this brand and model
+creality_k2_pro                  no visible definition of Cura 5.13.0 under this brand and model
+creality_k2_se                   no visible definition of Cura 5.13.0 under this brand and model
+creality_sparkx_i7               no visible definition of Cura 5.13.0 under this brand and model
+flashforge_ad5x                  no visible definition of Cura 5.13.0 under this brand and model
+flashforge_adventurer_5m         no visible definition of Cura 5.13.0 under this brand and model
+flashforge_adventurer_5m_pro     no visible definition of Cura 5.13.0 under this brand and model
+flashforge_creator_5             no visible definition of Cura 5.13.0 under this brand and model
+flashforge_creator_5_pro         no visible definition of Cura 5.13.0 under this brand and model
+flashforge_guider_3_ultra        no visible definition of Cura 5.13.0 under this brand and model
+prusa_core_one_l_plus            no visible definition of Cura 5.13.0 under this brand and model
+prusa_core_one_plus              no visible definition of Cura 5.13.0 under this brand and model
+prusa_mini_plus                  no visible definition of Cura 5.13.0 under this brand and model
+prusa_mk4s                       no visible definition of Cura 5.13.0 under this brand and model
+prusa_xl_plus                    no visible definition of Cura 5.13.0 under this brand and model
+qidi_max4                        no visible definition of Cura 5.13.0 under this brand and model
+qidi_plus4                       no visible definition of Cura 5.13.0 under this brand and model
+qidi_plus5                       no visible definition of Cura 5.13.0 under this brand and model
+qidi_q1_pro                      no visible definition of Cura 5.13.0 under this brand and model
+qidi_q2                          no visible definition of Cura 5.13.0 under this brand and model
+qidi_q2c                         no visible definition of Cura 5.13.0 under this brand and model
+raise3d_pro3                     no visible definition of Cura 5.13.0 under this brand and model
+raise3d_pro3_plus                no visible definition of Cura 5.13.0 under this brand and model
+snapmaker_j1                     no visible definition of Cura 5.13.0 under this brand and model
+snapmaker_u1                     no visible definition of Cura 5.13.0 under this brand and model
+sovol_sv06_ace                   a printer with a near name only (another model): not taken
+sovol_sv06_plus_ace              a printer with a near name only (another model): not taken
+sovol_sv08_max                   a printer with a near name only (another model): not taken
+sovol_zero                       no visible definition of Cura 5.13.0 under this brand and model
+```

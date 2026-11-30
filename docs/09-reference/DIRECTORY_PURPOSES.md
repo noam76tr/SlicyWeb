@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved  
 
@@ -514,7 +514,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | File | Role |
 |------|------|
 | `DeleteObjectsDialog.tsx` | Delete Confirmation (GUI_SPEC.md, lot 100): deleteSelectedObjects() deletes one selected object at once, several after the window "Delete 3 objects?" (Cancel, Delete focused; Escape deletes nothing); calls ObjectEditService |
-| `ExportDialog.tsx` | Export Window (GUI_SPEC.md 2.2.0, lot 117): opened by File > Export To Slicer…, Ctrl+E and the button Export (openExport); slicer, what blocks, critical warnings, exported objects and details, profiles, warnings, Export…; the report with the files, Show in folder and the steps in the slicer; through SlicerExportService |
+| `ExportDialog.tsx` | Export Window (GUI_SPEC.md 2.3.0, lot 117; Cura in lot 118): opened by File > Export To Slicer…, Ctrl+E and the button Export (openExport); slicer, what blocks, critical warnings, exported objects and details, profiles, warnings, Export…; the report with the files, Show in folder and the steps in the slicer (the steps of Cura for Cura); through SlicerExportService |
 | `FilamentManagerDialog.tsx` | Filament Manager (GUI_SPEC.md, Filament Manager, Phase 8 lot 71): list of the filaments of the user, New filament, Copy a filament, form ("Edit: name" or "New filament" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown), Save, Delete with a confirmation; opened by Filament > Manage Filaments and by "Manage…" (openFilamentManager), on the selected filament when it is one of the user; calls MaterialSelectionService |
 | `filamentForm.ts` | Values of the form of the Filament Manager and their conversion to a filament: required fields, empty value = null, empty color = null, comma as decimal separator, minimum not above its maximum, fan 0 to 100 %, errors by field (translation keys) |
 | `PreferencesDialog.tsx` | Preferences window (GUI_SPEC.md, Preferences Window, lot 114, ADR-039): opened by Edit > Preferences and Ctrl+, (openPreferences); pages General (language, last printer and last material at start, check of the profiles), Plate (space between objects), Costs (CostPage), Project (automatic save and its interval in minutes); opens on the last page seen; each value kept at once; one button Close; through PreferencesService, PrinterSelectionService and CostSettingsService |
@@ -940,16 +940,18 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 
 **Purpose:** Target Slicer Export
 
-**Role:** Export of the plate to a target slicer (Phase 14, ADR-040; SLICER_EXPORT_SPEC.md 2.1.0): Validation Rules, settings mapped with the mapping files, files of each slicer family, export report. No Electron (KI-024 B), no recommendation logic; run by the main process through ExportIPC.
+**Role:** Export of the plate to a target slicer (Phase 14, ADR-040; SLICER_EXPORT_SPEC.md 2.2.0): Validation Rules, settings mapped with the mapping files, files of each slicer family, export report. No Electron (KI-024 B), no recommendation logic; run by the main process through ExportIPC.
 
 **Files:**
 
 | File | Role |
 |------|------|
-| `SlicerExportManager.ts` | Reads and validates the mapping file once (EXP_005); check (Validation Rules and warnings, nothing written); export to the file chosen: the 3MF and the profiles next to it, written through temporary files then renamed (EXP_006); the report |
+| `SlicerExportManager.ts` | Reads and validates the mapping file of each family once (EXP_005; Cura in lot 118); check (Validation Rules and warnings, nothing written); export to the file chosen: the 3MF and the profiles next to it, written through temporary files then renamed (EXP_006); the report |
 | `ExportValidator.ts` | Validation Rules: slicer exported (EXP_001), recommendation up to date for the printer, material and filament (EXP_003), limits of the printer and ranges of the schema (EXP_004), build volume (EXP_013), boxes seen from above overlapping (EXP_014) |
 | `SettingsMapper.ts` | Settings of each object and common settings of the process and filament profiles, with the names and values of the slicer; profile names of the printer, process and generic filament; plate rules (skirt, vase mode, common values of the first object, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016 |
 | `BambuFamilyExporter.ts` | OrcaSlicer and Bambu Studio: the 3MF (geometry, place on the plate, Application mark, model_settings.config) and the two JSON profiles "<name> - SlicyWeb" |
+| `CuraSettingsMapper.ts` | Cura (lot 118): settings of each object (those Cura accepts for one model) and settings of the whole plate with the names and values of Cura; plate rules (smallest layer height, strongest adhesion, tree supports, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016 |
+| `CuraFamilyExporter.ts` | Cura (lot 118): the 3MF (geometry, place on the plate of Cura, settings cura:* of each object) and the profile "<name> - SlicyWeb.curaprofile" (quality_changes) |
 | `ExportReportBuilder.ts` | The export report: files, folder, objects, hidden objects, profiles, warnings (not stored) |
 | `ExportError.ts` | Export errors with their code (EXP_001, EXP_005, EXP_006) |
 
@@ -1513,12 +1515,12 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 
 **Purpose:** Target Slicer Templates
 
-**Role:** Settings mapping data for each target slicer family, used by the slicer export (SLICER_EXPORT_SPEC.md 2.1.0, Template And Mapping Data): the names of the slicer settings, of their values and of the slicer profiles the exported profiles inherit from. Names only, never a value of a slicer profile (decision 47). Read only, shipped with the application, validated by the main process (DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema). The empty readme placeholder is removed in lot 117 (Q32 A).
+**Role:** Settings mapping data for each target slicer family, used by the slicer export (SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data): the names of the slicer settings, of their values and of the slicer profiles the exported profiles inherit from. Names only, never a value of a slicer profile (decision 47); for Cura also the plate size of each printer in Cura, used to place the objects (decision 129). Read only, shipped with the application, validated by the main process (DATA_SCHEMA.md 3.20.0, Slicer Mapping Schema). The empty readme placeholder is removed in lot 117 (Q32 A).
 
 **Contains:**
 
 - bambu_family/mapping.json (OrcaSlicer, Bambu Studio; lot 117)
-- cura_family/ (Cura; lot 118)
+- cura_family/mapping.json (Cura 5.13; lot 118)
 - prusa_family/ (PrusaSlicer; lot 119)
 - SOURCES.md: where each slicer profile name was read, and when; the printers without names and why
 

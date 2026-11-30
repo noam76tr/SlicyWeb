@@ -63,13 +63,13 @@ export function xmlText(value: string): string {
 }
 
 /** Number of a 3MF file: at most 6 decimals */
-function modelNumber(value: number): string {
+export function modelNumber(value: number): string {
   const rounded = Math.round(value * 1e6) / 1e6;
 
   return Object.is(rounded, -0) ? "0" : String(rounded);
 }
 
-const CONTENT_TYPES =
+export const CONTENT_TYPES =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
   ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
@@ -77,14 +77,14 @@ const CONTENT_TYPES =
   ' <Default Extension="config" ContentType="text/xml"/>\n' +
   "</Types>\n";
 
-const RELATIONSHIPS =
+export const RELATIONSHIPS =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
   ' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' +
   "</Relationships>\n";
 
 /** Mesh of an object: shared vertices, then the triangles */
-function meshXml(positions: Float32Array): string {
+export function meshXml(positions: Float32Array): string {
   const index = new Map<string, number>();
   const vertices: string[] = [];
   const triangles: string[] = [];

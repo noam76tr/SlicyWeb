@@ -8,10 +8,11 @@
  * are written). A file refused by this schema gives EXP_005.
  *
  * bambu_family/mapping.json (lot 117): OrcaSlicer and Bambu Studio.
+ * cura_family/mapping.json (lot 118): Cura.
  *
  * Based on:
  * - SLICER_EXPORT_SPEC.md 2.1.0
- * - DATA_SCHEMA.md 3.19.0 (Target Slicer Values)
+ * - DATA_SCHEMA.md 3.20.0 (Slicer Mapping Schema, Target Slicer Values)
  * - ERROR_CODES_SPEC.md 2.10.0 (EXP_005)
  */
 
@@ -126,3 +127,97 @@ export const BambuMappingSchema = z
 export type BambuMapping = z.infer<typeof BambuMappingSchema>;
 
 export type SlicerTarget = z.infer<typeof SlicerTargetSchema>;
+
+/** Printer of Cura for one SlicyWeb printer (Slicer Profile Names, lot 118) */
+export const CuraPrinterSchema = z
+  .object({
+    /** Name of the printer in Cura (its list of printers) */
+    printer: SlicerName,
+    /** Quality definition of the profile (definition of [general]) */
+    definition: SettingName,
+    /** Quality type of the profile, a quality of 0.2 mm of the printer */
+    qualityType: z
+      .string()
+      .regex(/^[A-Za-z0-9_ ]+$/)
+      .max(80),
+    /** Size of the plate in Cura: places the objects (lot 115, Q10 A) */
+    plate: z
+      .object({
+        width: z.number().positive().max(10_000),
+        depth: z.number().positive().max(10_000),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const CuraMappingSchema = z
+  .object({
+    family: z.literal("cura"),
+    version: z.string().regex(/^\d+\.\d+\.\d+$/),
+    settings: z
+      .object({
+        object: z
+          .object({
+            wallCount: SettingName,
+            topLayers: SettingName,
+            bottomLayers: SettingName,
+            infillDensity: SettingName,
+            infillPattern: SettingName,
+            supportEnabled: SettingName,
+            printSpeed: SettingName,
+            outerWallSpeed: SettingName,
+            innerWallSpeed: SettingName,
+            infillSpeed: SettingName,
+          })
+          .strict(),
+        plate: z
+          .object({
+            layerHeight: SettingName,
+            supportType: SettingName,
+            adhesion: SettingName,
+            skirtLines: SettingName,
+            vaseMode: SettingName,
+            travelSpeed: SettingName,
+            nozzleTemperature: z.array(SettingName).min(1),
+            bedTemperature: z.array(SettingName).min(1),
+            fanSpeed: z.array(SettingName).min(1),
+            minimumLayerTime: z.array(SettingName).min(1),
+            retractionDistance: z.array(SettingName).min(1),
+            retractionSpeed: z.array(SettingName).min(1),
+          })
+          .strict(),
+      })
+      .strict(),
+    values: z
+      .object({
+        infillPattern: z.record(z.string().min(1), SettingName),
+        supportType: z
+          .object({ tree: SettingName, standard: SettingName })
+          .strict(),
+        adhesion: z
+          .object({ none: SettingName, skirt: SettingName, brim: SettingName })
+          .strict(),
+        boolean: z.object({ true: z.string(), false: z.string() }).strict(),
+      })
+      .strict(),
+    slicers: z
+      .object({
+        cura: z
+          .object({
+            versions: z.array(z.string().regex(/^\d+(\.\d+){0,2}$/)).min(1),
+            /** setting_version of the profile (27 for Cura 5.13) */
+            settingVersion: z.number().int().min(1).max(1000),
+            /** By SlicyWeb printer id */
+            printers: z.record(z.string().min(1).max(200), CuraPrinterSchema),
+          })
+          .strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export type CuraMapping = z.infer<typeof CuraMappingSchema>;
+
+export type CuraTarget = CuraMapping["slicers"]["cura"];
+
+export type CuraPrinter = z.infer<typeof CuraPrinterSchema>;

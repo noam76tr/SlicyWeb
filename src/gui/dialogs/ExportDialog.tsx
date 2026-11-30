@@ -2,10 +2,10 @@
  * SlicyWeb
  * Export Dialog
  *
- * The Export window (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0, Export
+ * The Export window (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.2.0, Export
  * Window; GUI_SPEC.md, Export Window; lot 115 Q23 to Q26 A):
- * - the target slicer (OrcaSlicer, Bambu Studio in this version), and the
- *   versions the files are made for;
+ * - the target slicer (OrcaSlicer, Bambu Studio, Cura in this version, lot
+ *   118), and the versions the files are made for;
  * - while analyses run: "Waiting…" and Cancel (Q19 A);
  * - the exported objects with their main settings, the rest under
  *   Details; the hidden objects not exported; what blocks (in red), the
@@ -14,12 +14,12 @@
  * - Export…: the Save dialog of Windows (main process);
  * - the report in the same window: the files written, their folder and
  *   "Show in folder", what was exported, the warnings, what to do in the
- *   slicer.
+ *   slicer (the steps of Cura differ: printer, profile, Open File(s)).
  *
  * Presentation only: SlicerExportService does the work.
  *
  * Based on:
- * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - SLICER_EXPORT_SPEC.md 2.2.0
  * - GUI_SPEC.md (Export Window)
  */
 
@@ -59,6 +59,7 @@ const SETTING_KEYS: Record<string, string> = {
   topLayers: "recommendation.topBottomLayers",
   bottomLayers: "recommendation.topBottomLayers",
   infillDensity: "recommendation.infill",
+  printSpeed: "recommendation.speed.print",
   outerWallSpeed: "recommendation.speed.outerWall",
   innerWallSpeed: "recommendation.speed.innerWall",
   infillSpeed: "recommendation.speed.infill",
@@ -327,24 +328,44 @@ function Report(): JSX.Element | null {
   const model = report.files[0];
   const steps: string[] = [];
 
-  if (report.presetName && report.printerProfile) {
-    steps.push(
-      t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
-      t("export.step.importConfigs", { count: report.files.length - 1 }),
-      t("export.step.selectProfiles", {
-        printer: report.printerProfile,
-        name: report.presetName,
-      }),
-    );
-  } else if (report.printerProfile) {
-    steps.push(
-      t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
-    );
-  } else {
-    steps.push(t("export.step.choosePrinter"));
-  }
+  if (report.slicer === "cura") {
+    // Cura (lot 118): the printer active, the profile imported, the 3MF
+    if (report.printerProfile) {
+      steps.push(
+        t("export.step.curaAddPrinter", { printer: report.printerProfile }),
+      );
+    } else {
+      steps.push(t("export.step.curaChoosePrinter"));
+    }
 
-  steps.push(t("export.step.openProject", { file: model }));
+    if (report.presetName && report.files.length > 1) {
+      steps.push(
+        t("export.step.curaImportProfile", { file: report.files[1] }),
+        t("export.step.curaSelectProfile", { name: report.presetName }),
+      );
+    }
+
+    steps.push(t("export.step.curaOpenFile", { file: model }));
+  } else {
+    if (report.presetName && report.printerProfile) {
+      steps.push(
+        t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+        t("export.step.importConfigs", { count: report.files.length - 1 }),
+        t("export.step.selectProfiles", {
+          printer: report.printerProfile,
+          name: report.presetName,
+        }),
+      );
+    } else if (report.printerProfile) {
+      steps.push(
+        t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+      );
+    } else {
+      steps.push(t("export.step.choosePrinter"));
+    }
+
+    steps.push(t("export.step.openProject", { file: model }));
+  }
 
   return (
     <div className="space-y-3" data-export-report>
@@ -512,7 +533,9 @@ export default function ExportDialog(): JSX.Element {
                 tone="warning"
                 label={t("recommendation.warnings")}
               />
-              <p className="text-muted-foreground">{t("export.filesInfo")}</p>
+              <p className="text-muted-foreground">
+                {t(slicer === "cura" ? "export.filesInfoCura" : "export.filesInfo")}
+              </p>
             </>
           )}
 

@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.19.0
+Version: 3.20.0
 
 Status: Approved
 
@@ -2453,7 +2453,7 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 
 # Slicer Mapping Schema
 
-A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.1.0, Template And Mapping Data, Slicer Profile Names): data/templates/bambu_family/mapping.json for OrcaSlicer and Bambu Studio. It is shipped with the application, read only, and validated by the main process before any export (SlicerMappingSchema; EXP_005 when it is invalid). It holds names only: names of slicer settings, of slicer values and of slicer profiles, never a value of a slicer profile (PASSATION.md decision 47).
+A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data, Slicer Profile Names): data/templates/bambu_family/mapping.json for OrcaSlicer and Bambu Studio, data/templates/cura_family/mapping.json for Cura (3.20.0, lot 118). It is shipped with the application, read only, and validated by the main process before any export (SlicerMappingSchema; EXP_005 when it is invalid). It holds names only: names of slicer settings, of slicer values and of slicer profiles, never a value of a slicer profile (PASSATION.md decision 47).
 
 ```json
 {
@@ -2517,7 +2517,7 @@ Required fields: every field shown, in every object (bambustudio has the same fi
 Rules:
 
 ```text
-family is "bambu" (the files of the Cura and Prusa families come with lots 118 and 119)
+family is "bambu" (the file of the Cura family: Cura Mapping File below; the Prusa family comes with lot 119)
 version is the version of the file format: three numbers
 settings.object: the names of the settings of each object (Settings Of Each Object)
 settings.process: the names of the common settings of the process profile
@@ -2536,6 +2536,92 @@ filaments: by material family (PLA, PETG, ABS, ASA, TPU: the category of the mat
 ```
 
 Where each name was read, and when: data/templates/SOURCES.md.
+
+## Cura Mapping File
+
+3.20.0 (lot 118, PASSATION.md decision 129; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): data/templates/cura_family/mapping.json, validated by CuraMappingSchema (EXP_005 when it is invalid). Same rules as above, except:
+
+```json
+{
+  "family": "cura",
+  "version": "1.0.0",
+  "settings": {
+    "object": {
+      "wallCount": "wall_line_count",
+      "topLayers": "top_layers",
+      "bottomLayers": "bottom_layers",
+      "infillDensity": "infill_sparse_density",
+      "infillPattern": "infill_pattern",
+      "supportEnabled": "support_enable",
+      "printSpeed": "speed_print",
+      "outerWallSpeed": "speed_wall_0",
+      "innerWallSpeed": "speed_wall_x",
+      "infillSpeed": "speed_infill"
+    },
+    "plate": {
+      "layerHeight": "layer_height",
+      "supportType": "support_structure",
+      "adhesion": "adhesion_type",
+      "skirtLines": "skirt_line_count",
+      "vaseMode": "magic_spiralize",
+      "travelSpeed": "speed_travel",
+      "nozzleTemperature": ["material_print_temperature", "material_print_temperature_layer_0"],
+      "bedTemperature": ["material_bed_temperature", "material_bed_temperature_layer_0"],
+      "fanSpeed": ["cool_fan_speed_min", "cool_fan_speed_max"],
+      "minimumLayerTime": ["cool_min_layer_time"],
+      "retractionDistance": ["retraction_amount"],
+      "retractionSpeed": ["retraction_speed"]
+    }
+  },
+  "values": {
+    "infillPattern": { "gyroid": "gyroid", "lightning": "lightning", "cubic": "cubic" },
+    "supportType": { "tree": "tree", "standard": "normal" },
+    "adhesion": { "none": "none", "skirt": "skirt", "brim": "brim" },
+    "boolean": { "true": "True", "false": "False" }
+  },
+  "slicers": {
+    "cura": {
+      "versions": ["5.13"],
+      "settingVersion": 27,
+      "printers": {
+        "biqu_b1": {
+          "printer": "Biqu B1",
+          "definition": "biqu_base",
+          "qualityType": "standard",
+          "plate": { "width": 235, "depth": 235 }
+        }
+      }
+    }
+  }
+}
+```
+
+Rules:
+
+```text
+family is "cura"
+settings.object: the settings Cura accepts for one model (settable_per_mesh
+  in fdmprinter.def.json of Cura 5.13.0), written in the 3MF
+settings.plate: the settings of the whole plate, written in the profile
+  (.curaprofile); one value of SlicyWeb is written in every name of a list
+values.adhesion: the adhesion types of SlicyWeb except raft (never
+  exported) and their names in Cura
+slicers: one entry, cura
+settingVersion: the setting_version written in the profile (27 for Cura
+  5.13), a whole number from 1 to 1000
+printers: by id of a printer of SlicyWeb; a printer missing has no
+  definition in Cura (EXP_016)
+printer: the name of the printer in Cura, shown in the report (1 to 200
+  characters, without control character, " < > or &)
+definition: the id of the quality definition in Cura (a setting name)
+qualityType: a quality type of that definition: letters, digits, "_" and
+  spaces, 80 characters at most
+plate: width and depth of the plate of the printer in Cura (mm, more than
+  0, at most 10000), used only to place the objects (SLICER_EXPORT_SPEC.md
+  2.2.0, Placement Of The Objects)
+```
+
+The plate size is read in the definition of the printer in Cura (machine_width, machine_depth); it is the only value of Cura in the file, kept because Cura places the objects with it (PASSATION.md decision 129). No value of a profile of Cura is kept (decision 47).
 
 ---
 

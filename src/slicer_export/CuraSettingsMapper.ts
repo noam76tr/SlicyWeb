@@ -1,0 +1,292 @@
+/**
+ * SlicyWeb
+ * Cura Settings Mapper
+ *
+ * Gives the settings of the plate the names and the values of Cura, from
+ * cura_family/mapping.json (SLICER_EXPORT_SPEC.md 2.2.0, Settings Mapping,
+ * Settings Of Several Objects, Slicer Profile Names; read in
+ * fdmprinter.def.json of Cura 5.13.0):
+ * - the settings of each object (walls, top and bottom layers, infill,
+ *   supports on or off, print speed, speeds of the walls and of the
+ *   infill): the settings Cura accepts for one model (settable_per_mesh);
+ * - the settings of the whole plate, in the profile of Cura: layer height
+ *   (the smallest), support type (tree when an object with supports uses
+ *   tree), adhesion (the strongest), skirt, vase mode (on only when every
+ *   object is a vase), travel, temperatures, fan, minimum layer time,
+ *   retraction (lot 115 Q11 A); EXP_015 names the objects that do not get
+ *   their own value.
+ *
+ * Values never guessed, as SettingsMapper: EXP_007 (raft), EXP_008
+ * (infill pattern without name), EXP_009 (retraction of an extruder of
+ * unknown type), EXP_016 (printer without a definition in Cura: the
+ * profile is not written). Cura has no filament profile: the material is
+ * chosen in Cura, the temperatures of SlicyWeb are in the profile.
+ *
+ * Without Electron (KI-024 B).
+ *
+ * Based on:
+ * - SLICER_EXPORT_SPEC.md 2.2.0
+ * - ERROR_CODES_SPEC.md 2.10.0
+ * - DATA_SCHEMA.md 3.20.0 (Slicer Mapping Schema)
+ */
+
+import { SLICER_NAMES } from "../constants/SlicerExportConstants";
+import type { CuraMapping } from "../schemas/SlicerMappingSchema";
+import type { AdhesionType } from "../types/Recommendation";
+import type {
+  ExportIssue,
+  ExportObject,
+  ExportRequest,
+  MappedObject,
+  MappedPlate,
+} from "../types/SlicerExport";
+
+import {
+  commonValues,
+  names,
+  profileOf,
+  slicerNumber,
+  warning,
+} from "./SettingsMapper";
+
+/** Strength of the adhesion: the strongest one is kept for the plate */
+const ADHESION_STRENGTH: Record<Exclude<AdhesionType, "raft">, number> = {
+  none: 0,
+  skirt: 1,
+  brim: 2,
+};
+
+function supported(object: ExportObject): boolean {
+  const profile = profileOf(object);
+
+  return profile.supports.enabled && profile.supports.type !== "none";
+}
+
+export class CuraSettingsMapper {
+  public constructor(private readonly mapping: CuraMapping) {}
+
+  /** The settings of the plate for Cura */
+  public map(request: ExportRequest): MappedPlate {
+    if (request.slicer !== "cura") {
+      throw new Error(`${request.slicer} is not of the Cura family.`);
+    }
+
+    const target = this.mapping.slicers.cura;
+    const warnings: ExportIssue[] = [];
+    const objects = request.objects.map((object) =>
+      this.mapObject(object, warnings),
+    );
+    const printer = target.printers[request.printer.id] ?? null;
+
+    if (!printer) {
+      warnings.push(
+        warning("EXP_016", "export.issue.noPrinter", {
+          printer: `${request.printer.brand} ${request.printer.model}`,
+          slicer: SLICER_NAMES.cura,
+        }),
+      );
+
+      return {
+        objects,
+        process: null,
+        filament: null,
+        printerProfile: null,
+        processProfile: null,
+        filamentProfile: null,
+        warnings,
+      };
+    }
+
+    const settings = this.mapping.settings.plate;
+    const values = this.mapping.values;
+    const process: Record<string, string> = {};
+    const put = (keys: string[], value: number): void => {
+      for (const key of keys) {
+        process[key] = slicerNumber(value);
+      }
+    };
+
+    // Layer height: the smallest one
+    const layer = Math.min(
+      ...request.objects.map((object) => profileOf(object).quality.layerHeight),
+    );
+    const thicker = request.objects.filter(
+      (object) => profileOf(object).quality.layerHeight > layer,
+    );
+
+    process[settings.layerHeight] = slicerNumber(layer);
+
+    if (thicker.length > 0) {
+      warnings.push(
+        warning("EXP_015", "export.issue.plateLayer", {
+          height: slicerNumber(layer),
+          objects: names(thicker),
+        }),
+      );
+    }
+
+    // Support type: tree when an object with supports uses tree
+    const withSupports = request.objects.filter(supported);
+
+    if (withSupports.length > 0) {
+      const tree = withSupports.some(
+        (object) => profileOf(object).supports.type === "tree",
+      );
+
+      process[settings.supportType] = tree
+        ? values.supportType.tree
+        : values.supportType.standard;
+
+      const standard = withSupports.filter(
+        (object) => profileOf(object).supports.type === "standard",
+      );
+
+      if (tree && standard.length > 0) {
+        warnings.push(
+          warning("EXP_015", "export.issue.plateSupport", {
+            objects: names(standard),
+          }),
+        );
+      }
+    }
+
+    // Adhesion: the strongest one (the raft is not exported, EXP_007)
+    const withAdhesion = request.objects.filter(
+      (object) => profileOf(object).adhesion !== "raft",
+    );
+
+    if (withAdhesion.length > 0) {
+      const strength = (object: ExportObject): number =>
+        ADHESION_STRENGTH[
+          profileOf(object).adhesion as Exclude<AdhesionType, "raft">
+        ];
+      const strongest = withAdhesion.reduce((best, object) =>
+        strength(object) > strength(best) ? object : best,
+      );
+      const adhesion = profileOf(strongest).adhesion as Exclude<
+        AdhesionType,
+        "raft"
+      >;
+      const weaker = withAdhesion.filter(
+        (object) => strength(object) < strength(strongest),
+      );
+
+      process[settings.adhesion] = values.adhesion[adhesion];
+
+      if (adhesion === "skirt") {
+        process[settings.skirtLines] = "1";
+      }
+
+      if (weaker.length > 0) {
+        warnings.push(
+          warning("EXP_015", "export.issue.plateAdhesion", {
+            object: strongest.name,
+            objects: names(weaker),
+          }),
+        );
+      }
+    }
+
+    // Vase mode: on only when every object is a vase
+    const vase = request.objects.every((object) => profileOf(object).vaseMode);
+    const vaseObjects = request.objects.filter(
+      (object) => profileOf(object).vaseMode,
+    );
+
+    process[settings.vaseMode] = vase
+      ? values.boolean.true
+      : values.boolean.false;
+
+    if (!vase && vaseObjects.length > 0) {
+      warnings.push(
+        warning("EXP_015", "export.issue.plateVase", {
+          objects: names(vaseObjects),
+        }),
+      );
+    }
+
+    // Common values: those of the first object
+    const first = profileOf(request.objects[0]);
+    const different = request.objects.filter(
+      (object) => commonValues(profileOf(object)) !== commonValues(first),
+    );
+
+    if (different.length > 0) {
+      warnings.push(
+        warning("EXP_015", "export.issue.plateCommon", {
+          object: request.objects[0].name,
+          objects: names(different),
+        }),
+      );
+    }
+
+    process[settings.travelSpeed] = slicerNumber(first.speed.travel);
+    put(settings.nozzleTemperature, first.temperature.nozzle);
+    put(settings.bedTemperature, first.temperature.bed);
+    put(settings.fanSpeed, first.cooling.fanSpeed);
+    put(settings.minimumLayerTime, first.cooling.minimumLayerTime);
+
+    if (request.printer.extruder.type === "unknown") {
+      warnings.push(warning("EXP_009", "export.issue.retraction"));
+    } else {
+      put(settings.retractionDistance, first.retraction.distance);
+      put(settings.retractionSpeed, first.retraction.speed);
+    }
+
+    return {
+      objects,
+      process,
+      filament: null,
+      printerProfile: printer.printer,
+      processProfile: null,
+      filamentProfile: null,
+      warnings,
+    };
+  }
+
+  /** The settings of one object (settable for one model in Cura) */
+  private mapObject(object: ExportObject, warnings: ExportIssue[]): MappedObject {
+    const profile = profileOf(object);
+    const keys = this.mapping.settings.object;
+    const values = this.mapping.values;
+    const settings: Record<string, string> = {
+      [keys.wallCount]: slicerNumber(profile.quality.wallCount),
+      [keys.topLayers]: slicerNumber(profile.quality.topLayers),
+      [keys.bottomLayers]: slicerNumber(profile.quality.bottomLayers),
+      // Cura: a number, "15" (not "15%")
+      [keys.infillDensity]: slicerNumber(profile.infillDensity),
+    };
+
+    const pattern = values.infillPattern[profile.infillPattern];
+
+    if (pattern) {
+      settings[keys.infillPattern] = pattern;
+    } else {
+      warnings.push(
+        warning("EXP_008", "export.issue.infillPattern", {
+          object: object.name,
+          value: profile.infillPattern,
+        }),
+      );
+    }
+
+    settings[keys.supportEnabled] = supported(object)
+      ? values.boolean.true
+      : values.boolean.false;
+
+    if (profile.adhesion === "raft") {
+      warnings.push(
+        warning("EXP_007", "export.issue.raft", { object: object.name }),
+      );
+    }
+
+    settings[keys.printSpeed] = slicerNumber(profile.speed.print);
+    settings[keys.outerWallSpeed] = slicerNumber(profile.speed.outerWall);
+    settings[keys.innerWallSpeed] = slicerNumber(profile.speed.innerWall);
+    settings[keys.infillSpeed] = slicerNumber(profile.speed.infill);
+
+    return { objectId: object.objectId, name: object.name, settings };
+  }
+}
+
+export default CuraSettingsMapper;

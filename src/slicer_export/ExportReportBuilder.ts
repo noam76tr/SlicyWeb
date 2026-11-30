@@ -14,7 +14,6 @@
  * - SLICER_EXPORT_SPEC.md 2.1.0
  */
 
-import type { SlicerTarget } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
   ExportReport,
@@ -25,7 +24,7 @@ import type {
 export const ExportReportBuilder = {
   build(
     request: ExportRequest,
-    target: SlicerTarget,
+    versions: string[],
     plate: MappedPlate,
     files: ExportFile[],
     folder: string,
@@ -35,7 +34,7 @@ export const ExportReportBuilder = {
 
     return {
       slicer: request.slicer,
-      versions: [...target.versions],
+      versions: [...versions],
       files: files.map((file) => file.name),
       folder,
       objects: request.objects.map((object) => {

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.2.0
+Version: 2.3.0
 
 Status: Approved
 
@@ -1161,7 +1161,7 @@ Mapping and plate rules (unit, tests/unit/slicer_export/SlicerExport.test.ts):
   values of the first object)
 
 Validation Rules (same file): a cube in the middle accepted; EXP_001
-  (Cura in lot 117); EXP_003 (no recommendation, another material,
+  (Cura in lot 117, PrusaSlicer from lot 118); EXP_003 (no recommendation, another material,
   outdated); EXP_004 (infill speed above the printer, layer height above
   the nozzle, with the limit); EXP_013 (a cube of 20 mm at x = 105 on the
   220 mm plate of the K1 is out, at x = 99 it is in); EXP_014 (two
@@ -1208,6 +1208,46 @@ Manual (Noam, lot 117, LOT117.md; at most 3, only what the tests cannot
   check): the files opened in OrcaSlicer 2.5.2 (profiles imported, Open
   Project, values of two objects, their place); a short test in Bambu
   Studio; the Save dialog of Windows (replace, Show in folder)
+```
+
+Cura, Phase 14 (lot 118; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family; DATA_SCHEMA.md 3.20.0, Cura Mapping File; decision 129):
+
+```text
+Mapping, plate rules and files (unit,
+  tests/unit/slicer_export/CuraExport.test.ts): the Cura mapping file is
+  valid (Cura 5.13, setting_version 27), names only printers of
+  data/printers/, refuses an unknown field and a definition with a
+  capital; the settings of each object by their names in Cura
+  (infill_sparse_density a number, support_enable True / False,
+  speed_print exported, no layer_height for one object, no EXP_007 for
+  the print speed); the settings of the plate in the profile
+  (temperatures of the first layer too, fan min and max, retraction,
+  travel, magic_spiralize); EXP_015: the smallest layer height, the
+  strongest adhesion (brim before skirt before none), tree supports
+  before standard, vase mode only when every object is a vase; the skirt
+  with one line, standard supports as normal; EXP_007 (raft, no
+  adhesion_type), EXP_008, EXP_009 (BIQU B1: no retraction), EXP_016
+  (K1: objects only, no profile, placed on the plate of SlicyWeb);
+  EXP_004 for a print speed above the printer, for Cura only; the 3MF
+  read back: xmlns:cura, the settings cura:* of each object before its
+  mesh, the place on the plate of Cura (a cube at x = -20 mm is at 97.5 mm
+  on the 235 mm plate of the Ender-3 V2 in Cura, not on its 220 mm of
+  SlicyWeb); the profile read back (one container
+  "creality_base_slicyweb": [general], [metadata] quality_changes,
+  standard, 27, [values] = the settings of the plate); the manager: the
+  check names the printer of Cura, the 2 files written, the report,
+  EXP_005 for a damaged Cura mapping file
+
+End to end (tests/e2e/export.spec.ts): a cube on the Ender-3 V2, Cura
+  chosen in the window: the printer of Cura named, the line on the
+  files, no EXP_007; Export… writes Vase.3mf and
+  "Vase - SlicyWeb.curaprofile"; the report lists the 2 files and 4
+  steps; the 3MF has the namespace of Cura, the settings of the object
+  and the place 117.5 mm; the profile names creality_base and holds the
+  layer height
+
+Manual (Noam, lot 118, LOT118.md): the profile imported in Cura 5.13.0
+  with the BIQU B1; the 3MF opened: place and settings of each object
 ```
 
 ---

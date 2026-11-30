@@ -2,9 +2,9 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.1.0
+Version: 2.2.0
 
-Status: Approved (Bambu Family implemented in lot 117; Cura and PrusaSlicer in lots 118 and 119)
+Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118; PrusaSlicer in lot 119)
 
 Priority: High
 
@@ -35,6 +35,8 @@ IMPORT_EXPORT_SPEC.md (Target Slicer Export)
 ```
 
 Version 2.0.0 (lot 116, ADR-040) follows the answers of Noam to the questions of lot 115 (docs/lots/LOT115-QUESTIONS.md; PASSATION.md decision 126: all A, Q3 versions given, Q8 noted in KI-023, Q34 measured with Cura, Q36 order of the lots). It replaces the draft 1.2.0.
+
+Version 2.2.0 (lot 118, PASSATION.md decision 129): the Cura Family is implemented (Cura 5.13): the files, the profile named "<name> - SlicyWeb", the plate of Cura for the placement, the print speed exported, the rules of the plate written for Cura (EXP_015).
 
 ---
 
@@ -207,11 +209,48 @@ Answer Q29 A:
 <name>.curaprofile    the common settings (a custom profile of Cura)
 ```
 
-The report says: import the profile in Cura (Preferences > Profiles > Import), then open the 3MF.
+Names of the files (2.2.0, lot 118): <name>.3mf and "<name> - SlicyWeb.curaprofile". Cura names an imported profile after its file, without the extension: the profile is "<name> - SlicyWeb" in Cura, as the profiles of the Bambu Family (a number is added by Cura when the name is already taken).
 
 3MF: the settings of an object are 3MF metadata of the object, in the namespace of Cura (xmlns:cura="http://software.ultimaker.com/xml/cura/3mf/2015/10"), in a metadatagroup, name "cura:<setting>" (read in libSavitar SceneNode.cpp and ThreeMFReader.py of Cura 5.13.0). Cura reads them from any 3MF.
 
 .curaprofile: a zip with one instance container (quality_changes): [general] version 4, name, definition (the quality definition of the machine in Cura, for example biqu_base for the BIQU B1); [metadata] type quality_changes, quality_type (a quality type of that machine, for example standard), setting_version (27 for Cura 5.13.0); [values]. Cura 5.13.0 moves the settings of the extruder to the extruder itself, and adapts the definition to the active printer when it differs (CuraContainerRegistry.importProfile); a quality type unknown to the active printer is refused by Cura.
+
+Values written (2.2.0, lot 118):
+
+```text
+3MF                 the model element declares xmlns:cura; each object
+                    holds <metadatagroup> before its mesh, one
+                    <metadata name="cura:<setting>" preserve="true"
+                    type="xs:string"> per setting of the object; no
+                    Metadata/ folder, no Cura/ folder (not a project of
+                    Cura: Cura opens it as models)
+Application         "SlicyWeb" (Cura does not read it)
+profile             one container in the zip, named
+                    "<definition>_slicyweb"; [general] version = 4,
+                    name = "<name> - SlicyWeb", definition = the quality
+                    definition of the printer in the mapping file;
+                    [metadata] type = quality_changes, quality_type = a
+                    quality of 0.2 mm of that printer in Cura (standard,
+                    draft, elegoo_cc_layer_020 or Elegoo_layer_020),
+                    setting_version = 27; [values]: the settings of the
+                    whole plate
+```
+
+The profile is written only when the printer has a definition in Cura (Slicer Profile Names); otherwise only the 3MF is written (EXP_016).
+
+Steps in Cura, shown by the report:
+
+```text
+1. Add the printer named in the report, if it is not in Cura yet
+   (Settings > Printer > Add Printer…), and make it the active printer
+2. Preferences > Configure Cura… > Profiles > Import: choose
+   "<name> - SlicyWeb.curaprofile"
+3. In the print settings, choose the profile "<name> - SlicyWeb", then
+   the material of the filament
+4. File > Open File(s)…: choose <name>.3mf
+```
+
+Without the profile (printer without definition), the steps are: choose your printer in Cura, then Open File(s).
 
 ## Prusa Family (PrusaSlicer)
 
@@ -234,7 +273,7 @@ data/templates/SOURCES.md          where each slicer profile name was read,
                                    and when
 ```
 
-Format of a mapping file: DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; cura_family and prusa_family come with lots 118 and 119.
+Format of a mapping file: DATA_SCHEMA.md 3.20.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; lot 118 creates cura_family/mapping.json; prusa_family comes with lot 119.
 
 data/templates/readme (empty placeholder) is removed when these folders are created (Q32 A, lot 117).
 
@@ -251,7 +290,15 @@ matrix      = (R · S) transposed (decision 24, toThreeMfTransform)
 mesh        = in the coordinate system of the object, in millimeters
 ```
 
-The slicer does not arrange the objects. The plate size used is the build volume of the SlicyWeb printer.
+The slicer does not arrange the objects. The plate size used is the build volume of the SlicyWeb printer, except for Cura.
+
+Cura (2.2.0, lot 118, PASSATION.md decision 129): Cura takes away half of its own plate size (machine_width / 2, machine_depth / 2 of the active printer; ThreeMFReader.py of Cura 5.13.0), which is not always the build volume of SlicyWeb (as 235 mm against 220 mm for the Ender-3 V2). The mapping file keeps the plate size of the printer in Cura (plate.width, plate.depth), read in its definition; it is used only to place the objects:
+
+```text
+translation = position + (plate.width / 2, plate.depth / 2, 0)   (Cura)
+```
+
+The center of the plate of SlicyWeb is then the center of the plate of Cura. A printer without definition in Cura uses the build volume of SlicyWeb. The Validation Rules still use the build volume of SlicyWeb. One printer has a smaller plate in Cura (Anycubic Kobra 3 V2: 250 mm against 255 mm): an object at less than 2.5 mm of the edge in SlicyWeb can be out of the plate in Cura, which shows it in grey. The 9 other printers whose size differs have a larger plate in Cura.
 
 ---
 
@@ -285,7 +332,7 @@ Every entry below is Verified (source). An entry becomes Verified (file) after t
 | speed.outerWall | outer_wall_speed | external_perimeter_speed | speed_wall_0 | mm/s |
 | speed.innerWall | inner_wall_speed | perimeter_speed | speed_wall_x | mm/s |
 | speed.infill | sparse_infill_speed | infill_speed | speed_infill | mm/s |
-| speed.print | (no single equivalent: EXP_007, not exported) | (no single equivalent: EXP_007) | speed_print | mm/s |
+| speed.print | (no single equivalent: EXP_007, not exported) | (no single equivalent: EXP_007) | speed_print (exported, 2.2.0; checked against maxPrintSpeed, EXP_004) | mm/s |
 | vaseMode | spiral_mode (plate) | spiral_vase (plate) | magic_spiralize (plate) | 1 / 0, True / False |
 
 ## Settings Of The Whole Plate
@@ -353,6 +400,8 @@ common values   those of the first object (Settings Of The Whole Plate)
 
 and the warning EXP_015 names the objects that do not get their own value.
 
+Cura (2.2.0, lot 118): the raft is never exported (EXP_007), so the strongest adhesion is taken among the other objects; skirt_line_count = 1 is written only when the adhesion of the plate is skirt; the support type is written only when an object has supports (support_enable stays for each object). The messages say "In Cura": export.issue.plateLayer, plateAdhesion, plateSupport (and plateVase, plateCommon as for the Bambu Family).
+
 ---
 
 # Slicer Profile Names
@@ -387,6 +436,22 @@ filament   "Generic <family>" made for that printer, otherwise the
 
 Lot 117: 58 printers of SlicyWeb have names in OrcaSlicer, 19 in Bambu Studio (Bambu Studio has no BIQU printer). The printers without names, and why, are listed in data/templates/SOURCES.md.
 
+Cura (2.2.0, lot 118; read in resources/definitions of Cura 5.13.0 on 2026-11-29):
+
+```text
+printer      the visible definition of Cura for the same brand and
+             model (its name, as Cura lists it); the Ender-3 V2 of
+             SlicyWeb is "Creality Ender-3 / Ender-3 v2"
+definition   the quality definition of that printer (quality_definition,
+             or the printer itself when it has its own qualities, or
+             fdmprinter when it has none)
+qualityType  the quality of 0.2 mm of that definition: standard first,
+             then draft, then the 0.2 mm quality of the brand
+plate        machine_width and machine_depth of the printer in Cura
+```
+
+25 printers of SlicyWeb have a printer in Cura. Cura has no filament profile to name: the material is chosen in Cura (step 3).
+
 ---
 
 # Validation Rules
@@ -404,7 +469,9 @@ Before writing any file:
 4. Every exported value is inside the limits of the printer (speeds,
    temperatures; the layer height at most the nozzle diameter) and inside
    the ranges of the Recommended Profile Schema (EXP_004); a temperature
-   outside the range of the material stays a critical warning (Q22 A)
+   outside the range of the material stays a critical warning (Q22 A);
+   the print speed is checked for Cura only, the only slicer it is
+   exported to (2.2.0)
 5. Every visible object is inside the build volume of the printer
    (EXP_013, same test as the Plate Check SCN_001; Q20 A)
 6. No two visible objects touch: their boxes seen from above do not overlap
@@ -423,14 +490,15 @@ Scene checks (rules 5 and 6) are done again at every export: moving an object do
 
 # Export Window
 
-Answers Q23 to Q26 A. The details of the window are in GUI_SPEC.md 2.2.0 (Export Window).
+Answers Q23 to Q26 A. The details of the window are in GUI_SPEC.md 2.3.0 (Export Window).
 
 ```text
 Opening      File > Export To Slicer… (Ctrl+E) and the button Export of
              the toolbar, after Generate; disabled while no object is
              visible, or no printer or no material is selected
 Window       the target slicer (the slicers exported by this version:
-             OrcaSlicer and Bambu Studio in lot 117; at the opening the
+             OrcaSlicer and Bambu Studio in lot 117, Cura in lot 118;
+             at the opening the
              slicer of the project, otherwise the last one chosen,
              otherwise OrcaSlicer), the exported objects
              with their main settings (the rest under "Details"), the
@@ -518,7 +586,7 @@ GUI (Export window) → SlicerExportService (window)
 ↓
 IPC Layer (export:slicer) → ExportIPC (main process, Save dialog)
 ↓
-SlicerExportManager → ExportValidator → SettingsMapper → Family exporter
+SlicerExportManager → ExportValidator → SettingsMapper (CuraSettingsMapper) → Family exporter
 ↓
 File writing (main process)
 ```
@@ -533,6 +601,7 @@ src/slicer_export/
 │                                          and export
 ├── SettingsMapper.ts                      applies the mapping files and the
 │                                          conversions, the plate rules
+├── CuraSettingsMapper.ts                  the same for Cura (lot 118)
 ├── ExportValidator.ts                     Validation Rules
 ├── ExportReportBuilder.ts                 the export report
 ├── ExportError.ts                         EXP_001, EXP_005, EXP_006
@@ -573,7 +642,7 @@ End-to-end tests:
 
 Manual checks (Noam, 2026-11-29): only what the automatic tests cannot check and can break the use (opening the files in the slicer, Windows dialogs), at most 3 per lot, each in a few steps. A mapping entry becomes Verified (file) after this check.
 
-Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 118 or 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
+Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
 
 ---
 

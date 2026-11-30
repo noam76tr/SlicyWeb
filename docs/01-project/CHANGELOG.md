@@ -4385,7 +4385,7 @@ Release Type:
 Feature (Phase 14, Target Slicer Export: OrcaSlicer and Bambu Studio)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-11-29
@@ -4423,6 +4423,44 @@ Date:
 ## Validation Result
 
 - Linux (2026-11-29): see LOT117.md
+- Windows 11 (2026-11-29): lot 117 on GitHub (0943f85, the 65 files identical to the lot, data/templates/readme deleted); no result of the 3 manual checks given, Noam asked for lot 118 (decision 129): the mapping entries of the Bambu Family stay Verified (source)
+
+---
+
+# VERSION 0.1.118
+
+Release Type:
+Feature (Phase 14, Target Slicer Export: Cura)
+
+Status:
+In Progress
+
+Date:
+2026-11-29
+
+## Added
+
+- Export to Cura 5.13 (ADR-040; decision 129; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): Cura in the Export window; <name>.3mf with the settings of each object in the namespace of Cura (walls, top and bottom layers, infill, supports on or off, print speed, speeds of the walls and of the infill) and "<name> - SlicyWeb.curaprofile" (a custom profile of Cura with the settings of the whole plate: layer height, support type, adhesion, skirt, vase mode, travel, temperatures, fan, minimum layer time, retraction); the objects placed with the plate size of the printer in Cura; the steps of Cura in the report
+- src/slicer_export/CuraSettingsMapper.ts, src/slicer_export/CuraFamilyExporter.ts; CuraMappingSchema in src/schemas/SlicerMappingSchema.ts
+- data/templates/cura_family/mapping.json (DATA_SCHEMA.md 3.20.0, Cura Mapping File): 25 printers of SlicyWeb with their printer, quality definition, quality type and plate size in Cura; data/templates/SOURCES.md: Cura section (source, how a printer was chosen, the printers without a printer in Cura)
+- 9 translation keys (export.filesInfoCura, export.step.cura*, export.issue.plateLayer, plateAdhesion, plateSupport): 651 keys
+
+## Changed
+
+- SlicerExportManager: the mapping file of each family, Cura dispatched to its mapper and exporter; ExportReportBuilder takes the versions; ExportValidator: the print speed checked for Cura (EXP_004); EXPORTED_SLICERS with cura; SettingsMapper and BambuFamilyExporter export their helpers (no change of behavior)
+- ExportDialog: the line on the files and the steps of Cura; the print speed named by EXP_004
+- SLICER_EXPORT_SPEC.md 2.2.0, DATA_SCHEMA.md 3.20.0 (Cura Mapping File), ERROR_CODES_SPEC.md 2.11.0 (EXP_004, EXP_015, EXP_016), GUI_SPEC.md 2.3.0 (Export Window), IMPORT_EXPORT_SPEC.md 3.5.0, TEST_PLAN.md 2.3.0, FILE_STRUCTURE.md 2.3.0, DIRECTORY_PURPOSES.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.6.0
+- PASSATION.md: decision 129
+- 0.1.117 Completed; docs/lots/LOT118.md
+
+## Tests
+
+- tests/unit/slicer_export/CuraExport.test.ts (20 tests, new); exportTestData.ts (curaMapping); SlicerExport.test.ts: EXP_001 with PrusaSlicer instead of Cura: 815 + 1 tests
+- tests/e2e/export.spec.ts: export to Cura (1 test): 90 e2e
+
+## Validation Result
+
+- Linux (2026-11-29): see LOT118.md
 
 ---
 

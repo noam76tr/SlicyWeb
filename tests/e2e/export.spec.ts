@@ -2,12 +2,15 @@
  * SlicyWeb
  * Slicer Export End-To-End Tests
  *
- * Phase 14, lot 117 (decision 126 of Noam; SLICER_EXPORT_SPEC.md 2.1.0):
+ * Phase 14, lots 117 and 118 (decision 126 of Noam; SLICER_EXPORT_SPEC.md
+ * 2.2.0):
  * - File > Export To Slicer… and Ctrl+E open the Export window; the
  *   window checks the plate, names the profiles of the slicer;
  * - Export… writes the 3MF and the two profiles in the folder chosen,
  *   the report names the files and the steps in the slicer, "Show in
  *   folder" shows the 3MF;
+ * - Cura (lot 118): the 3MF with the settings of each object in the
+ *   namespace of Cura and the profile "<name> - SlicyWeb.curaprofile";
  * - the slicer chosen is kept by the project;
  * - an object out of the plate stops the export (EXP_013);
  * - without printer, the menu item and the button are off.
@@ -16,7 +19,7 @@
  *
  * Based on:
  * - GUI_SPEC.md (File Menu, Export Window)
- * - SLICER_EXPORT_SPEC.md 2.1.0
+ * - SLICER_EXPORT_SPEC.md 2.2.0
  * - TEST_PLAN.md (End-To-End Testing, Slicer Export)
  */
 
@@ -145,6 +148,76 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
   await expect(
     exportWindow(window).locator('[data-export-slicer="bambustudio"]'),
   ).toBeChecked();
+
+  expect(errors).toEqual([]);
+});
+
+test("exports the plate to Cura: 3MF and profile, report", async ({
+  started,
+  files,
+}) => {
+  const { app, window, errors } = started;
+  const target = files("cura/Vase.3mf", "");
+
+  fs.rmSync(target);
+  await importFiles(window, [files("cube.stl", cubeStl("cube", 20))]);
+  await expectObjectCount(window, 1);
+  await openTab(window, "printer");
+  await window
+    .getByLabel(en["printer.selector"])
+    .selectOption("creality_ender3_v2");
+  await window
+    .getByLabel(en["filament.selector"])
+    .selectOption("bambu_pla_basic");
+
+  await window.keyboard.press("Control+e");
+  const dialog = exportWindow(window);
+
+  await dialog.locator('[data-export-slicer="cura"]').check();
+  await expect(dialog.locator("[data-export-profiles]")).toContainText(
+    "Creality Ender-3 / Ender-3 v2",
+  );
+  await expect(dialog).toContainText(en["export.filesInfoCura"]);
+  await expect(dialog.locator('[data-export-issue="EXP_007"]')).toHaveCount(0);
+
+  await answerSave(app, target);
+  await dialog.locator("[data-export-confirm]").click();
+
+  const report = dialog.locator("[data-export-report]");
+
+  await expect(report.locator("[data-export-file]")).toHaveText([
+    "Vase.3mf",
+    "Vase - SlicyWeb.curaprofile",
+  ]);
+  await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
+  await expect(report.locator("[data-export-steps]")).toContainText(
+    "Vase - SlicyWeb.curaprofile",
+  );
+
+  const folder = path.dirname(target);
+
+  expect(fs.readdirSync(folder).sort()).toEqual([
+    "Vase - SlicyWeb.curaprofile",
+    "Vase.3mf",
+  ]);
+
+  const model = strFromU8(unzipSync(fs.readFileSync(target))["3D/3dmodel.model"]);
+
+  expect(model).toContain(
+    'xmlns:cura="http://software.ultimaker.com/xml/cura/3mf/2015/10"',
+  );
+  expect(model).toMatch(/<metadata name="cura:wall_line_count" preserve="true" type="xs:string">\d+<\/metadata>/);
+  // The center of the plate is the center of the plate of Cura (235 mm)
+  expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 117.5 117.5 10"');
+
+  const profile = unzipSync(
+    fs.readFileSync(path.join(folder, "Vase - SlicyWeb.curaprofile")),
+  );
+  const text = strFromU8(profile.creality_base_slicyweb);
+
+  expect(text).toContain("definition = creality_base");
+  expect(text).toContain("type = quality_changes");
+  expect(text).toContain("layer_height = 0.2");
 
   expect(errors).toEqual([]);
 });

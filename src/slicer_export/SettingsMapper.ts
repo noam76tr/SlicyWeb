@@ -55,7 +55,7 @@ export function slicerPercent(value: number): string {
   return `${slicerNumber(value)}%`;
 }
 
-function warning(
+export function warning(
   code: ExportIssue["code"],
   key: string,
   params: Record<string, string> = {},
@@ -64,11 +64,11 @@ function warning(
 }
 
 /** Text of a list of names, for a message: "Cube A, Cube B" */
-function names(objects: ExportObject[]): string {
+export function names(objects: ExportObject[]): string {
   return objects.map((object) => object.name).join(", ");
 }
 
-function profileOf(object: ExportObject): RecommendedProfile {
+export function profileOf(object: ExportObject): RecommendedProfile {
   if (!object.recommendation) {
     // Checked before (ExportValidator, EXP_003)
     throw new Error(`The object ${object.objectId} has no recommendation.`);
@@ -83,7 +83,7 @@ export function materialFamily(category: string): string {
 }
 
 /** The common values of a recommendation (the same for every object) */
-function commonValues(profile: RecommendedProfile): string {
+export function commonValues(profile: RecommendedProfile): string {
   return JSON.stringify([
     profile.temperature.nozzle,
     profile.temperature.bed,

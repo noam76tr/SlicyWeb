@@ -2,7 +2,7 @@
  * SlicyWeb
  * Slicer Export Test Data
  *
- * Requests of an export for the tests of lot 117: boxes placed on the
+ * Requests of an export for the tests of lots 117 and 118: boxes placed on the
  * plate, with the analysis and the recommendation of the real engines,
  * and the printer, material and filament shipped in data/. Test data only.
  *
@@ -13,7 +13,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { BambuMapping } from "../../../src/schemas/SlicerMappingSchema";
+import type {
+  BambuMapping,
+  CuraMapping,
+} from "../../../src/schemas/SlicerMappingSchema";
 import type { Transform } from "../../../src/types/Object3D";
 import type { Recommendation } from "../../../src/types/Recommendation";
 import type {
@@ -104,4 +107,11 @@ export function withProfile(
   change(copy.objects[index].recommendation!.recommendedProfile);
 
   return copy;
+}
+
+/** The mapping file of the Cura family (lot 118) */
+export function curaMapping(): CuraMapping {
+  return JSON.parse(
+    fs.readFileSync(path.join(TEMPLATES, "cura_family", "mapping.json"), "utf8"),
+  ) as CuraMapping;
 }

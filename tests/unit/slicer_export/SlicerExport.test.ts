@@ -340,7 +340,7 @@ describe("Export validator", () => {
   });
 
   it("refuses a slicer not exported yet (EXP_001)", () => {
-    expect(codes(validator.validate(request({ slicer: "cura" })))).toEqual([
+    expect(codes(validator.validate(request({ slicer: "prusaslicer" })))).toEqual([
       "EXP_001",
     ]);
   });

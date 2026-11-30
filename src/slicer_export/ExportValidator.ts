@@ -2,7 +2,7 @@
  * SlicyWeb
  * Export Validator
  *
- * The Validation Rules of SLICER_EXPORT_SPEC.md 2.1.0, checked again at
+ * The Validation Rules of SLICER_EXPORT_SPEC.md 2.2.0, checked again at
  * every export, before any file is written:
  * 1. the target slicer is exported by this version (EXP_001);
  * 2. the mapping file is valid (EXP_005; SlicerExportManager);
@@ -21,7 +21,7 @@
  * Without Electron (KI-024 B).
  *
  * Based on:
- * - SLICER_EXPORT_SPEC.md 2.1.0 (Validation Rules)
+ * - SLICER_EXPORT_SPEC.md 2.2.0 (Validation Rules)
  * - ERROR_CODES_SPEC.md 2.10.0 (Export Errors)
  * - DATA_SCHEMA.md 3.19.0
  */
@@ -152,6 +152,11 @@ export class ExportValidator {
     check("topLayers", profile.quality.topLayers, 0, null);
     check("bottomLayers", profile.quality.bottomLayers, 0, null);
     check("infillDensity", profile.infillDensity, 0, 100);
+    // The print speed is exported to Cura only (lot 118)
+    if (request.slicer === "cura") {
+      check("printSpeed", profile.speed.print, 1, motion.maxPrintSpeed);
+    }
+
     check("outerWallSpeed", profile.speed.outerWall, 1, motion.maxPrintSpeed);
     check("innerWallSpeed", profile.speed.innerWall, 1, motion.maxPrintSpeed);
     check("infillSpeed", profile.speed.infill, 1, motion.maxPrintSpeed);
