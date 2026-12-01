@@ -4509,7 +4509,7 @@ Release Type:
 Closure (Phase 14, Target Slicer Export)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-01
@@ -4523,6 +4523,40 @@ Date:
 ## Validation Result
 
 - No code changed: the results of lot 119 stay (663 keys, 37 channels, 830 + 1 tests, 91 e2e); Phase 14 becomes Completed with the results of the 5 checks of Noam
+- Windows 11 (2026-12-01): lot 120 on GitHub (a10e14c, the 6 files identical to the lot); check 1 passed (profile imported in Cura), checks 2 to 5 not done; Noam closes Phase 14 with these results (decision 134)
+
+---
+
+# VERSION 0.1.121
+
+Release Type:
+Fix and Closure (Phase 14, Target Slicer Export)
+
+Status:
+In Progress
+
+Date:
+2026-12-01
+
+## Fixed
+
+- The name proposed for the export (and so the names of the profiles, "<name> - SlicyWeb") no longer keeps the extension of the file of the object: "tour-20x20x100.stl" proposes "tour-20x20x100.3mf" (exportFileName of src/electron/ipc/ExportIPC.ts removes .stl and .3mf; remark of Noam on check 1 of lot 120)
+
+## Changed
+
+- Phase 14 Completed (decision 134): PHASES_IMPLEMENTATION_PLAN.md 2.8.0 (validation result, open issues), SLICER_EXPORT_SPEC.md 2.3.2 (results of the closure, the name without extension), API_SPEC.md 2.4.1 (name), TEST_PLAN.md 2.4.2
+- KNOWN ISSUES: KI-032 stays open (check 3 not done), moved to Phase 15
+- PASSATION.md: decision 134
+- 0.1.120 Completed; docs/lots/LOT121.md
+
+## Tests
+
+- tests/unit/electron/ExportIPC.test.ts (1 test): 831 + 1 tests
+- tests/e2e/export.spec.ts: the name proposed by the Save dialog checked in the OrcaSlicer test (no new test): 91 e2e
+
+## Validation Result
+
+- Linux (2026-12-01): see LOT121.md
 
 ---
 
@@ -5490,9 +5524,9 @@ Affected Module: src/cost_engine/TimeEstimator.ts (speed factor 1.5), DECISIONS.
 
 Issue: The accuracy of the estimated print time is not measured. One try only (cube of 20 mm, BIQU B1, Cura): time -42 %, mostly from the minimum layer time (10 s in Cura, 5 s in the recommendation); the weight was +12.5 %. The estimation is indicative ("≈"), without a target in numbers (Q4 C, Noam, 2026-11-24).
 
-Resolve Before: Phase 14 - Target Slicer Export (technical plan)
+Resolve Before: Phase 15 - Advanced Features (technical plan; moved from Phase 14 in 0.1.121, check 3 of lot 120 not done)
 
-Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120.
+Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134); the method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it.
 
 ---
 

@@ -25,7 +25,8 @@
  * Folder proposed (lot 115, Q24 A): the folder of the last export of the
  * session, otherwise the folder of the project, otherwise Documents. The
  * name proposed: the name sent by the window (the project, the first
- * object, or "Untitled"). Windows asks before replacing the 3MF; the two
+ * object, or "Untitled"), without the extension .stl or .3mf of the file
+ * of an object (lot 121). Windows asks before replacing the 3MF; the two
  * profiles next to it are replaced with it (their names are given in the
  * window before the Save dialog).
  *
@@ -161,13 +162,22 @@ const ShowInFolderSchema = z
   .object({ exportId: z.string().uuid() })
   .strict();
 
-/** Name of the file proposed by the Save dialog, without forbidden characters */
+/** Extensions of the files an object is imported from (lot 121) */
+const IMPORTED_FILE_EXTENSION = /\.(stl|3mf)$/i;
+
+/**
+ * Name of the file proposed by the Save dialog, without forbidden
+ * characters, and without the extension of the file of an object
+ * ("Tour.stl" proposes "Tour.3mf", lot 121, remark of Noam on lot 120)
+ */
 export function exportFileName(name: string): string {
   const cleaned = [...name]
     .filter((character) => character.charCodeAt(0) >= 32)
     .join("")
     .replace(FORBIDDEN_FILE_CHARACTERS, "")
     .trim()
+    .replace(/[. ]+$/, "")
+    .replace(IMPORTED_FILE_EXTENSION, "")
     .replace(/[. ]+$/, "");
 
   return `${cleaned || "Untitled"}${MODEL_EXTENSION}`;

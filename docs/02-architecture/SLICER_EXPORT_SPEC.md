@@ -2,9 +2,9 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.3.1
+Version: 2.3.2
 
-Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119)
+Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
 Priority: High
 
@@ -537,7 +537,8 @@ Window       the target slicer (the slicers exported by this version:
              with their main settings (the rest under "Details"), the
              warnings and what blocks, the button Export…
 Save         the Save dialog of Windows; name: the name of the project,
-             otherwise the name of the first object, otherwise "Untitled";
+             otherwise the name of the first object without the extension
+             of its file (.stl, .3mf; 2.3.2, lot 121), otherwise "Untitled";
              folder: the last folder of an export during the session,
              otherwise the folder of the project, otherwise Documents;
              Windows asks before replacing a file
@@ -681,7 +682,9 @@ End-to-end tests:
 
 Manual checks (Noam, 2026-12-01, decision 133; replaces the rule of 2026-11-29): no manual check during the phase; at the closure (lot 120) only, at most 5 important checks of what the end-to-end tests cannot check (opening the files in the slicers, Windows dialogs): the profile imported in Cura, the 3MF opened in Cura with the settings of each model, the duration and weight of Cura against the estimation of SlicyWeb (KI-032), the profiles and the 3MF in OrcaSlicer, the 3MF imported in PrusaSlicer (optional). They replace the checks of lots 117 to 119, not done. A mapping entry becomes Verified (file) after its check.
 
-Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
+Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb). Not done at the closure (decision 134): KI-032 stays open, moved to Phase 15.
+
+Results of the closure (Noam, 2026-12-01, decision 134): check 1 passed (the profile "<name> - SlicyWeb" imported in Cura 5.13.0, in Custom profiles, quality Standard): the file .curaprofile is Verified (file). Checks 2 to 5 not done: every mapping entry stays Verified (source).
 
 ---
 

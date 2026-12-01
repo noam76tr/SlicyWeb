@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.4.0
+Version: 2.4.1
 
 Status: Approved
 
@@ -321,7 +321,7 @@ Errors: `success: false`, `errors: [message]`, `data: { code, params }` with cod
 
 Export to a target slicer (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0; DECISIONS.md, ADR-040; src/electron/ipc/ExportIPC.ts). The mapping file is read and validated, the Save dialog is opened and the files are written by the main process only. The window never sends a path: the main process gives an export id (random UUID) for the 3MF written.
 
-request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, material, filament }`: slicer a Target Slicer Value; name the name proposed for the files (the project, otherwise the first object, at most 200 characters); objects the visible objects, 1 to 500, each `{ objectId, name, transform, positions, recommendation }` with positions the triangles as a Float32Array (9 finite numbers per triangle, 20 000 000 triangles at most in all) and recommendation the Recommendation Schema or null; hiddenCount the number of hidden objects; printer, material (Printer Schema, Complete Material Schema) and filament (Filament Schema or null) selected. Each object is validated strictly.
+request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, material, filament }`: slicer a Target Slicer Value; name the name proposed for the files (the project, otherwise the first object, at most 200 characters; the main process removes the extension .stl or .3mf of the file of an object, 2.4.1, lot 121); objects the visible objects, 1 to 500, each `{ objectId, name, transform, positions, recommendation }` with positions the triangles as a Float32Array (9 finite numbers per triangle, 20 000 000 triangles at most in all) and recommendation the Recommendation Schema or null; hiddenCount the number of hidden objects; printer, material (Printer Schema, Complete Material Schema) and filament (Filament Schema or null) selected. Each object is validated strictly.
 
 | Channel | Payload | Response data |
 |---|---|---|

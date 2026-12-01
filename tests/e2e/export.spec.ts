@@ -13,6 +13,7 @@
  *   namespace of Cura and the profile "<name> - SlicyWeb.curaprofile";
  * - PrusaSlicer (lot 119): the 3MF with the settings of each object in
  *   Metadata/Slic3r_PE_model.config, the values to set by hand;
+ * - the name proposed by the Save dialog, without .stl (lot 121);
  * - the slicer chosen is kept by the project;
  * - an object out of the plate stops the export (EXP_013);
  * - without printer, the menu item and the button are off.
@@ -46,10 +47,17 @@ import {
 /** The next Save dialog answers this file; "Show in folder" is recorded */
 async function answerSave(app: ElectronApplication, file: string): Promise<void> {
   await app.evaluate(({ dialog, shell }, filePath) => {
-    const record = globalThis as unknown as { shown: string[] };
+    const record = globalThis as unknown as { shown: string[]; proposed: string[] };
 
     record.shown = [];
-    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    record.proposed = [];
+    dialog.showSaveDialog = async (...args: unknown[]) => {
+      const options = args[args.length - 1] as { defaultPath?: string };
+
+      record.proposed.push(options.defaultPath ?? "");
+
+      return { canceled: false, filePath };
+    };
     shell.showItemInFolder = (shown: string) => {
       record.shown.push(shown);
     };
@@ -60,6 +68,15 @@ async function shownFiles(app: ElectronApplication): Promise<string[]> {
   return app.evaluate(
     () => (globalThis as unknown as { shown: string[] }).shown,
   );
+}
+
+/** The names proposed by the Save dialog, without their folder */
+async function proposedNames(app: ElectronApplication): Promise<string[]> {
+  const proposed = await app.evaluate(
+    () => (globalThis as unknown as { proposed: string[] }).proposed,
+  );
+
+  return proposed.map((file) => path.basename(file));
 }
 
 function exportWindow(window: Page) {
@@ -110,6 +127,8 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
     "Support - process.json",
   ]);
   await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
+  // The name of the object without the extension of its file (lot 121)
+  expect(await proposedNames(app)).toEqual(["cube.3mf"]);
 
   const folder = path.dirname(target);
 

@@ -101,6 +101,14 @@ describe("Export IPC", () => {
     expect(exportFileName("  ")).toBe("Untitled.3mf");
   });
 
+  it("proposes the name of an object without the extension of its file", () => {
+    expect(exportFileName("tour-20x20x100.stl")).toBe("tour-20x20x100.3mf");
+    expect(exportFileName("Support.3MF")).toBe("Support.3mf");
+    expect(exportFileName("plaque.stl.")).toBe("plaque.3mf");
+    expect(exportFileName("v1.2 bracket")).toBe("v1.2 bracket.3mf");
+    expect(exportFileName(".stl")).toBe("Untitled.3mf");
+  });
+
   it("checks the plate without a dialog", async () => {
     const response = await invoke("export:slicer", {
       action: "check",

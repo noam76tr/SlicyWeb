@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.4.1
+Version: 2.4.2
 
 Status: Approved
 
@@ -1303,6 +1303,8 @@ Closure of Phase 14 (lot 120, LOT120.md; decision 133: no manual check during a 
 5. PrusaSlicer (optional): the 3MF imported, the objects centered, the
    settings under each object, the profiles of the user kept
 ```
+
+Results (Noam, 2026-12-01, decision 134): check 1 passed; checks 2 to 5 not done (KI-032 stays open). Remark: the name proposed kept the extension of the file of the object ("tour-20x20x100.stl - SlicyWeb"): fixed in lot 121, checked by tests/unit/electron/ExportIPC.test.ts (the extensions .stl and .3mf removed) and tests/e2e/export.spec.ts (the Save dialog proposes "cube.3mf" for an object imported from cube.stl).
 
 ---
 

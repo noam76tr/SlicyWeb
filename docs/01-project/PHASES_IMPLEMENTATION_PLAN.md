@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.7.1
+Version: 2.8.0
 
 Status: Approved
 
@@ -1934,7 +1934,7 @@ Validation result (checks of Noam on lot 108, 2026-11-24):
 - Values Consistent: the same result for the same object (unit tests); total = the known costs; the sum of several objects; check H (currency changed, values kept after a new start) passed
 - Hebrew: lot 109, end-to-end test on every screen
 
-Open issues after the closure: accuracy of the time not measured (KI-032, Phase 14); the Cost API of API_SPEC.md (KI-031); supports, brim and raft not counted; the cost settings move to the Preferences window when it exists. Next: Phase 13 (Project Persistence).
+Open issues after the closure: accuracy of the time not measured (KI-032, Phase 14, then Phase 15); the Cost API of API_SPEC.md (KI-031); supports, brim and raft not counted; the cost settings move to the Preferences window when it exists. Next: Phase 13 (Project Persistence).
 
 
 
@@ -2068,7 +2068,7 @@ Existing project data remains backward compatible.
 
 # TARGET SLICER EXPORT
 
-Status: In Progress (analysis lot 115, documentation and test files lot 116)
+Status: Completed (2026-12-01, lot 121; analysis lot 115, documentation and test files lot 116, OrcaSlicer and Bambu Studio lot 117, Cura lot 118, PrusaSlicer lot 119, closure checks lot 120)
 
 Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A with four precisions; LOT115-QUESTIONS.md; decision 126):
 
@@ -2085,6 +2085,15 @@ Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A wit
 - Lot 118 (2026-11-29): Cura 5.13 exported (the 3MF with the settings of each object, the profile "<name> - SlicyWeb.curaprofile", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects, decision 130); 25 printers of SlicyWeb have a printer in Cura
 - Lot 119 (2026-12-01): PrusaSlicer 2.9 exported (decision 131): the 3MF with the settings of each object, imported so that PrusaSlicer keeps the profiles of the user and centers the objects on its plate; no profile written (PrusaSlicer fills a partial profile with its factory values), the settings of the whole plate listed in the report, to set by hand; answer A of Noam (decision 132)
 - Lot 120 (2026-12-01): closure; no code; the 5 manual checks of the phase (Cura profile, Cura 3MF, Cura duration and weight against SlicyWeb for KI-032, OrcaSlicer, PrusaSlicer optional) replace those of lots 117 to 119 (decision 133: no manual check during a phase, at most 5 at the closure); the phase becomes Completed with the results of Noam
+- Lot 121 (2026-12-01): results of the closure checks (decision 134); the name proposed for the export without the extension of the file of the object; Phase 14 Completed
+
+Validation result (closure checks of Noam, 2026-12-01, decision 134):
+
+- Exported files open without error: the profile of Cura imported (check 1, Cura 5.13.0); the 3MF in Cura, the files in OrcaSlicer and PrusaSlicer not checked by hand (checks 2, 4, 5 not done); the files are read back by the unit and end-to-end tests
+- Every exported setting has the expected value: checked by the tests on the files written; the mapping entries stay Verified (source)
+- Unsupported settings are reported: EXP_007 to EXP_017 in the window and the report (tests)
+
+Open issues after the closure: accuracy of the time not measured (KI-032, check 3 not done, moved to Phase 15); the entries of the mapping files Verified (source) only; Mode 2 (G-Code by the command line) outside the scope. Next: Phase 15.
 
 ## Objectives
 
