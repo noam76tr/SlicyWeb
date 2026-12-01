@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.3.0
+Version: 2.3.1
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119)
 
@@ -679,7 +679,7 @@ End-to-end tests:
 
 - File > Export To Slicer, the window, a file written in a temporary folder, the report
 
-Manual checks (Noam, 2026-11-29): only what the automatic tests cannot check and can break the use (opening the files in the slicer, Windows dialogs), at most 3 per lot, each in a few steps. A mapping entry becomes Verified (file) after this check.
+Manual checks (Noam, 2026-12-01, decision 133; replaces the rule of 2026-11-29): no manual check during the phase; at the closure (lot 120) only, at most 5 important checks of what the end-to-end tests cannot check (opening the files in the slicers, Windows dialogs): the profile imported in Cura, the 3MF opened in Cura with the settings of each model, the duration and weight of Cura against the estimation of SlicyWeb (KI-032), the profiles and the 3MF in OrcaSlicer, the 3MF imported in PrusaSlicer (optional). They replace the checks of lots 117 to 119, not done. A mapping entry becomes Verified (file) after its check.
 
 Duration (KI-032, Q34 answer of Noam): measured with Cura in lot 120 (3 models exported, duration and weight read in Cura, compared with the estimation of SlicyWeb).
 
@@ -711,7 +711,7 @@ Lot 116   documentation (this version) and test files
 Lot 117   OrcaSlicer and Bambu Studio: export, window, report, project
 Lot 118   Cura
 Lot 119   PrusaSlicer
-Lot 120   closure (KI-032 measured with Cura)
+Lot 120   closure: the 5 manual checks of the phase (KI-032 measured with Cura)
 ```
 
 ---

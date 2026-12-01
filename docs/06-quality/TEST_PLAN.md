@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.4.0
+Version: 2.4.1
 
 Status: Approved
 
@@ -1205,7 +1205,7 @@ End to end (tests/e2e/export.spec.ts): Ctrl+E opens the window on
   object out of the plate blocks (EXP_013) with Export… disabled; the
   menu item and the button disabled without objects
 
-Manual (Noam, lot 117, LOT117.md; at most 3, only what the tests cannot
+Manual (replaced by the closure checks of lot 120, decision 133; lot 117, LOT117.md; at most 3, only what the tests cannot
   check): the files opened in OrcaSlicer 2.5.2 (profiles imported, Open
   Project, values of two objects, their place); a short test in Bambu
   Studio; the Save dialog of Windows (replace, Show in folder)
@@ -1249,7 +1249,7 @@ End to end (tests/e2e/export.spec.ts): a cube on the Ender-3 V2, Cura
   creality_base and holds the
   layer height
 
-Manual (Noam, lot 118, LOT118.md): the profile imported in Cura 5.13.0
+Manual (replaced by the closure checks of lot 120, decision 133; lot 118, LOT118.md): the profile imported in Cura 5.13.0
   with the BIQU B1; the 3MF opened: place and settings of each object
 ```
 
@@ -1283,9 +1283,25 @@ End to end (tests/e2e/export.spec.ts): a cube on the Ender-3 V2,
   the 3MF has no Slic3r_PE.config, Version3mf 1, the place 110 mm, the
   perimeters of the object and its volume
 
-Manual (Noam, lot 119, LOT119.md): the 3MF imported in PrusaSlicer:
-  the objects centered on its plate, the settings of each object; the
-  values of the report typed in PrusaSlicer
+Manual (replaced by the closure checks of lot 120, decision 133; lot
+  119, LOT119.md): the 3MF imported in PrusaSlicer: the objects centered
+  on its plate, the settings of each object; the values of the report
+  typed in PrusaSlicer
+```
+
+Closure of Phase 14 (lot 120, LOT120.md; decision 133: no manual check during a phase, at most 5 at the closure, what the end-to-end tests cannot check). One plate of three models, BIQU B1, PLA:
+
+```text
+1. Cura: the profile "<name> - SlicyWeb.curaprofile" imported (and Show
+   in folder opens the Explorer on the 3MF)
+2. Cura: the 3MF opened, the objects at their place, Per Model Settings
+   of one object
+3. Cura: sliced; duration and weight against the estimation of SlicyWeb
+   for the three objects (KI-032)
+4. OrcaSlicer: the two profiles imported, the 3MF opened as a project,
+   the settings under each object
+5. PrusaSlicer (optional): the 3MF imported, the objects centered, the
+   settings under each object, the profiles of the user kept
 ```
 
 ---

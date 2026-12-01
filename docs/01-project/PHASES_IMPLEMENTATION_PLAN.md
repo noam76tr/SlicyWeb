@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.7.0
+Version: 2.7.1
 
 Status: Approved
 
@@ -2083,7 +2083,8 @@ Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A wit
 - Lot 116 test files: check 3 (one 3MF only) not done; Noam keeps the 3MF plus the profiles to import (decision 128, 2026-11-29)
 - Lot 117 (2026-11-29): OrcaSlicer 2.5 and Bambu Studio 2 exported (File > Export To Slicer…, Ctrl+E, button Export, Export window and report, targetSlicer and export.lastSlicer, vaseMode); KI-012 and KI-029 removed
 - Lot 118 (2026-11-29): Cura 5.13 exported (the 3MF with the settings of each object, the profile "<name> - SlicyWeb.curaprofile", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects, decision 130); 25 printers of SlicyWeb have a printer in Cura
-- Lot 119 (2026-12-01): PrusaSlicer 2.9 exported (decision 131): the 3MF with the settings of each object, imported so that PrusaSlicer keeps the profiles of the user and centers the objects on its plate; no profile written (PrusaSlicer fills a partial profile with its factory values), the settings of the whole plate listed in the report, to set by hand
+- Lot 119 (2026-12-01): PrusaSlicer 2.9 exported (decision 131): the 3MF with the settings of each object, imported so that PrusaSlicer keeps the profiles of the user and centers the objects on its plate; no profile written (PrusaSlicer fills a partial profile with its factory values), the settings of the whole plate listed in the report, to set by hand; answer A of Noam (decision 132)
+- Lot 120 (2026-12-01): closure; no code; the 5 manual checks of the phase (Cura profile, Cura 3MF, Cura duration and weight against SlicyWeb for KI-032, OrcaSlicer, PrusaSlicer optional) replace those of lots 117 to 119 (decision 133: no manual check during a phase, at most 5 at the closure); the phase becomes Completed with the results of Noam
 
 ## Objectives
 

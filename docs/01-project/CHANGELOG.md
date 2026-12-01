@@ -4471,7 +4471,7 @@ Release Type:
 Feature (Phase 14, Target Slicer Export: PrusaSlicer)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-01
@@ -4499,6 +4499,30 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-01): see LOT119.md
+- Windows 11 (2026-12-01): lot 119 on GitHub (7dad4bc, the 31 files identical to the lot); 663 keys, 37 channels, typecheck and lint without error, 830 + 1 skipped tests, 91 e2e (Noam); answer A on PrusaSlicer, the settings of the whole plate to set by hand (decision 132); the manual checks are those of the closure (lot 120, decision 133)
+
+---
+
+# VERSION 0.1.120
+
+Release Type:
+Closure (Phase 14, Target Slicer Export)
+
+Status:
+In Progress
+
+Date:
+2026-12-01
+
+## Changed
+
+- PASSATION.md §1: no manual check during a phase; at most 5 important checks at the closure (decision 133, replaces the rule of 2026-11-29); decisions 132 and 133
+- SLICER_EXPORT_SPEC.md 2.3.1, TEST_PLAN.md 2.4.1, PHASES_IMPLEMENTATION_PLAN.md 2.7.1: the 5 closure checks of Phase 14 (Cura profile, Cura 3MF, Cura duration and weight for KI-032, OrcaSlicer, PrusaSlicer optional) replace those of lots 117 to 119
+- 0.1.119 Completed; docs/lots/LOT120.md
+
+## Validation Result
+
+- No code changed: the results of lot 119 stay (663 keys, 37 channels, 830 + 1 tests, 91 e2e); Phase 14 becomes Completed with the results of the 5 checks of Noam
 
 ---
 
