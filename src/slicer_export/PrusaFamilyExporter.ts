@@ -1,0 +1,150 @@
+/**
+ * SlicyWeb
+ * Prusa Family Exporter
+ *
+ * The file of PrusaSlicer (SLICER_EXPORT_SPEC.md 2.3.0, Export Files,
+ * Prusa Family; read in 3mf.cpp and Plater.cpp of PrusaSlicer 2.9.2):
+ * <name>.3mf only (lot 115, Q28 A), opened with File > Import > Import
+ * STL/3MF/STEP/OBJ/AMF (Ctrl+I):
+ * - 3D/3dmodel.model: the geometry, the build items, the metadata
+ *   slic3rpe:Version3mf (the transforms stay those of the items);
+ * - Metadata/Slic3r_PE_model.config: the settings of each object
+ *   (metadata type "object") and its one volume (all its triangles).
+ *
+ * No Metadata/Slic3r_PE.config: PrusaSlicer would load it over its factory
+ * values. Without it, the file is not a project: PrusaSlicer keeps the
+ * profiles chosen by the user and centers the group of objects on its
+ * plate, each object keeping its place in the group (Plater.cpp,
+ * center_instances_around_point).
+ *
+ * The zip is written with fflate. Without Electron (KI-024 B).
+ *
+ * Based on:
+ * - SLICER_EXPORT_SPEC.md 2.3.0
+ * - DATA_SCHEMA.md 3.21.0 (Prusa Mapping File)
+ */
+
+import { strToU8, zipSync } from "fflate";
+
+import { toThreeMfTransform } from "../scene/ObjectTransform";
+import type { PrusaTarget } from "../schemas/SlicerMappingSchema";
+import type {
+  ExportFile,
+  ExportRequest,
+  MappedPlate,
+} from "../types/SlicerExport";
+
+import {
+  CONTENT_TYPES,
+  RELATIONSHIPS,
+  meshXml,
+  modelNumber,
+  xmlText,
+} from "./BambuFamilyExporter";
+
+/** Namespace of the metadata of PrusaSlicer in a 3MF */
+export const SLIC3RPE_NAMESPACE = "http://schemas.slic3r.org/3mf/2017/06";
+
+/** Names of the files of an export of base name <name> */
+export function prusaFileNames(name: string): { model: string } {
+  return { model: `${name}.3mf` };
+}
+
+export class PrusaFamilyExporter {
+  public constructor(private readonly target: PrusaTarget) {}
+
+  /** The files of the export, for the base name <name> */
+  public build(
+    request: ExportRequest,
+    plate: MappedPlate,
+    name: string,
+  ): ExportFile[] {
+    return [
+      {
+        name: prusaFileNames(name).model,
+        bytes: this.model(request, plate, name),
+      },
+    ];
+  }
+
+  /** The 3MF: geometry, build items, settings of each object */
+  private model(
+    request: ExportRequest,
+    plate: MappedPlate,
+    title: string,
+  ): Uint8Array {
+    // The place of each object on the plate of SlicyWeb (Q10 A);
+    // PrusaSlicer then centers the group on its own plate
+    const offset = {
+      x: request.printer.buildVolume.x / 2,
+      y: request.printer.buildVolume.y / 2,
+      z: 0,
+    };
+    const metadata: [string, string][] = [
+      ["slic3rpe:Version3mf", String(this.target.version3mf)],
+      ["Application", "SlicyWeb"],
+      ["Designer", "SlicyWeb"],
+      ["Title", title],
+    ];
+
+    let objects = "";
+    let items = "";
+    let config = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n';
+
+    request.objects.forEach((object, index) => {
+      const id = index + 1;
+      const transform = toThreeMfTransform(object.transform, offset)
+        .map(modelNumber)
+        .join(" ");
+      const mesh = meshXml(object.positions);
+      const triangles = mesh.split("<triangle ").length - 1;
+      const settings = plate.objects[index]?.settings ?? {};
+
+      objects +=
+        `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
+        mesh +
+        "  </object>\n";
+      items += `  <item objectid="${id}" transform="${transform}" printable="1"/>\n`;
+
+      config += ` <object id="${id}" instances_count="1">\n`;
+      config += `  <metadata type="object" key="name" value="${xmlText(object.name)}"/>\n`;
+
+      for (const [key, value] of Object.entries(settings)) {
+        config += `  <metadata type="object" key="${xmlText(key)}" value="${xmlText(value)}"/>\n`;
+      }
+
+      config += `  <volume firstid="0" lastid="${Math.max(triangles - 1, 0)}">\n`;
+      config += `   <metadata type="volume" key="name" value="${xmlText(object.name)}"/>\n`;
+      config += "  </volume>\n </object>\n";
+    });
+
+    config += "</config>\n";
+
+    const model =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:slic3rpe="${SLIC3RPE_NAMESPACE}">\n` +
+      metadata
+        .map(
+          ([key, value]) =>
+            ` <metadata name="${xmlText(key)}">${xmlText(value)}</metadata>\n`,
+        )
+        .join("") +
+      " <resources>\n" +
+      objects +
+      " </resources>\n <build>\n" +
+      items +
+      " </build>\n</model>\n";
+
+    return zipSync(
+      {
+        "[Content_Types].xml": strToU8(CONTENT_TYPES),
+        "_rels/.rels": strToU8(RELATIONSHIPS),
+        "3D/3dmodel.model": strToU8(model),
+        "Metadata/Slic3r_PE_model.config": strToU8(config),
+      },
+      { level: 6 },
+    );
+  }
+}
+
+export default PrusaFamilyExporter;

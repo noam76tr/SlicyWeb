@@ -48,6 +48,7 @@ import {
   exportBaseName,
   SlicerExportManager,
 } from "../../../src/slicer_export/SlicerExportManager";
+import type { TargetSlicer } from "../../../src/constants/SlicerExportConstants";
 import type { ExportIssue } from "../../../src/types/SlicerExport";
 
 import { mapping, request, TEMPLATES, withProfile } from "./exportTestData";
@@ -340,7 +341,7 @@ describe("Export validator", () => {
   });
 
   it("refuses a slicer not exported yet (EXP_001)", () => {
-    expect(codes(validator.validate(request({ slicer: "prusaslicer" })))).toEqual([
+    expect(codes(validator.validate(request({ slicer: "slic3r" as TargetSlicer })))).toEqual([
       "EXP_001",
     ]);
   });

@@ -3,16 +3,17 @@
  * Slicer Mapping Schema
  *
  * Zod schema of the mapping files of data/templates/ (SLICER_EXPORT_SPEC.md
- * 2.1.0, Template And Mapping Data; Rule V3: the mapping data is the only
+ * 2.3.0, Template And Mapping Data; Rule V3: the mapping data is the only
  * place where the names of the slicer settings and of the slicer profiles
  * are written). A file refused by this schema gives EXP_005.
  *
  * bambu_family/mapping.json (lot 117): OrcaSlicer and Bambu Studio.
  * cura_family/mapping.json (lot 118): Cura.
+ * prusa_family/mapping.json (lot 119): PrusaSlicer.
  *
  * Based on:
- * - SLICER_EXPORT_SPEC.md 2.1.0
- * - DATA_SCHEMA.md 3.20.0 (Slicer Mapping Schema, Target Slicer Values)
+ * - SLICER_EXPORT_SPEC.md 2.3.0
+ * - DATA_SCHEMA.md 3.21.0 (Slicer Mapping Schema, Target Slicer Values)
  * - ERROR_CODES_SPEC.md 2.10.0 (EXP_005)
  */
 
@@ -220,3 +221,58 @@ export type CuraMapping = z.infer<typeof CuraMappingSchema>;
 export type CuraTarget = CuraMapping["slicers"]["cura"];
 
 export type CuraPrinter = z.infer<typeof CuraPrinterSchema>;
+
+/** Mapping file of the Prusa family (lot 119): the 3MF only */
+export const PrusaMappingSchema = z
+  .object({
+    family: z.literal("prusa"),
+    version: z.string().regex(/^\d+\.\d+\.\d+$/),
+    settings: z
+      .object({
+        object: z
+          .object({
+            layerHeight: SettingName,
+            wallCount: SettingName,
+            topLayers: SettingName,
+            bottomLayers: SettingName,
+            infillDensity: SettingName,
+            infillPattern: SettingName,
+            supportEnabled: SettingName,
+            supportType: SettingName,
+            brim: SettingName,
+            outerWallSpeed: SettingName,
+            innerWallSpeed: SettingName,
+            infillSpeed: SettingName,
+          })
+          .strict(),
+      })
+      .strict(),
+    values: z
+      .object({
+        infillPattern: z.record(z.string().min(1), SettingName),
+        supportType: z
+          .object({ tree: SettingName, standard: SettingName })
+          .strict(),
+        brim: z
+          .object({ none: SettingName, skirt: SettingName, brim: SettingName })
+          .strict(),
+        boolean: z.object({ true: z.string(), false: z.string() }).strict(),
+      })
+      .strict(),
+    slicers: z
+      .object({
+        prusaslicer: z
+          .object({
+            versions: z.array(z.string().regex(/^\d+(\.\d+){0,2}$/)).min(1),
+            /** slic3rpe:Version3mf written in the 3MF (1 for PrusaSlicer 2.9) */
+            version3mf: z.number().int().min(1).max(2),
+          })
+          .strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export type PrusaMapping = z.infer<typeof PrusaMappingSchema>;
+
+export type PrusaTarget = PrusaMapping["slicers"]["prusaslicer"];

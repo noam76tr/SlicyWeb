@@ -1,0 +1,32 @@
+{
+  "family": "prusa",
+  "version": "1.0.0",
+  "settings": {
+    "object": {
+      "layerHeight": "layer_height",
+      "wallCount": "perimeters",
+      "topLayers": "top_solid_layers",
+      "bottomLayers": "bottom_solid_layers",
+      "infillDensity": "fill_density",
+      "infillPattern": "fill_pattern",
+      "supportEnabled": "support_material",
+      "supportType": "support_material_style",
+      "brim": "brim_type",
+      "outerWallSpeed": "external_perimeter_speed",
+      "innerWallSpeed": "perimeter_speed",
+      "infillSpeed": "infill_speed"
+    }
+  },
+  "values": {
+    "infillPattern": { "gyroid": "gyroid", "lightning": "lightning", "cubic": "cubic" },
+    "supportType": { "tree": "organic", "standard": "grid" },
+    "brim": { "none": "no_brim", "skirt": "no_brim", "brim": "outer_only" },
+    "boolean": { "true": "1", "false": "0" }
+  },
+  "slicers": {
+    "prusaslicer": {
+      "versions": ["2.9"],
+      "version3mf": 1
+    }
+  }
+}

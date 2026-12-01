@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -86,7 +86,7 @@ data/
 │   ├── materials/                      = profils de matériaux Official (un fichier JSON par famille, SOURCES.md, index.json)
 │   ├── presets/                        = presets Official (un fichier JSON par catégorie, 11 presets, phase 10)
 │   ├── printers/                       = profils d'imprimantes Official (un fichier JSON par imprimante, SOURCES.md, index.json)
-│   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117), cura_family/mapping.json (Cura, lot 118)
+│   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117), cura_family/mapping.json (Cura, lot 118), prusa_family/mapping.json (PrusaSlicer, lot 119)
 
 docs/
 │
@@ -787,11 +787,13 @@ src/slicer_export/
 ├── BambuFamilyExporter.ts     = 3MF and the two profiles of OrcaSlicer and Bambu Studio
 ├── CuraSettingsMapper.ts      = settings of each object and of the plate with the names of Cura, plate rules of Cura (lot 118)
 ├── CuraFamilyExporter.ts      = 3MF with the settings cura:* of each object and the profile .curaprofile of Cura (lot 118)
+├── PrusaSettingsMapper.ts     = settings of each object with the names of PrusaSlicer, values of the whole plate to set by hand (lot 119)
+├── PrusaFamilyExporter.ts     = 3MF with Metadata/Slic3r_PE_model.config (settings of each object), without profile (lot 119)
 ├── ExportReportBuilder.ts     = the export report
 └── ExportError.ts             = export errors with their code (EXP_001, EXP_005, EXP_006)
 ```
 
-Without Electron (KI-024 B); run by the main process (ExportIPC). PrusaFamilyExporter.ts comes with lot 119.
+Without Electron (KI-024 B); run by the main process (ExportIPC).
 
 ---
 
@@ -1048,6 +1050,7 @@ tests/
 │   ├── slicer_export/
 │   │   ├── CuraExport.test.ts = Cura: mapping file, plate rules, 3MF and profile read back, placement, EXP_017 (lot 118)
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
+│   │   ├── PrusaExport.test.ts = PrusaSlicer: mapping file, settings of each object, values by hand, 3MF read back, placement (lot 119)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
@@ -1075,7 +1078,7 @@ tests/
     ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
     ├── hebrew-units.spec.ts = in Hebrew, every number drawn at the left of its unit, on every screen (lot 109)
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
-    ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14); Cura (lot 118)
+    ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14); Cura (lot 118); PrusaSlicer (lot 119)
     ├── import.spec.ts = STL and 3MF import, refused files
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)

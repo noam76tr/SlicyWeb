@@ -4,8 +4,8 @@
  *
  * The Export window (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.2.0, Export
  * Window; GUI_SPEC.md, Export Window; lot 115 Q23 to Q26 A):
- * - the target slicer (OrcaSlicer, Bambu Studio, Cura in this version, lot
- *   118), and the versions the files are made for;
+ * - the target slicer (OrcaSlicer, Bambu Studio, Cura, lot 118,
+ *   PrusaSlicer, lot 119), and the versions the files are made for;
  * - while analyses run: "Waiting…" and Cancel (Q19 A);
  * - the exported objects with their main settings, the rest under
  *   Details; the hidden objects not exported; what blocks (in red), the
@@ -14,12 +14,13 @@
  * - Export…: the Save dialog of Windows (main process);
  * - the report in the same window: the files written, their folder and
  *   "Show in folder", what was exported, the warnings, what to do in the
- *   slicer (the steps of Cura differ: printer, profile, Open File(s)).
+ *   slicer (the steps of Cura differ: printer, profile, Open File(s); for
+ *   PrusaSlicer, the values to set by hand, then Import, lot 119).
  *
  * Presentation only: SlicerExportService does the work.
  *
  * Based on:
- * - SLICER_EXPORT_SPEC.md 2.2.0
+ * - SLICER_EXPORT_SPEC.md 2.3.0
  * - GUI_SPEC.md (Export Window)
  */
 
@@ -38,7 +39,7 @@ import {
 import { useExportStore } from "../../state/exportStore";
 import { useObjectStore } from "../../state/objectStore";
 import { useRecommendationStore } from "../../state/recommendationStore";
-import type { ExportIssue } from "../../types/SlicerExport";
+import type { ExportIssue, ManualSetting } from "../../types/SlicerExport";
 import type { Object3D } from "../../types/Object3D";
 import { Button } from "../components/ui/button";
 import {
@@ -70,6 +71,22 @@ const SETTING_KEYS: Record<string, string> = {
   minimumLayerTime: "export.minimumLayerTime",
   retractionDistance: "recommendation.retraction",
   retractionSpeed: "recommendation.retraction",
+};
+
+/** Labels and units of the settings to set by hand (PrusaSlicer, lot 119) */
+const MANUAL_SETTINGS: Record<
+  ManualSetting["setting"],
+  { label: string; unit: string | null }
+> = {
+  nozzleTemperature: { label: "recommendation.nozzleTemperature", unit: "°C" },
+  bedTemperature: { label: "recommendation.bedTemperature", unit: "°C" },
+  fanSpeed: { label: "recommendation.fan", unit: "%" },
+  minimumLayerTime: { label: "export.minimumLayerTime", unit: "s" },
+  retractionDistance: { label: "export.retractionDistance", unit: "mm" },
+  retractionSpeed: { label: "export.retractionSpeed", unit: "mm/s" },
+  travelSpeed: { label: "recommendation.speed.travel", unit: "mm/s" },
+  skirt: { label: "recommendation.adhesionType.skirt", unit: null },
+  vaseMode: { label: "export.vaseMode", unit: null },
 };
 
 function namesOf(objects: Object3D[]): (objectId: string) => string {
@@ -317,7 +334,7 @@ function CriticalWarnings(): JSX.Element | null {
 }
 
 function Report(): JSX.Element | null {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const report = useExportStore((state) => state.report);
 
   if (!report) {
@@ -328,7 +345,17 @@ function Report(): JSX.Element | null {
   const model = report.files[0];
   const steps: string[] = [];
 
-  if (report.slicer === "cura") {
+  if (report.slicer === "prusaslicer") {
+    // PrusaSlicer (lot 119): the profiles of the user, the values by
+    // hand, then the 3MF imported (not opened as a project)
+    steps.push(t("export.step.prusaChoose"));
+
+    if (report.manualSettings.length > 0) {
+      steps.push(t("export.step.prusaManual"));
+    }
+
+    steps.push(t("export.step.prusaImport", { file: model }));
+  } else if (report.slicer === "cura") {
     // Cura (lot 118): the printer active, the profile imported, the 3MF
     if (report.printerProfile) {
       steps.push(
@@ -417,6 +444,31 @@ function Report(): JSX.Element | null {
         </ol>
         <p className="text-muted-foreground">{t("export.otherSettings", { slicer })}</p>
       </section>
+
+      {report.manualSettings.length > 0 && (
+        <section aria-label={t("export.manual", { slicer })} className="space-y-1">
+          <h3 className="font-medium text-foreground">
+            {t("export.manual", { slicer })}
+          </h3>
+          <ul className="space-y-0.5" data-export-manual>
+            {report.manualSettings.map((item) => {
+              const { label, unit } = MANUAL_SETTINGS[item.setting];
+              const value =
+                typeof item.value === "boolean"
+                  ? t(item.value ? "export.yes" : "export.no")
+                  : formatQuantity(item.value, unit ?? "", language);
+
+              return (
+                <li key={item.setting} data-export-manual-setting={item.setting}>
+                  <span dir="auto">
+                    {t("export.manualValue", { setting: t(label), value })}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -534,7 +586,13 @@ export default function ExportDialog(): JSX.Element {
                 label={t("recommendation.warnings")}
               />
               <p className="text-muted-foreground">
-                {t(slicer === "cura" ? "export.filesInfoCura" : "export.filesInfo")}
+                {t(
+                  slicer === "cura"
+                    ? "export.filesInfoCura"
+                    : slicer === "prusaslicer"
+                      ? "export.filesInfoPrusa"
+                      : "export.filesInfo",
+                )}
               </p>
             </>
           )}

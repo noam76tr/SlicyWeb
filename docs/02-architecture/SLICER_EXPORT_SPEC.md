@@ -2,9 +2,9 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.2.0
+Version: 2.3.0
 
-Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118; PrusaSlicer in lot 119)
+Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119)
 
 Priority: High
 
@@ -38,6 +38,8 @@ Version 2.0.0 (lot 116, ADR-040) follows the answers of Noam to the questions of
 
 Version 2.2.0 (lot 118, PASSATION.md decision 129): the Cura Family is implemented (Cura 5.13): the files, the profile named "<name> - SlicyWeb", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects (decision 130), the print speed exported, the rules of the plate written for Cura (EXP_015).
 
+Version 2.3.0 (lot 119, PASSATION.md decision 131): the Prusa Family is implemented (PrusaSlicer 2.9, source read in version_2.9.2): a 3MF with the settings of each object, imported (not opened as a project) so that PrusaSlicer keeps the profiles chosen by the user and centers the objects on its plate; no profile is written, because PrusaSlicer fills every setting missing from an imported profile with its factory values; the settings of the whole plate are listed in the report, to set by hand.
+
 ---
 
 # Scope
@@ -68,7 +70,7 @@ Out of scope:
 | OrcaSlicer | orcaslicer | Bambu Family | 2.5.2 (portable, on the PC of Noam) | 117 |
 | Bambu Studio | bambustudio | Bambu Family | latest version on the day of the test (not installed on the PC of Noam) | 117 |
 | Cura | cura | Cura Family | 5.13.0 (on the PC of Noam) | 118 |
-| PrusaSlicer | prusaslicer | Prusa Family | latest version on the day of the test (not installed on the PC of Noam) | 119 |
+| PrusaSlicer | prusaslicer | Prusa Family | 2.9 (source read in version_2.9.2; Noam installs it for the check of lot 119) | 119 |
 
 Order of the lots (Q36, answer of Noam): 117 OrcaSlicer and Bambu Studio, 118 Cura (the main slicer of Noam), 119 PrusaSlicer, 120 closure.
 
@@ -122,6 +124,8 @@ Other settings     every setting SlicyWeb does not compute (first layer,
                    bridges, accelerations, seam…) stays the value of the
                    slicer profile; the report says it in one line (Q12 A)
 ```
+
+PrusaSlicer (2.3.0, lot 119): the common settings cannot arrive without typing. Every route that carries them (Import Config of an INI file, a config bundle, a 3MF with Metadata/Slic3r_PE.config) first takes the factory values of PrusaSlicer for every setting, then the settings of the file (read in PresetBundle.cpp and 3mf.cpp of PrusaSlicer 2.9.2): a partial file would replace the printer of the user (bed shape, G-Code, limits) with factory values. So only the objects and their own settings are exported, and the report lists the common settings with their values, to set by hand (Prusa Family).
 
 PROJECT_SPEC.md 4.7 ("3MF project with embedded print, filament and printer settings") means: the printer of the slicer named by its name, never copied, plus the values computed by SlicyWeb.
 
@@ -254,14 +258,36 @@ Without the profile (printer without definition), the steps are: choose your pri
 
 ## Prusa Family (PrusaSlicer)
 
-Answer Q28 A: 3MF only in Phase 14 (no INI profile).
+Answer Q28 A: 3MF only in Phase 14 (no INI profile). Lot 119 (2.3.0, decision 131; read in 3mf.cpp, Plater.cpp and PresetBundle.cpp of PrusaSlicer 2.9.2):
 
 ```text
-3D/3dmodel.model                   geometry; metadata slic3rpe:Version3mf
-Metadata/Slic3r_PE_model.config    the settings of each object
+<name>.3mf
+  [Content_Types].xml, _rels/.rels
+  3D/3dmodel.model                 geometry of each object, the build
+                                   items with their transform (Placement
+                                   Of The Objects); metadata
+                                   slic3rpe:Version3mf = 1 (the transform
+                                   stays that of the item) and
+                                   Application = SlicyWeb
+  Metadata/Slic3r_PE_model.config  for each object: its name, its settings
+                                   (metadata type "object"), one volume
+                                   with every triangle (firstid 0, lastid
+                                   the last triangle)
 ```
 
-The common settings use the same route as the Bambu Family (a profile that inherits from the slicer's own printer and filament). The exact files are decided in lot 119 after the test of Noam.
+There is no Metadata/Slic3r_PE.config: PrusaSlicer would load it over its factory values. Without it the file is not a project: PrusaSlicer keeps the printer, filament and print profiles chosen by the user.
+
+No profile is written and no profile of PrusaSlicer is named: there is no printer table in prusa_family/mapping.json and EXP_016 is never given. The settings of the whole plate (Settings Of The Whole Plate) are given in the report, with their values, to set by hand; the warning EXP_007 (export.issue.manualSettings) says it before the export. The print speed is not exported (EXP_007), as for the Bambu Family.
+
+Steps in PrusaSlicer, written in the report:
+
+```text
+1. Choose your printer, your filament and your print settings
+2. Set the values listed below (the settings of the whole plate)
+3. File > Import > Import STL/3MF/STEP/OBJ/AMF… (Ctrl+I): choose <name>.3mf
+```
+
+The list of the report: nozzle temperature, bed temperature, fan, minimum layer time, retraction length and speed (not when the extruder is unknown, EXP_009), travel, skirt (yes or no), vase mode (yes or no), each value with its unit.
 
 ## Template And Mapping Data
 
@@ -273,7 +299,7 @@ data/templates/SOURCES.md          where each slicer profile name was read,
                                    and when
 ```
 
-Format of a mapping file: DATA_SCHEMA.md 3.20.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; lot 118 creates cura_family/mapping.json; prusa_family comes with lot 119.
+Format of a mapping file: DATA_SCHEMA.md 3.21.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; lot 118 creates cura_family/mapping.json; lot 119 creates prusa_family/mapping.json.
 
 data/templates/readme (empty placeholder) is removed when these folders are created (Q32 A, lot 117).
 
@@ -294,7 +320,9 @@ The slicer does not arrange the objects. The plate size used is the build volume
 
 Cura (2.2.0, lot 118, PASSATION.md decision 130 of Noam): Cura always counts the place of the objects of a 3MF from the front left corner of its own plate: it takes away half of its own plate size (machine_width / 2, machine_depth / 2 of the active printer; ThreeMFReader.py of Cura 5.13.0), whatever the 3MF holds, and it does not arrange the objects of a 3MF (CuraApplication._readMeshFinished). A 3MF cannot ask Cura to place the objects from the center of its plate. SlicyWeb keeps no size of Cura (decision 47): when the plate of the printer in Cura has another size, the objects are shifted in Cura by half the difference.
 
-The mapping file says, for each printer, only whether this shift is more than 2 mm (plateShifted, a yes or no, checked against the definitions of Cura 5.13.0 when the file is made). When it is yes, the warning EXP_017 says that the objects are shifted in Cura and asks to check their place (or to use Arrange in Cura). On 2026-11-29, 8 of the 25 printers are shifted: Anycubic Kobra 3 V2, BIQU Hurakan, Creality Ender-3 V2 and Ender-3 V2 Neo, ELEGOO Neptune 4, 4 Max, 4 Plus and 4 Pro.
+PrusaSlicer (2.3.0, lot 119): a 3MF that is not a project (no Slic3r_PE.config) is placed by PrusaSlicer: it centers the group of the objects on its own plate (Plater.cpp, center_instances_around_point), each object keeping its place in the group. No plate size of PrusaSlicer is needed and none is kept.
+
+The mapping file of Cura says, for each printer, only whether this shift is more than 2 mm (plateShifted, a yes or no, checked against the definitions of Cura 5.13.0 when the file is made). When it is yes, the warning EXP_017 says that the objects are shifted in Cura and asks to check their place (or to use Arrange in Cura). On 2026-11-29, 8 of the 25 printers are shifted: Anycubic Kobra 3 V2, BIQU Hurakan, Creality Ender-3 V2 and Ender-3 V2 Neo, ELEGOO Neptune 4, 4 Max, 4 Plus and 4 Pro.
 
 ---
 
@@ -328,12 +356,14 @@ Every entry below is Verified (source). An entry becomes Verified (file) after t
 | speed.outerWall | outer_wall_speed | external_perimeter_speed | speed_wall_0 | mm/s |
 | speed.innerWall | inner_wall_speed | perimeter_speed | speed_wall_x | mm/s |
 | speed.infill | sparse_infill_speed | infill_speed | speed_infill | mm/s |
-| speed.print | (no single equivalent: EXP_007, not exported) | (no single equivalent: EXP_007) | speed_print (exported, 2.2.0; checked against maxPrintSpeed, EXP_004) | mm/s |
+| speed.print | (no single equivalent: EXP_007, not exported) | (no single equivalent: EXP_007, not exported) | speed_print (exported, 2.2.0; checked against maxPrintSpeed, EXP_004) | mm/s |
 | vaseMode | spiral_mode (plate) | spiral_vase (plate) | magic_spiralize (plate) | 1 / 0, True / False |
 
 ## Settings Of The Whole Plate
 
 These values come from the printer, the material and the filament. They are the same for every object of SlicyWeb (one printer, one material, one filament). When the recommendations of two objects still differ on one of them, the values of the first object (order of the Object Panel) are written, with the warning EXP_015 naming the others (2.1.0, lot 117).
+
+PrusaSlicer (2.3.0, lot 119): these values are not written in a file. The column gives the settings of PrusaSlicer the user sets by hand from the list of the report.
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Conversion |
 |----------|---------------------------|-------------|------|------------|
@@ -362,8 +392,8 @@ The values normal and tree of version 1.2.0 for OrcaSlicer and Bambu Studio were
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
 |----------|---------------------------|-------------|------|
-| none | brim_type = no_brim, skirt_loops = 0 | brim_width = 0, skirts = 0 | adhesion_type = none |
-| skirt | skirt_loops = 1, brim_type = no_brim | skirts = 1, brim_width = 0 | adhesion_type = skirt |
+| none | brim_type = no_brim, skirt_loops = 0 | brim_type = no_brim (object); skirt: no (by hand) | adhesion_type = none |
+| skirt | skirt_loops = 1, brim_type = no_brim | brim_type = no_brim (object); skirt: yes (by hand, skirts = 1) | adhesion_type = skirt |
 | brim | brim_type = outer_only (width of the slicer, Q14 A) | brim_type = outer_only (width of the slicer) | adhesion_type = brim |
 | raft | raft_layers: not exported in Phase 14 (no raft is recommended, RECOMMENDATION_RULES.md) | idem | idem |
 
@@ -397,6 +427,8 @@ common values   those of the first object (Settings Of The Whole Plate)
 and the warning EXP_015 names the objects that do not get their own value.
 
 Cura (2.2.0, lot 118): the raft is never exported (EXP_007), so the strongest adhesion is taken among the other objects; skirt_line_count = 1 is written only when the adhesion of the plate is skirt; the support type is written only when an object has supports (support_enable stays for each object). The messages say "In Cura": export.issue.plateLayer, plateAdhesion, plateSupport (and plateVase, plateCommon as for the Bambu Family).
+
+PrusaSlicer (2.3.0, lot 119): the layer height, the supports (support_material, and support_material_style when the object has supports) and the brim are settings of each object. The skirt, the vase mode and the common values follow the same rules, in the list of values to set by hand, with the same warnings EXP_015 (plateSkirt, plateVase, plateCommon).
 
 ---
 
@@ -451,6 +483,8 @@ plateShifted yes when the center of the plate of the printer in Cura is
 
 25 printers of SlicyWeb have a printer in Cura. Cura has no filament profile to name: the material is chosen in Cura (step 3).
 
+PrusaSlicer (2.3.0, lot 119): no profile of PrusaSlicer is named. The user chooses the printer, the filament and the print settings in PrusaSlicer (step 1); EXP_016 is never given.
+
 ---
 
 # Validation Rules
@@ -470,7 +504,7 @@ Before writing any file:
    the ranges of the Recommended Profile Schema (EXP_004); a temperature
    outside the range of the material stays a critical warning (Q22 A);
    the print speed is checked for Cura only, the only slicer it is
-   exported to (2.2.0)
+   exported to (2.2.0; not exported to PrusaSlicer, 2.3.0)
 5. Every visible object is inside the build volume of the printer
    (EXP_013, same test as the Plate Check SCN_001; Q20 A)
 6. No two visible objects touch: their boxes seen from above do not overlap
@@ -496,8 +530,8 @@ Opening      File > Export To Slicer… (Ctrl+E) and the button Export of
              the toolbar, after Generate; disabled while no object is
              visible, or no printer or no material is selected
 Window       the target slicer (the slicers exported by this version:
-             OrcaSlicer and Bambu Studio in lot 117, Cura in lot 118;
-             at the opening the
+             OrcaSlicer and Bambu Studio in lot 117, Cura in lot 118,
+             PrusaSlicer in lot 119; at the opening the
              slicer of the project, otherwise the last one chosen,
              otherwise OrcaSlicer), the exported objects
              with their main settings (the rest under "Details"), the
@@ -509,7 +543,8 @@ Save         the Save dialog of Windows; name: the name of the project,
              Windows asks before replacing a file
 Report       in the same window: the files written (name, folder, button
              "Show in folder"), what was exported, what was not (with the
-             reason), the warnings, what to do in the slicer
+             reason), the warnings, what to do in the slicer; for
+             PrusaSlicer, the values to set by hand (2.3.0)
 ```
 
 The report is not stored (Q25 A).
@@ -542,7 +577,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_004 | Error | Value outside the printer or material limits |
 | EXP_005 | Error | Invalid or unsupported mapping file |
 | EXP_006 | Error | Export file could not be written |
-| EXP_007 | Warning | Setting without equivalent in the target slicer (not exported) |
+| EXP_007 | Warning | Setting without equivalent in the target slicer (not exported); PrusaSlicer: the settings of the whole plate, to set by hand (2.3.0) |
 | EXP_008 | Warning | Value of a list without translation (slicer value kept) |
 | EXP_009 | Warning | Value missing from the data of SlicyWeb (slicer value kept) |
 | EXP_010 | Warning | Target slicer version not covered by the mapping file |
@@ -586,7 +621,7 @@ GUI (Export window) → SlicerExportService (window)
 ↓
 IPC Layer (export:slicer) → ExportIPC (main process, Save dialog)
 ↓
-SlicerExportManager → ExportValidator → SettingsMapper (CuraSettingsMapper) → Family exporter
+SlicerExportManager → ExportValidator → SettingsMapper (CuraSettingsMapper, PrusaSettingsMapper) → Family exporter
 ↓
 File writing (main process)
 ```
@@ -602,6 +637,9 @@ src/slicer_export/
 ├── SettingsMapper.ts                      applies the mapping files and the
 │                                          conversions, the plate rules
 ├── CuraSettingsMapper.ts                  the same for Cura (lot 118)
+├── PrusaSettingsMapper.ts                 the same for PrusaSlicer, and
+│                                          the values to set by hand
+│                                          (lot 119)
 ├── ExportValidator.ts                     Validation Rules
 ├── ExportReportBuilder.ts                 the export report
 ├── ExportError.ts                         EXP_001, EXP_005, EXP_006
@@ -634,6 +672,7 @@ Unit tests:
 - The plate rules (Settings Of Several Objects)
 - Each validation rule
 - The placement (a cube at x = -20 mm on a plate of 235 mm is at 97.5 mm in the slicer)
+- PrusaSlicer: the settings of each object in Metadata/Slic3r_PE_model.config, one volume with every triangle, no Slic3r_PE.config, the values to set by hand in the report
 - The files written: structure of the zip, XML and JSON read back
 
 End-to-end tests:

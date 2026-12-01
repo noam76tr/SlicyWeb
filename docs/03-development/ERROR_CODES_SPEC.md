@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -916,6 +916,8 @@ Setting Without Equivalent
 ```
 
 Severity: Warning, non-blocking. A setting of SlicyWeb has no equivalent in the target slicer: it is not exported, the report names it.
+
+Since 2.12.0 (lot 119): PrusaSlicer: the settings of the whole plate (temperatures, fan, minimum layer time, retraction, travel, skirt, vase mode) are not written in a file, because PrusaSlicer fills every setting missing from an imported profile with its factory values (message export.issue.manualSettings); the report lists them with their values, to set by hand. EXP_015 and EXP_009 apply to this list as to a profile; EXP_016 is never given for PrusaSlicer (no profile of PrusaSlicer is named).
 
 
 ## EXP_008

@@ -57,6 +57,7 @@ export const ExportReportBuilder = {
       processProfile: plate.process ? plate.processProfile : null,
       filamentProfile: plate.filament ? plate.filamentProfile : null,
       presetName: hasProfiles ? presetName : null,
+      manualSettings: plate.manual ? [...plate.manual] : [],
       warnings: plate.warnings,
     };
   },

@@ -3,11 +3,12 @@
  * Slicer Export Manager
  *
  * Orchestrates the export to the target slicer (SLICER_EXPORT_SPEC.md
- * 2.2.0, Architecture): reads and validates the mapping file of the family
+ * 2.3.0, Architecture): reads and validates the mapping file of the family
  * of the slicer (EXP_005), checks the Validation Rules (ExportValidator),
  * maps the settings (SettingsMapper for OrcaSlicer and Bambu Studio,
- * CuraSettingsMapper for Cura), builds the files of the family
- * (BambuFamilyExporter, CuraFamilyExporter) and writes them in the folder
+ * CuraSettingsMapper for Cura, PrusaSettingsMapper for PrusaSlicer),
+ * builds the files of the family (BambuFamilyExporter, CuraFamilyExporter,
+ * PrusaFamilyExporter) and writes them in the folder
  * chosen by the user.
  *
  * Writing (EXP_006): every file is first written as a temporary file of
@@ -19,7 +20,7 @@
  * project, the profiles or the installation of the slicer.
  *
  * Based on:
- * - SLICER_EXPORT_SPEC.md 2.2.0
+ * - SLICER_EXPORT_SPEC.md 2.3.0
  * - ERROR_CODES_SPEC.md 2.10.0 (Export Errors)
  * - SECURITY_SPEC.md (Slicer Export Security)
  */
@@ -33,8 +34,10 @@ import type { z } from "zod";
 import {
   BambuMappingSchema,
   CuraMappingSchema,
+  PrusaMappingSchema,
   type BambuMapping,
   type CuraMapping,
+  type PrusaMapping,
 } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
@@ -50,6 +53,8 @@ import { CuraSettingsMapper } from "./CuraSettingsMapper";
 import { ExportError } from "./ExportError";
 import { ExportReportBuilder } from "./ExportReportBuilder";
 import { ExportValidator } from "./ExportValidator";
+import { PrusaFamilyExporter, prusaFileNames } from "./PrusaFamilyExporter";
+import { PrusaSettingsMapper } from "./PrusaSettingsMapper";
 import { SettingsMapper } from "./SettingsMapper";
 
 /** Mapping file of the Bambu family, in the templates folder */
@@ -57,6 +62,9 @@ export const BAMBU_MAPPING_FILE = path.join("bambu_family", "mapping.json");
 
 /** Mapping file of the Cura family, in the templates folder (lot 118) */
 export const CURA_MAPPING_FILE = path.join("cura_family", "mapping.json");
+
+/** Mapping file of the Prusa family, in the templates folder (lot 119) */
+export const PRUSA_MAPPING_FILE = path.join("prusa_family", "mapping.json");
 
 /** Extension of the file chosen in the Save dialog */
 export const MODEL_EXTENSION = ".3mf";
@@ -83,6 +91,7 @@ export function exportBaseName(filePath: string): string {
 export class SlicerExportManager {
   private mapping: BambuMapping | null = null;
   private curaMapping: CuraMapping | null = null;
+  private prusaMapping: PrusaMapping | null = null;
 
   public constructor(private readonly templatesFolder: string) {}
 
@@ -98,6 +107,13 @@ export class SlicerExportManager {
     this.curaMapping ??= this.read(CURA_MAPPING_FILE, CuraMappingSchema);
 
     return this.curaMapping;
+  }
+
+  /** The mapping file of the Prusa family, read once (EXP_005) */
+  public loadPrusaMapping(): PrusaMapping {
+    this.prusaMapping ??= this.read(PRUSA_MAPPING_FILE, PrusaMappingSchema);
+
+    return this.prusaMapping;
   }
 
   /** Reads and validates one mapping file (EXP_005) */
@@ -141,6 +157,15 @@ export class SlicerExportManager {
       return {
         versions: [...mapping.slicers.cura.versions],
         map: () => new CuraSettingsMapper(mapping).map(request),
+      };
+    }
+
+    if (request.slicer === "prusaslicer") {
+      const mapping = this.loadPrusaMapping();
+
+      return {
+        versions: [...mapping.slicers.prusaslicer.versions],
+        map: () => new PrusaSettingsMapper(mapping).map(request),
       };
     }
 
@@ -193,6 +218,10 @@ export class SlicerExportManager {
       return [names.model, names.profile];
     }
 
+    if (slicer === "prusaslicer") {
+      return [prusaFileNames(exportBaseName(filePath)).model];
+    }
+
     const names = bambuFileNames(exportBaseName(filePath));
 
     return [names.model, names.filament, names.process];
@@ -217,18 +246,7 @@ export class SlicerExportManager {
     const plate = plan.map();
     const name = exportBaseName(filePath);
     const folder = path.dirname(filePath);
-    const files =
-      request.slicer === "cura"
-        ? new CuraFamilyExporter(this.loadCuraMapping().slicers.cura).build(
-            request,
-            plate,
-            name,
-          )
-        : new BambuFamilyExporter(
-            this.loadMapping().slicers[
-              request.slicer as "orcaslicer" | "bambustudio"
-            ],
-          ).build(request, plate, name);
+    const files = this.build(request, plate, name);
 
     await this.write(folder, files);
 
@@ -242,6 +260,31 @@ export class SlicerExportManager {
         presetName(name),
       ),
     };
+  }
+
+  /** The files of the family of the slicer */
+  private build(
+    request: ExportRequest,
+    plate: MappedPlate,
+    name: string,
+  ): ExportFile[] {
+    if (request.slicer === "cura") {
+      return new CuraFamilyExporter(this.loadCuraMapping().slicers.cura).build(
+        request,
+        plate,
+        name,
+      );
+    }
+
+    if (request.slicer === "prusaslicer") {
+      return new PrusaFamilyExporter(
+        this.loadPrusaMapping().slicers.prusaslicer,
+      ).build(request, plate, name);
+    }
+
+    return new BambuFamilyExporter(
+      this.loadMapping().slicers[request.slicer as "orcaslicer" | "bambustudio"],
+    ).build(request, plate, name);
   }
 
   /** Writes the files: temporary files first, then renamed (EXP_006) */

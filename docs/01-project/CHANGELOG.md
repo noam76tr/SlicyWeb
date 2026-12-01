@@ -4433,7 +4433,7 @@ Release Type:
 Feature (Phase 14, Target Slicer Export: Cura)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-11-29
@@ -4461,6 +4461,44 @@ Date:
 ## Validation Result
 
 - Linux (2026-11-29): see LOT118.md
+- Windows 11 (2026-12-01): lot 118 v2 on GitHub (6e3b33f, the 32 files identical to the lot); 652 keys, 37 channels, typecheck and lint without error, 817 + 1 skipped tests, 90 e2e (Noam); the results of the 2 manual checks in Cura not given, Noam asked for lot 119 (decision 131): the mapping entries of Cura stay Verified (source)
+
+---
+
+# VERSION 0.1.119
+
+Release Type:
+Feature (Phase 14, Target Slicer Export: PrusaSlicer)
+
+Status:
+In Progress
+
+Date:
+2026-12-01
+
+## Added
+
+- Export to PrusaSlicer 2.9 (ADR-040; decision 131; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): PrusaSlicer in the Export window; <name>.3mf only, with the settings of each object in Metadata/Slic3r_PE_model.config (layer height, perimeters, top and bottom layers, infill, supports and their style, brim, speeds of the walls and of the infill), imported with File > Import (Ctrl+I) so that PrusaSlicer keeps the profiles of the user and centers the objects on its plate; no profile written (PrusaSlicer fills every missing setting of an imported profile with its factory values); the settings of the whole plate (temperatures, fan, minimum layer time, retraction, travel, skirt, vase mode) listed in the report with their values, to set by hand (EXP_007, EXP_015, EXP_009)
+- src/slicer_export/PrusaSettingsMapper.ts, src/slicer_export/PrusaFamilyExporter.ts; PrusaMappingSchema in src/schemas/SlicerMappingSchema.ts; ManualSetting and manualSettings of the Export Report (src/types/SlicerExport.ts)
+- data/templates/prusa_family/mapping.json (DATA_SCHEMA.md 3.21.0, Prusa Mapping File); data/templates/SOURCES.md: PrusaSlicer section
+- 11 translation keys (export.filesInfoPrusa, export.manual, export.manualValue, export.retractionDistance, export.retractionSpeed, export.yes, export.no, export.step.prusaChoose, prusaManual, prusaImport, export.issue.manualSettings): 663 keys
+
+## Changed
+
+- SlicerExportManager: the Prusa mapping file, PrusaSlicer dispatched to its mapper and exporter; ExportReportBuilder: manualSettings; EXPORTED_SLICERS with prusaslicer; SlicerExportService: manualSettings in the report validated
+- ExportDialog: the line on the files, the steps of PrusaSlicer and the list of values to set by hand
+- SLICER_EXPORT_SPEC.md 2.3.0, DATA_SCHEMA.md 3.21.0 (Prusa Mapping File), API_SPEC.md 2.4.0 (manualSettings), ERROR_CODES_SPEC.md 2.12.0 (EXP_007), GUI_SPEC.md 2.4.0 (Export Window), IMPORT_EXPORT_SPEC.md 3.6.0, TEST_PLAN.md 2.4.0, FILE_STRUCTURE.md 2.4.0, DIRECTORY_PURPOSES.md 2.5.0, PHASES_IMPLEMENTATION_PLAN.md 2.7.0
+- PASSATION.md: decision 131
+- 0.1.118 Completed; docs/lots/LOT119.md
+
+## Tests
+
+- tests/unit/slicer_export/PrusaExport.test.ts (13 tests, new); exportTestData.ts (prusaMapping); SlicerExport.test.ts: EXP_001 with an unknown slicer instead of PrusaSlicer: 830 + 1 tests
+- tests/e2e/export.spec.ts: export to PrusaSlicer (1 test): 91 e2e
+
+## Validation Result
+
+- Linux (2026-12-01): see LOT119.md
 
 ---
 

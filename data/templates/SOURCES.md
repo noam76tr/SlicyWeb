@@ -1,6 +1,6 @@
 # Slicer Profile Names
 
-Where the names of the slicer profiles of data/templates/ were read, and when (SLICER_EXPORT_SPEC.md 2.2.0, Slicer Profile Names; lot 117, Cura in lot 118).
+Where the names of the slicer profiles of data/templates/ were read, and when (SLICER_EXPORT_SPEC.md 2.3.0, Slicer Profile Names; lot 117, Cura in lot 118, PrusaSlicer in lot 119).
 
 Only the names are kept, as references to the profiles installed with each slicer. No value of a slicer profile is copied (PASSATION.md decision 47). KI-023 (legal advice) covers these names and the Application mark of the 3MF files.
 
@@ -10,6 +10,7 @@ Only the names are kept, as references to the profiles installed with each slice
 |--------|--------|---------|
 | OrcaSlicer | github.com/SoftFever/OrcaSlicer, tag v2.5.2, resources/profiles/ (vendors Anycubic, Artillery, BBL, BIQU, Creality, Elegoo, Flashforge, Prusa, Qidi, Raise3D, Snapmaker, Sovol, UltiMaker, OrcaFilamentLibrary) | 2026-11-29 |
 | Bambu Studio | github.com/bambulab/BambuStudio, branch master (version 02.09.02.62), resources/profiles/ (vendors BBL, Creality, Anycubic, Elegoo, Prusa, Qidi; no profile of the other brands of SlicyWeb) | 2026-11-29 |
+| PrusaSlicer | github.com/prusa3d/PrusaSlicer, tag version_2.9.2, src/libslic3r/PrintConfig.cpp and PrintConfig.hpp (the names of the settings of each object), src/libslic3r/Format/3mf.cpp (the 3MF), src/slic3r/GUI/Plater.cpp and src/libslic3r/PresetBundle.cpp (import and profiles) | 2026-12-01 |
 | Cura | github.com/Ultimaker/Cura, tag 5.13.0, resources/definitions/ and resources/quality/ (the printers, their quality definition, their qualities; their plate size only to say whether the objects are shifted) | 2026-11-29 |
 
 ## How A Name Was Chosen
@@ -325,4 +326,30 @@ sovol_sv06_ace                   a printer with a near name only (another model)
 sovol_sv06_plus_ace              a printer with a near name only (another model): not taken
 sovol_sv08_max                   a printer with a near name only (another model): not taken
 sovol_zero                       no visible definition of Cura 5.13.0 under this brand and model
+```
+
+## PrusaSlicer
+
+No profile name of PrusaSlicer is kept (lot 119, decision 131): prusa_family/mapping.json holds only the names of the settings of each object and of their values. Read in PrusaSlicer 2.9.2 on 2026-12-01:
+
+```text
+settings     layer_height, perimeters, top_solid_layers,
+             bottom_solid_layers, fill_density, fill_pattern,
+             support_material, support_material_style, brim_type,
+             external_perimeter_speed, perimeter_speed, infill_speed:
+             options of PrintObjectConfig or PrintRegionConfig, the
+             settings PrusaSlicer accepts for one object
+values       fill_pattern gyroid, lightning, cubic;
+             support_material_style organic, grid;
+             brim_type no_brim, outer_only
+3MF          Metadata/Slic3r_PE_model.config: <object id instances_count>
+             with <metadata type="object" key value>, then <volume
+             firstid lastid>; slic3rpe:Version3mf 1 in 3D/3dmodel.model
+import       a 3MF without Metadata/Slic3r_PE.config is not a project:
+             the profiles of the user stay, the objects are centered on
+             the plate (Plater.cpp, center_instances_around_point)
+profiles     Import Config and a config bundle start from the factory
+             values (FullPrintConfig::defaults, PresetBundle.cpp): a
+             partial profile would replace the printer of the user; no
+             profile is written
 ```

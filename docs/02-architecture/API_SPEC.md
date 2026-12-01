@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -326,10 +326,12 @@ request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, m
 | Channel | Payload | Response data |
 |---|---|---|
 | `export:slicer` | `{ action: "check", request, projectToken }` | `{ check }`: `{ errors, warnings, versions, printerProfile, filamentProfile }`; nothing is written |
-| `export:slicer` | `{ action: "export", request, projectToken, dialog: { title, filterName } }` | the plate is checked again; a rule failed: `{ blocked: true, errors }` and no dialog; dialog cancelled: `{ cancelled: true }`; otherwise `{ report, exportId }` (the Export Report: files, folder, objects, profiles, warnings) |
+| `export:slicer` | `{ action: "export", request, projectToken, dialog: { title, filterName } }` | the plate is checked again; a rule failed: `{ blocked: true, errors }` and no dialog; dialog cancelled: `{ cancelled: true }`; otherwise `{ report, exportId }` (the Export Report: files, folder, objects, profiles, warnings, manualSettings) |
 | `export:showInFolder` | `{ exportId }` | `{}`: the folder window of Windows opens with the 3MF selected; an unknown id: EXP_006 |
 
 projectToken is the token of the project opened or saved (ProjectIPC Channels), or null: the folder proposed is the folder of the last export of the session, otherwise the folder of the project, otherwise Documents. .3mf is added when missing; the two profiles are written next to the 3MF.
+
+manualSettings (2.4.0, lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): the settings of the whole plate to set by hand in the slicer, each `{ setting, value }`: setting one of nozzleTemperature, bedTemperature, fanSpeed, minimumLayerTime, retractionDistance, retractionSpeed, travelSpeed (value a number, in °C, %, s, mm or mm/s) or skirt, vaseMode (value true or false). Empty for every slicer but PrusaSlicer. The window validates the report with Zod (SlicerExportService).
 
 An error and a warning are `{ code, severity, key, params }`: code EXP_001 to EXP_016 (ERROR_CODES_SPEC.md 2.10.0), key the translation key of the message, params the names and values it shows.
 

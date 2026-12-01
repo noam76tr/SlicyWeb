@@ -2,8 +2,8 @@
  * SlicyWeb
  * Slicer Export End-To-End Tests
  *
- * Phase 14, lots 117 and 118 (decision 126 of Noam; SLICER_EXPORT_SPEC.md
- * 2.2.0):
+ * Phase 14, lots 117 to 119 (decision 126 of Noam; SLICER_EXPORT_SPEC.md
+ * 2.3.0):
  * - File > Export To Slicer… and Ctrl+E open the Export window; the
  *   window checks the plate, names the profiles of the slicer;
  * - Export… writes the 3MF and the two profiles in the folder chosen,
@@ -11,6 +11,8 @@
  *   folder" shows the 3MF;
  * - Cura (lot 118): the 3MF with the settings of each object in the
  *   namespace of Cura and the profile "<name> - SlicyWeb.curaprofile";
+ * - PrusaSlicer (lot 119): the 3MF with the settings of each object in
+ *   Metadata/Slic3r_PE_model.config, the values to set by hand;
  * - the slicer chosen is kept by the project;
  * - an object out of the plate stops the export (EXP_013);
  * - without printer, the menu item and the button are off.
@@ -19,7 +21,7 @@
  *
  * Based on:
  * - GUI_SPEC.md (File Menu, Export Window)
- * - SLICER_EXPORT_SPEC.md 2.2.0
+ * - SLICER_EXPORT_SPEC.md 2.3.0
  * - TEST_PLAN.md (End-To-End Testing, Slicer Export)
  */
 
@@ -219,6 +221,60 @@ test("exports the plate to Cura: 3MF and profile, report", async ({
   expect(text).toContain("definition = creality_base");
   expect(text).toContain("type = quality_changes");
   expect(text).toContain("layer_height = 0.2");
+
+  expect(errors).toEqual([]);
+});
+
+test("exports the plate to PrusaSlicer: 3MF and values to set by hand", async ({
+  started,
+  files,
+}) => {
+  const { app, window, errors } = started;
+  const target = files("prusa/Vase.3mf", "");
+
+  fs.rmSync(target);
+  await importFiles(window, [files("cube.stl", cubeStl("cube", 20))]);
+  await expectObjectCount(window, 1);
+  await openTab(window, "printer");
+  await window
+    .getByLabel(en["printer.selector"])
+    .selectOption("creality_ender3_v2");
+  await window
+    .getByLabel(en["filament.selector"])
+    .selectOption("bambu_pla_basic");
+
+  await window.keyboard.press("Control+e");
+  const dialog = exportWindow(window);
+
+  await dialog.locator('[data-export-slicer="prusaslicer"]').check();
+  await expect(dialog).toContainText(en["export.filesInfoPrusa"]);
+  await expect(dialog).toContainText(en["export.issue.manualSettings"]);
+  await expect(dialog.locator('[data-export-issue="EXP_016"]')).toHaveCount(0);
+
+  await answerSave(app, target);
+  await dialog.locator("[data-export-confirm]").click();
+
+  const report = dialog.locator("[data-export-report]");
+
+  await expect(report.locator("[data-export-file]")).toHaveText(["Vase.3mf"]);
+  await expect(report.locator("[data-export-steps] li")).toHaveCount(3);
+  await expect(report.locator("[data-export-steps]")).toContainText("Vase.3mf");
+  await expect(report.locator("[data-export-manual] li")).toHaveCount(9);
+  await expect(
+    report.locator('[data-export-manual-setting="vaseMode"]'),
+  ).toHaveText(`${en["export.vaseMode"]}: ${en["export.no"]}`);
+
+  expect(fs.readdirSync(path.dirname(target))).toEqual(["Vase.3mf"]);
+
+  const archive = unzipSync(fs.readFileSync(target));
+  const model = strFromU8(archive["3D/3dmodel.model"]);
+  const config = strFromU8(archive["Metadata/Slic3r_PE_model.config"]);
+
+  expect(Object.keys(archive)).not.toContain("Metadata/Slic3r_PE.config");
+  expect(model).toContain('<metadata name="slic3rpe:Version3mf">1</metadata>');
+  expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 110 110 10"');
+  expect(config).toMatch(/<metadata type="object" key="perimeters" value="\d+"\/>/);
+  expect(config).toContain('<volume firstid="0" lastid="11">');
 
   expect(errors).toEqual([]);
 });

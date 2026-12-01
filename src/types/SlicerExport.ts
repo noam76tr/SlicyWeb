@@ -84,6 +84,25 @@ export interface MappedObject {
   settings: Record<string, string>;
 }
 
+/**
+ * A setting of the whole plate the user sets by hand in the slicer
+ * (PrusaSlicer, lot 119): shown by the report with its value.
+ */
+export interface ManualSetting {
+  setting:
+    | "nozzleTemperature"
+    | "bedTemperature"
+    | "fanSpeed"
+    | "minimumLayerTime"
+    | "retractionDistance"
+    | "retractionSpeed"
+    | "travelSpeed"
+    | "skirt"
+    | "vaseMode";
+  /** A number in the unit of SlicyWeb, or on / off */
+  value: number | boolean;
+}
+
 /** The settings of the plate, mapped to the names of the slicer */
 export interface MappedPlate {
   objects: MappedObject[];
@@ -95,6 +114,8 @@ export interface MappedPlate {
   printerProfile: string | null;
   processProfile: string | null;
   filamentProfile: string | null;
+  /** Settings of the whole plate to set by hand (PrusaSlicer, lot 119) */
+  manual?: ManualSetting[];
   warnings: ExportIssue[];
 }
 
@@ -134,5 +155,7 @@ export interface ExportReport {
   filamentProfile: string | null;
   /** Names given to the two profiles in the slicer */
   presetName: string | null;
+  /** Settings of the whole plate to set by hand (PrusaSlicer, lot 119) */
+  manualSettings: ManualSetting[];
   warnings: ExportIssue[];
 }

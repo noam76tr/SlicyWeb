@@ -100,6 +100,23 @@ const ReportSchema = z.object({
   filamentProfile: z.string().nullable(),
   presetName: z.string().nullable(),
   warnings: z.array(IssueSchema),
+  // Settings of the whole plate to set by hand (PrusaSlicer, lot 119)
+  manualSettings: z.array(
+    z.object({
+      setting: z.enum([
+        "nozzleTemperature",
+        "bedTemperature",
+        "fanSpeed",
+        "minimumLayerTime",
+        "retractionDistance",
+        "retractionSpeed",
+        "travelSpeed",
+        "skirt",
+        "vaseMode",
+      ]),
+      value: z.union([z.number(), z.boolean()]),
+    }),
+  ),
 });
 
 const ResponseSchema = z.object({

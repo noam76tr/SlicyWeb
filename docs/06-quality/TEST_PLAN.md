@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -1161,7 +1161,8 @@ Mapping and plate rules (unit, tests/unit/slicer_export/SlicerExport.test.ts):
   values of the first object)
 
 Validation Rules (same file): a cube in the middle accepted; EXP_001
-  (Cura in lot 117, PrusaSlicer from lot 118); EXP_003 (no recommendation, another material,
+  (Cura in lot 117, PrusaSlicer in lot 118, an unknown slicer from lot
+  119); EXP_003 (no recommendation, another material,
   outdated); EXP_004 (infill speed above the printer, layer height above
   the nozzle, with the limit); EXP_013 (a cube of 20 mm at x = 105 on the
   220 mm plate of the K1 is out, at x = 99 it is in); EXP_014 (two
@@ -1244,11 +1245,47 @@ End to end (tests/e2e/export.spec.ts): a cube on the Ender-3 V2, Cura
   files, no EXP_007; Export… writes Vase.3mf and
   "Vase - SlicyWeb.curaprofile"; the report lists the 2 files and 4
   steps; the 3MF has the namespace of Cura, the settings of the object
-  and the place 117.5 mm; the profile names creality_base and holds the
+  and the place 110 mm on the plate of SlicyWeb; the profile names
+  creality_base and holds the
   layer height
 
 Manual (Noam, lot 118, LOT118.md): the profile imported in Cura 5.13.0
   with the BIQU B1; the 3MF opened: place and settings of each object
+```
+
+PrusaSlicer, Phase 14 (lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family; DATA_SCHEMA.md 3.21.0, Prusa Mapping File; decision 131):
+
+```text
+Mapping, plate rules and file (unit,
+  tests/unit/slicer_export/PrusaExport.test.ts): the Prusa mapping file
+  is valid (PrusaSlicer 2.9, Version3mf 1), refuses an unknown field and
+  another family; the settings of each object by their names in
+  PrusaSlicer (layer_height, perimeters, fill_density a percentage,
+  fill_pattern, speeds); support_material 1 / 0, support_material_style
+  organic or grid only with supports, brim_type outer_only or no_brim;
+  no profile and no profile name (no EXP_016), EXP_007 for the print
+  speed and for the settings by hand; the 9 values to set by hand of
+  the first object; EXP_015: skirt on when one object has it, vase mode
+  off unless every object is a vase, common values of the first object;
+  EXP_007 (raft), EXP_008, EXP_009 (BIQU B1: no retraction in the list);
+  the 3MF read back: 4 parts and no Slic3r_PE.config, xmlns:slic3rpe,
+  slic3rpe:Version3mf 1, the name escaped, the settings of each object
+  in Slic3r_PE_model.config, one volume of 12 triangles per cube, the
+  place on the plate of SlicyWeb (90 mm for a cube at x = -20 mm on the
+  Ender-3 V2); the manager: the check without printer name, the one
+  file written, the report with the values by hand, EXP_005 for a
+  damaged Prusa mapping file
+
+End to end (tests/e2e/export.spec.ts): a cube on the Ender-3 V2,
+  PrusaSlicer chosen in the window: the line on the files, the warning
+  on the settings by hand, no EXP_016; Export… writes Vase.3mf only; the
+  report lists 1 file, 3 steps and the 9 values by hand (vase mode No);
+  the 3MF has no Slic3r_PE.config, Version3mf 1, the place 110 mm, the
+  perimeters of the object and its volume
+
+Manual (Noam, lot 119, LOT119.md): the 3MF imported in PrusaSlicer:
+  the objects centered on its plate, the settings of each object; the
+  values of the report typed in PrusaSlicer
 ```
 
 ---

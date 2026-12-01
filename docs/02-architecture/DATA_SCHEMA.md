@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.20.0
+Version: 3.21.0
 
 Status: Approved
 
@@ -2453,7 +2453,7 @@ The index is refused, and no profile is used, when one of these rules fails, whe
 
 # Slicer Mapping Schema
 
-A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data, Slicer Profile Names): data/templates/bambu_family/mapping.json for OrcaSlicer and Bambu Studio, data/templates/cura_family/mapping.json for Cura (3.20.0, lot 118). It is shipped with the application, read only, and validated by the main process before any export (SlicerMappingSchema; EXP_005 when it is invalid). It holds names only: names of slicer settings, of slicer values and of slicer profiles, never a value of a slicer profile (PASSATION.md decision 47).
+A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data, Slicer Profile Names): data/templates/bambu_family/mapping.json for OrcaSlicer and Bambu Studio, data/templates/cura_family/mapping.json for Cura (3.20.0, lot 118), data/templates/prusa_family/mapping.json for PrusaSlicer (3.21.0, lot 119). It is shipped with the application, read only, and validated by the main process before any export (SlicerMappingSchema; EXP_005 when it is invalid). It holds names only: names of slicer settings, of slicer values and of slicer profiles, never a value of a slicer profile (PASSATION.md decision 47).
 
 ```json
 {
@@ -2517,7 +2517,7 @@ Required fields: every field shown, in every object (bambustudio has the same fi
 Rules:
 
 ```text
-family is "bambu" (the file of the Cura family: Cura Mapping File below; the Prusa family comes with lot 119)
+family is "bambu" (the files of the Cura and Prusa families: Cura Mapping File and Prusa Mapping File below)
 version is the version of the file format: three numbers
 settings.object: the names of the settings of each object (Settings Of Each Object)
 settings.process: the names of the common settings of the process profile
@@ -2622,6 +2622,65 @@ plateShifted: true when Cura shifts the objects by more than 2 mm, because
 ```
 
 No size and no value of Cura is kept (decision 47, decision 130 of Noam): plateShifted is a yes or no, decided when the file is made.
+
+## Prusa Mapping File
+
+3.21.0 (lot 119, PASSATION.md decision 131; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): data/templates/prusa_family/mapping.json, validated by PrusaMappingSchema (EXP_005 when it is invalid). Same rules as the Bambu family, except:
+
+```json
+{
+  "family": "prusa",
+  "version": "1.0.0",
+  "settings": {
+    "object": {
+      "layerHeight": "layer_height",
+      "wallCount": "perimeters",
+      "topLayers": "top_solid_layers",
+      "bottomLayers": "bottom_solid_layers",
+      "infillDensity": "fill_density",
+      "infillPattern": "fill_pattern",
+      "supportEnabled": "support_material",
+      "supportType": "support_material_style",
+      "brim": "brim_type",
+      "outerWallSpeed": "external_perimeter_speed",
+      "innerWallSpeed": "perimeter_speed",
+      "infillSpeed": "infill_speed"
+    }
+  },
+  "values": {
+    "infillPattern": { "gyroid": "gyroid", "lightning": "lightning", "cubic": "cubic" },
+    "supportType": { "tree": "organic", "standard": "grid" },
+    "brim": { "none": "no_brim", "skirt": "no_brim", "brim": "outer_only" },
+    "boolean": { "true": "1", "false": "0" }
+  },
+  "slicers": {
+    "prusaslicer": {
+      "versions": ["2.9"],
+      "version3mf": 1
+    }
+  }
+}
+```
+
+Rules:
+
+```text
+family is "prusa"
+settings.object: the settings PrusaSlicer accepts for one object
+  (PrintObjectConfig and PrintRegionConfig of PrusaSlicer 2.9.2), written
+  in Metadata/Slic3r_PE_model.config of the 3MF; there is no
+  settings.plate: the settings of the whole plate are not written, they
+  are listed in the report (manualSettings of the Export Report)
+values.brim: the brim of each object for the adhesion of SlicyWeb (none,
+  skirt: no brim; the skirt is for the whole plate); raft is never
+  exported (EXP_007)
+slicers: one entry, prusaslicer
+version3mf: the value of the metadata slic3rpe:Version3mf of the 3MF, a
+  whole number from 1 to 2 (1 for PrusaSlicer 2.9: the transforms of the
+  build items are kept)
+```
+
+No printer table: no profile of PrusaSlicer is named, the user chooses them in PrusaSlicer (EXP_016 is never given).
 
 ---
 

@@ -16,6 +16,7 @@ import path from "node:path";
 import type {
   BambuMapping,
   CuraMapping,
+  PrusaMapping,
 } from "../../../src/schemas/SlicerMappingSchema";
 import type { Transform } from "../../../src/types/Object3D";
 import type { Recommendation } from "../../../src/types/Recommendation";
@@ -114,4 +115,11 @@ export function curaMapping(): CuraMapping {
   return JSON.parse(
     fs.readFileSync(path.join(TEMPLATES, "cura_family", "mapping.json"), "utf8"),
   ) as CuraMapping;
+}
+
+/** The mapping file of the Prusa family (lot 119) */
+export function prusaMapping(): PrusaMapping {
+  return JSON.parse(
+    fs.readFileSync(path.join(TEMPLATES, "prusa_family", "mapping.json"), "utf8"),
+  ) as PrusaMapping;
 }

@@ -27,11 +27,12 @@ export const TARGET_SLICERS = [
 
 export type TargetSlicer = (typeof TARGET_SLICERS)[number];
 
-/** The slicers exported by this version (lot 117, Cura lot 118) */
+/** The slicers exported by this version (lot 117, Cura lot 118, PrusaSlicer lot 119) */
 export const EXPORTED_SLICERS: readonly TargetSlicer[] = [
   "orcaslicer",
   "bambustudio",
   "cura",
+  "prusaslicer",
 ];
 
 /** Names of the slicers (product names, not translated) */

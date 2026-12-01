@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -1708,11 +1708,11 @@ Bottom: Close (and the cross at the top)
 
 # Export Window
 
-Phase 14, lot 117 (ADR-040; PASSATION.md decision 126 of Noam, Q19 and Q22 to Q27 A; SLICER_EXPORT_SPEC.md 2.2.0); Cura in lot 118 (2.3.0). A window of the application, opened by File > Export To Slicer… (Ctrl+E) and the button Export of the toolbar.
+Phase 14, lot 117 (ADR-040; PASSATION.md decision 126 of Noam, Q19 and Q22 to Q27 A; SLICER_EXPORT_SPEC.md 2.2.0); Cura in lot 118 (2.3.0); PrusaSlicer in lot 119 (2.4.0). A window of the application, opened by File > Export To Slicer… (Ctrl+E) and the button Export of the toolbar.
 
 ```text
 Top        Slicer: the slicers exported by this version (OrcaSlicer, Bambu
-           Studio in lot 117, Cura in lot 118), one choice; under it "Files made for
+           Studio in lot 117, Cura in lot 118, PrusaSlicer in lot 119), one choice; under it "Files made for
            <slicer> <versions>."
 Middle     what blocks the export (red), the critical warnings of the
            recommendations (red), the exported objects, the profiles of
@@ -1725,9 +1725,9 @@ Bottom     Cancel, Export…
 - What blocks (Validation Rules, EXP_003, EXP_004, EXP_013, EXP_014): one line each, naming the object; Export… is disabled while one is shown. The critical warnings of the recommendations do not block (Q22 A): "<object>: <warning>".
 - Exported objects: a table, one line per visible object: name, layer height, walls, infill, supports, adhesion ("Vase mode" for a vase). "Details" opens a second table: top and bottom layers, speeds (outer wall · inner wall · infill · travel), nozzle and bed temperatures, fan, retraction (distance · speed). Under the table: "Hidden objects, not exported: <count>" when there are some.
 - Profiles: "Printer in <slicer>: <name>. Filament: <name>." (Cura: the printer only, Cura has no filament profile to name.) The warnings of the export (EXP_007, EXP_008, EXP_009, EXP_015, EXP_016) follow, one line each.
-- The line on the files: "Export… writes a 3MF file and, next to it, the filament and process profiles of the slicer." (Cura: "… a profile of Cura with the settings of the whole plate.")
+- The line on the files: "Export… writes a 3MF file and, next to it, the filament and process profiles of the slicer." (Cura: "… a profile of Cura with the settings of the whole plate." PrusaSlicer: "Export… writes a 3MF file with the objects and their own settings. The settings of the whole plate are listed in the report, to set by hand in PrusaSlicer.")
 - Export… opens the Save dialog of Windows (title "Export To Slicer", filter "3MF file"): name and folder as SLICER_EXPORT_SPEC.md, Export Window; Windows asks before replacing a file. Cancelled: the window stays as it was.
-- Report, in the same window (Q24 A): "Export done for <slicer>: <count> objects.", the files written and their folder, the button "Show in folder" (the folder window of Windows, the 3MF selected), the hidden objects not exported, the warnings, then "In <slicer>": the steps of SLICER_EXPORT_SPEC.md 2.2.0 (OrcaSlicer and Bambu Studio: add the printer, Import Configs, select the profiles, Open Project; Cura: add the printer and make it active, Preferences > Configure Cura… > Profiles > Import, choose the profile and the material, File > Open File(s)…), and the line "Every other setting (first layer, bridges, accelerations, seam…) stays the value of the <slicer> profile." Buttons: "Back to the settings" and Close.
+- Report, in the same window (Q24 A): "Export done for <slicer>: <count> objects.", the files written and their folder, the button "Show in folder" (the folder window of Windows, the 3MF selected), the hidden objects not exported, the warnings, then "In <slicer>": the steps of SLICER_EXPORT_SPEC.md 2.2.0 (OrcaSlicer and Bambu Studio: add the printer, Import Configs, select the profiles, Open Project; Cura: add the printer and make it active, Preferences > Configure Cura… > Profiles > Import, choose the profile and the material, File > Open File(s)…; PrusaSlicer: choose the printer, the filament and the print settings, set the values listed, File > Import > Import STL/3MF/STEP/OBJ/AMF… (Ctrl+I)), and the line "Every other setting (first layer, bridges, accelerations, seam…) stays the value of the <slicer> profile." PrusaSlicer (lot 119): then "Values to set by hand in PrusaSlicer", one line each "<setting>: <value>" (nozzle temperature, bed temperature, fan, minimum layer time, retraction length, retraction speed, travel, with their unit; skirt and vase mode, Yes or No); the value is drawn as in English in every language, the number before its unit (Localization Support, Number Format). Buttons: "Back to the settings" and Close.
 - A file that cannot be written (EXP_006) or a damaged mapping file (EXP_005): the message in red, nothing written.
 - Escape and the cross close the window, except while the files are written. The export is not part of Undo / Redo.
 
