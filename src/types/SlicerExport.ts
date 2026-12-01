@@ -11,8 +11,8 @@
  *
  * Based on:
  * - SLICER_EXPORT_SPEC.md 2.1.0
- * - ERROR_CODES_SPEC.md 2.10.0 (Export Errors)
- * - DATA_SCHEMA.md 3.19.0
+ * - ERROR_CODES_SPEC.md 2.11.0 (Export Errors)
+ * - DATA_SCHEMA.md 3.20.0
  */
 
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
@@ -49,7 +49,7 @@ export interface ExportRequest {
   filament: Filament | null;
 }
 
-/** Codes of the Export Errors (ERROR_CODES_SPEC.md 2.10.0) */
+/** Codes of the Export Errors (ERROR_CODES_SPEC.md 2.11.0) */
 export type ExportCode =
   | "EXP_001"
   | "EXP_003"
@@ -63,7 +63,8 @@ export type ExportCode =
   | "EXP_013"
   | "EXP_014"
   | "EXP_015"
-  | "EXP_016";
+  | "EXP_016"
+  | "EXP_017";
 
 /**
  * An error or a warning of the export. key: the translation key of its

@@ -85,7 +85,7 @@ export class CuraFamilyExporter {
     const fileNames = curaFileNames(name);
     const printer = this.printerOf(request);
     const files: ExportFile[] = [
-      { name: fileNames.model, bytes: this.model(request, plate, name, printer) },
+      { name: fileNames.model, bytes: this.model(request, plate, name) },
     ];
 
     if (printer && plate.process) {
@@ -133,14 +133,14 @@ export class CuraFamilyExporter {
     request: ExportRequest,
     plate: MappedPlate,
     title: string,
-    printer: CuraPrinter | null,
   ): Uint8Array {
-    // The center of the plate of SlicyWeb becomes the center of the plate
-    // of Cura: Cura takes away half of its own plate size (machine_width,
-    // machine_depth; ThreeMFReader.py), decision 129
+    // The center of the plate of SlicyWeb, from the front left corner of
+    // the build volume of SlicyWeb (Q10 A). Cura takes away half of its
+    // own plate size (ThreeMFReader.py): when it differs, the objects are
+    // shifted, EXP_017 (decision 130)
     const offset = {
-      x: (printer?.plate.width ?? request.printer.buildVolume.x) / 2,
-      y: (printer?.plate.depth ?? request.printer.buildVolume.y) / 2,
+      x: request.printer.buildVolume.x / 2,
+      y: request.printer.buildVolume.y / 2,
       z: 0,
     };
     const metadata: [string, string][] = [

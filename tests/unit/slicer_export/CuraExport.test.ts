@@ -8,9 +8,9 @@
  * - the settings of each object, with the names of Cura;
  * - the rules of the plate: smallest layer height, strongest adhesion,
  *   tree supports, vase mode, common values (EXP_015);
- * - EXP_004 (print speed), EXP_007, EXP_008, EXP_009, EXP_016;
+ * - EXP_004 (print speed), EXP_007, EXP_008, EXP_009, EXP_016, EXP_017;
  * - the 3MF read back (settings of each object in the namespace of Cura,
- *   placement on the plate of Cura) and the profile (.curaprofile);
+ *   placement on the plate of SlicyWeb) and the profile (.curaprofile);
  * - the files written and the report.
  *
  * Based on:
@@ -113,7 +113,36 @@ describe("Cura mapping file", () => {
       printer: "Biqu B1",
       definition: "biqu_base",
       qualityType: "standard",
+      plateShifted: false,
     });
+  });
+
+  it("keeps no size of Cura, only a yes or no (decision 130)", () => {
+    const printers = MAPPING.slicers.cura.printers;
+
+    for (const printer of Object.values(printers)) {
+      expect(Object.keys(printer).sort()).toEqual([
+        "definition",
+        "plateShifted",
+        "printer",
+        "qualityType",
+      ]);
+    }
+
+    expect(
+      Object.keys(printers)
+        .filter((id) => printers[id].plateShifted)
+        .sort(),
+    ).toEqual([
+      "anycubic_kobra3_v2",
+      "biqu_hurakan",
+      "creality_ender3_v2",
+      "creality_ender3_v2_neo",
+      "elegoo_neptune4",
+      "elegoo_neptune4_max",
+      "elegoo_neptune4_plus",
+      "elegoo_neptune4_pro",
+    ]);
   });
 
   it("names only printers of the printer database", () => {
@@ -325,6 +354,18 @@ describe("Cura settings mapper", () => {
     expect(codes(plate.warnings)).toContain("EXP_009");
   });
 
+  it("warns that the objects are shifted in Cura (EXP_017)", () => {
+    expect(mapper.map(cura()).warnings).toContainEqual({
+      code: "EXP_017",
+      severity: "warning",
+      key: "export.issue.plateShift",
+      params: { printer: "Creality Ender-3 / Ender-3 v2" },
+    });
+    expect(codes(mapper.map(cura({ printerId: "biqu_b1" })).warnings)).not.toContain(
+      "EXP_017",
+    );
+  });
+
   it("exports only the objects for a printer without a definition (EXP_016)", () => {
     const plate = mapper.map(cura({ printerId: "creality_k1" }));
 
@@ -402,13 +443,13 @@ describe("Cura family exporter", () => {
     expect(objectSettings(xml, 2)).toEqual(plate.objects[1].settings);
     // The settings come before the mesh (libSavitar reads both)
     expect(xml.indexOf("<metadatagroup>")).toBeLessThan(xml.indexOf("<mesh>"));
-    // Placement: the center of the plate of SlicyWeb (0, 0) is the center
-    // of the plate of Cura for the Ender-3 V2, 235 x 235 mm (not 220)
+    // Placement: from the corner of the plate of SlicyWeb, 220 x 220 mm
+    // for the Ender-3 V2 (Cura shifts it: EXP_017)
     expect(xml).toContain(
-      '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 97.5 117.5 10" printable="1"/>',
+      '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 90 110 10" printable="1"/>',
     );
     expect(xml).toContain(
-      '<item objectid="2" transform="1 0 0 0 1 0 0 0 1 147.5 132.5 5" printable="1"/>',
+      '<item objectid="2" transform="1 0 0 0 1 0 0 0 1 140 125 5" printable="1"/>',
     );
   });
 

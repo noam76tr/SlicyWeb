@@ -4440,22 +4440,22 @@ Date:
 
 ## Added
 
-- Export to Cura 5.13 (ADR-040; decision 129; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): Cura in the Export window; <name>.3mf with the settings of each object in the namespace of Cura (walls, top and bottom layers, infill, supports on or off, print speed, speeds of the walls and of the infill) and "<name> - SlicyWeb.curaprofile" (a custom profile of Cura with the settings of the whole plate: layer height, support type, adhesion, skirt, vase mode, travel, temperatures, fan, minimum layer time, retraction); the objects placed with the plate size of the printer in Cura; the steps of Cura in the report
+- Export to Cura 5.13 (ADR-040; decisions 129 and 130; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): Cura in the Export window; <name>.3mf with the settings of each object in the namespace of Cura (walls, top and bottom layers, infill, supports on or off, print speed, speeds of the walls and of the infill) and "<name> - SlicyWeb.curaprofile" (a custom profile of Cura with the settings of the whole plate: layer height, support type, adhesion, skirt, vase mode, travel, temperatures, fan, minimum layer time, retraction); the objects placed on the plate of SlicyWeb, as for the other slicers; EXP_017 when Cura shifts them by more than 2 mm, its plate having another size (8 printers; decision 130: no size of Cura kept); the steps of Cura in the report
 - src/slicer_export/CuraSettingsMapper.ts, src/slicer_export/CuraFamilyExporter.ts; CuraMappingSchema in src/schemas/SlicerMappingSchema.ts
-- data/templates/cura_family/mapping.json (DATA_SCHEMA.md 3.20.0, Cura Mapping File): 25 printers of SlicyWeb with their printer, quality definition, quality type and plate size in Cura; data/templates/SOURCES.md: Cura section (source, how a printer was chosen, the printers without a printer in Cura)
-- 9 translation keys (export.filesInfoCura, export.step.cura*, export.issue.plateLayer, plateAdhesion, plateSupport): 651 keys
+- data/templates/cura_family/mapping.json (DATA_SCHEMA.md 3.20.0, Cura Mapping File): 25 printers of SlicyWeb with their printer, quality definition and quality type in Cura, and whether the objects are shifted (yes or no); data/templates/SOURCES.md: Cura section (source, how a printer was chosen, the printers without a printer in Cura)
+- 10 translation keys (export.filesInfoCura, export.step.cura*, export.issue.plateLayer, plateAdhesion, plateSupport, plateShift): 652 keys
 
 ## Changed
 
 - SlicerExportManager: the mapping file of each family, Cura dispatched to its mapper and exporter; ExportReportBuilder takes the versions; ExportValidator: the print speed checked for Cura (EXP_004); EXPORTED_SLICERS with cura; SettingsMapper and BambuFamilyExporter export their helpers (no change of behavior)
 - ExportDialog: the line on the files and the steps of Cura; the print speed named by EXP_004
-- SLICER_EXPORT_SPEC.md 2.2.0, DATA_SCHEMA.md 3.20.0 (Cura Mapping File), ERROR_CODES_SPEC.md 2.11.0 (EXP_004, EXP_015, EXP_016), GUI_SPEC.md 2.3.0 (Export Window), IMPORT_EXPORT_SPEC.md 3.5.0, TEST_PLAN.md 2.3.0, FILE_STRUCTURE.md 2.3.0, DIRECTORY_PURPOSES.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.6.0
-- PASSATION.md: decision 129
+- SLICER_EXPORT_SPEC.md 2.2.0, DATA_SCHEMA.md 3.20.0 (Cura Mapping File), ERROR_CODES_SPEC.md 2.11.0 (EXP_004, EXP_015, EXP_016, new warning EXP_017), GUI_SPEC.md 2.3.0 (Export Window), IMPORT_EXPORT_SPEC.md 3.5.0, TEST_PLAN.md 2.3.0, FILE_STRUCTURE.md 2.3.0, DIRECTORY_PURPOSES.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.6.0
+- PASSATION.md: decisions 129 and 130
 - 0.1.117 Completed; docs/lots/LOT118.md
 
 ## Tests
 
-- tests/unit/slicer_export/CuraExport.test.ts (20 tests, new); exportTestData.ts (curaMapping); SlicerExport.test.ts: EXP_001 with PrusaSlicer instead of Cura: 815 + 1 tests
+- tests/unit/slicer_export/CuraExport.test.ts (22 tests, new); exportTestData.ts (curaMapping); SlicerExport.test.ts: EXP_001 with PrusaSlicer instead of Cura: 817 + 1 tests
 - tests/e2e/export.spec.ts: export to Cura (1 test): 90 e2e
 
 ## Validation Result

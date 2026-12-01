@@ -75,226 +75,151 @@
           "printer": "Anycubic Kobra 3 v2",
           "definition": "fdmprinter",
           "qualityType": "draft",
-          "plate": {
-            "width": 250,
-            "depth": 250
-          }
+          "plateShifted": true
         },
         "anycubic_kobra_s1": {
           "printer": "Anycubic Kobra S1",
           "definition": "anycubic_kobra_s1",
           "qualityType": "standard",
-          "plate": {
-            "width": 250,
-            "depth": 250
-          }
+          "plateShifted": false
         },
         "biqu_b1": {
           "printer": "Biqu B1",
           "definition": "biqu_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 235,
-            "depth": 235
-          }
+          "plateShifted": false
         },
         "biqu_bx": {
           "printer": "Biqu BX",
           "definition": "biqu_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 250,
-            "depth": 250
-          }
+          "plateShifted": false
         },
         "biqu_hurakan": {
           "printer": "Biqu Hurakan",
           "definition": "biqu_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 235,
-            "depth": 235
-          }
+          "plateShifted": true
         },
         "creality_ender3_pro": {
           "printer": "Creality Ender-3 Pro",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 220,
-            "depth": 220
-          }
+          "plateShifted": false
         },
         "creality_ender3_s1": {
           "printer": "Creality Ender-3 S1",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 220,
-            "depth": 220
-          }
+          "plateShifted": false
         },
         "creality_ender3_s1_pro": {
           "printer": "Creality Ender-3 S1 Pro",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 220,
-            "depth": 220
-          }
+          "plateShifted": false
         },
         "creality_ender3_v2": {
           "printer": "Creality Ender-3 / Ender-3 v2",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 235,
-            "depth": 235
-          }
+          "plateShifted": true
         },
         "creality_ender3_v2_neo": {
           "printer": "Creality Ender-3 v2 Neo",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 230,
-            "depth": 230
-          }
+          "plateShifted": true
         },
         "creality_ender3_v3_ke": {
           "printer": "Creality Ender-3 V3 KE",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 220,
-            "depth": 220
-          }
+          "plateShifted": false
         },
         "creality_ender3_v3_se": {
           "printer": "Creality Ender-3 V3 SE",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 220,
-            "depth": 220
-          }
+          "plateShifted": false
         },
         "creality_k1_max": {
           "printer": "Creality K1 Max",
           "definition": "creality_base",
           "qualityType": "standard",
-          "plate": {
-            "width": 300,
-            "depth": 300
-          }
+          "plateShifted": false
         },
         "elegoo_centauri_carbon": {
           "printer": "ELEGOO Centauri Carbon",
           "definition": "elegoo_centauri_carbon",
           "qualityType": "elegoo_cc_layer_020",
-          "plate": {
-            "width": 257,
-            "depth": 257
-          }
+          "plateShifted": false
         },
         "elegoo_neptune4": {
           "printer": "ELEGOO NEPTUNE 4",
           "definition": "elegoo_neptune_4",
           "qualityType": "Elegoo_layer_020",
-          "plate": {
-            "width": 235,
-            "depth": 230
-          }
+          "plateShifted": true
         },
         "elegoo_neptune4_max": {
           "printer": "ELEGOO NEPTUNE 4 Max",
           "definition": "elegoo_neptune_4",
           "qualityType": "Elegoo_layer_020",
-          "plate": {
-            "width": 430,
-            "depth": 430
-          }
+          "plateShifted": true
         },
         "elegoo_neptune4_plus": {
           "printer": "ELEGOO NEPTUNE 4 Plus",
           "definition": "elegoo_neptune_4",
           "qualityType": "Elegoo_layer_020",
-          "plate": {
-            "width": 330,
-            "depth": 330
-          }
+          "plateShifted": true
         },
         "elegoo_neptune4_pro": {
           "printer": "ELEGOO NEPTUNE 4 Pro",
           "definition": "elegoo_neptune_4",
           "qualityType": "Elegoo_layer_020",
-          "plate": {
-            "width": 235,
-            "depth": 230
-          }
+          "plateShifted": true
         },
         "makerbot_sketch_sprint": {
           "printer": "MakerBot Sketch Sprint",
           "definition": "ultimaker_sketch_sprint",
           "qualityType": "draft",
-          "plate": {
-            "width": 221.5,
-            "depth": 221.5
-          }
+          "plateShifted": false
         },
         "sovol_sv08": {
           "printer": "Sovol SV08",
           "definition": "sovol_sv08",
           "qualityType": "standard",
-          "plate": {
-            "width": 350,
-            "depth": 350
-          }
+          "plateShifted": false
         },
         "ultimaker_factor_4_plus": {
           "printer": "UltiMaker Factor 4+",
           "definition": "ultimaker_factor4_plus",
           "qualityType": "draft",
-          "plate": {
-            "width": 330,
-            "depth": 240
-          }
+          "plateShifted": false
         },
         "ultimaker_s5": {
           "printer": "UltiMaker S5",
           "definition": "ultimaker_s5",
           "qualityType": "draft",
-          "plate": {
-            "width": 330,
-            "depth": 240
-          }
+          "plateShifted": false
         },
         "ultimaker_s6": {
           "printer": "UltiMaker S6",
           "definition": "ultimaker_s8",
           "qualityType": "draft",
-          "plate": {
-            "width": 330,
-            "depth": 240
-          }
+          "plateShifted": false
         },
         "ultimaker_s7": {
           "printer": "UltiMaker S7",
           "definition": "ultimaker_s5",
           "qualityType": "draft",
-          "plate": {
-            "width": 330,
-            "depth": 240
-          }
+          "plateShifted": false
         },
         "ultimaker_s8": {
           "printer": "UltiMaker S8",
           "definition": "ultimaker_s8",
           "qualityType": "draft",
-          "plate": {
-            "width": 330,
-            "depth": 240
-          }
+          "plateShifted": false
         }
       }
     }

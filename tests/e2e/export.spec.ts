@@ -179,6 +179,7 @@ test("exports the plate to Cura: 3MF and profile, report", async ({
   );
   await expect(dialog).toContainText(en["export.filesInfoCura"]);
   await expect(dialog.locator('[data-export-issue="EXP_007"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-export-issue="EXP_017"]')).toHaveCount(1);
 
   await answerSave(app, target);
   await dialog.locator("[data-export-confirm]").click();
@@ -207,8 +208,8 @@ test("exports the plate to Cura: 3MF and profile, report", async ({
     'xmlns:cura="http://software.ultimaker.com/xml/cura/3mf/2015/10"',
   );
   expect(model).toMatch(/<metadata name="cura:wall_line_count" preserve="true" type="xs:string">\d+<\/metadata>/);
-  // The center of the plate is the center of the plate of Cura (235 mm)
-  expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 117.5 117.5 10"');
+  // The plate of SlicyWeb (220 mm); Cura has 235 mm: EXP_017 warns
+  expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 110 110 10"');
 
   const profile = unzipSync(
     fs.readFileSync(path.join(folder, "Vase - SlicyWeb.curaprofile")),

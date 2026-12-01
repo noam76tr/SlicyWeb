@@ -1021,6 +1021,17 @@ Since 2.10.0 (lot 117): also a material family without a generic filament of the
 Since 2.11.0 (lot 118): Cura: a printer without a definition in Cura (cura_family/mapping.json): only the 3MF is written, without the profile of Cura; the report says to choose the printer in Cura. Cura has no filament profile: this warning is never given for the filament in Cura.
 
 
+## EXP_017
+
+```text
+
+Objects Shifted In The Slicer
+
+```
+
+Severity: Warning, non-blocking (2.11.0, lot 118, decision 130 of Noam). The plate of the printer in the target slicer has another size than the build volume of SlicyWeb, and the slicer places the objects from the corner of its own plate: the objects are shifted by more than 2 mm (Cura; plateShifted in cura_family/mapping.json). The report names the printer and asks to check the place of the objects, or to use Arrange in the slicer.
+
+
 ---
 
 # IPC Errors

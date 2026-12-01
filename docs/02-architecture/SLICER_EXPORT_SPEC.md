@@ -36,7 +36,7 @@ IMPORT_EXPORT_SPEC.md (Target Slicer Export)
 
 Version 2.0.0 (lot 116, ADR-040) follows the answers of Noam to the questions of lot 115 (docs/lots/LOT115-QUESTIONS.md; PASSATION.md decision 126: all A, Q3 versions given, Q8 noted in KI-023, Q34 measured with Cura, Q36 order of the lots). It replaces the draft 1.2.0.
 
-Version 2.2.0 (lot 118, PASSATION.md decision 129): the Cura Family is implemented (Cura 5.13): the files, the profile named "<name> - SlicyWeb", the plate of Cura for the placement, the print speed exported, the rules of the plate written for Cura (EXP_015).
+Version 2.2.0 (lot 118, PASSATION.md decision 129): the Cura Family is implemented (Cura 5.13): the files, the profile named "<name> - SlicyWeb", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects (decision 130), the print speed exported, the rules of the plate written for Cura (EXP_015).
 
 ---
 
@@ -290,15 +290,11 @@ matrix      = (R · S) transposed (decision 24, toThreeMfTransform)
 mesh        = in the coordinate system of the object, in millimeters
 ```
 
-The slicer does not arrange the objects. The plate size used is the build volume of the SlicyWeb printer, except for Cura.
+The slicer does not arrange the objects. The plate size used is the build volume of the SlicyWeb printer, for every slicer.
 
-Cura (2.2.0, lot 118, PASSATION.md decision 129): Cura takes away half of its own plate size (machine_width / 2, machine_depth / 2 of the active printer; ThreeMFReader.py of Cura 5.13.0), which is not always the build volume of SlicyWeb (as 235 mm against 220 mm for the Ender-3 V2). The mapping file keeps the plate size of the printer in Cura (plate.width, plate.depth), read in its definition; it is used only to place the objects:
+Cura (2.2.0, lot 118, PASSATION.md decision 130 of Noam): Cura always counts the place of the objects of a 3MF from the front left corner of its own plate: it takes away half of its own plate size (machine_width / 2, machine_depth / 2 of the active printer; ThreeMFReader.py of Cura 5.13.0), whatever the 3MF holds, and it does not arrange the objects of a 3MF (CuraApplication._readMeshFinished). A 3MF cannot ask Cura to place the objects from the center of its plate. SlicyWeb keeps no size of Cura (decision 47): when the plate of the printer in Cura has another size, the objects are shifted in Cura by half the difference.
 
-```text
-translation = position + (plate.width / 2, plate.depth / 2, 0)   (Cura)
-```
-
-The center of the plate of SlicyWeb is then the center of the plate of Cura. A printer without definition in Cura uses the build volume of SlicyWeb. The Validation Rules still use the build volume of SlicyWeb. One printer has a smaller plate in Cura (Anycubic Kobra 3 V2: 250 mm against 255 mm): an object at less than 2.5 mm of the edge in SlicyWeb can be out of the plate in Cura, which shows it in grey. The 9 other printers whose size differs have a larger plate in Cura.
+The mapping file says, for each printer, only whether this shift is more than 2 mm (plateShifted, a yes or no, checked against the definitions of Cura 5.13.0 when the file is made). When it is yes, the warning EXP_017 says that the objects are shifted in Cura and asks to check their place (or to use Arrange in Cura). On 2026-11-29, 8 of the 25 printers are shifted: Anycubic Kobra 3 V2, BIQU Hurakan, Creality Ender-3 V2 and Ender-3 V2 Neo, ELEGOO Neptune 4, 4 Max, 4 Plus and 4 Pro.
 
 ---
 
@@ -447,7 +443,10 @@ definition   the quality definition of that printer (quality_definition,
              fdmprinter when it has none)
 qualityType  the quality of 0.2 mm of that definition: standard first,
              then draft, then the 0.2 mm quality of the brand
-plate        machine_width and machine_depth of the printer in Cura
+plateShifted yes when the center of the plate of the printer in Cura is
+             more than 2 mm from the center of the plate of SlicyWeb
+             (half the difference of machine_width or machine_depth and
+             the build volume of SlicyWeb); the sizes are not kept
 ```
 
 25 printers of SlicyWeb have a printer in Cura. Cura has no filament profile to name: the material is chosen in Cura (step 3).
@@ -553,6 +552,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_014 | Error | Objects touching (boxes seen from above overlap) |
 | EXP_015 | Warning | Common value different between the objects |
 | EXP_016 | Warning | Printer, or material family, without equivalent in the target slicer |
+| EXP_017 | Warning | Objects shifted in the target slicer: its plate has another size (Cura, 2.2.0) |
 
 All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 

@@ -1046,7 +1046,7 @@ tests/
 │   │   ├── PlateLayout.test.ts = out of the build volume, Arrange, free place of a copy (lot 101); objects turned moved apart, 10 mm (lot 106)
 │   │   └── SceneIntegration.test.ts = place of a new object: center, or the nearest free place (lot 106)
 │   ├── slicer_export/
-│   │   ├── CuraExport.test.ts = Cura: mapping file, plate rules, 3MF and profile read back, placement on the plate of Cura (lot 118)
+│   │   ├── CuraExport.test.ts = Cura: mapping file, plate rules, 3MF and profile read back, placement, EXP_017 (lot 118)
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/

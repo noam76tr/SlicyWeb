@@ -131,6 +131,7 @@
   "export.issue.plateLayer": "ב-Cura, גובה השכבה חל על כל המגש: נעשה שימוש בקטן ביותר (גם {objects} יקבלו אותו).",
   "export.issue.plateAdhesion": "ב-Cura, ההידבקות חלה על כל המגש: נעשה שימוש בזו של {object} (גם {objects} יקבלו אותה).",
   "export.issue.plateSupport": "ב-Cura, סוג התמיכות חל על כל המגש: נעשה שימוש בתמיכות עץ (גם {objects} יקבלו אותן).",
+  "export.issue.plateShift": "למגש של {printer} ב-Cura אין אותו גודל כמו ב-SlicyWeb: ב-Cura העצמים מוזזים ביותר משני מילימטרים. בדקו את מיקומם (או השתמשו ב-Arrange ב-Cura).",
   "export.issue.noPrinter": "ל-{printer} אין פרופיל ב-{slicer}: העצמים וההגדרות שלהם מיוצאים, ללא ההגדרות המשותפות. בחרו את המדפסת שלכם בסלייסר.",
   "export.issue.noFilament": "ל-{slicer} אין פילמנט {material} גנרי עבור {printer}: הגדרות הפילמנט לא מיוצאות. בחרו את הפילמנט שלכם בסלייסר.",
   "export.issue.retraction": "הנסיגה לא מיוצאת: סוג המזין של המדפסת אינו ידוע, הערך של הסלייסר נשמר.",

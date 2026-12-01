@@ -131,6 +131,7 @@
   "export.issue.plateLayer": "Dans Cura, la hauteur de couche vaut pour tout le plateau : la plus petite est utilisée ({objects} l'ont aussi).",
   "export.issue.plateAdhesion": "Dans Cura, l'adhérence vaut pour tout le plateau : celle de {object} est utilisée ({objects} l'ont aussi).",
   "export.issue.plateSupport": "Dans Cura, le type de supports vaut pour tout le plateau : les supports en arbre sont utilisés ({objects} les ont aussi).",
+  "export.issue.plateShift": "Le plateau de {printer} dans Cura n'a pas la taille de celui de SlicyWeb : dans Cura, les objets sont décalés de plus de 2 mm. Vérifiez leur place (ou utilisez Disposer dans Cura).",
   "export.issue.noPrinter": "{printer} n'a pas de profil dans {slicer} : les objets et leurs propres réglages sont exportés, pas les réglages communs. Choisissez votre imprimante dans le slicer.",
   "export.issue.noFilament": "{slicer} n'a pas de filament {material} générique pour {printer} : les réglages du filament ne sont pas exportés. Choisissez votre filament dans le slicer.",
   "export.issue.retraction": "La rétraction n'est pas exportée : le type d'extrudeur de l'imprimante est inconnu, la valeur du slicer est gardée.",

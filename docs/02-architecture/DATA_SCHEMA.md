@@ -2539,7 +2539,7 @@ Where each name was read, and when: data/templates/SOURCES.md.
 
 ## Cura Mapping File
 
-3.20.0 (lot 118, PASSATION.md decision 129; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): data/templates/cura_family/mapping.json, validated by CuraMappingSchema (EXP_005 when it is invalid). Same rules as above, except:
+3.20.0 (lot 118, PASSATION.md decisions 129 and 130; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): data/templates/cura_family/mapping.json, validated by CuraMappingSchema (EXP_005 when it is invalid). Same rules as above, except:
 
 ```json
 {
@@ -2588,7 +2588,7 @@ Where each name was read, and when: data/templates/SOURCES.md.
           "printer": "Biqu B1",
           "definition": "biqu_base",
           "qualityType": "standard",
-          "plate": { "width": 235, "depth": 235 }
+          "plateShifted": false
         }
       }
     }
@@ -2616,12 +2616,12 @@ printer: the name of the printer in Cura, shown in the report (1 to 200
 definition: the id of the quality definition in Cura (a setting name)
 qualityType: a quality type of that definition: letters, digits, "_" and
   spaces, 80 characters at most
-plate: width and depth of the plate of the printer in Cura (mm, more than
-  0, at most 10000), used only to place the objects (SLICER_EXPORT_SPEC.md
-  2.2.0, Placement Of The Objects)
+plateShifted: true when Cura shifts the objects by more than 2 mm, because
+  its plate has another size than the build volume of SlicyWeb (EXP_017;
+  SLICER_EXPORT_SPEC.md 2.2.0, Placement Of The Objects)
 ```
 
-The plate size is read in the definition of the printer in Cura (machine_width, machine_depth); it is the only value of Cura in the file, kept because Cura places the objects with it (PASSATION.md decision 129). No value of a profile of Cura is kept (decision 47).
+No size and no value of Cura is kept (decision 47, decision 130 of Noam): plateShifted is a yes or no, decided when the file is made.
 
 ---
 

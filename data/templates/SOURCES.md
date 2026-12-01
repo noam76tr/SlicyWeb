@@ -10,7 +10,7 @@ Only the names are kept, as references to the profiles installed with each slice
 |--------|--------|---------|
 | OrcaSlicer | github.com/SoftFever/OrcaSlicer, tag v2.5.2, resources/profiles/ (vendors Anycubic, Artillery, BBL, BIQU, Creality, Elegoo, Flashforge, Prusa, Qidi, Raise3D, Snapmaker, Sovol, UltiMaker, OrcaFilamentLibrary) | 2026-11-29 |
 | Bambu Studio | github.com/bambulab/BambuStudio, branch master (version 02.09.02.62), resources/profiles/ (vendors BBL, Creality, Anycubic, Elegoo, Prusa, Qidi; no profile of the other brands of SlicyWeb) | 2026-11-29 |
-| Cura | github.com/Ultimaker/Cura, tag 5.13.0, resources/definitions/ and resources/quality/ (the printers, their quality definition, their qualities and their plate size) | 2026-11-29 |
+| Cura | github.com/Ultimaker/Cura, tag 5.13.0, resources/definitions/ and resources/quality/ (the printers, their quality definition, their qualities; their plate size only to say whether the objects are shifted) | 2026-11-29 |
 
 ## How A Name Was Chosen
 
@@ -231,39 +231,42 @@ definition   its quality_definition, or the printer itself when it has
              fdmprinter
 qualityType  the quality of 0.2 mm of that definition: standard first,
              then draft, then the quality of 0.2 mm of the brand
-plate        machine_width and machine_depth of the printer in Cura,
-             used only to place the objects (decision 129)
+shifted      yes when half the difference between machine_width or
+             machine_depth in Cura and the build volume of SlicyWeb is
+             more than 2 mm (EXP_017, decision 130)
 ```
+
+How the mark "Objects shifted" was made (decision 130 of Noam): one comparison, done once on 2026-11-29, between machine_width and machine_depth of each printer in the definitions of Cura 5.13.0 and the build volume of the same printer in data/printers/. Only the result, yes or no (plateShifted), is kept in cura_family/mapping.json. The sizes of Cura were not kept anywhere in SlicyWeb (decision 47). For a new version of Cura, the comparison is done again the same way.
 
 25 printers of SlicyWeb have a printer in Cura.
 
-| SlicyWeb printer | Definition of the printer | Printer in Cura | Quality definition | Quality type | Plate in Cura (mm) |
-|------------------|---------------------------|-----------------|--------------------|--------------|--------------------|
-| anycubic_kobra3_v2 | anycubic_kobra3v2 | Anycubic Kobra 3 v2 | fdmprinter | draft | 250 × 250 |
-| anycubic_kobra_s1 | anycubic_kobra_s1 | Anycubic Kobra S1 | anycubic_kobra_s1 | standard | 250 × 250 |
-| biqu_b1 | biqu_b1 | Biqu B1 | biqu_base | standard | 235 × 235 |
-| biqu_bx | biqu_bx_abl | Biqu BX | biqu_base | standard | 250 × 250 |
-| biqu_hurakan | biqu_hurakan | Biqu Hurakan | biqu_base | standard | 235 × 235 |
-| creality_ender3_pro | creality_ender3pro | Creality Ender-3 Pro | creality_base | standard | 220 × 220 |
-| creality_ender3_s1 | creality_ender3s1 | Creality Ender-3 S1 | creality_base | standard | 220 × 220 |
-| creality_ender3_s1_pro | creality_ender3s1pro | Creality Ender-3 S1 Pro | creality_base | standard | 220 × 220 |
-| creality_ender3_v2 | creality_ender3 | Creality Ender-3 / Ender-3 v2 | creality_base | standard | 235 × 235 |
-| creality_ender3_v2_neo | creality_ender3v2neo | Creality Ender-3 v2 Neo | creality_base | standard | 230 × 230 |
-| creality_ender3_v3_ke | creality_ender3v3ke | Creality Ender-3 V3 KE | creality_base | standard | 220 × 220 |
-| creality_ender3_v3_se | creality_ender3v3se | Creality Ender-3 V3 SE | creality_base | standard | 220 × 220 |
-| creality_k1_max | creality_k1max | Creality K1 Max | creality_base | standard | 300 × 300 |
-| elegoo_centauri_carbon | elegoo_centauri_carbon | ELEGOO Centauri Carbon | elegoo_centauri_carbon | elegoo_cc_layer_020 | 257 × 257 |
-| elegoo_neptune4 | elegoo_neptune_4 | ELEGOO NEPTUNE 4 | elegoo_neptune_4 | Elegoo_layer_020 | 235 × 230 |
-| elegoo_neptune4_max | elegoo_neptune_4max | ELEGOO NEPTUNE 4 Max | elegoo_neptune_4 | Elegoo_layer_020 | 430 × 430 |
-| elegoo_neptune4_plus | elegoo_neptune_4plus | ELEGOO NEPTUNE 4 Plus | elegoo_neptune_4 | Elegoo_layer_020 | 330 × 330 |
-| elegoo_neptune4_pro | elegoo_neptune_4pro | ELEGOO NEPTUNE 4 Pro | elegoo_neptune_4 | Elegoo_layer_020 | 235 × 230 |
-| makerbot_sketch_sprint | ultimaker_sketch_sprint | MakerBot Sketch Sprint | ultimaker_sketch_sprint | draft | 221.5 × 221.5 |
-| sovol_sv08 | sovol_sv08 | Sovol SV08 | sovol_sv08 | standard | 350 × 350 |
-| ultimaker_factor_4_plus | ultimaker_factor4_plus | UltiMaker Factor 4+ | ultimaker_factor4_plus | draft | 330 × 240 |
-| ultimaker_s5 | ultimaker_s5 | UltiMaker S5 | ultimaker_s5 | draft | 330 × 240 |
-| ultimaker_s6 | ultimaker_s6 | UltiMaker S6 | ultimaker_s8 | draft | 330 × 240 |
-| ultimaker_s7 | ultimaker_s7 | UltiMaker S7 | ultimaker_s5 | draft | 330 × 240 |
-| ultimaker_s8 | ultimaker_s8 | UltiMaker S8 | ultimaker_s8 | draft | 330 × 240 |
+| SlicyWeb printer | Definition of the printer | Printer in Cura | Quality definition | Quality type | Objects shifted |
+|------------------|---------------------------|-----------------|--------------------|--------------|-----------------|
+| anycubic_kobra3_v2 | anycubic_kobra3v2 | Anycubic Kobra 3 v2 | fdmprinter | draft | yes |
+| anycubic_kobra_s1 | anycubic_kobra_s1 | Anycubic Kobra S1 | anycubic_kobra_s1 | standard | no |
+| biqu_b1 | biqu_b1 | Biqu B1 | biqu_base | standard | no |
+| biqu_bx | biqu_bx_abl | Biqu BX | biqu_base | standard | no |
+| biqu_hurakan | biqu_hurakan | Biqu Hurakan | biqu_base | standard | yes |
+| creality_ender3_pro | creality_ender3pro | Creality Ender-3 Pro | creality_base | standard | no |
+| creality_ender3_s1 | creality_ender3s1 | Creality Ender-3 S1 | creality_base | standard | no |
+| creality_ender3_s1_pro | creality_ender3s1pro | Creality Ender-3 S1 Pro | creality_base | standard | no |
+| creality_ender3_v2 | creality_ender3 | Creality Ender-3 / Ender-3 v2 | creality_base | standard | yes |
+| creality_ender3_v2_neo | creality_ender3v2neo | Creality Ender-3 v2 Neo | creality_base | standard | yes |
+| creality_ender3_v3_ke | creality_ender3v3ke | Creality Ender-3 V3 KE | creality_base | standard | no |
+| creality_ender3_v3_se | creality_ender3v3se | Creality Ender-3 V3 SE | creality_base | standard | no |
+| creality_k1_max | creality_k1max | Creality K1 Max | creality_base | standard | no |
+| elegoo_centauri_carbon | elegoo_centauri_carbon | ELEGOO Centauri Carbon | elegoo_centauri_carbon | elegoo_cc_layer_020 | no |
+| elegoo_neptune4 | elegoo_neptune_4 | ELEGOO NEPTUNE 4 | elegoo_neptune_4 | Elegoo_layer_020 | yes |
+| elegoo_neptune4_max | elegoo_neptune_4max | ELEGOO NEPTUNE 4 Max | elegoo_neptune_4 | Elegoo_layer_020 | yes |
+| elegoo_neptune4_plus | elegoo_neptune_4plus | ELEGOO NEPTUNE 4 Plus | elegoo_neptune_4 | Elegoo_layer_020 | yes |
+| elegoo_neptune4_pro | elegoo_neptune_4pro | ELEGOO NEPTUNE 4 Pro | elegoo_neptune_4 | Elegoo_layer_020 | yes |
+| makerbot_sketch_sprint | ultimaker_sketch_sprint | MakerBot Sketch Sprint | ultimaker_sketch_sprint | draft | no |
+| sovol_sv08 | sovol_sv08 | Sovol SV08 | sovol_sv08 | standard | no |
+| ultimaker_factor_4_plus | ultimaker_factor4_plus | UltiMaker Factor 4+ | ultimaker_factor4_plus | draft | no |
+| ultimaker_s5 | ultimaker_s5 | UltiMaker S5 | ultimaker_s5 | draft | no |
+| ultimaker_s6 | ultimaker_s6 | UltiMaker S6 | ultimaker_s8 | draft | no |
+| ultimaker_s7 | ultimaker_s7 | UltiMaker S7 | ultimaker_s5 | draft | no |
+| ultimaker_s8 | ultimaker_s8 | UltiMaker S8 | ultimaker_s8 | draft | no |
 
 Without a printer in Cura (EXP_016):
 

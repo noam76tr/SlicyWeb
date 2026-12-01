@@ -2082,7 +2082,7 @@ Decisions (ADR-040, answers of Noam to lot 115, Q1 to Q36, 2026-11-28, all A wit
 - KI-019 moves to Phase 15 (Q33 A); KI-012 and KI-029 resolved in the documentation of lot 116
 - Lot 116 test files: check 3 (one 3MF only) not done; Noam keeps the 3MF plus the profiles to import (decision 128, 2026-11-29)
 - Lot 117 (2026-11-29): OrcaSlicer 2.5 and Bambu Studio 2 exported (File > Export To Slicer…, Ctrl+E, button Export, Export window and report, targetSlicer and export.lastSlicer, vaseMode); KI-012 and KI-029 removed
-- Lot 118 (2026-11-29): Cura 5.13 exported (the 3MF with the settings of each object, the profile "<name> - SlicyWeb.curaprofile", the plate of Cura for the placement, decision 129); 25 printers of SlicyWeb have a printer in Cura
+- Lot 118 (2026-11-29): Cura 5.13 exported (the 3MF with the settings of each object, the profile "<name> - SlicyWeb.curaprofile", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects, decision 130); 25 printers of SlicyWeb have a printer in Cura
 
 ## Objectives
 

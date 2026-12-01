@@ -19,14 +19,15 @@
  * Values never guessed, as SettingsMapper: EXP_007 (raft), EXP_008
  * (infill pattern without name), EXP_009 (retraction of an extruder of
  * unknown type), EXP_016 (printer without a definition in Cura: the
- * profile is not written). Cura has no filament profile: the material is
+ * profile is not written). EXP_017: the plate of the printer in Cura has
+ * another size, the objects are shifted in Cura (decision 130). Cura has no filament profile: the material is
  * chosen in Cura, the temperatures of SlicyWeb are in the profile.
  *
  * Without Electron (KI-024 B).
  *
  * Based on:
  * - SLICER_EXPORT_SPEC.md 2.2.0
- * - ERROR_CODES_SPEC.md 2.10.0
+ * - ERROR_CODES_SPEC.md 2.11.0
  * - DATA_SCHEMA.md 3.20.0 (Slicer Mapping Schema)
  */
 
@@ -95,6 +96,14 @@ export class CuraSettingsMapper {
         filamentProfile: null,
         warnings,
       };
+    }
+
+    if (printer.plateShifted) {
+      warnings.push(
+        warning("EXP_017", "export.issue.plateShift", {
+          printer: printer.printer,
+        }),
+      );
     }
 
     const settings = this.mapping.settings.plate;

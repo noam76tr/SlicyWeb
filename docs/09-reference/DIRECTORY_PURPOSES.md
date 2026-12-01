@@ -950,8 +950,8 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `ExportValidator.ts` | Validation Rules: slicer exported (EXP_001), recommendation up to date for the printer, material and filament (EXP_003), limits of the printer and ranges of the schema (EXP_004), build volume (EXP_013), boxes seen from above overlapping (EXP_014) |
 | `SettingsMapper.ts` | Settings of each object and common settings of the process and filament profiles, with the names and values of the slicer; profile names of the printer, process and generic filament; plate rules (skirt, vase mode, common values of the first object, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016 |
 | `BambuFamilyExporter.ts` | OrcaSlicer and Bambu Studio: the 3MF (geometry, place on the plate, Application mark, model_settings.config) and the two JSON profiles "<name> - SlicyWeb" |
-| `CuraSettingsMapper.ts` | Cura (lot 118): settings of each object (those Cura accepts for one model) and settings of the whole plate with the names and values of Cura; plate rules (smallest layer height, strongest adhesion, tree supports, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016 |
-| `CuraFamilyExporter.ts` | Cura (lot 118): the 3MF (geometry, place on the plate of Cura, settings cura:* of each object) and the profile "<name> - SlicyWeb.curaprofile" (quality_changes) |
+| `CuraSettingsMapper.ts` | Cura (lot 118): settings of each object (those Cura accepts for one model) and settings of the whole plate with the names and values of Cura; plate rules (smallest layer height, strongest adhesion, tree supports, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016, EXP_017 |
+| `CuraFamilyExporter.ts` | Cura (lot 118): the 3MF (geometry, place on the plate, settings cura:* of each object) and the profile "<name> - SlicyWeb.curaprofile" (quality_changes) |
 | `ExportReportBuilder.ts` | The export report: files, folder, objects, hidden objects, profiles, warnings (not stored) |
 | `ExportError.ts` | Export errors with their code (EXP_001, EXP_005, EXP_006) |
 
@@ -1515,7 +1515,7 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 
 **Purpose:** Target Slicer Templates
 
-**Role:** Settings mapping data for each target slicer family, used by the slicer export (SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data): the names of the slicer settings, of their values and of the slicer profiles the exported profiles inherit from. Names only, never a value of a slicer profile (decision 47); for Cura also the plate size of each printer in Cura, used to place the objects (decision 129). Read only, shipped with the application, validated by the main process (DATA_SCHEMA.md 3.20.0, Slicer Mapping Schema). The empty readme placeholder is removed in lot 117 (Q32 A).
+**Role:** Settings mapping data for each target slicer family, used by the slicer export (SLICER_EXPORT_SPEC.md 2.2.0, Template And Mapping Data): the names of the slicer settings, of their values and of the slicer profiles the exported profiles inherit from. Names only, never a value of a slicer profile (decision 47); for Cura also, per printer, whether Cura shifts the objects (yes or no, EXP_017, decision 130). Read only, shipped with the application, validated by the main process (DATA_SCHEMA.md 3.20.0, Slicer Mapping Schema). The empty readme placeholder is removed in lot 117 (Q32 A).
 
 **Contains:**
 

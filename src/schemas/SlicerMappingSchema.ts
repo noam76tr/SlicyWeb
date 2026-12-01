@@ -140,13 +140,12 @@ export const CuraPrinterSchema = z
       .string()
       .regex(/^[A-Za-z0-9_ ]+$/)
       .max(80),
-    /** Size of the plate in Cura: places the objects (lot 115, Q10 A) */
-    plate: z
-      .object({
-        width: z.number().positive().max(10_000),
-        depth: z.number().positive().max(10_000),
-      })
-      .strict(),
+    /**
+     * The center of the plate of Cura is more than 2 mm away from the
+     * center of the plate of SlicyWeb: the objects are shifted in Cura
+     * (EXP_017, decision 130). A yes or no, never a size of Cura.
+     */
+    plateShifted: z.boolean(),
   })
   .strict();
 

@@ -1210,7 +1210,7 @@ Manual (Noam, lot 117, LOT117.md; at most 3, only what the tests cannot
   Studio; the Save dialog of Windows (replace, Show in folder)
 ```
 
-Cura, Phase 14 (lot 118; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family; DATA_SCHEMA.md 3.20.0, Cura Mapping File; decision 129):
+Cura, Phase 14 (lot 118; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family; DATA_SCHEMA.md 3.20.0, Cura Mapping File; decisions 129 and 130):
 
 ```text
 Mapping, plate rules and files (unit,
@@ -1230,9 +1230,10 @@ Mapping, plate rules and files (unit,
   (K1: objects only, no profile, placed on the plate of SlicyWeb);
   EXP_004 for a print speed above the printer, for Cura only; the 3MF
   read back: xmlns:cura, the settings cura:* of each object before its
-  mesh, the place on the plate of Cura (a cube at x = -20 mm is at 97.5 mm
-  on the 235 mm plate of the Ender-3 V2 in Cura, not on its 220 mm of
-  SlicyWeb); the profile read back (one container
+  mesh, the place on the plate of SlicyWeb (a cube at x = -20 mm is at
+  90 mm for the 220 mm plate of the Ender-3 V2); no size of Cura in the
+  mapping file, plateShifted yes for 8 printers, EXP_017 for the
+  Ender-3 V2 and not for the BIQU B1; the profile read back (one container
   "creality_base_slicyweb": [general], [metadata] quality_changes,
   standard, 27, [values] = the settings of the plate); the manager: the
   check names the printer of Cura, the 2 files written, the report,
