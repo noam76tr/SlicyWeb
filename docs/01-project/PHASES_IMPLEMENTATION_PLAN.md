@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.10.0
+Version: 2.10.1
 
 Status: Approved
 
@@ -2197,7 +2197,8 @@ Subject 2, Preset Library (ADR-042, answers of Noam to lot 125, Q1 to Q24, 2026-
 - Interface: "Save as preset…" and "Update “<name>”" under Details; the group "My presets" in the list and in the Preset submenu; the window Manage Presets (Tools menu, "Manage…"): values read only, Rename, Delete with a confirmation (Q8 to Q14 A)
 - Data: one file per preset in presets/ of the user data folder, main process only; preset:add, preset:update, preset:remove (40 channels); PRE_001 to PRE_005; a copy in the project of each preset used, "This project" when it is missing here (Q15 to Q18 A)
 - With the rest: the name in the Preset line, the status bar and the export report; the recommendation keeps category custom with the name; the optimization proposes only the shipped presets; Hebrew end-to-end test of the window (Q19 to Q22 A); no code deleted, KI-034 for the HTTP Print Preset API (Q23, Q24 A)
-- Lot 126 (2026-12-02): everything above; 40 keys added (755), 3 channels added (40)
+- Lot 126 (2026-12-02): everything above; 40 keys added (755), 3 channels added (40); validated by Noam on 2026-12-02 (886 + 1 skipped, 96 e2e; decision 139)
+- Lot 127 (2026-12-02): closure of subjects 1 and 2; no code; 5 manual checks in all (TEST_PLAN.md 2.6.1), those of lot 124 included: a preset of the user saved, applied, updated and exported to Cura; the application started again and a project opened without the preset; the same plate in OrcaSlicer; Cura before and after an optimization on a model of Noam (KI-032); both subjects become Completed with the results of Noam
 
 ## Create (subject 2)
 

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.6.0
+Version: 2.6.1
 
 Status: Approved
 
@@ -1382,6 +1382,27 @@ End-to-end (tests/e2e/preset-library.spec.ts): save as preset, apply
   it, update it, find it again after a restart; Manage Presets: the
   values, rename, delete keeps the settings; hebrew-units.spec.ts: a preset saved with a Hebrew
   name, the window Manage Presets, each number at the left of its unit
+```
+
+Closure checks of subjects 1 and 2 (lot 127, 2.6.1; at most 5 in all, the checks of lot 124 included, message of Noam of 2026-12-02; decision 139), on the PC of Noam, printer BIQU B1, PLA, Cura 5.13 and OrcaSlicer (LOT127.md):
+
+```text
+1. Three objects: A with Draft, B with walls and infill changed and
+   saved as a preset of the user, C with this preset chosen; the preset
+   updated changes C too; exported to Cura: the per model settings of
+   each object hold its walls and its infill (lot 124 check 1)
+2. The application closed and started again: the preset is in "My
+   presets"; the project saved, the preset deleted, the project opened
+   again: the message of the copy, the group "This project", the values
+   kept (computer without the preset; lot 124 check 2)
+3. The same plate exported to OrcaSlicer: the profiles imported, the 3MF
+   opened as a project, the settings under each object
+4. One model of Noam, Automatic: duration and weight of SlicyWeb and of
+   Cura (KI-032, before the optimization; lot 124 check 3)
+5. Optimize Time And Material on the same model, the first proposal
+   applied, then exported again to Cura: duration and weight; the gains
+   of Cura against the gains shown by SlicyWeb (KI-032; lot 124 checks
+   4 and 5)
 ```
 
 ---

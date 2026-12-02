@@ -4656,7 +4656,7 @@ Release Type:
 Feature (Phase 15, Advanced Features: preset library)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-02
@@ -4691,6 +4691,30 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-02): see LOT126.md
+- Windows 11 (2026-12-02): 755 keys, 40 channels, typecheck and lint without error, 886 + 1 skipped tests, 96 e2e (Noam); lot 126 validated and sent to GitHub (decision 139)
+
+---
+
+# VERSION 0.1.127
+
+Release Type:
+Closure (Phase 15, subjects 1 and 2: print settings and optimization of time and material; preset library)
+
+Status:
+In Progress
+
+Date:
+2026-12-02
+
+## Changed
+
+- TEST_PLAN.md 2.6.1, PHASES_IMPLEMENTATION_PLAN.md 2.10.1: 5 closure checks in all for the two subjects, those of lot 124 included (a preset of the user saved, applied, updated and exported to Cura; the application started again and a project opened without the preset; the same plate in OrcaSlicer; Cura before and after an optimization, KI-032)
+- PASSATION.md: decision 139
+- 0.1.126 Completed; docs/lots/LOT127.md
+
+## Validation Result
+
+- No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e); subjects 1 and 2 become Completed with the results of the 5 checks of Noam
 
 ---
 
