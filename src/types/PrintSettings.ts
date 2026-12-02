@@ -12,6 +12,8 @@
  *
  * Stored in the object (DATA_SCHEMA.md 3.22.0, Object Schema,
  * printSettings) and in a WYPROJ file; the WYPROJ format stays 3.0.0.
+ * Since lot 126 (DATA_SCHEMA.md 3.23.0), userPresetId: the preset of the
+ * user the object uses (Preset Library, ADR-042).
  *
  * Based on:
  * - DATA_SCHEMA.md (3.22.0: Object Schema, Print Settings Rules)
@@ -64,6 +66,14 @@ export interface PrintSettingValues {
 export interface PrintSettings {
   /** Preset chosen by the user; null: Automatic */
   preset: ChosenPresetCategory | null;
+
+  /**
+   * Preset of the user the object uses (Phase 15, lot 126, ADR-042;
+   * decision 138, Q10 A: a link): its id; preset is then its shipped
+   * preset and values the values changed on the object over it. Missing:
+   * no preset of the user.
+   */
+  userPresetId?: string;
 
   /** Values changed by the user; {} when none */
   values: PrintSettingValues;

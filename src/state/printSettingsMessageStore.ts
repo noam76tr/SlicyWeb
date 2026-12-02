@@ -7,7 +7,10 @@
  * - materialReset: another material or filament removed the
  *   temperatures, the fan and the retraction typed by the user (Q11 A);
  * - applied: a proposal of the optimization of time and material was
- *   applied, with its gains (Q25 A).
+ *   applied, with its gains (Q25 A);
+ * - presetMaterialSkipped: a preset of the user made for another family
+ *   of material was applied; its temperatures, fan and retraction are not
+ *   used (lot 126, ADR-042; decision 138, Q5 A).
  *
  * In memory only; each message has a Close button.
  *
@@ -34,6 +37,12 @@ export type PrintSettingsMessage =
       /** Gain of time and of material, % (Optimization Result) */
       timeReduction: number;
       materialReduction: number;
+    }
+  | {
+      messageId: string;
+      kind: "presetMaterialSkipped";
+      /** Family of the material the preset of the user was made for */
+      family: string;
     };
 
 /** A message without its id */

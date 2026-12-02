@@ -25,6 +25,13 @@
  *   the analysis of the object; its recommendation becomes outdated, then
  *   is generated again (rule 11). Not part of Undo / Redo.
  *
+ * Presets of the user (Phase 15 lot 126, ADR-042): loadPresets() also
+ * reads the presets of the user (preset:getAll); the print settings of an
+ * object linked to a preset of the user are put together with its values
+ * (UserPresets.ts, effectivePrintSettingsOf) before the engine, which gets
+ * the name of the preset; a change of the presets of the user or of the
+ * copies of the project generates again the objects that use them.
+ *
  * Errors (ERROR_CODES_SPEC.md, Recommendation Errors): REC_002 Insufficient
  * Data (information) and REC_001 Recommendation Failed are kept in the
  * recommendation task store for the Recommendation section; no
@@ -46,7 +53,7 @@
  * - AI_ENGINE_SPEC.md
  * - RECOMMENDATION_RULES.md 1.1.2
  * - DATA_SCHEMA.md (3.10.0: Object Reference Rules, Classification Rules)
- * - DECISIONS.md (ADR-035 D3, D4, D11)
+ * - DECISIONS.md (ADR-035 D3, D4, D11; ADR-042)
  * - ERROR_CODES_SPEC.md (REC_001, REC_002)
  * - API_SPEC.md (PresetIPC Channels)
  * - GUI_SPEC.md (Tools Menu, Toolbar Buttons, Recommendation Section)
@@ -64,12 +71,17 @@ import {
   type RecommendationInput,
 } from "../recommendation_engine/RecommendationEngine";
 import { PresetSchema } from "../schemas/PrintPresetSchema";
+import { UserPresetSchema } from "../schemas/UserPresetSchema";
+import {
+  resolvePrintSettings,
+  type ResolvedPrintSettings,
+} from "../recommendation_engine/UserPresets";
 import { useAnalysisStore } from "../state/analysisStore";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
 import { useFilamentStore } from "../state/filamentStore";
 import { useMaterialStore } from "../state/materialStore";
 import { useObjectStore } from "../state/objectStore";
-import { usePresetStore } from "../state/presetStore";
+import { findUserPreset, usePresetStore } from "../state/presetStore";
 import { usePrintSettingsMessageStore } from "../state/printSettingsMessageStore";
 import { withoutMaterialValues } from "../recommendation_engine/UserValues";
 import type { PrintSettings } from "../types/PrintSettings";
@@ -92,7 +104,11 @@ type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
 const PresetsResponseSchema = z.object({
   success: z.literal(true),
-  data: z.object({ presets: z.array(PresetSchema) }),
+  data: z.object({
+    presets: z.array(PresetSchema),
+    // Lot 126 (ADR-042): the presets of the user
+    userPresets: z.array(UserPresetSchema).default([]),
+  }),
 });
 
 function getBridge(): Bridge | null {
@@ -247,11 +263,34 @@ function sameSelection(a: Selection, b: Selection): boolean {
   );
 }
 
+/**
+ * The print settings of an object as the recommendation uses them (lot
+ * 126, ADR-042): with the preset of the user it uses (the copy of the
+ * project first), for the family of the selected material.
+ */
+export function effectivePrintSettingsOf(
+  printSettings: PrintSettings,
+): ResolvedPrintSettings {
+  return resolvePrintSettings(
+    printSettings,
+    findUserPreset,
+    useMaterialStore.getState().selectedMaterial?.category ?? null,
+  );
+}
+
 /** Code of an error of the engine ("REC_002 Insufficient Data: …") */
 function errorCode(error: unknown): RecommendationErrorCode {
   return error instanceof Error && error.message.startsWith("REC_002")
     ? "REC_002"
     : "REC_001";
+}
+
+/** What a recommendation was made with: settings and name of the preset */
+function settingsKey(resolved: ResolvedPrintSettings): string {
+  return JSON.stringify([
+    resolved.printSettings,
+    resolved.userPreset?.name ?? null,
+  ]);
 }
 
 export function createRecommendationService(
@@ -274,11 +313,13 @@ export function createRecommendationService(
   const generateOne = (
     analysis: Analysis,
     current: Selection,
-    printSettings: PrintSettings,
+    resolved: ResolvedPrintSettings,
   ): void => {
     const { objectId } = analysis;
+    const { printSettings } = resolved;
+    const userPresetName = resolved.userPreset?.name ?? null;
 
-    usedSettings.set(objectId, JSON.stringify(printSettings));
+    usedSettings.set(objectId, settingsKey(resolved));
 
     try {
       const recommendation = dependencies.generate({
@@ -293,6 +334,7 @@ export function createRecommendationService(
         filamentIsUser: current.filamentIsUser,
         presets: current.presets,
         printSettings,
+        userPresetName,
       });
 
       failed.delete(objectId);
@@ -366,7 +408,8 @@ export function createRecommendationService(
       const { objectId } = object;
       const analysis = analyses[objectId];
       let printSettings = object.printSettings;
-      const settingsText = JSON.stringify(printSettings);
+      // Lot 126: the values of the preset of the user count too
+      const settingsText = settingsKey(effectivePrintSettingsOf(printSettings));
 
       // Print settings changed by the user (Phase 15, ADR-041): the
       // recommendation is generated again at once. A recommendation seen
@@ -415,7 +458,7 @@ export function createRecommendationService(
         }
       }
 
-      generateOne(analysis, current, printSettings);
+      generateOne(analysis, current, effectivePrintSettingsOf(printSettings));
     }
 
     forced.clear();
@@ -465,6 +508,7 @@ export function createRecommendationService(
         }
 
         usePresetStore.getState().setPresets(result.data.data.presets);
+        usePresetStore.getState().setUserPresets(result.data.data.userPresets);
       } catch (error) {
         console.error("Presets could not be read.", error);
       }
@@ -506,7 +550,11 @@ export function createRecommendationService(
           }
         }),
         usePresetStore.subscribe((state, before) => {
-          if (state.presets !== before.presets) {
+          if (
+            state.presets !== before.presets ||
+            state.userPresets !== before.userPresets ||
+            state.projectPresets !== before.projectPresets
+          ) {
             schedule();
           }
         }),

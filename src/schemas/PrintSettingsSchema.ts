@@ -7,7 +7,8 @@
  * chosen by the user (null: Automatic; never custom) and the values
  * changed by the user, each in the simple bounds of its field
  * (RECOMMENDATION_RULES.md 1.3.0, Values Of The User). Strict: any other
- * field refuses the file (PROJ_002).
+ * field refuses the file (PROJ_002). Since lot 126 (DATA_SCHEMA.md
+ * 3.23.0, ADR-042), userPresetId: the preset of the user the object uses.
  *
  * Based on:
  * - DATA_SCHEMA.md (3.22.0)
@@ -17,6 +18,7 @@
 import { z } from "zod";
 
 import { PRESET_CATEGORIES } from "../constants/PresetConstants";
+import { ProfileIdSchema } from "./MaterialSchema";
 import {
   USER_VALUE_BOUNDS,
   USER_VALUE_OPTIONS,
@@ -107,9 +109,20 @@ export const PrintSettingValuesSchema = z
 export const PrintSettingsSchema = z
   .object({
     preset: ChosenPresetSchema.nullable(),
+    // DATA_SCHEMA.md 3.23.0 (lot 126, ADR-042): the preset of the user
+    // the object uses; its shipped preset is then in preset (never null)
+    userPresetId: ProfileIdSchema.optional(),
     values: PrintSettingValuesSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    (settings) =>
+      settings.userPresetId === undefined || settings.preset !== null,
+    {
+      path: ["preset"],
+      message: "A preset of the user starts from a shipped preset.",
+    },
+  );
 
 /** Settings of an object without a choice of the user (Automatic) */
 export function defaultPrintSettings(): PrintSettings {

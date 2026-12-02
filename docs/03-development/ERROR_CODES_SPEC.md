@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.12.0
+Version: 2.13.0
 
 Status: Approved
 
@@ -458,6 +458,52 @@ Filament Not Saved
 ```
 
 The file of a filament of the user could not be written or deleted (disk full, no right to write). Nothing is changed. The message gives the system error code, never a path.
+
+---
+
+# Preset Errors
+
+Phase 15, lot 126 (Preset Library), ADR-042; decision 138 of Noam, Q16 A. The presets of the user (DATA_SCHEMA.md 3.23.0, User Preset Schema; API_SPEC.md 2.5.0, PresetIPC Channels). A shipped preset file refused stays SCH_001.
+
+## PRE_001
+
+```text
+Preset Not Found
+```
+
+A preset of the user that is not loaded (preset:update, preset:remove): it was deleted meanwhile. Nothing is changed. The window says "This preset no longer exists".
+
+## PRE_002
+
+```text
+Invalid Preset File
+```
+
+A file of the presets/ folder of the user that cannot be read, is larger than the size limit (1 MB), fails the Repository Data Schema or User Preset Schema validation (source Local Custom, the id of the file is the id of the preset), or whose id or name (case ignored) is already loaded, or past 100 presets. The file is ignored and reported in the log of the main process; the other presets are loaded.
+
+## PRE_003
+
+```text
+Preset Not Editable
+```
+
+preset:update or preset:remove on a shipped preset. The shipped presets are never changed (PRINT_PRESETS_SPEC.md 1.5.0, Q21 A).
+
+## PRE_004
+
+```text
+Preset Name Already Used
+```
+
+preset:add or preset:update with the name of another preset of the user (case and spaces at the start and the end ignored). The window shows the error under the name, before sending when it can.
+
+## PRE_005
+
+```text
+Preset Not Saved
+```
+
+The file of a preset of the user could not be written or deleted (disk full, no right to write), or 100 presets of the user exist already (reason LIMIT: a simple warning in the window, "You have 100 presets…"). Nothing is changed. The message gives the system error code, never a path.
 
 ---
 

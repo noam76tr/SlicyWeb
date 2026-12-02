@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.4.1
+Version: 2.5.0
 
 Status: Approved
 
@@ -281,13 +281,18 @@ filament:add, filament:update and filament:remove change only the filaments ente
 
 ## PresetIPC Channels
 
-Print presets (DATA_SCHEMA.md 3.10.0, Print Preset Schema), loaded at start by the main process (DECISIONS.md, ADR-035, D4; Phase 10 lot 86): PresetLoader reads the preset files of data/presets/ (Official), validates them (Repository Data Schema envelope of type preset, PresetSchema strict) and keeps the valid ones, in the order of their file names. No synchronization and no preset of the user in Phase 10. The renderer reads no preset file.
+Print presets (DATA_SCHEMA.md 3.10.0, Print Preset Schema), loaded at start by the main process (DECISIONS.md, ADR-035, D4; Phase 10 lot 86): PresetLoader reads the preset files of data/presets/ (Official), validates them (Repository Data Schema envelope of type preset, PresetSchema strict) and keeps the valid ones, in the order of their file names. No synchronization in Phase 10; the presets of the user since 2.5.0 (below). The renderer reads no preset file.
 
 | Channel | Payload | Response data |
 |---|---|---|
-| `preset:getAll` | none | `{ presets }` |
+| `preset:getAll` | none | `{ presets, userPresets }`: userPresets (2.5.0) = the presets of the user (User Preset Schema), by name |
+| `preset:add` | a preset of the user without its id (UserPresetSchema without id) | `{ preset }`: the preset added, with the id chosen by the main process (`user_` + random UUID without dashes); the same name as another preset of the user (case ignored): `PRE_004 Preset Name Already Used`; 100 presets already: `PRE_005 Preset Not Saved (LIMIT)` |
+| `preset:update` | a preset of the user (UserPresetSchema) | `{ preset }`; unknown id: `PRE_001 Preset Not Found`; a shipped preset: `PRE_003 Preset Not Editable`; same name as another preset of the user: `PRE_004` |
+| `preset:remove` | `{ presetId }` | `{ presetId }`; unknown id: `PRE_001`; a shipped preset: `PRE_003` |
 
 A refused preset file (SCH_001) is left out of the presets and reported in the log of the main process (PRINT_PRESETS_SPEC.md 1.3.1, Shipped Presets).
+
+Presets of the user (2.5.0, Phase 15 lot 126, Preset Library; DECISIONS.md, ADR-042; PRINT_PRESETS_SPEC.md 1.5.0): read at start by the main process (UserPresetManager) from the presets/ folder of the user data folder (one file per preset, Repository Data Schema envelope, type preset, source Local Custom). A refused file (PRE_002: not valid, the same id or name twice, more than 100) is left out and reported in the log of the main process. preset:add, preset:update and preset:remove write or delete the file of the preset first, then change the presets; a file that cannot be written or deleted returns `PRE_005 Preset Not Saved` (the reason is a system code, never a path), and nothing is changed. An invalid payload returns `success: false` with the validation errors ("path: message"). The shipped presets are never changed. The renderer never gives a path.
 
 ---
 
@@ -297,7 +302,7 @@ Projects (DATA_SCHEMA.md 3.16.0, Project File; IMPORT_EXPORT_SPEC.md 3.2.0; DECI
 
 A project read is sent as `{ project, meshes, token, projectName, recentProjects }`: project without the meshData of its objects; meshes = the triangles of each object as a Float32Array, by objectId; projectName = the file name without .wyproj.
 
-content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament, targetSlicer }`: meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null; targetSlicer is a Target Slicer Value or null (DATA_SCHEMA.md 3.18.0; lot 117, optional for a window of an older version). identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
+content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament, targetSlicer, userPresets }`: userPresets (2.5.0, optional) = the presets of the user its objects use, copied in the file only for the objects that use them (DATA_SCHEMA.md 3.23.0); meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null; targetSlicer is a Target Slicer Value or null (DATA_SCHEMA.md 3.18.0; lot 117, optional for a window of an older version). identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
 
 | Channel | Payload | Response data |
 |---|---|---|
@@ -345,7 +350,7 @@ The preload bridge (src/electron/preload.ts, window.slicyWeb) accepts only the c
 
 | Bridge method | Allow list | Channels |
 |---|---|---|
-| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (37): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:getAll`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
+| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (40): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
 | `send(channel, data)` | SEND_CHANNELS | none yet |
 | `on(channel, callback)` | RECEIVE_CHANNELS | none yet |
 
@@ -1088,6 +1093,8 @@ Manage filament profiles.
 Purpose:
 
 Manage print presets.
+
+Known issue KI-034 (CHANGELOG.md): no HTTP API exists in the application (as KI-007, KI-030, KI-031 and KI-033). The presets, those of the user included, are read and changed through the PresetIPC Channels (IPC Layer, Phase 15 lot 126, ADR-042); the HTTP routes below are not implemented.
 
 ---
 

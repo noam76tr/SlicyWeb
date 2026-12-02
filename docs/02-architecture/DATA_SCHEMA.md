@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.22.0
+Version: 3.23.0
 
 Status: Approved
 
@@ -282,7 +282,7 @@ data
 validated
 ```
 
-Types (3.7.0, ADR-032, ADR-033): "printer" (data is a Printer Schema), "material" (data is a Complete Material Schema) and "filament" (data is a Filament Schema). Type "preset" (3.10.0, ADR-035 D4): data is a Print Preset Schema; the presets are shipped in data/presets/ (source Official) and are not synchronized in Phase 10. The files are written with validated false; the loader sets validated only after the schema validation.
+Types (3.7.0, ADR-032, ADR-033): "printer" (data is a Printer Schema), "material" (data is a Complete Material Schema) and "filament" (data is a Filament Schema). Type "preset" (3.10.0, ADR-035 D4): data is a Print Preset Schema; the presets are shipped in data/presets/ (source Official) and are not synchronized in Phase 10. Type "preset" with source "Local Custom" (3.23.0, ADR-042): data is a User Preset Schema, in the folder presets/ of the user data folder. The files are written with validated false; the loader sets validated only after the schema validation.
 
 Repository data must not be consumed when:
 
@@ -994,9 +994,29 @@ Represents an entire workspace.
   "printer": null,
   "material": null,
   "filament": null,
-  "targetSlicer": null
+  "targetSlicer": null,
+  "userPresets": []
 }
 
+```
+
+Presets Of The User In A Project (3.23.0, lot 126, ADR-042; PASSATION.md decision 138 of Noam, answers to lot 125, Q17 A):
+
+```text
+userPresets   a copy of each preset of the user (User Preset Schema) used
+              by an object of the scene (printSettings.userPresetId), as
+              the project keeps a copy of the printer, the material and
+              the filament. Optional: written only when an object uses a
+              preset of the user; a project without it is read as
+              without copies. 100 copies at most; each id once (PROJ_002
+              otherwise). A copy of a preset no object uses is not
+              written. The WYPROJ format stays 3.0.0.
+Opening       for each copy: the same id and the same settings (name
+              apart) in the presets of the user here: the preset of the
+              user is used; other settings: the copy, for this project
+              only, with a message; missing here: the copy, in the group
+              "This project" of the lists, with a message. Opening never
+              writes a preset of the user.
 ```
 
 Target Slicer (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, answers to lot 115, Q27 A; PROJECT_SPEC.md 4.7, SLICER_EXPORT_SPEC.md 2.0.0, Project Data):
@@ -1156,7 +1176,8 @@ locked    true: the position, the rotation and the scale of the object
 printSettings
           (3.22.0, ADR-041) the preset chosen by the user (or null,
           Automatic) and the values changed by the user (Print Settings
-          Rules, Object In A Project File)
+          Rules, Object In A Project File); since 3.23.0, the preset of
+          the user the object uses (userPresetId)
 ```
 
 Object In A Project File (3.16.0, lot 111, ADR-038, Q2 A):
@@ -1292,6 +1313,22 @@ Recommendation
 Validation
          PrintSettingsSchema (Zod) is strict: an unknown field, custom as
          preset, or a value out of its bounds refuses the file (PROJ_002)
+userPresetId
+         (3.23.0, lot 126, ADR-042; decision 138, Q10 A) optional: the id
+         of the preset of the user the object uses (a link, not a copy).
+         preset is then the shipped preset of that preset (never null:
+         PROJ_002 otherwise) and values the values changed on the object
+         over it. The recommendation uses, in this order: the values of
+         the object, then those of the preset of the user (its
+         temperatures, fan and retraction only with a material of its
+         family, Q5 A), then the shipped preset; the preset of the
+         recommendation is then custom, named by the preset of the user
+         (Q19 A), even without a value changed. Choosing a preset or
+         Automatic removes the link; a proposal of the optimization
+         applied removes it (Q20 A); Duplicate keeps it (rule 7). A
+         preset of the user not found (deleted, another computer without
+         the copy of the project) leaves the settings of the object as
+         they are: preset and values
 ```
 
 The WYPROJ format stays 3.0.0: the field is added (ADR-026, schema changes are additive).
@@ -1934,6 +1971,46 @@ their confidenceScore is 100
 
 ---
 
+# User Preset Schema
+
+A preset of the user (3.23.0, lot 126, Preset Library, ADR-042; PASSATION.md decision 138 of Noam, answers to lot 125, Q3 to Q7 and Q15 A; PRINT_PRESETS_SPEC.md 1.5.0, Preset Library):
+
+```json
+{
+  "id": "user_0123456789abcdef0123456789abcdef",
+  "name": "Mon PLA rapide",
+  "basePreset": "draft",
+  "family": "PLA",
+  "values": {
+    "quality": { "wallCount": 4 },
+    "infillDensity": 20,
+    "temperature": { "nozzle": 215 }
+  }
+}
+```
+
+```text
+id          "user_" + 32 hexadecimal digits, chosen by the main process
+            (a profile id: a-z, 0-9 and _)
+name        1 to 50 characters, any language, spaces at the start and the
+            end taken off; two presets of the user never have the same
+            name, case ignored; a name equal to a shipped preset is
+            allowed; never translated
+basePreset  the shipped preset it starts from: one of the 11 categories,
+            never custom; for an object on Automatic, the automatic
+            preset of that object when it was saved (Q4 A)
+family      the family of the material when it was saved (Material
+            Families); the values of temperature, cooling.fanSpeed and
+            retraction are used only with a material of this family
+values      the values changed, same fields and bounds as values of
+            Print Settings Rules; {} when none
+no description, no other field (UserPresetSchema, strict)
+```
+
+Storage (Q15 A): one file per preset in the folder presets/ of the user data folder, a Repository Data Schema envelope of type "preset", source "Local Custom", whose id is the id of the preset, written with validated false. Read and written by the main process only (API_SPEC.md 2.5.0, PresetIPC Channels). A file refused (not valid, the same id or name twice, more than 100) is ignored and reported (PRE_002). 100 presets of the user at most (Q7 A).
+
+---
+
 # Print Preset Categories
 
 Supported values (PRINT_PRESETS_SPEC.md, Preset Categories):
@@ -2197,7 +2274,7 @@ Reference: ADR-026
 
 6. Object Removal: when an object is removed from the scene, its analysis and its recommendation are removed.
 
-7. Object Duplication: the copy receives a new objectId. The analysis and the recommendation of the original object are not copied. The copy has no analysis and no recommendation until it is analyzed. The copy keeps the name of the original (3.14.0), is not locked and is visible. The copy keeps the printSettings of the original, as a separate copy (3.22.0, ADR-041, Q13 A).
+7. Object Duplication: the copy receives a new objectId. The analysis and the recommendation of the original object are not copied. The copy has no analysis and no recommendation until it is analyzed. The copy keeps the name of the original (3.14.0), is not locked and is visible. The copy keeps the printSettings of the original, as a separate copy (3.22.0, ADR-041, Q13 A), with the link to the preset of the user (3.23.0, ADR-042, Q18 A).
 
 8. Object Transformation: when the rotation or the scale of an object changes (Transform Schema), the status of its analysis and of its recommendation becomes outdated. A change of position alone does not change the status.
 

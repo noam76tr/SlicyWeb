@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved  
 
@@ -431,6 +431,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `MaterialSection.tsx` | Material section of the Properties Panel (Phase 8 lot 70): selector of the families with "No material" first; nozzle and bed ranges, fan and density, "Not published" for null; warning "Not listed by the printer manufacturer" when the selected printer lists materials without this family (GUI_SPEC.md, Material Section); Material > Select Material moves the focus to the selector |
 | `FilamentSection.tsx` | Filament section of the Properties Panel (Phase 8 lot 70): selector of the filaments of the selected family (all without a family), "My filaments" first, then by brand; a filament selects its family; brand, color ("Not specified" for a product line), ranges and the values of the manufacturer, "Not published" for null (GUI_SPEC.md, Filament Section); Filament > Select Filament moves the focus to the selector; price per kg ("Not specified" for null; the price used by the estimation, with the currency, Phase 12 lot 108) and "Manage…" (Filament Manager, lot 71) |
 | `profileRows.tsx` | Rows of the Material and Filament sections: a value or a range with its unit, "Not published" for null |
+| `userPresets.ts` | Presets of the user in the lists (Phase 15 lot 126, ADR-042): value "user:<id>" of an option, groups "My presets" and "This project", the text of the preset of an object (its name isolated in Hebrew) |
 | `PrinterSection.tsx` | Printer section of the Properties Panel: selector by brand, then model, with "No printer" first; Brand, Model, Build Volume, Nozzle and Printer Limits of the selected printer, "Not published" for a null value (GUI_SPEC.md, Printer Section, Printer Selector); printers of the user in the group "My printers"; "Manage…" opens the Printer Manager; calls PrinterSelectionService |
 | `TransformSection.tsx` | Transform section of the Properties Panel: position X, Y (Z computed), rotation in degrees, scale in % with a lock, size in mm, Reset and Center On Bed, rows chosen by the mode of the gizmo (GUI_SPEC.md, Transform Section); calls TransformService |
 | `AnalysisSection.tsx` | Analysis section of the Properties Panel (GUI_SPEC.md, Analysis Section, Phase 9 lot 80): status (Up to date, Outdated, Analyzing…, No analysis), dimensions, volume in cm³, surface area in cm², mesh, overhangs, bridges, thin walls, stability with the level of the tip risk; warning of a mesh not closed (ANA_002); "Select a single object" for several objects; numbers in the format of the language |
@@ -520,6 +521,8 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `DeleteObjectsDialog.tsx` | Delete Confirmation (GUI_SPEC.md, lot 100): deleteSelectedObjects() deletes one selected object at once, several after the window "Delete 3 objects?" (Cancel, Delete focused; Escape deletes nothing); calls ObjectEditService |
 | `ExportDialog.tsx` | Export Window (GUI_SPEC.md 2.4.0, lot 117; Cura in lot 118, PrusaSlicer in lot 119): opened by File > Export To Slicer…, Ctrl+E and the button Export (openExport); slicer, what blocks, critical warnings, exported objects and details, profiles, warnings, Export…; the report with the files, Show in folder and the steps in the slicer (the steps of Cura for Cura; for PrusaSlicer, its steps and the values to set by hand); through SlicerExportService |
 | `FilamentManagerDialog.tsx` | Filament Manager (GUI_SPEC.md, Filament Manager, Phase 8 lot 71): list of the filaments of the user, New filament, Copy a filament, form ("Edit: name" or "New filament" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown), Save, Delete with a confirmation; opened by Filament > Manage Filaments and by "Manage…" (openFilamentManager), on the selected filament when it is one of the user; calls MaterialSelectionService |
+| `PresetManagerDialog.tsx` | Window Manage Presets (GUI_SPEC.md 2.6.0, Preset Manager, lot 126, ADR-042): list of the presets of the user, values read only, Rename, Delete with a confirmation |
+| `SavePresetDialog.tsx` | Window Save As Preset (lot 126, ADR-042, Q8 A): the name asked ("Custom 1" proposed), Enter saves, Escape cancels, the warning at the limit of 100 |
 | `filamentForm.ts` | Values of the form of the Filament Manager and their conversion to a filament: required fields, empty value = null, empty color = null, comma as decimal separator, minimum not above its maximum, fan 0 to 100 %, errors by field (translation keys) |
 | `PreferencesDialog.tsx` | Preferences window (GUI_SPEC.md, Preferences Window, lot 114, ADR-039): opened by Edit > Preferences and Ctrl+, (openPreferences); pages General (language, last printer and last material at start, check of the profiles), Plate (space between objects), Costs (CostPage), Project (automatic save and its interval in minutes); opens on the last page seen; each value kept at once; one button Close; through PreferencesService, PrinterSelectionService and CostSettingsService |
 | `PrintOptimizationDialog.tsx` | Time And Material Window (GUI_SPEC.md 2.5.0, lot 123, ADR-041): the current settings and the proposals with time, weight, cost, gains, surface and strength; note for Cura and PrusaSlicer; Apply and Close; openPrintOptimization and the rule to be enabled |
@@ -894,6 +897,7 @@ FilamentValidator.ts was replaced by FilamentSchema and deleted (Phase 8 lot 68,
 | `ValidationEngine.ts` | Bounds of the profile values (validate) and limits of the printer and the material (applyLimits: print speed, travel, layer height, temperatures; VALUE_LIMITED, never for the travel; TEMPERATURE_UNSUPPORTED) |
 | `WarningEngine.ts` | Warnings of the geometry, the printer and the material (Recommendation Warnings); one per code with its highest severity, most severe first |
 | `UserValues.ts` | Values of the user (Phase 15 lot 123, ADR-041; RECOMMENDATION_RULES.md 1.3.0, Values Of The User): the 19 fields of "Details" that can be changed, their kinds, choices and simple bounds; read and write a value in printSettings.values; the values removed by another material; the limits of the printer and the material, applied to the final profile (applyUserValues) |
+| `UserPresets.ts` | Presets of the user in the recommendation (Phase 15 lot 126, ADR-042, Q5 and Q10 A): the values of the preset and of the object put together (the object wins), the material values skipped for another family; pure functions |
 
 ---
 
@@ -913,6 +917,7 @@ FilamentValidator.ts was replaced by FilamentSchema and deleted (Phase 8 lot 68,
 | File | Role |
 |------|------|
 | `PresetLoader.ts` | Reads the preset files of data/presets/ in the main process (PrinterProfileStorage), validates each one (PresetProfileFileSchema, source Official), refuses a damaged or invalid file and a duplicate id (SCH_001, the others stay available), keeps the presets in the order of their files; served by preset:getAll |
+| `UserPresetManager.ts` | Presets of the user (Phase 15 lot 126, ADR-042): reads, adds, updates and removes the files of presets/ of the user data folder in the main process (PrinterProfileStorage, UserPresetFileSchema); a damaged file ignored (PRE_002); PRE_001, PRE_003 to PRE_005 |
 
 PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and src/services/PresetService.ts were removed in Phase 10 lot 86 (ADR-035 D13): never used, replaced by the loading of the presets and by DecisionEngine.selectPreset.
 
@@ -1096,6 +1101,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `ProjectService.ts` | Project service of the window (Phase 13 lot 111, ADR-038): New, Open, a recent project, a project dropped, Save, Save As, Close, Exit through the project channels; "Save the changes?" before an action when the project is modified; content of the scene collected for a save and put back at an opening (profiles of the project: same, changed or missing, Q3 A); automatic save every 5 minutes while modified; recovery at start |
 | `RecommendationService.ts` | Recommendation service (Phase 10 lots 87 and 88, ADR-035 D3, D11): reads the presets (preset:getAll, PresetSchema); generates the recommendation of each object with the RecommendationEngine once its analysis is up to date and a printer and a material are selected, and again after a change of the selection or of the object type (rule 11); Tools > Generate Recommendations; object type chosen by the user or Automatic; REC_001 and REC_002 in recommendationTaskStore |
 | `PrintSettingsService.ts` | Print settings of the objects (Phase 15 lot 123, ADR-041): preset chosen (several objects, one action), value of "Details", ↺, Back to the recommendation, each one action PRINT_SETTINGS; proposals of time and material with the RecommendationEngine and the estimation (PrintSettingsOptimizer); Apply with its message |
+| `PresetLibraryService.ts` | Preset Library (Phase 15 lot 126, ADR-042): save as preset, update, rename, delete through preset:add, preset:update, preset:remove; the name proposed and its errors; the objects that use a preset |
 | `SlicerExportService.ts` | Export window (Phase 14 lot 117): slicer of the project, otherwise the last one (export.lastSlicer), otherwise OrcaSlicer; waits for the analyses and recommendations of the visible objects, checks the plate through export:slicer 150 ms after a change, Export… and the report, Show in folder; a slicer chosen marks the project modified and is saved in the settings |
 | `StorageService.ts` | Storage service for the cache and the user settings |
 | `TransformService.ts` | The only way to change the transform of an object (fields, actions, gizmos): refuses invalid values, places the object on the plate (except the live steps of a rotation with the gizmo), writes the object store; records each change for undo and redo (a gesture is one action), undo(), redo() (also of Delete and Duplicate through ObjectSnapshots, lot 100) groups of objects (moveGroup, rotateGroup, scaleGroup, setGroupSize, groupInfo); option actionType of applyMany: the orientations of the optimization recorded as one action OPTIMIZATION (Phase 11 lot 98); |
@@ -1314,6 +1320,7 @@ No other store keeps a copy of a selection.
 | `ProjectSchema.ts` | Zod schemas for runtime validation of the project (Project Schema) and of the WYPROJ file container (Project File Schema), including Object Reference Rules 3 to 5 (ADR-026) |
 | `RecommendationSchema.ts` | Zod schema for runtime validation of recommendation data |
 | `PrintSettingsSchema.ts` | Zod schema of the print settings of an object (lot 123, DATA_SCHEMA.md 3.22.0, Print Settings Rules): strict, never custom, values in their bounds; defaultPrintSettings |
+| `UserPresetSchema.ts` | Zod schemas of a preset of the user and of its file (lot 126, DATA_SCHEMA.md 3.23.0, User Preset Schema): name of 1 to 50 characters, strict, source Local Custom |
 | `SlicerMappingSchema.ts` | Zod schema of a mapping file of a family of target slicers (DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema); Target Slicer Values |
 | `UserPreferencesSchema.ts` | Zod schema for runtime validation of the user preferences (theme, language, units, printer) and their default values |
 
@@ -1350,6 +1357,7 @@ No other store keeps a copy of a selection.
 | `Project.ts` | Types for projects (metadata, scene, objects, WYPROJ format) |
 | `Recommendation.ts` | Types for print recommendations (profile, optimization, warnings) |
 | `PrintSettings.ts` | Types of the print settings of an object (lot 123): preset chosen, values of the user |
+| `UserPreset.ts` | Type of a preset of the user (lot 126): id, name, base preset, family, values |
 | `Scene.ts` | Types for the 3D scene (objects, printer, material, filament, preset) |
 | `SlicerExport.ts` | Types of the export (Phase 14): request of the window, error or warning (code, key, params), mapped plate, file, export report |
 | `UserPreferences.ts` | Types for user preferences (theme, language, units) |

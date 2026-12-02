@@ -58,20 +58,31 @@ import {
   type ObjectState,
 } from "../state/historyStore";
 import { useObjectStore } from "../state/objectStore";
-import { usePresetStore } from "../state/presetStore";
+import { findUserPreset, usePresetStore } from "../state/presetStore";
 import { usePrintSettingsMessageStore } from "../state/printSettingsMessageStore";
 import { useRecommendationStore } from "../state/recommendationStore";
 import type { Object3D } from "../types/Object3D";
+import type { PresetCategory } from "../types/PrintPreset";
 import type {
   ChosenPresetCategory,
   PrintSettings,
 } from "../types/PrintSettings";
 
 import { estimateWith } from "./CostEstimationService";
-import { recommendationInputOf } from "./RecommendationService";
+import {
+  effectivePrintSettingsOf,
+  recommendationInputOf,
+} from "./RecommendationService";
 import { TransformService } from "./TransformService";
 
 const decisionEngine = new DecisionEngine();
+
+/** What the Preset line shows (lot 126) */
+export type PresetDescription =
+  | { kind: "preset"; category: PresetCategory }
+  | { kind: "user"; name: string }
+  | { kind: "customFromUser"; name: string }
+  | { kind: "customFrom"; category: ChosenPresetCategory | null };
 const engine = new RecommendationEngine();
 
 function objectsOf(objectIds: readonly string[]): Object3D[] {
@@ -137,6 +148,81 @@ export const PrintSettingsService = {
         ]),
       ),
     );
+  },
+
+  /**
+   * A preset of the user for these objects (lot 126, ADR-042; decision
+   * 138, Q10 and Q11 A): a link to the preset (its id), its shipped
+   * preset, the values changed on the objects removed. One action. When
+   * the preset was made for another family of material, its temperatures,
+   * fan and retraction are not used and a message says so (Q5 A).
+   */
+  chooseUserPreset(objectIds: readonly string[], presetId: string): boolean {
+    const userPreset = findUserPreset(presetId);
+
+    if (!userPreset) {
+      return false;
+    }
+
+    const done = change(
+      Object.fromEntries(
+        objectsOf(objectIds).map((object) => [
+          object.objectId,
+          {
+            preset: userPreset.basePreset,
+            userPresetId: userPreset.id,
+            values: {},
+          },
+        ]),
+      ),
+    );
+
+    if (done) {
+      const resolved = effectivePrintSettingsOf({
+        preset: userPreset.basePreset,
+        userPresetId: userPreset.id,
+        values: {},
+      });
+
+      if (resolved.materialSkipped) {
+        usePrintSettingsMessageStore.getState().show({
+          kind: "presetMaterialSkipped",
+          family: userPreset.family,
+        });
+      }
+    }
+
+    return done;
+  },
+
+  /**
+   * What the Preset line shows for an object (lot 126, Q10 and Q19 A):
+   * a shipped preset, a preset of the user, or Custom from one of them;
+   * null without a recommendation.
+   */
+  describePreset(objectId: string): PresetDescription | null {
+    const [object] = objectsOf([objectId]);
+    const recommendation =
+      useRecommendationStore.getState().recommendations[objectId];
+
+    if (!object || !recommendation) {
+      return null;
+    }
+
+    if (recommendation.preset.category !== "custom") {
+      return { kind: "preset", category: recommendation.preset.category };
+    }
+
+    const { userPreset } = effectivePrintSettingsOf(object.printSettings);
+    const ownValues = Object.keys(object.printSettings.values).length > 0;
+
+    if (userPreset) {
+      return ownValues
+        ? { kind: "customFromUser", name: userPreset.name }
+        : { kind: "user", name: userPreset.name };
+    }
+
+    return { kind: "customFrom", category: this.basePresetOf(objectId) };
   },
 
   /**
@@ -265,7 +351,10 @@ export const PrintSettingsService = {
     const limits = userValueLimits(input.printer, input.material.category);
 
     return proposePrintSettings({
-      printSettings: object.printSettings,
+      // Lot 126 (Q20 A): with the values of the preset of the user; a
+      // proposal applied replaces the preset of the user
+      printSettings: effectivePrintSettingsOf(object.printSettings)
+        .printSettings,
       recommendation,
       basePreset: base,
       category: input.analysis.classification.category,

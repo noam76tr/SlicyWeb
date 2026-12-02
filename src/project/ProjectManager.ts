@@ -48,6 +48,7 @@ import type { Printer } from "../types/Printer";
 import type { Project, ProjectObject } from "../types/Project";
 import type { Recommendation } from "../types/Recommendation";
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
+import type { UserPreset } from "../types/UserPreset";
 
 import { MeshDataCodec } from "./MeshDataCodec";
 import { ProjectDeserializer } from "./ProjectDeserializer";
@@ -70,6 +71,8 @@ export interface ProjectContent {
   filament: Filament | null;
   /** Target slicer of the project, or null (DATA_SCHEMA.md 3.19.0) */
   targetSlicer?: TargetSlicer | null;
+  /** Presets of the user the objects use (DATA_SCHEMA.md 3.23.0) */
+  userPresets?: UserPreset[];
 }
 
 /** Identity of a project already saved */
@@ -190,6 +193,21 @@ export class ProjectManager {
       filament: content.filament,
       targetSlicer: content.targetSlicer ?? null,
     };
+
+    // Lot 126 (Q17 A): a copy of each preset of the user an object uses;
+    // none written when no object uses one
+    const usedPresetIds = new Set(
+      content.objects.flatMap((object) =>
+        object.printSettings?.userPresetId ? [object.printSettings.userPresetId] : [],
+      ),
+    );
+    const userPresets = (content.userPresets ?? []).filter((preset) =>
+      usedPresetIds.has(preset.id),
+    );
+
+    if (userPresets.length > 0) {
+      project.userPresets = userPresets;
+    }
 
     this.validator.validate(project);
 

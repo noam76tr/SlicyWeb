@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.3.2
+Version: 2.3.3
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -545,7 +545,9 @@ Save         the Save dialog of Windows; name: the name of the project,
 Report       in the same window: the files written (name, folder, button
              "Show in folder"), what was exported, what was not (with the
              reason), the warnings, what to do in the slicer; for
-             PrusaSlicer, the values to set by hand (2.3.0)
+             PrusaSlicer, the values to set by hand (2.3.0); the preset
+             of each object, by the name of the preset of the user when
+             it uses one (2.3.3, lot 126, ADR-042, Q19 A)
 ```
 
 The report is not stored (Q25 A).

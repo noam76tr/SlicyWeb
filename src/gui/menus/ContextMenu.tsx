@@ -31,6 +31,9 @@
  * Shortcuts are shown only, as in the Menu Bar, in Latin letters in the
  * three languages. Escape or a click outside closes it without action.
  *
+ * Lot 126 (Preset Library, ADR-042; decision 138, Q9 A): the presets of
+ * the user at the end of the Preset submenu, after a separator, by name.
+ *
  * Each item calls the command of the Menu Bar, of the Transform section
  * or of the Toolbar: no business logic.
  *
@@ -39,7 +42,7 @@
  * - CLAUDE.md (Internationalization Rule, UI Development Rule)
  */
 
-import { Fragment, useRef } from "react";
+import { Fragment, useMemo, useRef } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { create } from "zustand";
 
@@ -55,10 +58,12 @@ import {
   useCanOptimizePrintSettings,
 } from "../dialogs/PrintOptimizationDialog";
 import { presetKey } from "../sidebar/RecommendationSection";
+import { userPresetGroups, userPresetValue } from "../sidebar/userPresets";
 import { ObjectStateService } from "../../services/ObjectStateService";
 import { PropertiesTabService } from "../../services/PropertiesTabService";
 import { TransformService } from "../../services/TransformService";
 import { useObjectStore } from "../../state/objectStore";
+import { usePresetStore } from "../../state/presetStore";
 import { useOptimizationTaskStore } from "../../state/optimizationTaskStore";
 import {
   useViewportStore,
@@ -353,11 +358,24 @@ export default function ContextMenu(): JSX.Element {
     const presets = new Set(
       state.objects
         .filter((object) => state.selectedObjectIds.includes(object.objectId))
-        .map((object) => object.printSettings.preset ?? AUTOMATIC_PRESET),
+        .map((object) =>
+          object.printSettings.userPresetId !== undefined
+            ? userPresetValue(object.printSettings.userPresetId)
+            : (object.printSettings.preset ?? AUTOMATIC_PRESET),
+        ),
     );
 
     return presets.size === 1 ? [...presets][0] : null;
   });
+
+  // Lot 126 (Q9 A): "My presets", then "This project", by name
+  const userPresets = usePresetStore((state) => state.userPresets);
+  const projectPresets = usePresetStore((state) => state.projectPresets);
+  const userPresetItems = useMemo(() => {
+    const groups = userPresetGroups(userPresets, projectPresets);
+
+    return [...groups.mine, ...groups.project];
+  }, [userPresets, projectPresets]);
 
   // Kept while the menu closes (animation): its content does not change
   const shown = useRef(menu);
@@ -467,6 +485,25 @@ export default function ContextMenu(): JSX.Element {
                             </DropdownMenuItem>
                           ),
                         )}
+                        {/* Lot 126 (Q9 A): the presets of the user */}
+                        {userPresetItems.length > 0 && <DropdownMenuSeparator />}
+                        {userPresetItems.map((preset) => (
+                          <DropdownMenuItem
+                            key={preset.id}
+                            data-preset-choice={userPresetValue(preset.id)}
+                            onClick={() => {
+                              PrintSettingsService.chooseUserPreset(
+                                selection(),
+                                preset.id,
+                              );
+                            }}
+                          >
+                            <span className="inline-block w-3 text-center" aria-hidden="true">
+                              {selectionPreset === userPresetValue(preset.id) ? "✓" : ""}
+                            </span>
+                            <bdi>{preset.name}</bdi>
+                          </DropdownMenuItem>
+                        ))}
                       </DropdownMenuSubContent>
                     </DropdownMenuSub>
                   ) : (

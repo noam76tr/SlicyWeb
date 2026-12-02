@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.2.0
+Version: 2.3.0
 
 Status: Approved
 
@@ -224,6 +224,27 @@ Written to a temporary file, then renamed: never left half written
 At most 1 MB per file
 Official filaments are never written or deleted (FIL_003)
 A failed write or delete changes nothing (FIL_005); the error gives no path
+```
+
+---
+
+# Preset Files Of The User
+
+The presets of the user (Phase 15 lot 126, Preset Library; DECISIONS.md, ADR-042; decision 138, Q15 A) are read and written by the main process only, with the rules of the filaments of the user:
+
+```text
+Only in presets/ of the user data folder (Local Custom); the shipped presets of data/presets/ stay read only
+The folder is fixed by the main process, never given by the renderer
+Only the *.json files directly in the folder; subfolders and links are not followed
+At most 1 MB per file and 100 presets; each file validated (Repository Data Schema envelope, UserPresetSchema strict)
+A refused file (PRE_002) is ignored and never stops the loading of the other files
+The renderer sends a preset (validated with UserPresetSchema) or an id, never a path
+A file name is the id of the preset chosen by the main process (user_ + random UUID without dashes);
+only letters, digits, "_" and "-" with .json are accepted
+Written to a temporary file, then renamed: never left half written
+Shipped presets are never written or deleted (PRE_003)
+A failed write or delete changes nothing (PRE_005); the error gives no path
+The name of a preset is text only: shown as typed, never run as code or used as a file name
 ```
 
 ---

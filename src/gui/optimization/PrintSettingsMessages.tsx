@@ -6,7 +6,9 @@
  * 123; ADR-041; decision 135 of Noam):
  * - "Temperatures, fan and retraction set again for the new material"
  *   (Q11 A), with the names of the objects;
- * - "<name>: Draft applied: −47 % time, −31 % material" (Q25 A).
+ * - "<name>: Draft applied: −47 % time, −31 % material" (Q25 A);
+ * - "Temperatures, fan and retraction not applied: preset made for PLA"
+ *   (lot 126, decision 138, Q5 A).
  *
  * Each message has a Close button. In Hebrew the percentages stay at the
  * left of their sign (NumberFormatter).
@@ -52,6 +54,10 @@ export default function PrintSettingsMessages(): JSX.Element | null {
           .filter((name) => name !== "")
           .join(", "),
       });
+    }
+
+    if (message.kind === "presetMaterialSkipped") {
+      return t("presetLibrary.materialSkipped", { family: message.family });
     }
 
     const name = names.get(message.objectId) ?? "";

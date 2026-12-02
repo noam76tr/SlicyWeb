@@ -25,6 +25,7 @@ import { RECOVERY_FOLDER } from "../constants/ProjectConstants";
 import { FilamentService } from "../services/FilamentService";
 import { MaterialService } from "../services/MaterialService";
 import { PresetLoader } from "../preset_engine/PresetLoader";
+import { UserPresetManager } from "../preset_engine/UserPresetManager";
 import { PrinterService } from "../services/PrinterService";
 import { FilamentRepositorySync } from "../repositories/FilamentRepositorySync";
 import { MaterialRepositorySync } from "../repositories/MaterialRepositorySync";
@@ -195,7 +196,8 @@ function loadFilaments(
 /**
  * Print presets (Phase 10 lot 86, ADR-035 D4): the presets shipped with
  * the application (data/presets/, Official, read only). No cache and no
- * synchronization in Phase 10, no preset of the user (Phase 15).
+ * synchronization in Phase 10. The presets of the user: loadUserPresets
+ * (lot 126).
  * A refused file is reported in the log (SCH_001); the other presets
  * stay available.
  */
@@ -208,6 +210,20 @@ function loadPresets(presetLoader: PresetLoader): void {
 
   for (const { code, source, fileName, reason } of result.rejected) {
     console.warn(`${code} ${source} preset refused: ${fileName} (${reason})`);
+  }
+}
+
+/**
+ * Presets of the user (Phase 15, lot 126, Preset Library; ADR-042;
+ * decision 138, Q15 A): one file per preset in <user data folder>/presets/
+ * (Local Custom). A refused file is reported in the log (PRE_002); the
+ * other presets stay available.
+ */
+function loadUserPresets(manager: UserPresetManager): void {
+  const result = manager.load(path.join(app.getPath("userData"), "presets"));
+
+  for (const { code, fileName, reason } of result.rejected) {
+    console.warn(`${code} user preset refused: ${fileName} (${reason})`);
   }
 }
 
@@ -275,7 +291,11 @@ async function registerIPCHandlers(): Promise<void> {
   const presetLoader = new PresetLoader();
   loadPresets(presetLoader);
 
-  const presetIPC = new PresetIPC(presetLoader);
+  // Lot 126 (ADR-042): the presets of the user, <user data folder>/presets/
+  const userPresetManager = new UserPresetManager();
+  loadUserPresets(userPresetManager);
+
+  const presetIPC = new PresetIPC(presetLoader, userPresetManager);
   presetIPC.register();
 
   // User preferences: settings.json in the user data folder

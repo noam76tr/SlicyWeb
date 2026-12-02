@@ -64,6 +64,8 @@
  *   and applies the best orientation of the selected objects (all the
  *   objects when none is selected; OptimizationService); disabled while
  *   the scene has no object or while a search runs;
+ * - Tools > Manage Presets… (Phase 15 lot 126, ADR-042): opens the window
+ *   Manage Presets (PresetManagerDialog);
  * - the other items are visible and disabled until the phase that
  *   provides their action.
  *
@@ -126,6 +128,7 @@ import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
 import { deleteSelectedObjects } from "../dialogs/DeleteObjectsDialog";
 import { openExport } from "../dialogs/ExportDialog";
 import { openFilamentManager } from "../dialogs/FilamentManagerDialog";
+import { openPresetManager } from "../dialogs/PresetManagerDialog";
 import { openPreferences } from "../dialogs/PreferencesDialog";
 import { openPrinterManager } from "../dialogs/PrinterManagerDialog";
 import { FILAMENT_SELECTOR_ID } from "../sidebar/FilamentSection";
@@ -404,6 +407,10 @@ const MENUS: MenuDefinition[] = [
           needs: "timeMaterial",
           action: openPrintOptimization,
         },
+      ],
+      [
+        // Phase 15, lot 126 (ADR-042; decision 138, Q13 A)
+        { key: "tools.managePresets", action: openPresetManager },
       ],
     ],
   },

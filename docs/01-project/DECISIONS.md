@@ -3174,6 +3174,71 @@ Reason:
 ---
 
 
+# ADR-042
+
+Title: Preset Library
+
+Status: Accepted
+
+Date: 2026-12-02
+
+## Context
+
+Since ADR-041 (lot 123), an object can use a shipped preset and changed values ("Custom"), but these settings stay on the object: they cannot be named, found again for other objects or other projects, renamed or deleted. PRINT_PRESETS_SPEC.md 1.4.0 left "no preset of the user saved as a file" to a later subject; GUI_SPEC.md listed "Preset Library" as a future screen without content; DATA_SCHEMA.md had no schema for a preset of the user, ERROR_CODES_SPEC.md no code. Lot 125 asked 24 questions (LOT125-QUESTIONS.md). Answers of Noam on 2026-12-02: all A (decision 138), after the order of the subjects of Phase 15 (decision 137: preset library, import and export of profiles, several plates KI-019, object sunk KI-021).
+
+## Decision
+
+- Scope and delivery (Q1, Q2): save the settings of an object as a preset of the user, find it in the lists, apply it, update it, rename it, delete it. Files of presets to import or export go with the next subject; no Preset Marketplace. Lot 126 brings everything (documentation, code, tests, three languages), without manual checks; lot 127 closes the subject with at most 5 manual checks in all, those of lot 124 included.
+- Content (Q3 to Q7): a name, the shipped preset it starts from (on Automatic, the automatic preset of the object when saved) and the values changed, the same 19 fields and bounds as "Details"; no description. The temperatures, the fan and the retraction are kept with the family of the material: used only with a material of that family, otherwise the rest is applied with a message. Name: 1 to 50 characters, any language, trimmed, unique among the presets of the user (case ignored), may equal a shipped preset, never translated. 100 presets at most.
+- Interface (Q8 to Q14): "Save as preset…" under Details (name asked, "Custom 1" proposed, Enter saves, Escape cancels; the object then uses the preset); the group "My presets" under the 11 shipped presets of the list and in the Preset submenu after a separator, by name; a link, not a copy: the object keeps the id, a change of the preset changes every object that uses it, a value changed over it gives "Custom (from <name>)"; applying a preset is one action PRINT_SETTINGS, changes of the library are not in Undo / Redo; "Update “<name>”" with a confirmation that says how many objects use it; the window Manage Presets (Tools menu and "Manage…" button): list, values read only, Rename, Delete; a preset used can be deleted after a confirmation, its objects keep its settings.
+- Data and projects (Q15 to Q18): one file per preset in presets/ of the user data folder (Repository Data Schema, type preset, source Local Custom), read and written by the main process only; channels preset:add, preset:update, preset:remove (40), preset:getAll also returns the presets of the user; a damaged file is ignored and logged; errors PRE_001 to PRE_005 and a simple warning at the limit of 100. A project keeps a copy of each preset of the user its objects use (optional field, WYPROJ 3.0.0); at opening the same preset here, otherwise the copy for this project only (with a message), or in a group "This project" when missing. Duplicate keeps the link; another printer lowers the values to its limits as in lot 123.
+- With the rest (Q19 to Q22): the Preset line, the status bar and the export report show the name; in the recommendation the preset stays of category custom, with the name of the user. The optimization proposes only the 11 shipped presets and the three lightenings; a proposal applied replaces the preset of the user. The shipped presets stay read only and first. Three languages; a Hebrew end-to-end test on the Manage Presets window, each number at the left of its unit.
+- Cleaning and documents (Q23, Q24): no code deleted. "Preset Library" leaves the Future list of GUI_SPEC.md; the HTTP Print Preset API of API_SPEC.md is noted as not implemented (KI-034, as KI-030, KI-031 and KI-033).
+
+## Consequences
+
+Advantages:
+
+- The user names his settings once and finds them for every object and every project
+- No new rule of settings: the recommendation, its limits, its warnings, the export and the optimization serve the presets of the user as they are
+- The same pattern as the printers and the filaments of the user (files of the user data folder, channels, error codes)
+
+Disadvantages:
+
+- A link means that a change of the preset changes old objects too; the confirmation of Update says how many objects of the plate use it, not those of other projects (each project keeps its copy)
+- The material values of a preset are lost on a material of another family (by choice, Q5 A)
+
+## Alternatives Considered
+
+A copy of the preset in each object (no link)
+
+Rejected
+
+Reason:
+
+- Updating a preset would leave the objects already set as they were; the slicers keep a link to their profiles (Q10)
+
+All the presets of the user in settings.json
+
+Rejected
+
+Reason:
+
+- One damaged preset would damage the settings; one file per preset follows the printers and the filaments of the user (Q15)
+
+## Related Documents
+
+- DATA_SCHEMA.md 3.23.0 (User Preset Schema, printSettings.userPresetId, userPresets of the Project Schema)
+- PRINT_PRESETS_SPEC.md 1.5.0 (Preset Library)
+- API_SPEC.md 2.5.0 (PresetIPC Channels), ERROR_CODES_SPEC.md 2.13.0 (Preset Errors), SECURITY_SPEC.md 2.3.0 (Preset Files Of The User)
+- GUI_SPEC.md 2.6.0, UNDO_REDO_SPEC.md 2.8.1, IMPORT_EXPORT_SPEC.md 3.8.0, SLICER_EXPORT_SPEC.md 2.3.3
+- DOMAINS_DEPENDENCY_MATRIX.md 2.6.0
+- ADR-041
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-038)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

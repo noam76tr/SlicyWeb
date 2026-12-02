@@ -4,7 +4,8 @@
  *
  * The export report (SLICER_EXPORT_SPEC.md 2.1.0, Export Window): the
  * files written (names and folder), the exported objects with their main
- * settings, the hidden objects not exported, the profiles of the slicer
+ * settings and their preset (the name of the preset of the user, lot
+ * 126), the hidden objects not exported, the profiles of the slicer
  * named, the warnings. The window shows it and what to do in the slicer;
  * it is never stored (lot 115, Q25 A).
  *
@@ -20,6 +21,9 @@ import type {
   ExportRequest,
   MappedPlate,
 } from "../types/SlicerExport";
+
+/** Name of the Custom preset without a preset of the user */
+const CUSTOM_PRESET_NAME = "Custom";
 
 export const ExportReportBuilder = {
   build(
@@ -50,6 +54,13 @@ export const ExportReportBuilder = {
               ? profile.supports.type
               : "none",
           adhesion: profile.adhesion,
+          // Lot 126 (Q19 A): the preset of each object
+          presetCategory: profile.preset.category,
+          userPresetName:
+            profile.preset.category === "custom" &&
+            profile.preset.name !== CUSTOM_PRESET_NAME
+              ? profile.preset.name
+              : null,
         };
       }),
       hiddenCount: request.hiddenCount,

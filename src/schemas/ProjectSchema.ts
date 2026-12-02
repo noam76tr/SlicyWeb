@@ -38,6 +38,7 @@ import { FilamentSchema } from "./FilamentSchema";
 import { MaterialSchema } from "./MaterialSchema";
 import { PrinterSchema } from "./PrinterSchema";
 import { PrintSettingsSchema } from "./PrintSettingsSchema";
+import { MAX_USER_PRESETS, UserPresetSchema } from "./UserPresetSchema";
 import { RecommendationSchema } from "./RecommendationSchema";
 import { TargetSlicerSchema } from "./SlicerMappingSchema";
 
@@ -210,6 +211,9 @@ export const ProjectSchema = z
     // DATA_SCHEMA.md 3.19.0: optional (a project of 3.16.0 or 3.17.0 has
     // none); any other value refuses the file (PROJ_002)
     targetSlicer: TargetSlicerSchema.nullable().optional(),
+    // DATA_SCHEMA.md 3.23.0 (lot 126, ADR-042): copies of the presets of
+    // the user the objects use; optional
+    userPresets: z.array(UserPresetSchema).max(MAX_USER_PRESETS).optional(),
   })
   .strict()
   .superRefine((project, context) => {
@@ -226,6 +230,21 @@ export const ProjectSchema = z
       }
 
       sceneObjectIds.add(object.objectId);
+    });
+
+    // Each copy of a preset of the user has its own id (lot 126)
+    const presetIds = new Set<string>();
+
+    (project.userPresets ?? []).forEach((preset, index) => {
+      if (presetIds.has(preset.id)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["userPresets", index, "id"],
+          message: "The id of a preset of the user must be unique.",
+        });
+      }
+
+      presetIds.add(preset.id);
     });
 
     // A filament belongs to the family of the material (ADR-033, D9)

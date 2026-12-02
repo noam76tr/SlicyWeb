@@ -30,7 +30,9 @@
  * The Printer Manager (PrinterManagerDialog) adds, changes and removes
  * the printers entered by the user (Phase 7 lot 61); the Filament
  * Manager (FilamentManagerDialog) the filaments entered by the user
- * (Phase 8 lot 71).
+ * (Phase 8 lot 71); the windows Manage Presets (PresetManagerDialog) and
+ * Save As Preset (SavePresetDialog) the presets of the user (Phase 15
+ * lot 126, ADR-042).
  *
  * The analysis of the objects starts by itself (AnalysisService, Phase 9
  * lot 80): after the import of each object, and when its analysis
@@ -96,6 +98,8 @@ import DeleteObjectsDialog from "./dialogs/DeleteObjectsDialog";
 import PrintOptimizationDialog from "./dialogs/PrintOptimizationDialog";
 import ExportDialog from "./dialogs/ExportDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
+import PresetManagerDialog from "./dialogs/PresetManagerDialog";
+import SavePresetDialog from "./dialogs/SavePresetDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
 import RecoveryDialog from "./dialogs/RecoveryDialog";
@@ -239,6 +243,8 @@ export default function App(): JSX.Element {
       <PreferencesDialog />
       <PrinterManagerDialog />
       <FilamentManagerDialog />
+      <PresetManagerDialog />
+      <SavePresetDialog />
       <DeleteObjectsDialog />
       <ExportDialog />
       <PrintOptimizationDialog />

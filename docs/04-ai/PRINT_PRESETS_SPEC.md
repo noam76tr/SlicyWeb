@@ -4,7 +4,7 @@
 
 
 
-Version: 1.4.0
+Version: 1.5.0
 
 
 
@@ -1145,7 +1145,7 @@ User controls all values.
 
 
 
-Version 1.4.0 (ADR-041, Q7 to Q10 A): the Custom preset is never chosen in the list; it is the preset of a recommendation when the user changed at least one value of "Details" (DATA_SCHEMA.md 3.22.0, Print Settings Rules). Its name is "Custom", its category custom, its settings those of the preset it starts from (the preset chosen, or the automatic one); the interface shows "Custom (from <preset>)". The values changed are applied by the Recommendation Engine under the limits of the printer and of the material (RECOMMENDATION_RULES.md 1.3.0, Values Of The User). No preset of the user is saved as a file (preset library: a later subject of Phase 15).
+Version 1.4.0 (ADR-041, Q7 to Q10 A): the Custom preset is never chosen in the list; it is the preset of a recommendation when the user changed at least one value of "Details" (DATA_SCHEMA.md 3.22.0, Print Settings Rules). Its name is "Custom", its category custom, its settings those of the preset it starts from (the preset chosen, or the automatic one); the interface shows "Custom (from <preset>)". The values changed are applied by the Recommendation Engine under the limits of the printer and of the material (RECOMMENDATION_RULES.md 1.3.0, Values Of The User). Since 1.5.0, the settings of an object can be saved as a preset of the user (Preset Library).
 
 
 
@@ -1298,6 +1298,79 @@ Effect: the preset chosen replaces the automatic choice (no warning
   EXPECTED_PRESET_UNAVAILABLE
 Kept: in the object (printSettings.preset), saved in the project, copied
   by Duplicate, one action PRINT_SETTINGS of Undo / Redo
+```
+
+
+
+---
+
+
+
+# Preset Library
+
+
+
+Version 1.5.0 (lot 126, ADR-042; PASSATION.md decision 138 of Noam, answers to lot 125, Q1 to Q24 A):
+
+
+
+```text
+What: a preset of the user is a name, the shipped preset it starts from
+  and the values changed (User Preset Schema, DATA_SCHEMA.md 3.23.0); the
+  same 19 values and bounds as "Details"; no description. 100 at most
+Save: "Save as preset…" under Details (next to "Back to the
+  recommendation"), for an object whose recommendation is up to date; a
+  small window asks the name ("Custom 1", "Custom 2"… proposed); Enter
+  saves, Escape cancels. The shipped preset is the one of the object (on
+  Automatic: its automatic preset at that moment, Q4 A); the values are
+  all the values of the object (those of its preset of the user
+  included); the family is the one of the selected material. The object
+  then uses the new preset
+Name: 1 to 50 characters, any language, trimmed; never the name of
+  another preset of the user (case ignored); may equal a shipped preset
+  (separate group); never translated
+Lists: the group "My presets" under the 11 shipped presets of the Print
+  Preset list, by name; the same presets after a separator in the Preset
+  submenu of the context menu. A copy kept by the project opened that is
+  not the preset here (missing, or other settings) is in the group "This
+  project"
+Link (Q10 A): an object keeps the id of the preset (printSettings.
+  userPresetId) and the list shows its name; a change of the preset
+  changes every object that uses it. A value changed on the object over
+  it gives "Custom (from <name>)"
+Material (Q5 A): the temperatures, the fan and the retraction of the
+  preset are used only with a material of the family it was made for;
+  otherwise the other values are used and a message says "Temperatures,
+  fan and retraction not applied: preset made for <family>"
+Update (Q12 A): "Update “<name>”" for an object that uses a preset of the
+  user and has values changed over it: the preset takes the settings of
+  the object; when other objects use it, a confirmation says how many;
+  their recommendations are generated again
+Manage (Q13, Q14 A): the window "Manage Presets" (button "Manage…" under
+  the Print Preset list, Tools > Manage Presets…): the presets of the
+  user, the shipped preset, the material and the values of the preset
+  chosen (read only), Rename, Delete. A preset used by objects can be
+  deleted after a confirmation that says how many: they keep its
+  settings and become "Custom (from <shipped preset>)"
+Undo: applying a preset of the user to one or several objects is one
+  action PRINT_SETTINGS; saving, updating, renaming and deleting a preset
+  are not in Undo / Redo
+Shipped presets (Q21 A): read only, always first; never changed, hidden
+  or deleted
+Optimization (Q20 A): the window Optimize Time And Material proposes the
+  shipped presets and the three lightenings only; a proposal applied
+  replaces the preset of the user
+Recommendation and export (Q19 A): the preset of the recommendation is
+  custom, named by the preset of the user; the Preset line, the status
+  bar and the export report show the name
+Storage (Q15 A): one file per preset in presets/ of the user data folder
+  (Local Custom), written by the main process only; preset:add,
+  preset:update, preset:remove (API_SPEC.md 2.5.0); errors PRE_001 to
+  PRE_005 (ERROR_CODES_SPEC.md 2.13.0)
+Project (Q17 A): a copy of each preset of the user its objects use
+  (DATA_SCHEMA.md 3.23.0, Project Schema)
+Not in this subject (Q1 A): files of presets to import or export (next
+  subject of Phase 15), sharing online (Preset Marketplace)
 ```
 
 

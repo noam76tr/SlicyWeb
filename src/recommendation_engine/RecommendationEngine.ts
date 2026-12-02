@@ -86,16 +86,28 @@ export interface RecommendationInput {
    * Automatic, no value changed.
    */
   printSettings?: PrintSettings | null;
+
+  /**
+   * Name of the preset of the user the object uses (Phase 15, lot 126,
+   * ADR-042; decision 138, Q19 A): the preset of the recommendation is
+   * then custom with this name, even without a value changed. The print
+   * settings are already those of the preset (resolvePrintSettings).
+   */
+  userPresetName?: string | null;
 }
 
 /**
  * The Custom preset of a recommendation whose values were changed by the
  * user (DATA_SCHEMA.md 3.22.0, Print Settings Rules): category custom,
- * with the settings of the preset it starts from.
+ * with the settings of the preset it starts from. Named "Custom", or the
+ * name of the preset of the user the object uses (lot 126, ADR-042).
  */
-export function customPresetOf(base: PrintPreset): PrintPreset {
+export function customPresetOf(
+  base: PrintPreset,
+  name = "Custom",
+): PrintPreset {
   return {
-    name: "Custom",
+    name,
     category: "custom",
     description: base.description,
     settings: base.settings,
@@ -242,11 +254,12 @@ export class RecommendationEngine {
     // User): used at most at the limits of the printer and the material;
     // the preset becomes Custom
     let finalProfile = limits.profile;
+    const userPresetName = input.userPresetName ?? null;
 
-    if (hasUserValues(values)) {
+    if (hasUserValues(values) || userPresetName !== null) {
       finalProfile = {
         ...applyUserValues(finalProfile, values, userValueLimits(printer, family)),
-        preset: customPresetOf(preset),
+        preset: customPresetOf(preset, userPresetName ?? undefined),
       };
 
       // A temperature typed outside the range of the filament (or of the

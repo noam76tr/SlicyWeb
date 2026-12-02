@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.7.0
+Version: 3.8.0
 
 Status: Approved
 
@@ -656,6 +656,8 @@ Auto Save
 - Auto Save: every 5 minutes (project.autoSaveInterval), only when the project is modified, a copy is written in the recovery folder of the user data folder (Windows: %APPDATA%\SlicyWeb\recovery), never in the file of the user: autosave.wyproj (a project file) and autosave.json (its description). The copy is removed at a save, at "Don't Save" and at a normal close.
 
 3.7.0 (Phase 15, lot 123, ADR-041, Q12 and Q15 A): each object of the project keeps its print settings (printSettings: the preset chosen or Automatic, and the values changed by the user; DATA_SCHEMA.md 3.22.0). A project written before has none: its objects open with Automatic and no value. The format stays WYPROJ 3.0.0. The export to the slicer writes the values of the recommendation, which already holds the choices of the user (SLICER_EXPORT_SPEC.md: no change).
+
+3.8.0 (Phase 15, lot 126, ADR-042, Q17 A): an object that uses a preset of the user keeps its id (printSettings.userPresetId), and the project keeps a copy of each preset of the user its objects use (userPresets; DATA_SCHEMA.md 3.23.0), as it keeps the printer, the material and the filament. The field is written only when an object uses a preset of the user. At opening: the same id and the same settings here, the preset of the user; other settings, the copy, for this project only, with a message ("Your preset <name> has changed since the project was saved: the copy of the project is used for this project."); missing here (another computer, a preset deleted), the copy, in the group "This project", with a message ("Your preset <name> is not on this computer: the copy of the project is used."). Opening never writes a preset of the user. The format stays WYPROJ 3.0.0. The files of presets to import or export belong to the next subject of Phase 15.
 
 ---
 

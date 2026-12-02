@@ -53,6 +53,7 @@ import { ProjectObjectFieldsSchema } from "../schemas/ProjectSchema";
 import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 import { RecommendationSchema } from "../schemas/RecommendationSchema";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
+import { UserPresetSchema } from "../schemas/UserPresetSchema";
 import { ProjectPreferencesSchema } from "../schemas/UserPreferencesSchema";
 import { useAnalysisStore } from "../state/analysisStore";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
@@ -61,6 +62,7 @@ import { useFilamentStore } from "../state/filamentStore";
 import { useHistoryStore } from "../state/historyStore";
 import { useMaterialStore } from "../state/materialStore";
 import { useObjectStore } from "../state/objectStore";
+import { findUserPreset, usePresetStore } from "../state/presetStore";
 import { usePrinterStore } from "../state/printerStore";
 import {
   isModified,
@@ -78,6 +80,7 @@ import type { Material } from "../types/Material";
 import type { Object3D } from "../types/Object3D";
 import type { Printer } from "../types/Printer";
 import type { Recommendation } from "../types/Recommendation";
+import type { UserPreset } from "../types/UserPreset";
 
 import { RecommendationService } from "./RecommendationService";
 import { SlicerExportService } from "./SlicerExportService";
@@ -116,6 +119,8 @@ const OpenedSchema = z.object({
     filament: FilamentSchema.nullable(),
     // Lot 117 (DATA_SCHEMA.md 3.19.0); null in a project without it
     targetSlicer: TargetSlicerSchema.nullable().optional(),
+    // Lot 126 (DATA_SCHEMA.md 3.23.0); missing when none is used
+    userPresets: z.array(UserPresetSchema).optional(),
   }),
   meshes: z.record(z.string(), z.instanceof(Float32Array)),
   token: z.string().nullable(),
@@ -288,9 +293,25 @@ export function collectContent(): Record<string, unknown> {
     }
   }
 
+  // Lot 126 (Q17 A): a copy of each preset of the user the objects use
+  const userPresets: UserPreset[] = [];
+
+  for (const presetId of new Set(
+    objects.flatMap((object) =>
+      object.printSettings.userPresetId ? [object.printSettings.userPresetId] : [],
+    ),
+  )) {
+    const preset = findUserPreset(presetId);
+
+    if (preset) {
+      userPresets.push(preset);
+    }
+  }
+
   return {
     objects,
     meshes,
+    userPresets,
     analysis: useAnalysisStore.getState().analysis,
     recommendations: useRecommendationStore.getState().recommendations,
     printer: usePrinterStore.getState().selectedPrinter,
@@ -402,6 +423,39 @@ function forgetProjectProfiles(): void {
     }
     filaments.setProjectFilament(null);
   }
+
+  // Lot 126: the copies of the presets of the user of the project
+  if (usePresetStore.getState().projectPresets.length > 0) {
+    usePresetStore.getState().setProjectPresets([]);
+  }
+}
+
+/**
+ * The copies of the presets of the user of a project opened (lot 126,
+ * Q17 A): the same preset here with the same settings, the preset here;
+ * other settings, the copy, for this project only (changed); missing
+ * here, the copy, in the group "This project" (missing).
+ */
+export function resolveProjectPresets(
+  copies: UserPreset[],
+  library: UserPreset[],
+): { projectPresets: UserPreset[]; changed: UserPreset[]; missing: UserPreset[] } {
+  const changed: UserPreset[] = [];
+  const missing: UserPreset[] = [];
+
+  for (const copy of copies) {
+    const listed = library.find((preset) => preset.id === copy.id);
+
+    if (!listed) {
+      missing.push(copy);
+    } else if (
+      stable({ ...listed, name: "" }) !== stable({ ...copy, name: "" })
+    ) {
+      changed.push(copy);
+    }
+  }
+
+  return { projectPresets: [...changed, ...missing], changed, missing };
 }
 
 /** Resets the project of the window (New, Close) */
@@ -473,6 +527,13 @@ export function applyProject(opened: Opened, recovered: boolean): void {
     useFilamentStore.getState().setProjectFilament(filament.projectOnly);
     useFilamentStore.getState().setSelectedFilament(filament.selected);
 
+    // Lot 126 (Q17 A): the presets of the user, before the objects
+    const presets = resolveProjectPresets(
+      project.userPresets ?? [],
+      usePresetStore.getState().userPresets,
+    );
+    usePresetStore.getState().setProjectPresets(presets.projectPresets);
+
     // The selection is taken by the recommendations before the
     // recommendations of the file are put (rule 11)
     RecommendationService.flush();
@@ -520,6 +581,14 @@ export function applyProject(opened: Opened, recovered: boolean): void {
       } else if (resolved.changed) {
         message(`project.message.${kind}Changed`, { name });
       }
+    }
+
+    for (const preset of presets.missing) {
+      message("project.message.presetMissing", { name: preset.name });
+    }
+
+    for (const preset of presets.changed) {
+      message("project.message.presetChanged", { name: preset.name });
     }
   } finally {
     applying = false;

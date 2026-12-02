@@ -39,6 +39,7 @@ import {
   EXPORTED_SLICERS,
   type TargetSlicer,
 } from "../constants/SlicerExportConstants";
+import { PRESET_CATEGORIES } from "../constants/PresetConstants";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
@@ -92,6 +93,9 @@ const ReportSchema = z.object({
       infillDensity: z.number(),
       supports: z.enum(["none", "tree", "standard"]),
       adhesion: z.enum(["none", "skirt", "brim", "raft"]),
+      // Preset of each object (lot 126, ADR-042, Q19 A)
+      presetCategory: z.enum(PRESET_CATEGORIES),
+      userPresetName: z.string().nullable(),
     }),
   ),
   hiddenCount: z.number(),

@@ -11,8 +11,8 @@
  * - The loaded presets, in the order of the files (sorted by name).
  *
  * The presets are values written by SlicyWeb (data/presets/, source
- * Official). No synchronization with the profile repository in Phase 10,
- * no preset of the user (Phase 15).
+ * Official). No synchronization with the profile repository in Phase 10.
+ * The presets of the user are read by UserPresetManager (lot 126).
  *
  * No business logic.
  * No AI logic.

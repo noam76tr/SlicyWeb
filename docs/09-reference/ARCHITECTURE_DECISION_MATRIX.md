@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.13.0
+Version: 2.14.0
 
 Status: Approved
 
@@ -189,6 +189,7 @@ Requires:
 | ADM-035 | Preferences Window | GUI, Storage | Medium | Approved |
 | ADM-036 | Target Slicer Export | Slicer Export | High | Approved |
 | ADM-037 | Print Settings Of The User And Optimization Of Time And Material | Recommendation, Optimization | High | Approved |
+| ADM-038 | Preset Library | Presets, Storage, Recommendation | Medium | Approved |
 
 ---
 
@@ -1064,6 +1065,31 @@ Benefits:
 
 - One place for the rules of the settings (Recommendation Engine)
 - The optimizer can be tested with any recommendation and any estimation
+
+---
+
+ADM-038
+
+Title:
+
+Preset Library
+
+Decision:
+
+The presets of the user are files of the user data folder (presets/, Local Custom, one file per preset), read and written by the main process only (UserPresetManager, Presets Domain), as the filaments of the user. Three new IPC channels: preset:add, preset:update, preset:remove (40); preset:getAll also sends the presets of the user. An object keeps a link to its preset of the user (printSettings.userPresetId); the values of the preset and of the object are put together by a pure function of the Recommendation Domain (UserPresets.ts) before the Recommendation Engine, which only names the preset. A project keeps a copy of the presets of the user its objects use.
+
+Rationale:
+
+A preset of the user is what an object already keeps (a shipped preset and values), with a name: the recommendation, its limits, its warnings, the export and the optimization serve it without a second copy of their rules.
+
+Reference:
+
+ADR-042 (DECISIONS.md), DATA_SCHEMA.md 3.23.0, PRINT_PRESETS_SPEC.md 1.5.0, API_SPEC.md 2.5.0
+
+Benefits:
+
+- The same pattern as the printers and the filaments of the user (files, channels, errors)
+- A preset changed changes every object that uses it, and a project still opens on a computer without it
 
 ---
 

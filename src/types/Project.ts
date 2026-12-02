@@ -22,6 +22,7 @@ import type { Material } from "./Material";
 import type { Filament } from "./Filament";
 import type { Object3D } from "./Object3D";
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
+import type { UserPreset } from "./UserPreset";
 
 /**
  * Settings of the project: none yet (DATA_SCHEMA.md 3.16.0; lot 111,
@@ -71,4 +72,10 @@ export interface Project {
    * is read with null (ProjectDeserializer.withDefaults).
    */
   targetSlicer: TargetSlicer | null;
+  /**
+   * Copies of the presets of the user the objects use (DATA_SCHEMA.md
+   * 3.23.0; lot 126, ADR-042; decision 138, Q17 A). Optional: written
+   * only when an object uses a preset of the user.
+   */
+  userPresets?: UserPreset[];
 }

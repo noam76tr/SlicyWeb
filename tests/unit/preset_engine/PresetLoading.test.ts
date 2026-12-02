@@ -36,6 +36,9 @@ vi.mock("electron", () => ({
 
 const { PresetIPC } = await import("../../../src/electron/ipc/PresetIPC");
 const { PresetLoader } = await import("../../../src/preset_engine/PresetLoader");
+const { UserPresetManager } = await import(
+  "../../../src/preset_engine/UserPresetManager"
+);
 const { PresetProfileFileSchema, PresetSchema } =
   await import("../../../src/schemas/PrintPresetSchema");
 
@@ -190,17 +193,18 @@ describe("PresetLoader", () => {
 });
 
 describe("preset:getAll (API_SPEC.md, PresetIPC Channels)", () => {
-  it("returns the 11 presets", async () => {
+  it("returns the 11 presets and the presets of the user (lot 126)", async () => {
     const { loader } = loadShipped();
-    new PresetIPC(loader).register();
+    new PresetIPC(loader, new UserPresetManager()).register();
 
     const response = (await handlers.get("preset:getAll")?.(null, "r1")) as {
       success: boolean;
-      data: { presets: unknown[] };
+      data: { presets: unknown[]; userPresets: unknown[] };
     };
 
     expect(response.success).toBe(true);
     expect(response.data.presets).toHaveLength(11);
     expect(response.data.presets).toEqual(loader.getPresets());
+    expect(response.data.userPresets).toEqual([]);
   });
 });

@@ -473,3 +473,71 @@ describe("Print settings of the objects (Phase 15, lot 123)", { timeout: FILE_TE
     expect(await codeOf(new ProjectManager().open(bounds))).toBe("PROJ_002");
   });
 });
+
+describe("Presets of the user in a project (Phase 15, lot 126)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
+  const preset = {
+    id: "user_0123456789abcdef0123456789abcdef",
+    name: "Mon PLA rapide",
+    basePreset: "draft" as const,
+    family: "PLA",
+    values: { quality: { wallCount: 4 }, temperature: { nozzle: 215 } },
+  };
+  const other = { ...preset, id: "user_other", name: "Pas utilisé" };
+
+  it("keeps a copy of each preset of the user its objects use, and no other (Q17 A)", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "cube.wyproj");
+    const saved = content();
+    saved.objects[0] = {
+      ...saved.objects[0],
+      printSettings: {
+        preset: "draft",
+        userPresetId: preset.id,
+        values: { infillDensity: 30 },
+      },
+    };
+    saved.userPresets = [preset, other];
+
+    await manager.save(filePath, saved, null);
+    const opened = await manager.open(filePath);
+
+    expect(opened.project.userPresets).toEqual([preset]);
+    expect(opened.project.scene.objects[0].printSettings).toEqual({
+      preset: "draft",
+      userPresetId: preset.id,
+      values: { infillDensity: 30 },
+    });
+  });
+
+  it("writes no field userPresets when no object uses a preset of the user", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "cube.wyproj");
+    const saved = content();
+    saved.userPresets = [preset];
+
+    await manager.save(filePath, saved, null);
+    const file = JSON.parse(fs.readFileSync(filePath, "utf8")) as FileJson;
+
+    expect("userPresets" in file.project).toBe(false);
+  });
+
+  it("refuses a preset of the user not valid or the same id twice (PROJ_002)", async () => {
+    const twice = await changedFile((file) => {
+      file.project.userPresets = [preset, { ...preset, name: "Autre" }];
+    });
+    const custom = await changedFile((file) => {
+      file.project.userPresets = [{ ...preset, basePreset: "custom" }];
+    });
+    const noBase = await changedFile((file) => {
+      file.project.scene.objects[0].printSettings = {
+        preset: null,
+        userPresetId: preset.id,
+        values: {},
+      };
+    });
+
+    expect(await codeOf(new ProjectManager().open(twice))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(custom))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(noBase))).toBe("PROJ_002");
+  });
+});

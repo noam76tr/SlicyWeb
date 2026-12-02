@@ -12,7 +12,8 @@
  * analysis of the selected object; "Optimizing…" while an orientation
  * search runs (Phase 11 lot 98, ADR-036 D4). Active Preset (Phase 10 lot
  * 88, ADR-035 D12): the preset of the recommendation of the selected object, "—"
- * otherwise (same rule as the Print Preset section). Project Status (Phase 13, lot 111,
+ * otherwise (same rule as the Print Preset section); the name of the preset of
+ * the user since lot 126 (ADR-042, Q19 A). Project Status (Phase 13, lot 111,
  * Q10 and Q12 A): "Saving…", "Project saved" for a few seconds, then
  * "Modified", "Saved at 14:32", "Opened" or "Not saved". Plate Estimation (Phase 12,
  * ADR-037, Q12 and Q13 A): sum of the estimations of the visible objects
@@ -31,6 +32,7 @@ import { useMemo } from "react";
 
 import { formatNumber } from "../../i18n/NumberFormatter";
 import { CostEstimationService } from "../../services/CostEstimationService";
+import { PrintSettingsService } from "../../services/PrintSettingsService";
 import { useCostSettingsStore } from "../../state/costSettingsStore";
 import { useAnalysisStore } from "../../state/analysisStore";
 import { useAnalysisTaskStore } from "../../state/analysisTaskStore";
@@ -52,6 +54,7 @@ import {
   joinValues,
 } from "../sidebar/estimationFormat";
 import { presetKey } from "../sidebar/RecommendationSection";
+import { presetText } from "../sidebar/userPresets";
 
 interface StatusFieldProps {
   label: string;
@@ -220,7 +223,18 @@ export default function StatusBar(): JSX.Element {
       <StatusField
         label={t("statusBar.preset")}
         value={
-          recommendation ? t(presetKey(recommendation.preset.category)) : "—"
+          recommendation && selectedObject
+            ? (() => {
+                // Lot 126 (Q19 A): the name of the preset of the user
+                const description = PrintSettingsService.describePreset(
+                  selectedObject.objectId,
+                );
+
+                return description
+                  ? presetText(description, t, language)
+                  : t(presetKey(recommendation.preset.category));
+              })()
+            : "—"
         }
       />
       <StatusField

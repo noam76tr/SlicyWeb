@@ -12,6 +12,12 @@
  * marked, with ↺; "Back to the recommendation" removes every value of the
  * object.
  *
+ * Since lot 126 (Preset Library, ADR-042; decision 138, Q8 and Q12 A):
+ * "Save as preset…" (the window Save As Preset), and "Update “<name>”"
+ * for an object with values changed over a preset of the user (a
+ * confirmation when other objects use it). A value of the preset of the
+ * user is not marked: only the values changed on the object are.
+ *
  * No business logic: the values are kept by PrintSettingsService; the
  * recommendation is generated again with them.
  *
@@ -21,23 +27,32 @@
  * - DECISIONS.md (ADR-041)
  */
 
-import { formatQuantity } from "../../i18n/NumberFormatter";
+import { useState } from "react";
+
+import { formatNumber, formatQuantity } from "../../i18n/NumberFormatter";
 import {
   USER_VALUE_OPTIONS,
   profileValueOf,
   userValueOf,
   type UserValueField,
 } from "../../recommendation_engine/UserValues";
+import { PresetLibraryService } from "../../services/PresetLibraryService";
 import { PrintSettingsService } from "../../services/PrintSettingsService";
+import { usePresetStore } from "../../state/presetStore";
 import type { Recommendation } from "../../types/Recommendation";
 import type { PrintSettingValues } from "../../types/PrintSettings";
 import { useTranslation } from "../hooks/useTranslation";
 
+import { openSavePreset } from "../dialogs/SavePresetDialog";
+
 import ValueField from "./ValueField";
 import { ProfileRow } from "./profileRows";
 
+const BUTTON_CLASS =
+  "rounded border border-input px-2 py-1 text-xs hover:bg-accent disabled:opacity-50";
+
 /** Unit of each number field */
-const UNITS: Partial<Record<UserValueField, string>> = {
+export const UNITS: Partial<Record<UserValueField, string>> = {
   layerHeight: "mm",
   wallCount: "",
   topLayers: "",
@@ -56,7 +71,7 @@ const UNITS: Partial<Record<UserValueField, string>> = {
 };
 
 /** Dictionary key of the label of each field */
-const LABELS: Record<UserValueField, string> = {
+export const LABELS: Record<UserValueField, string> = {
   layerHeight: "recommendation.layerHeight",
   wallCount: "recommendation.walls",
   topLayers: "printSettings.topLayers",
@@ -82,6 +97,11 @@ interface SettingsDetailsProps {
   objectId: string;
   recommendation: Recommendation;
   values: PrintSettingValues;
+  /**
+   * Values used: those of the preset of the user and of the object (lot
+   * 126); "Lowered to …" compares them with the values of the profile
+   */
+  usedValues?: PrintSettingValues;
   /** No value can be changed now (recommendation outdated) */
   disabled: boolean;
 }
@@ -90,18 +110,47 @@ export default function SettingsDetails({
   objectId,
   recommendation,
   values,
+  usedValues,
   disabled,
 }: SettingsDetailsProps): JSX.Element {
   const { t, language } = useTranslation();
   const profile = recommendation.recommendedProfile;
+  const [confirmUpdate, setConfirmUpdate] = useState(false);
+  const [libraryMessage, setLibraryMessage] = useState<{
+    key: string;
+    params?: Record<string, string>;
+    error: boolean;
+  } | null>(null);
+  // The preset of the user "Update" changes (lot 126, Q12 A)
+  usePresetStore((state) => state.userPresets);
+  const updateTarget = PresetLibraryService.updateTargetOf(objectId);
+  const usage = updateTarget
+    ? PresetLibraryService.usageCount(updateTarget.id)
+    : 0;
+
+  const update = async (): Promise<void> => {
+    setConfirmUpdate(false);
+    const result = await PresetLibraryService.update(objectId);
+
+    setLibraryMessage(
+      result.ok
+        ? {
+            key: "presetLibrary.updated",
+            params: { name: result.preset?.name ?? "" },
+            error: false,
+          }
+        : { key: `presetLibrary.error.${result.error}`, error: true },
+    );
+  };
 
   const field = (name: UserValueField): JSX.Element => {
-    const typed = userValueOf(values, name);
+    const changedValue = userValueOf(values, name);
+    const typed = userValueOf(usedValues ?? values, name);
     const used = profileValueOf(profile, name);
     const common = {
       field: name,
       label: t(LABELS[name]),
-      changed: typed !== undefined,
+      changed: changedValue !== undefined,
       disabled,
       onReset: () => {
         PrintSettingsService.resetValue(objectId, name);
@@ -213,18 +262,97 @@ export default function SettingsDetails({
       {field("retractionDistance")}
       {field("retractionSpeed")}
 
-      {hasValues && (
+      <div className="mt-2 flex flex-wrap gap-1">
+        {hasValues && (
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            disabled={disabled}
+            data-reset-values=""
+            onClick={() => {
+              PrintSettingsService.resetValues(objectId);
+            }}
+          >
+            {t("printSettings.resetValues")}
+          </button>
+        )}
+
+        {/* Lot 126 (Q8 A): the settings of the object as a preset */}
         <button
           type="button"
-          className="mt-2 rounded border border-input px-2 py-1 text-xs hover:bg-accent disabled:opacity-50"
+          className={BUTTON_CLASS}
           disabled={disabled}
-          data-reset-values=""
+          data-save-preset=""
           onClick={() => {
-            PrintSettingsService.resetValues(objectId);
+            setLibraryMessage(null);
+            openSavePreset(objectId);
           }}
         >
-          {t("printSettings.resetValues")}
+          {t("presetLibrary.saveAs")}
         </button>
+
+        {/* Lot 126 (Q12 A): the preset of the user takes these settings */}
+        {updateTarget && !confirmUpdate && (
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            disabled={disabled}
+            data-update-preset=""
+            onClick={() => {
+              setLibraryMessage(null);
+
+              if (usage > 1) {
+                setConfirmUpdate(true);
+              } else {
+                void update();
+              }
+            }}
+          >
+            <bdi>{t("presetLibrary.update", { name: updateTarget.name })}</bdi>
+          </button>
+        )}
+      </div>
+
+      {updateTarget && confirmUpdate && (
+        <div
+          className="mt-1 flex flex-wrap items-center gap-1"
+          role="alertdialog"
+          aria-label={t("presetLibrary.update", { name: updateTarget.name })}
+          data-update-preset-confirm=""
+        >
+          <span className="me-auto">
+            {t("presetLibrary.updateConfirm", {
+              count: formatNumber(usage, language),
+            })}
+          </span>
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            onClick={() => setConfirmUpdate(false)}
+          >
+            {t("action.cancel")}
+          </button>
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            data-update-preset-ok=""
+            onClick={() => void update()}
+          >
+            {t("action.update")}
+          </button>
+        </div>
+      )}
+
+      {libraryMessage && (
+        <p
+          role={libraryMessage.error ? "alert" : "status"}
+          className={
+            libraryMessage.error ? "text-destructive" : "text-muted-foreground"
+          }
+          dir="auto"
+        >
+          {t(libraryMessage.key, libraryMessage.params)}
+        </p>
       )}
 
     </div>

@@ -16,6 +16,7 @@
  */
 
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
+import type { PresetCategory } from "./PrintPreset";
 import type { Filament } from "./Filament";
 import type { Material } from "./Material";
 import type { Transform } from "./Object3D";
@@ -133,6 +134,13 @@ export interface ExportedObjectSummary {
   infillDensity: number;
   supports: "none" | "tree" | "standard";
   adhesion: "none" | "skirt" | "brim" | "raft";
+  /**
+   * Preset of the recommendation (lot 126, ADR-042; decision 138, Q19 A):
+   * its category, and the name of the preset of the user for a custom
+   * preset named by the user (null for "Custom")
+   */
+  presetCategory: PresetCategory;
+  userPresetName: string | null;
 }
 
 /**

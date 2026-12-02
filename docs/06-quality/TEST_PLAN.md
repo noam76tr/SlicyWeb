@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.5.1
+Version: 2.6.0
 
 Status: Approved
 
@@ -1352,6 +1352,36 @@ Closure checks of the subject (lot 124, 2.5.1; at most 5, decision 133; proposed
 5. The same model exported again to Cura after the optimization: duration
    and weight; the gains of Cura against the gains shown by SlicyWeb
    (KI-032)
+```
+
+Results: not done at lot 124; Noam does them at the closure of the Preset Library (lot 127), grouped with its checks, 5 at most in all (message of Noam of 2026-12-02).
+
+Preset Library Tests, Phase 15 (lot 126, 2.6.0; ADR-042; DATA_SCHEMA.md 3.23.0, User Preset Schema; PRINT_PRESETS_SPEC.md 1.5.0; decision 138):
+
+```text
+Unit (tests/unit/preset_engine/UserPresets.test.ts): UserPresetManager
+  adds a preset in its own file and reads it again, sorted by name,
+  updates and removes it; ignores a damaged file (PRE_002); a name taken
+  (PRE_001), a shipped id (PRE_003), an unknown id (PRE_004), the limit
+  of 100 and a file not written (PRE_005); names of 1 to 50 characters;
+  PresetIPC: preset:add, preset:update, preset:remove, a payload refused
+Unit (tests/unit/services/PresetLibrary.test.ts): the values of the
+  preset and of the object put together (the object wins); the material
+  values skipped for another family, with a message; save links the
+  object; apply is one action PRINT_SETTINGS, undo; update changes every
+  object that uses it; the names Custom 1, Custom 2…; rename; delete
+  keeps the settings of the objects; Duplicate keeps the link; a
+  proposal of the optimization replaces the preset of the user; the
+  copies of a project: same, changed, missing
+Unit (tests/unit/project/ProjectFile.test.ts): a copy of each preset of
+  the user used and no other; no field userPresets when none is used; a
+  preset not valid or the same id twice refused (PROJ_002)
+Unit (tests/unit/slicer_export/SlicerExport.test.ts): the report names
+  the preset of the user of each object
+End-to-end (tests/e2e/preset-library.spec.ts): save as preset, apply
+  it, update it, find it again after a restart; Manage Presets: the
+  values, rename, delete keeps the settings; hebrew-units.spec.ts: a preset saved with a Hebrew
+  name, the window Manage Presets, each number at the left of its unit
 ```
 
 ---

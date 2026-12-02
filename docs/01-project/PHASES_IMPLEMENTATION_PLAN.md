@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.9.1
+Version: 2.10.0
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: analysis lot 122, everything lot 123, closure lot 124)
+Status: In Progress (subject 1, print settings and optimization of time and material: analysis lot 122, everything lot 123, closure lot 124, its checks done with those of lot 127; subject 2, Preset Library: questions lot 125, everything lot 126, closure lot 127)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2188,6 +2188,32 @@ src/gui/optimization/PrintSettingsMessages.tsx
 ## Validation (subject 1)
 
 A preset chosen and a value changed reach the export of the slicer; a project saved and opened again keeps them; the gains of a proposal applied are compared with Cura (KI-032, closure lot 124).
+
+Subject 2, Preset Library (ADR-042, answers of Noam to lot 125, Q1 to Q24, 2026-12-02, all A; LOT125-QUESTIONS.md; decision 138). Order of the subjects after it (decision 137): import and export of profiles, several plates (KI-019), object sunk into the plate (KI-021).
+
+- Scope: save the settings of an object as a preset of the user, find it, apply it, update it, rename it, delete it; files of presets to import or export with the next subject; no Preset Marketplace (Q1 A)
+- Delivery: lot 126 everything (documentation, code, tests, three languages), no manual check; lot 127 closure with at most 5 manual checks in all, the checks of lot 124 included (Q2 A; message of Noam of 2026-12-02)
+- Content: name, base preset, family of the material, values changed (the 19 fields of "Details"); the material values used only with the same family; name of 1 to 50 characters, unique (case ignored); 100 presets at most (Q3 to Q7 A)
+- Interface: "Save as preset…" and "Update “<name>”" under Details; the group "My presets" in the list and in the Preset submenu; the window Manage Presets (Tools menu, "Manage…"): values read only, Rename, Delete with a confirmation (Q8 to Q14 A)
+- Data: one file per preset in presets/ of the user data folder, main process only; preset:add, preset:update, preset:remove (40 channels); PRE_001 to PRE_005; a copy in the project of each preset used, "This project" when it is missing here (Q15 to Q18 A)
+- With the rest: the name in the Preset line, the status bar and the export report; the recommendation keeps category custom with the name; the optimization proposes only the shipped presets; Hebrew end-to-end test of the window (Q19 to Q22 A); no code deleted, KI-034 for the HTTP Print Preset API (Q23, Q24 A)
+- Lot 126 (2026-12-02): everything above; 40 keys added (755), 3 channels added (40)
+
+## Create (subject 2)
+
+```text
+src/types/UserPreset.ts
+src/schemas/UserPresetSchema.ts
+src/preset_engine/UserPresetManager.ts
+src/recommendation_engine/UserPresets.ts
+src/services/PresetLibraryService.ts
+src/gui/sidebar/userPresets.ts
+src/gui/dialogs/SavePresetDialog.tsx, PresetManagerDialog.tsx
+```
+
+## Validation (subject 2)
+
+A preset of the user saved, applied to another object and updated changes both objects; a project with a preset of the user opens on a computer without it; the export report names it (closure lot 127).
 
 ---
 

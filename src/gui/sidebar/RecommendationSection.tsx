@@ -42,6 +42,7 @@ import {
   RecommendationService,
   automaticClassificationOf,
   classificationConfidenceLevel,
+  effectivePrintSettingsOf,
   temperatureRangeOf,
 } from "../../services/RecommendationService";
 import { useAnalysisStore } from "../../state/analysisStore";
@@ -56,6 +57,7 @@ import type { WarningSeverity } from "../../types/Warning";
 import { useTranslation } from "../hooks/useTranslation";
 
 import SettingsDetails from "./SettingsDetails";
+import { presetText } from "./userPresets";
 import { ProfileRow, SELECT_CLASS } from "./profileRows";
 
 /** Id of the list Object type */
@@ -226,13 +228,13 @@ export default function RecommendationSection({
     );
   }
 
-  const custom = recommendation.preset.category === "custom";
-  const base = custom ? PrintSettingsService.basePresetOf(objectId) : null;
-  const presetLabel = custom
-    ? t("preset.customFrom", {
-        preset: base ? t(presetKey(base)) : "—",
-      })
+  // Lot 126 (Q10, Q19 A): the name of the preset of the user; "Custom
+  // (from …)" only with values changed on the object
+  const description = PrintSettingsService.describePreset(objectId);
+  const presetLabel = description
+    ? presetText(description, t, language)
     : t(presetKey(recommendation.preset.category));
+  const custom = Object.keys(printSettings?.values ?? {}).length > 0;
 
   /** Text of a warning; the range of the temperature for those of Q9 */
   const warningText = (code: string): string => {
@@ -318,6 +320,11 @@ export default function RecommendationSection({
           objectId={objectId}
           recommendation={recommendation}
           values={printSettings?.values ?? {}}
+          usedValues={
+            printSettings
+              ? effectivePrintSettingsOf(printSettings).printSettings.values
+              : undefined
+          }
           disabled={recommendation.status !== "generated"}
         />
       </details>

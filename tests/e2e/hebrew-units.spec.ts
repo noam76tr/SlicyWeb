@@ -10,8 +10,9 @@
  * The test goes through the screens of the application in Hebrew: the
  * three tabs of the Properties Panel and all their sections, the status
  * bar, the size of the plate, the Printer Manager and the Filament
- * Manager, the menus, the window Optimize Time And Material (lot 123) and
- * the messages over the viewport. On each screen,
+ * Manager, the menus, the window Optimize Time And Material (lot 123),
+ * the window Manage Presets with a preset saved under a Hebrew name (lot
+ * 126, ADR-042, Q22 A) and the messages over the viewport. On each screen,
  * every text shown is read; for each number followed by a unit, the
  * place where the number and the unit are drawn is measured: the number
  * must be at the left of its unit, on the same line. A currency symbol
@@ -384,6 +385,50 @@ test("draws every number at the left of its unit in Hebrew", async ({
     window.locator('[data-print-settings-message="applied"]'),
   ).toBeVisible();
   await look("message of the proposal applied");
+
+  // Lot 126 (Q22 A): a preset of the user with values in mm, °C, %, mm/s,
+  // then the window Manage Presets
+  const nozzle = window.locator("#user-value-nozzleTemperature");
+  if (!(await nozzle.isVisible())) {
+    await window
+      .locator("summary", { hasText: he["recommendation.details"] })
+      .click();
+  }
+  for (const [field, value] of [
+    ["nozzleTemperature", "215"],
+    ["fanSpeed", "80"],
+    ["outerWallSpeed", "60"],
+    ["retractionDistance", "0.8"],
+  ]) {
+    const input = window.locator(`#user-value-${field}`);
+    await input.fill(value);
+    await input.press("Enter");
+    await expect(input).toHaveValue(value);
+  }
+  await window.locator("[data-save-preset]").click();
+  const saveDialog = window.getByRole("dialog", {
+    name: he["presetLibrary.saveTitle"],
+  });
+  await saveDialog.getByLabel(he["presetLibrary.name"]).fill("מהיר PLA");
+  await saveDialog.getByLabel(he["presetLibrary.name"]).press("Enter");
+  await expect(saveDialog).toBeHidden();
+  await menu("menu.tools");
+  await window
+    .getByRole("menuitem", { name: he["tools.managePresets"] })
+    .click();
+  const presetManager = window.getByRole("dialog", {
+    name: he["preset.manage"],
+  });
+  await presetManager.getByRole("button", { name: "מהיר PLA" }).click();
+  await expect(
+    presetManager.locator('[data-preset-value="nozzleTemperature"]'),
+  ).toBeVisible();
+  await look("preset manager");
+  await presetManager
+    .getByRole("button", { name: he["action.close"] })
+    .first()
+    .click();
+  await expect(presetManager).toBeHidden();
 
   // All the objects: the sum in the Estimation section
   await rows.first().click();

@@ -114,6 +114,8 @@ const ContentSchema = z
     filament: z.record(z.unknown()).nullable(),
     // Lot 117 (DATA_SCHEMA.md 3.19.0): the target slicer of the project
     targetSlicer: TargetSlicerSchema.nullable().optional(),
+    // Lot 126 (DATA_SCHEMA.md 3.23.0): the presets of the user used
+    userPresets: z.array(z.record(z.unknown())).max(200).optional(),
   })
   .strict();
 

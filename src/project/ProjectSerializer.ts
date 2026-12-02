@@ -62,6 +62,10 @@ export class ProjectSerializer {
       material: project.material,
       filament: project.filament,
       targetSlicer: project.targetSlicer ?? null,
+      // DATA_SCHEMA.md 3.23.0 (lot 126): only when an object uses one
+      ...(project.userPresets && project.userPresets.length > 0
+        ? { userPresets: project.userPresets }
+        : {}),
     };
   }
 }

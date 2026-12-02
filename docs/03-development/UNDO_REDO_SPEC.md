@@ -2,7 +2,7 @@
 
 # UNDO REDO SPECIFICATION
 
-Version: 2.8.0
+Version: 2.8.1
 
 Status: Approved
 
@@ -253,6 +253,8 @@ Lot 106 (2.6.0, outside the phases, decision 112 of Noam, Q17 A): Rename, Hide a
 Phase 13 (2.7.0, ADR-038; lot 111, decision 119 of Noam, Q11 and Q15 A): New Project, Close Project, Open Project, a recent project, a project dropped and Recover empty the Undo / Redo history (Project Loading); Save and Save As do not change it (Project Saving). The place of the history at the save is kept: Undo or Redo back to that place removes the "modified" mark of the project (GUI_SPEC.md, File Menu).
 
 Phase 15 (2.8.0, ADR-041; lot 123, decision 135 of Noam, Q14 A): the print settings of the objects are undoable (Print Settings Actions, action PRINT_SETTINGS).
+
+Phase 15 (2.8.1, ADR-042; lot 126, decision 138 of Noam, Q11 A): applying a preset of the user is one action PRINT_SETTINGS; the changes of the Preset Library (save, update, rename, delete) are not undoable.
 
 
 
@@ -777,6 +779,8 @@ Restore Previous Values
 
 
 Phase 15 (2.8.0, ADR-041, Q14 A; PrintSettingsService): choosing a preset (Print Preset section or the Preset submenu of the context menu, for all the objects selected), changing a value of "Details", ↺ of a value, "Back to the recommendation" and Apply in the Time And Material Window are each one action PRINT_SETTINGS. before and after hold the printSettings of each object changed (DATA_SCHEMA.md 3.22.0), by objectId; nothing is recorded when nothing changes, nor during a gesture. Undo and redo write the printSettings back; the objects of the action become the selection; their recommendation is generated again. The values removed by another material or filament are not an action (the change of the selection is not undoable). The choice of the object type stays outside Undo / Redo.
+
+Phase 15 (2.8.1, ADR-042, Q11 A): choosing a preset of the user (list, Preset submenu) is one action PRINT_SETTINGS, as a shipped preset; "Save as preset…" links the object to the new preset outside the history. Saving, updating, renaming and deleting a preset of the user are not undoable (files of the user data folder, as the printers and the filaments of the user); the objects changed by an update or a delete are not an action, and the project is marked modified.
 
 
 

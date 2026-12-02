@@ -591,7 +591,26 @@ describe("Slicer export manager", () => {
     expect(report.folder).toBe(folder);
     expect(report.presetName).toBe("Support - SlicyWeb");
     expect(report.objects[0].name).toBe("Cube");
+    // Lot 126 (Q19 A): the preset of each object, no preset of the user
+    expect(report.objects[0].userPresetName).toBeNull();
+    expect(report.objects[0].presetCategory).toBeTruthy();
     expect(codes(report.warnings)).toContain("EXP_007");
+  });
+
+  it("names the preset of the user of an object in the report (lot 126, Q19 A)", async () => {
+    const named = withProfile(request(), 0, (profile) => {
+      profile.preset = { ...profile.preset, category: "custom", name: "Mon PLA" };
+    });
+    const result = await new SlicerExportManager(TEMPLATES).export(
+      named,
+      path.join(folder, "Support.3mf"),
+    );
+    const report = (result as Extract<typeof result, { report: unknown }>).report;
+
+    expect(report.objects[0]).toMatchObject({
+      presetCategory: "custom",
+      userPresetName: "Mon PLA",
+    });
   });
 
   it("replaces the files of an export before", async () => {

@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved
 
@@ -561,6 +561,8 @@ Storage Domain
 ```
 
 Storage Domain (Phase 10 lot 86, ADR-035 D4): PresetLoader (src/preset_engine/) reads the preset files of data/presets/ in the main process with the reader of the profile files (PrinterProfileStorage), as the material and filament profiles.
+
+Phase 15 (2.6.0, ADR-042, ADM-038; lot 126): UserPresetManager (src/preset_engine/) reads and writes the presets of the user in presets/ of the user data folder, with the same reader and writer (Storage Domain) and UserPresetSchema (Validation Domain). How the values of a preset of the user and of an object are put together (src/recommendation_engine/UserPresets.ts) belongs to the Recommendation Domain, with the values of the user: the Presets Domain never depends on the Recommendation Domain. In the window, PresetLibraryService (Services layer) sends the changes through the PresetIPC channels and keeps the presets of the user in presetStore (State Management); the GUI only reads them.
 
 Cannot Depend On:
 

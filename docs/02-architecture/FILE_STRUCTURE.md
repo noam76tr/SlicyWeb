@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved
 
@@ -406,6 +406,7 @@ src/gui/
 │   ├── EstimationSection.tsx  = Estimation section of the Settings tab (Phase 12)
 │   ├── estimationFormat.ts    = values of the estimation with "≈" and their unit (Phase 12)
 │   ├── profileRows.tsx        = rows of values of the Material and Filament sections (Phase 8)
+│   ├── userPresets.ts         = presets of the user in the lists: values, groups, text (Phase 15, ADR-042)
 │   ├── TransformSection.tsx   = Transform section of the Properties Panel (Phase 6)
 │   ├── objectNames.ts         = display names of the objects: name given or file name, "cube (1)" (lot 106)
 │   └── renameStore.ts         = object whose name is edited in its row, F2 (lot 106)
@@ -428,6 +429,8 @@ src/gui/
 │   ├── DeleteObjectsDialog.tsx = confirmation before deleting several objects (lot 100)
 │   ├── ExportDialog.tsx       = Export window: slicer, check of the plate, Export…, report (Phase 14)
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
+│   ├── PresetManagerDialog.tsx = Manage Presets: presets of the user, Rename, Delete (Phase 15, ADR-042)
+│   ├── SavePresetDialog.tsx   = Save As Preset: name of a new preset of the user (Phase 15, ADR-042)
 │   ├── filamentForm.ts        = form of the Filament Manager and its conversion to a filament
 │   ├── PreferencesDialog.tsx  = Preferences window: pages General, Plate, Costs, Project (lot 114)
 │   ├── PrintOptimizationDialog.tsx = Time And Material Window (Phase 15)
@@ -574,6 +577,7 @@ src/schemas/
 ├── ProjectSchema.ts
 ├── RecommendationSchema.ts
 ├── PrintSettingsSchema.ts     = print settings of an object (Phase 15)
+├── UserPresetSchema.ts       = preset of the user and its file (Phase 15, ADR-042)
 ├── SlicerMappingSchema.ts     = mapping file of a family of target slicers (Phase 14)
 └── UserPreferencesSchema.ts
 ```
@@ -718,7 +722,8 @@ src/classification_engine/
 ```text
 src/preset_engine/
 
-└── PresetLoader.ts            = loading of the presets of data/presets/ (Phase 10 lot 86)
+├── PresetLoader.ts            = loading of the presets of data/presets/ (Phase 10 lot 86)
+└── UserPresetManager.ts       = presets of the user in presets/ of the user data folder (Phase 15, ADR-042)
 ```
 
 ---
@@ -732,6 +737,7 @@ src/recommendation_engine/
 ├── DecisionEngine.ts
 ├── ValidationEngine.ts
 ├── WarningEngine.ts
+├── UserPresets.ts             = values of a preset of the user and of the object put together (Phase 15, ADR-042)
 ├── UserValues.ts              = values of the user: fields, bounds, limits of the printer and the material (Phase 15, ADR-041)
 └── RecommendationBuilder.ts
 ```
@@ -846,6 +852,7 @@ src/services/
 ├── PrinterService.ts
 ├── ProjectService.ts          = New, Open, Save, Save As, Close, recent projects, automatic save and recovery for the window (Phase 13)
 ├── RecommendationService.ts  = recommendation of one object through the engine (Phase 10)
+├── PresetLibraryService.ts    = save as preset, update, rename, delete a preset of the user (Phase 15, ADR-042)
 ├── PrintSettingsService.ts    = preset chosen, values of the user, proposals of time and material, one history action each (Phase 15)
 ├── SlicerExportService.ts     = Export window: slicer of the project and last slicer, check of the plate, export through export:slicer (Phase 14)
 ├── ImportService.ts           = import queue, progress, cancel and errors for the GUI (ADR-029)
@@ -911,6 +918,7 @@ src/types/
 ├── Classification.ts
 ├── Recommendation.ts
 ├── PrintSettings.ts           = print settings of an object (Phase 15)
+├── UserPreset.ts              = preset of the user (Phase 15, ADR-042)
 ├── Project.ts
 ├── Scene.ts
 ├── Object3D.ts

@@ -4650,6 +4650,50 @@ Date:
 
 ---
 
+# VERSION 0.1.126
+
+Release Type:
+Feature (Phase 15, Advanced Features: preset library)
+
+Status:
+In Progress
+
+Date:
+2026-12-02
+
+## Added
+
+- Presets of the user (ADR-042; decision 138, Q1 to Q24 A): "Save as preset…" under Details (name asked, "Custom 1" proposed, 1 to 50 characters, unique, 100 presets at most); the object keeps a link to its preset (printSettings.userPresetId); the group "My presets" under the 11 shipped presets in the list and in the Preset submenu; a preset applied is one action PRINT_SETTINGS; "Update “<name>”" with a confirmation that says how many objects use it; the temperatures, the fan and the retraction of a preset used only with a material of the same family, otherwise the rest with a message
+- Manage Presets (Tools menu, button "Manage…"): the presets of the user, their values read only, Rename, Delete (a preset used: confirmation, its objects keep its settings)
+- One file per preset in presets/ of the user data folder (User Preset Schema, DATA_SCHEMA.md 3.23.0), read and written by the main process (UserPresetManager); channels preset:add, preset:update, preset:remove (40); preset:getAll also returns the presets of the user; errors PRE_001 to PRE_005
+- Project: a copy of each preset of the user its objects use (userPresets, optional, WYPROJ 3.0.0); at opening the same preset here, otherwise the copy for this project ("This project") with a message
+- The name of the preset of the user in the Preset line, the status bar and the export report
+- src/types/UserPreset.ts, src/schemas/UserPresetSchema.ts, src/preset_engine/UserPresetManager.ts, src/recommendation_engine/UserPresets.ts, src/services/PresetLibraryService.ts, src/gui/sidebar/userPresets.ts, src/gui/dialogs/SavePresetDialog.tsx, PresetManagerDialog.tsx
+- 40 translation keys: 755 keys; 3 channels: 40
+- KNOWN ISSUES: KI-034 added (HTTP Print Preset API of API_SPEC.md)
+
+## Changed
+
+- RecommendationEngine: the name of the preset of the user for the custom preset; RecommendationService: the settings of the preset and of the object put together, generated again when a preset changes; PrintSettingsService: chooseUserPreset, describePreset; presetStore: userPresets, projectPresets; PresetIPC, IpcChannels, main; project files (schema, serializer, manager, ProjectIPC, ProjectService): userPresets; ExportReportBuilder, SlicerExportService, ExportDialog: preset of each object; PresetSection, SettingsDetails, RecommendationSection, StatusBar, ContextMenu, MenuBar, App, PrintSettingsMessages
+- DECISIONS.md (ADR-042), ARCHITECTURE_DECISION_MATRIX.md 2.14.0 (ADM-038), DATA_SCHEMA.md 3.23.0, PRINT_PRESETS_SPEC.md 1.5.0, API_SPEC.md 2.5.0, ERROR_CODES_SPEC.md 2.13.0, SECURITY_SPEC.md 2.3.0, GUI_SPEC.md 2.6.0 ("Preset Library" leaves the Future list), UNDO_REDO_SPEC.md 2.8.1, IMPORT_EXPORT_SPEC.md 3.8.0, SLICER_EXPORT_SPEC.md 2.3.3, DOMAINS_DEPENDENCY_MATRIX.md 2.6.0, TEST_PLAN.md 2.6.0, PHASES_IMPLEMENTATION_PLAN.md 2.10.0, ROADMAP.md 2.3.1, DIRECTORY_PURPOSES.md 2.7.0, FILE_STRUCTURE.md 2.6.0
+- PASSATION.md: decisions 137 and 138, lots 125 and 126
+- The closure checks of lot 124 are done with those of lot 127 (5 at most in all); docs/lots/LOT126.md
+
+## Removed
+
+- Nothing (Q23 A)
+
+## Tests
+
+- tests/unit/preset_engine/UserPresets.test.ts (9 tests), tests/unit/services/PresetLibrary.test.ts (13 tests), tests/unit/project/ProjectFile.test.ts (3 tests), tests/unit/slicer_export/SlicerExport.test.ts (1 test): 26 tests more; PresetLoading.test.ts: the presets of the user in preset:getAll
+- tests/e2e/preset-library.spec.ts (2 tests, new); hebrew-units.spec.ts (a preset with a Hebrew name, the window Manage Presets): 96 e2e
+
+## Validation Result
+
+- Linux (2026-12-02): see LOT126.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -5632,6 +5676,20 @@ Issue: API_SPEC.md describes an HTTP Project API (POST /api/project/save, /load,
 Resolve Before: Implementation of an HTTP API
 
 Planned Resolution: Documentation lot: align the Project API of API_SPEC.md on the project channels (open, save, recovery; DATA_SCHEMA.md 3.16.0, Project File), with the decision on the API_SPEC.md version (KI-007).
+
+---
+
+Identifier: KI-034
+
+Since: 0.1.126
+
+Affected Module: API_SPEC.md (Print Preset API)
+
+Issue: API_SPEC.md describes an HTTP Print Preset API (GET /api/presets, GET /api/presets/{id}, POST to select a preset). No HTTP API exists in the application (as KI-007, KI-030, KI-031 and KI-033); the presets, those of the user included (Phase 15, ADR-042), are read and changed through the PresetIPC Channels of the IPC Layer (API_SPEC.md 2.5.0).
+
+Resolve Before: Implementation of an HTTP API
+
+Planned Resolution: Documentation lot: align the Print Preset API of API_SPEC.md on the preset channels (preset:getAll, preset:add, preset:update, preset:remove; DATA_SCHEMA.md 3.23.0, User Preset Schema), with the decision on the API_SPEC.md version (KI-007).
 
 ---
 

@@ -15,7 +15,9 @@
  * - the report in the same window: the files written, their folder and
  *   "Show in folder", what was exported, the warnings, what to do in the
  *   slicer (the steps of Cura differ: printer, profile, Open File(s); for
- *   PrusaSlicer, the values to set by hand, then Import, lot 119).
+ *   PrusaSlicer, the values to set by hand, then Import, lot 119); the
+ *   preset of each object, by the name of the preset of the user (lot
+ *   126, ADR-042, Q19 A).
  *
  * Presentation only: SlicerExportService does the work.
  *
@@ -52,6 +54,8 @@ import {
 } from "../components/ui/dialog";
 import { useTranslation } from "../hooks/useTranslation";
 import { getDisplayNames } from "../sidebar/objectNames";
+import { presetKey } from "../sidebar/RecommendationSection";
+import { isolateName } from "../sidebar/userPresets";
 
 /** Labels of the settings named by EXP_004 */
 const SETTING_KEYS: Record<string, string> = {
@@ -419,6 +423,27 @@ function Report(): JSX.Element | null {
         >
           {t("export.showInFolder")}
         </Button>
+      </section>
+
+      {/* Lot 126 (Q19 A): the preset of each object */}
+      <section aria-label={t("export.objectPresets")} className="space-y-1">
+        <h3 className="font-medium text-foreground">
+          {t("export.objectPresets")}
+        </h3>
+        <ul className="space-y-0.5" data-export-presets>
+          {report.objects.map((object, index) => (
+            <li key={`${index}-${object.name}`} data-export-preset>
+              <span dir="auto">
+                {t("export.objectPreset", {
+                  name: isolateName(object.name, language),
+                  preset: object.userPresetName
+                    ? isolateName(object.userPresetName, language)
+                    : t(presetKey(object.presetCategory)),
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {report.hiddenCount > 0 && (
