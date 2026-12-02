@@ -28,6 +28,7 @@
 
 import { currencyDigits } from "../constants/CostConstants";
 import { CostCalculator } from "../cost_engine/CostCalculator";
+import { MaterialEstimator } from "../cost_engine/MaterialEstimator";
 import { useAnalysisStore } from "../state/analysisStore";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
 import { useCostSettingsStore } from "../state/costSettingsStore";
@@ -40,10 +41,13 @@ import type {
   EstimationTotal,
   ObjectEstimation,
 } from "../types/CostEstimation";
+import type { Recommendation } from "../types/Recommendation";
 
 import { CostSettingsService } from "./CostSettingsService";
 
 const calculator = new CostCalculator();
+
+const materialEstimator = new MaterialEstimator();
 
 /** Computes the estimation of every object that can have one */
 function update(): void {
@@ -107,6 +111,73 @@ function update(): void {
   }
 
   useEstimationStore.getState().setEstimations(estimations, noVolume);
+}
+
+/**
+ * Estimation of one object with another recommendation than its own (the
+ * proposals of the optimization of time and material, Phase 15, lot 123,
+ * ADR-041): the same computation as the automatic estimation; null when
+ * the analysis, the areas of the faces or the printer are missing. Also
+ * gives the volume of plastic (the gain of material).
+ */
+export function estimateWith(
+  objectId: string,
+  recommendation: Recommendation,
+): { estimation: ObjectEstimation; plasticVolume: number } | null {
+  const analysis = useAnalysisStore.getState().analysis[objectId];
+  const areas = useAnalysisTaskStore.getState().faceAreas[objectId];
+  const printer = usePrinterStore.getState().selectedPrinter;
+  const settings = useCostSettingsStore.getState().settings;
+
+  if (
+    !analysis ||
+    analysis.status !== "generated" ||
+    !areas ||
+    printer === null ||
+    printer.id !== recommendation.printerId ||
+    !(analysis.geometry.volume > 0)
+  ) {
+    return null;
+  }
+
+  const filament =
+    recommendation.filamentId === null
+      ? null
+      : (useFilamentStore
+          .getState()
+          .filaments.find((item) => item.id === recommendation.filamentId) ??
+        null);
+  const profile = recommendation.recommendedProfile;
+
+  const estimation = calculator.estimateObject({
+    objectId,
+    recommendationId: recommendation.recommendationId,
+    profile,
+    volume: analysis.geometry.volume,
+    height: analysis.dimensions.height,
+    faceAreas: areas,
+    nozzle: printer.defaultNozzle,
+    filament,
+    pricePerKg: filament
+      ? CostSettingsService.pricePerKgOf(filament, settings)
+      : null,
+    powerW: settings.printerPower[printer.id] ?? null,
+    pricePerKwh: settings.electricityPrice,
+    digits: currencyDigits(settings.currency),
+  });
+
+  const volumes = materialEstimator.estimateVolumes({
+    volume: analysis.geometry.volume,
+    faceAreas: areas,
+    nozzle: printer.defaultNozzle,
+    layerHeight: profile.quality.layerHeight,
+    wallCount: profile.quality.wallCount,
+    topLayers: profile.quality.topLayers,
+    bottomLayers: profile.quality.bottomLayers,
+    infillDensity: profile.infillDensity,
+  });
+
+  return { estimation, plasticVolume: volumes.total };
 }
 
 let scheduled = false;

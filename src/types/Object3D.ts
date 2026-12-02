@@ -3,8 +3,10 @@
  * Object3D Type Definition
  *
  * Based on:
- * - DATA_SCHEMA.md (Object Schema, 3.14.0: name)
+ * - DATA_SCHEMA.md (Object Schema, 3.14.0: name; 3.22.0: printSettings)
  */
+
+import type { PrintSettings } from "./PrintSettings";
 
 export interface Position {
   x: number;
@@ -64,6 +66,13 @@ export interface Object3D {
 
   /** True: its position, rotation and scale cannot change (lot 106, Q12 A) */
   locked: boolean;
+
+  /**
+   * Print settings chosen by the user (Phase 15, lot 123, ADR-041,
+   * decision 135, Q12 A): the preset chosen (null: Automatic) and the
+   * values changed; { preset: null, values: {} } when none.
+   */
+  printSettings: PrintSettings;
 
   transform: Transform;
 

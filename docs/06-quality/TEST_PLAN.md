@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.4.2
+Version: 2.5.0
 
 Status: Approved
 
@@ -1305,6 +1305,38 @@ Closure of Phase 14 (lot 120, LOT120.md; decision 133: no manual check during a 
 ```
 
 Results (Noam, 2026-12-01, decision 134): check 1 passed; checks 2 to 5 not done (KI-032 stays open). Remark: the name proposed kept the extension of the file of the object ("tour-20x20x100.stl - SlicyWeb"): fixed in lot 121, checked by tests/unit/electron/ExportIPC.test.ts (the extensions .stl and .3mf removed) and tests/e2e/export.spec.ts (the Save dialog proposes "cube.3mf" for an object imported from cube.stl).
+
+Print Settings Tests, Phase 15 (lot 123; ADR-041; DATA_SCHEMA.md 3.22.0, Print Settings Rules; RECOMMENDATION_RULES.md 1.3.0, Values Of The User; decision 135):
+
+```text
+Unit (tests/unit/recommendation_engine/PrintSettings.test.ts):
+  Automatic gives the preset of the type; a preset chosen is used,
+  without CLASSIFICATION_UNCERTAIN; a preset not loaded gives
+  EXPECTED_PRESET_UNAVAILABLE; Vase on an object that is not a vase:
+  VASE_MODE_MANUAL (medium)
+  a value changed: preset Custom with the settings of its base, the
+  value used, the confidence unchanged; layer and speeds lowered to the
+  limits of the printer, 30 mm/s for TPU; a nozzle temperature outside
+  the range of the filament kept with NOZZLE_OUT_OF_RANGE (medium); a bed
+  above the printer lowered; supports disabled keep OVERHANG_HIGH
+  simple bounds, values written and removed, another material,
+  PrintSettingsSchema strict
+Unit (tests/unit/services/PrintSettings.test.ts): preset for two objects
+  in one action; values, ↺, Back to the recommendation; undo and redo
+  PRINT_SETTINGS; another material removes the temperatures, the fan and
+  the retraction with a message; Duplicate keeps the settings
+Unit (tests/unit/project/ProjectFile.test.ts): printSettings saved and
+  opened; a project of lot 122 opened with Automatic; custom or a value
+  out of its bounds refused (PROJ_002)
+End-to-end (tests/e2e/print-settings.spec.ts, context-menu.spec.ts,
+  recommendation.spec.ts, units.spec.ts, hebrew-units.spec.ts): the list
+  of presets, a value changed and its warning, a text refused, undo; the
+  Preset submenu for two objects; the Time And Material Window; in
+  Hebrew, each number at the left of its unit, the field at the left of
+  its unit
+```
+
+Closure checks of the subject (lot 124, at most 5; decision 133): proposed in Q2 A of lot 122 (a preset chosen exported to Cura; a value changed exported to Cura; time and weight of Cura against the estimation before and after an optimization, KI-032; a project saved and opened keeps the choices; the optimization on a model of Noam).
 
 ---
 
@@ -2851,6 +2883,8 @@ No Reliability Loss
 
 
 # Print Time Optimization Test
+
+Phase 15 (2.5.0, lot 123, ADR-041; AI_ENGINE_SPEC.md 1.2.0): tests/unit/recommendation_engine/PrintSettings.test.ts, cube of 20 mm with Prusa MK4S and Prusament PLA, Automatic (Balanced): Draft first, a gain of time of 45 to 49 % and of material of 29 to 33 %; every proposal gains at least 5 % of time or material; sorted by time; never Vase, Flexible nor the current preset; a strength preset never loses walls nor infill; Custom settings propose their preset again; no estimation, no result.
 
 
 

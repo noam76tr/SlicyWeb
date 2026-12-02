@@ -85,7 +85,8 @@ import FilamentSection from "./FilamentSection";
 import MaterialSection from "./MaterialSection";
 import { getDisplayNames } from "./objectNames";
 import PrinterSection from "./PrinterSection";
-import RecommendationSection, { presetKey } from "./RecommendationSection";
+import PresetSection from "./PresetSection";
+import RecommendationSection from "./RecommendationSection";
 import SidebarSection from "./SidebarSection";
 import TransformSection from "./TransformSection";
 
@@ -266,9 +267,7 @@ export default function RightSidebar(): JSX.Element {
 
         <TabsContent {...panelProps("settings")}>
           <SidebarSection title={t("preset.title")}>
-            {recommendation
-              ? t(presetKey(recommendation.preset.category))
-              : "—"}
+            <PresetSection objectIds={selectedObjectIds} />
           </SidebarSection>
 
           <SidebarSection title={t("recommendation.title")}>

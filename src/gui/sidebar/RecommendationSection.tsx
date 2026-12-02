@@ -35,16 +35,19 @@ import { CLASSIFICATION_CATEGORIES } from "../../constants/AnalysisConstants";
 import { RECOMMENDATION_CONFIDENCE_LEVELS } from "../../constants/RecommendationConstants";
 import {
   formatNumber,
-  formatQuantity,
-  isolateValue,
+  formatQuantityRange,
 } from "../../i18n/NumberFormatter";
+import { PrintSettingsService } from "../../services/PrintSettingsService";
 import {
   RecommendationService,
   automaticClassificationOf,
   classificationConfidenceLevel,
+  temperatureRangeOf,
 } from "../../services/RecommendationService";
 import { useAnalysisStore } from "../../state/analysisStore";
+import { useFilamentStore } from "../../state/filamentStore";
 import { useMaterialStore } from "../../state/materialStore";
+import { useObjectStore } from "../../state/objectStore";
 import { usePrinterStore } from "../../state/printerStore";
 import { useRecommendationStore } from "../../state/recommendationStore";
 import { useRecommendationTaskStore } from "../../state/recommendationTaskStore";
@@ -52,6 +55,7 @@ import type { ClassificationCategory } from "../../types/Classification";
 import type { WarningSeverity } from "../../types/Warning";
 import { useTranslation } from "../hooks/useTranslation";
 
+import SettingsDetails from "./SettingsDetails";
 import { ProfileRow, SELECT_CLASS } from "./profileRows";
 
 /** Id of the list Object type */
@@ -118,13 +122,17 @@ export default function RecommendationSection({
     objectId ? state.errors[objectId] : undefined,
   );
   const hasPrinter = usePrinterStore((state) => state.selectedPrinter !== null);
-  const hasMaterial = useMaterialStore(
-    (state) => state.selectedMaterial !== null,
+  const material = useMaterialStore((state) => state.selectedMaterial);
+  const hasMaterial = material !== null;
+  const filament = useFilamentStore((state) => state.selectedFilament);
+  const printSettings = useObjectStore((state) =>
+    objectId
+      ? state.objects.find((object) => object.objectId === objectId)
+          ?.printSettings
+      : undefined,
   );
 
   const number = (value: number): string => formatNumber(value, language);
-  const quantity = (value: number, unit: string): string =>
-    formatQuantity(value, unit, language);
 
   if (objectIds.length > 1) {
     return <p>{t("analysis.selectSingle")}</p>;
@@ -218,10 +226,38 @@ export default function RecommendationSection({
     );
   }
 
-  const profile = recommendation.recommendedProfile;
-  const { quality, speed, retraction, supports, temperature } = profile;
-  const pattern = t(`recommendation.pattern.${profile.infillPattern}`);
-  const speedValue = (value: number): string => quantity(value, "mm/s");
+  const custom = recommendation.preset.category === "custom";
+  const base = custom ? PrintSettingsService.basePresetOf(objectId) : null;
+  const presetLabel = custom
+    ? t("preset.customFrom", {
+        preset: base ? t(presetKey(base)) : "—",
+      })
+    : t(presetKey(recommendation.preset.category));
+
+  /** Text of a warning; the range of the temperature for those of Q9 */
+  const warningText = (code: string): string => {
+    if (
+      (code === "NOZZLE_OUT_OF_RANGE" || code === "BED_OUT_OF_RANGE") &&
+      material
+    ) {
+      const range = temperatureRangeOf(
+        code === "NOZZLE_OUT_OF_RANGE" ? "nozzle" : "bed",
+        material,
+        filament,
+      );
+
+      if (range) {
+        return t(
+          `warning.${code}.${range.source}`,
+          {
+            range: formatQuantityRange(range.min, range.max, "°C", language),
+          },
+        );
+      }
+    }
+
+    return t(`warning.${code}`);
+  };
 
   return (
     <div
@@ -233,9 +269,15 @@ export default function RecommendationSection({
       <dl className="space-y-1">
         <ProfileRow
           label={t("recommendation.preset")}
-          value={t(presetKey(recommendation.preset.category))}
+          value={presetLabel}
         />
       </dl>
+
+      {custom && (
+        <p className="text-muted-foreground" data-user-settings="">
+          {t("printSettings.changedByYou")}
+        </p>
+      )}
 
       <p className="font-medium text-foreground">
         {t("recommendation.warnings")}
@@ -249,7 +291,7 @@ export default function RecommendationSection({
               data-severity={warning.severity}
               className={SEVERITY_CLASS[warning.severity]}
             >
-              {t(`warning.${warning.code}`)}
+              {warningText(warning.code)}
             </li>
           ))}
         </ul>
@@ -272,93 +314,12 @@ export default function RecommendationSection({
           {t("recommendation.details")}
         </summary>
 
-        <dl className="mt-1 space-y-1">
-          <ProfileRow
-            label={t("recommendation.layerHeight")}
-            value={quantity(quality.layerHeight, "mm")}
-          />
-          <ProfileRow
-            label={t("recommendation.walls")}
-            value={number(quality.wallCount)}
-          />
-          <ProfileRow
-            label={t("recommendation.topBottomLayers")}
-            value={`${number(quality.topLayers)} / ${number(quality.bottomLayers)}`}
-          />
-          <ProfileRow
-            label={t("recommendation.infill")}
-            value={t("recommendation.infillValue", {
-              density: quantity(profile.infillDensity, "%"),
-              pattern:
-                pattern === `recommendation.pattern.${profile.infillPattern}`
-                  ? profile.infillPattern
-                  : pattern,
-            })}
-          />
-          <ProfileRow
-            label={t("recommendation.supports")}
-            value={
-              supports.enabled
-                ? t("recommendation.supportsYes", {
-                    type: t(`recommendation.supportType.${supports.type}`),
-                  })
-                : t("recommendation.supportsNo")
-            }
-          />
-          <ProfileRow
-            label={t("recommendation.adhesion")}
-            value={t(`recommendation.adhesionType.${profile.adhesion}`)}
-          />
-          <ProfileRow
-            label={t("recommendation.nozzleTemperature")}
-            value={quantity(temperature.nozzle, "°C")}
-          />
-          <ProfileRow
-            label={t("recommendation.bedTemperature")}
-            value={quantity(temperature.bed, "°C")}
-          />
-          <ProfileRow
-            label={t("recommendation.fan")}
-            value={quantity(profile.cooling.fanSpeed, "%")}
-          />
-        </dl>
-
-        <p className="mt-2 font-medium text-foreground">
-          {t("recommendation.speeds")}
-        </p>
-
-        <dl className="space-y-1">
-          <ProfileRow
-            label={t("recommendation.speed.print")}
-            value={speedValue(speed.print)}
-          />
-          <ProfileRow
-            label={t("recommendation.speed.outerWall")}
-            value={speedValue(speed.outerWall)}
-          />
-          <ProfileRow
-            label={t("recommendation.speed.innerWall")}
-            value={speedValue(speed.innerWall)}
-          />
-          <ProfileRow
-            label={t("recommendation.speed.infill")}
-            value={speedValue(speed.infill)}
-          />
-          <ProfileRow
-            label={t("recommendation.speed.travel")}
-            value={speedValue(speed.travel)}
-          />
-          <ProfileRow
-            label={t("recommendation.retraction")}
-            value={isolateValue(
-              t("recommendation.retractionValue", {
-                distance: number(retraction.distance),
-                speed: number(retraction.speed),
-              }),
-              language,
-            )}
-          />
-        </dl>
+        <SettingsDetails
+          objectId={objectId}
+          recommendation={recommendation}
+          values={printSettings?.values ?? {}}
+          disabled={recommendation.status !== "generated"}
+        />
       </details>
     </div>
   );

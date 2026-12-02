@@ -3108,6 +3108,72 @@ Reason:
 ---
 
 
+# ADR-041
+
+Title: Print Settings Of The User And Optimization Of Time And Material
+
+Status: Accepted
+
+Date: 2026-12-01
+
+## Context
+
+Phase 15 brings what ADR-035 D1 left out of Phase 10 (manual choice of the preset, Custom preset, change of the recommended values) and what ADR-036 D1 moved from Phase 11 (optimization of time, material and preset, measurable only with the estimation of Phase 12). Nothing in DATA_SCHEMA.md stored a preset chosen by the user or a value changed; the Print Preset section and "Details" were read only; timeReduction and materialReduction of the Optimization Result were always 0. Lot 122 asked 28 questions (LOT122-QUESTIONS.md). Answers of Noam on 2026-12-01: all A, with one addition to Q9: a nozzle or bed temperature typed outside the range of the filament (or of the material) is kept, with a medium warning "Outside the range of the filament: 190 – 230 °C" (decision 135).
+
+## Decision
+
+- Scope and delivery (Q1 to Q3): this subject is the preset of an object, its values (Custom) and the optimization of time and material. Lot 123 brings everything (documentation, code, tests, three languages), without manual checks; lot 124 closes the subject with at most 5 manual checks (Cura, KI-032). The other points of Phase 15 come later, each as its own subject.
+- Preset of an object (Q4 to Q6): the Print Preset section becomes a list, "Automatic (<preset of the type>)" then the 11 shipped presets; the choice belongs to the object and the recommendation is generated again at once. Every preset is allowed; Vase on an object that is not a vase gives the medium warning VASE_MODE_MANUAL. Several objects: the Preset submenu of the context menu, one action.
+- Values of the user (Q7 to Q10): every value of "Details" that the export writes can be changed (no raft); a value changed is marked, with ↺, and "Back to the recommendation" removes them all. The preset of the recommendation becomes Custom, with the settings of the preset it starts from. Limits of the printer and of the material first (value lowered, "Lowered to … (limit)"), simple bounds for the rest (RECOMMENDATION_RULES.md 1.3.0). A temperature outside the range of the filament (or of the material) is kept, with the medium warning NOZZLE_OUT_OF_RANGE or BED_OUT_OF_RANGE (addition of Noam to Q9). The warnings are computed with the values of the user; the confidence does not change; "Settings changed by you" under the preset.
+- Data (Q11 to Q15): a new field printSettings of the object, { preset, values }, saved in the project (WYPROJ stays 3.0.0; a project without it opens with Automatic and no value). Another material or filament removes the values of temperatures, fan and retraction, with a message; choosing a preset removes the values. Duplicate keeps printSettings (rule 7). Each change is one action PRINT_SETTINGS of Undo / Redo and makes the project modified.
+- Optimization of time and material (Q16 to Q25): on request, for one selected object whose recommendation is up to date, a window lists the current settings then the proposals: each other preset allowed and three lightenings of the current settings (layer + 0.04 mm within the limit, one wall less down to 2, infill − 5 points down to 5 %). Each proposal goes through every rule of the recommendation, then through the estimation. Reliability: no proposal with a new high or critical warning; a preset of strength (Functional, Structural, Engineering) is never lightened in walls or infill; Vase only for a vase, Flexible only for TPU. Kept: a gain of at least 5 % of time or of material, sorted by gain of time (the finer layer first on a tie), 8 at most; with time, weight, cost and their gains, and whether the surface and the strength change. Apply writes the proposal in printSettings (one action) and shows a message with its gains; timeReduction and materialReduction are kept in memory only. Tools > Optimize Time And Material…, the button Optimize… of the Estimation section, the context menu; the toolbar button Optimize keeps its name, its tooltip becomes "Optimize Orientation". With Cura or PrusaSlicer, a note when the layer differs from the other objects of the plate.
+- Texts and cleaning (Q26, Q27): three languages, in Hebrew each number at the left of its unit; selectedPreset, setSelectedPreset, clearSelectedPreset and addPreset removed from presetStore (never called).
+
+## Consequences
+
+Advantages:
+
+- The user can change what SlicyWeb proposes without leaving the application, and the export writes it
+- The proposals of time and material come from the same rules as the recommendation: no setting that the recommendation would refuse
+- The gains are shown in %, which depend less on the error of the estimation (KI-032)
+
+Disadvantages:
+
+- The estimation is not a slicing: the times stay indicative ("≈") until KI-032 is measured
+- Speeds, infill pattern, supports and adhesion are not proposed: the estimation does not measure them
+
+## Alternatives Considered
+
+A preset chosen for the whole application (presetStore.selectedPreset)
+
+Rejected
+
+Reason:
+
+- The objects of one plate need different presets; the choice is kept by object
+
+An optimization started by itself after each recommendation
+
+Rejected
+
+Reason:
+
+- A gain of time is often paid in quality or strength: the user chooses
+
+## Related Documents
+
+- DATA_SCHEMA.md 3.22.0 (printSettings, Print Settings Rules, rule 7, Optimization Result Rules)
+- PRINT_PRESETS_SPEC.md 1.4.0 (Manual Choice, Custom Preset)
+- RECOMMENDATION_RULES.md 1.3.0 (Values Of The User)
+- AI_ENGINE_SPEC.md 1.2.0 (Rules Of Version 1.2.0)
+- GUI_SPEC.md 2.5.0, UNDO_REDO_SPEC.md 2.8.0, IMPORT_EXPORT_SPEC.md 3.7.0
+- DOMAINS_DEPENDENCY_MATRIX.md 2.5.0
+- ADR-035 D1, ADR-036 D1
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-037)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

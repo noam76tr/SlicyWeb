@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -2150,6 +2150,43 @@ Unsupported settings are reported in the export report.
 # ADVANCED FEATURES
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
+
+Status: In Progress (subject 1, print settings and optimization of time and material: analysis lot 122, everything lot 123, closure lot 124)
+
+Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
+
+- Scope: the preset of an object, its values (Custom), the optimization of time and material; the other points of Phase 15 (KI-019 several plates, KI-021 sunk objects, import and export of profiles, preset library) come later, each as its own subject with its questions (Q1 A)
+- Delivery: lot 123 everything (documentation, code, tests, three languages), no manual check; lot 124 closure with at most 5 manual checks (Q2 A; decision 133); KI-032 measured at the closure with Cura (Q3 A)
+- Preset: a list in the Print Preset section, "Automatic (<preset>)" then the 11 presets; the Preset submenu of the context menu for several objects; VASE_MODE_MANUAL (Q4 to Q6 A)
+- Values: every value of "Details" that the export writes, with ↺ and "Back to the recommendation"; limits of the printer and the material, simple bounds; a temperature outside the range of the filament kept with a medium warning (NOZZLE_OUT_OF_RANGE, BED_OUT_OF_RANGE, addition of Noam to Q9); confidence unchanged (Q7 to Q10 A)
+- Data: printSettings of the object in the project (DATA_SCHEMA.md 3.22.0, WYPROJ 3.0.0); another material removes the temperatures, the fan and the retraction; Duplicate keeps them; one action PRINT_SETTINGS; project modified (Q11 to Q15 A)
+- Optimization: on request, for one object, the other presets and three lightenings, each through every rule of the recommendation and the estimation; reliability rules; a gain of at least 5 %, 8 at most, sorted by time; time, weight, cost and their gains; Apply as one action with a message (Q16 to Q25 A; AI_ENGINE_SPEC.md 1.2.0)
+- Hebrew: each number at the left of its unit, window mirrored (Q26 A); presetStore.selectedPreset and its functions removed (Q27 A)
+- Lot 123 (2026-12-01): everything above; 52 keys added (715), no new channel (37)
+
+## Objectives (subject 1)
+
+The user chooses the preset of each object, changes its values, and gets proposals that save time or material without lowering reliability.
+
+Reference: ADR-041, PRINT_PRESETS_SPEC.md 1.4.0, RECOMMENDATION_RULES.md 1.3.0, AI_ENGINE_SPEC.md 1.2.0, GUI_SPEC.md 2.5.0
+
+## Create (subject 1)
+
+```text
+src/types/PrintSettings.ts
+src/schemas/PrintSettingsSchema.ts
+src/recommendation_engine/UserValues.ts
+src/optimization_engine/PrintSettingsOptimizer.ts
+src/services/PrintSettingsService.ts
+src/state/printSettingsMessageStore.ts
+src/gui/sidebar/PresetSection.tsx, SettingsDetails.tsx, ValueField.tsx
+src/gui/dialogs/PrintOptimizationDialog.tsx
+src/gui/optimization/PrintSettingsMessages.tsx
+```
+
+## Validation (subject 1)
+
+A preset chosen and a value changed reach the export of the slicer; a project saved and opened again keeps them; the gains of a proposal applied are compared with Cura (KI-032, closure lot 124).
 
 ---
 

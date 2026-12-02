@@ -2,7 +2,7 @@
 
 # AI ENGINE SPECIFICATION
 
-Version: 1.1.0
+Version: 1.2.0
 
 Status: Approved
 
@@ -1457,6 +1457,8 @@ Optimization Components
 
 Phase 11 (1.1.0, ADR-036 D1, D8): the orientation only. OptimizationEngine and OrientationOptimizer search the best orientation (Rules Of Version 1.1.0 below); SupportOptimizer, SpeedOptimizer and MaterialOptimizer are removed: the supports are reduced by the orientation, measured before and after; the time, the material and the preset are optimized in Phase 15, after the estimation of Phase 12.
 
+Phase 15 (1.2.0, ADR-041): PrintSettingsOptimizer proposes print settings that save time or material (Rules Of Version 1.2.0 below). It has no dependency on the Recommendation and Cost domains: PrintSettingsService gives it the generation of a recommendation and the estimation as functions.
+
 ---
 
 
@@ -1677,6 +1679,59 @@ Choice:
 ## Optimization Notifications
 
 ADR-036 D6: no automatic suggestion in Phase 11. The information "Optimization available" (Notification Rules) is not generated: the search runs only at the request of the user (GUI_SPEC.md, Tools Menu). The result of each object is shown over the viewport after the search (GUI_SPEC.md, Error Handling UI).
+
+---
+
+# Rules Of Version 1.2.0 (Phase 15)
+
+ADR-041 (PASSATION.md decision 135 of Noam, answers to lot 122, Q16 to Q25 A). Optimization of time and material of one object, on request only (GUI_SPEC.md 2.5.0, Time And Material Window).
+
+```text
+Condition:
+  one object selected; its analysis and its recommendation up to date;
+  an estimation possible (CostEstimationService)
+
+Candidates:
+  1. each shipped preset other than the current one (the preset chosen,
+     or the automatic one; with values of the user, their preset again
+     without the values)
+  2. three lightenings of the current settings, keeping the preset
+     chosen and the other values:
+       layer + 0.04 mm, only when it stays within the layer limit
+         (RECOMMENDATION_RULES.md, Limits)
+       one wall less, at least 2
+       infill - 5 points, at least 5 %
+  speeds, infill pattern, supports and adhesion are never proposed (the
+  estimation does not measure them; no data on the flow)
+
+Each candidate: a full recommendation with the same inputs (every rule
+  and limit of RECOMMENDATION_RULES.md), then the estimation (print time,
+  volume of plastic, weight, cost)
+
+Reliability (RECOMMENDATION_RULES.md, Reliability Not Reduced):
+  refused when its recommendation has a high or critical warning that
+    the current one does not have
+  current preset Functional, Structural or Engineering: never fewer
+    walls nor less infill than the current settings
+  Vase only for an object of category vase; Flexible only for TPU
+
+Gains (in % of the current settings, rounded to a whole number):
+  time       (before - after) / before x 100 of printTime
+  material   (before - after) / before x 100 of the volume of plastic
+  cost       the same of the total cost; null when a price is missing
+  surface    same, finer or coarser: from the layer height
+  strength   same, higher or lower: from the walls and the infill
+
+Kept: a gain of at least 5 % of time or of material; sorted by gain of
+  time, then the finer layer first; 8 at most. The current settings are
+  shown first, for comparison. None kept: "No proposal saves at least
+  5 %".
+
+Apply: the printSettings of the proposal become those of the object
+  (DATA_SCHEMA.md 3.22.0), one action PRINT_SETTINGS; timeReduction and
+  materialReduction of the Optimization Result give the message, in
+  memory only
+```
 
 ---
 

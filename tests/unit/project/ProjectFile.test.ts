@@ -418,3 +418,58 @@ describe("Target slicer and vase mode (Phase 14, lot 117)", { timeout: FILE_TEST
     expect(await codeOf(new ProjectManager().open(filePath))).toBe("PROJ_002");
   });
 });
+
+describe("Print settings of the objects (Phase 15, lot 123)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
+  it("keeps the preset chosen and the values changed of each object (Q15 A)", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "cube.wyproj");
+    const saved = content();
+    saved.objects[0] = {
+      ...saved.objects[0],
+      printSettings: {
+        preset: "draft",
+        values: { quality: { wallCount: 4 }, temperature: { nozzle: 245 } },
+      },
+    };
+
+    await manager.save(filePath, saved, null);
+    const opened = await manager.open(filePath);
+
+    expect(opened.project.scene.objects[0].printSettings).toEqual({
+      preset: "draft",
+      values: { quality: { wallCount: 4 }, temperature: { nozzle: 245 } },
+    });
+    expect(opened.project.scene.objects[1].printSettings).toEqual({
+      preset: null,
+      values: {},
+    });
+  });
+
+  it("opens a project of lot 122 or before: Automatic, no value changed", async () => {
+    const filePath = await changedFile((file) => {
+      for (const object of file.project.scene.objects) {
+        delete object.printSettings;
+      }
+    });
+    const opened = await new ProjectManager().open(filePath);
+
+    for (const object of opened.project.scene.objects) {
+      expect(object.printSettings).toEqual({ preset: null, values: {} });
+    }
+  });
+
+  it("refuses print settings not valid (PROJ_002): Custom chosen, a value out of its bounds", async () => {
+    const custom = await changedFile((file) => {
+      file.project.scene.objects[0].printSettings = { preset: "custom", values: {} };
+    });
+    const bounds = await changedFile((file) => {
+      file.project.scene.objects[0].printSettings = {
+        preset: null,
+        values: { infillDensity: 150 },
+      };
+    });
+
+    expect(await codeOf(new ProjectManager().open(custom))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(bounds))).toBe("PROJ_002");
+  });
+});

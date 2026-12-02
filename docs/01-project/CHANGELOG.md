@@ -4533,7 +4533,7 @@ Release Type:
 Fix and Closure (Phase 14, Target Slicer Export)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-01
@@ -4557,6 +4557,72 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-01): see LOT121.md
+- Windows 11 (2026-12-01): lot 121 on GitHub (4dac97f); 663 keys, 37 channels, typecheck and lint without error, 831 + 1 skipped tests, 91 e2e (Noam); Phase 14 closed
+
+---
+
+# VERSION 0.1.122
+
+Release Type:
+Analysis (Phase 15, Advanced Features)
+
+Status:
+Completed
+
+Date:
+2026-12-01
+
+## Added
+
+- docs/lots/LOT122.md and docs/lots/LOT122-QUESTIONS.md: what the documentation asks for Phase 15, inventory of the code, 28 questions on the preset of an object, its values (Custom) and the optimization of time and material
+
+## Validation Result
+
+- No code changed; answers of Noam on 2026-12-01: all A (Q1 to Q28), with one addition to Q9: a temperature typed outside the range of the filament (or of the material) is kept with a medium warning (decision 135)
+
+---
+
+# VERSION 0.1.123
+
+Release Type:
+Feature (Phase 15, Advanced Features: print settings and optimization of time and material)
+
+Status:
+In Progress
+
+Date:
+2026-12-01
+
+## Added
+
+- Preset of each object (ADR-041; decision 135, Q4 to Q6 A): the Print Preset section is a list, "Automatic (<preset>)" then the 11 presets; the submenu Preset of the context menu for the objects selected; warning VASE_MODE_MANUAL for Vase on an object that is not a vase
+- Values of the user (Q7 to Q11 A): every value of "Details" that the export writes can be changed (number fields and lists), marked with ↺, "Back to the recommendation"; preset Custom (from <preset>); limits of the printer and the material ("Lowered to … (limit)"), simple bounds; a nozzle or bed temperature outside the range of the filament kept with NOZZLE_OUT_OF_RANGE or BED_OUT_OF_RANGE (medium, addition of Noam to Q9); "Settings changed by you"; another material removes the temperatures, the fan and the retraction, with a message
+- printSettings of the object (DATA_SCHEMA.md 3.22.0): saved in the project (WYPROJ 3.0.0, optional in the file), copied by Duplicate; action PRINT_SETTINGS of Undo / Redo; the project becomes modified
+- Optimize Time And Material (Q16 to Q26 A; AI_ENGINE_SPEC.md 1.2.0): Tools menu, button Optimize… of the Estimation section, context menu; a window with the current settings and the proposals (other presets, layer + 0.04 mm, one wall less, infill − 5 points) with time, weight, cost and their gains, surface and strength; reliability rules; at least 5 %, 8 at most; note for Cura and PrusaSlicer; Apply with its message
+- src/types/PrintSettings.ts, src/schemas/PrintSettingsSchema.ts, src/recommendation_engine/UserValues.ts, src/optimization_engine/PrintSettingsOptimizer.ts, src/services/PrintSettingsService.ts, src/state/printSettingsMessageStore.ts, src/gui/sidebar/PresetSection.tsx, SettingsDetails.tsx, ValueField.tsx, src/gui/dialogs/PrintOptimizationDialog.tsx, src/gui/optimization/PrintSettingsMessages.tsx
+- 52 translation keys: 715 keys; no new channel (37)
+
+## Changed
+
+- RecommendationEngine and DecisionEngine: the preset chosen, the values of the user, the custom preset; RecommendationService: generated again when printSettings changes, the values of the material removed; CostEstimationService: estimateWith; historyStore: PRINT_SETTINGS; ObjectFactory, ObjectDuplicator, project files (schema, serializer, deserializer, manager, service): printSettings
+- Tooltip of the toolbar button Optimize: "Optimize Orientation"
+- RecommendationSection: Details with fields; RightSidebar: PresetSection; MenuBar, ContextMenu, EstimationSection, App, ImportDropZone
+- DECISIONS.md (ADR-041), ARCHITECTURE_DECISION_MATRIX.md 2.13.0 (ADM-037), DATA_SCHEMA.md 3.22.0, PRINT_PRESETS_SPEC.md 1.4.0, RECOMMENDATION_RULES.md 1.3.0, AI_ENGINE_SPEC.md 1.2.0, GUI_SPEC.md 2.5.0, UNDO_REDO_SPEC.md 2.8.0, IMPORT_EXPORT_SPEC.md 3.7.0, DOMAINS_DEPENDENCY_MATRIX.md 2.5.0, TEST_PLAN.md 2.5.0, PHASES_IMPLEMENTATION_PLAN.md 2.9.0, ROADMAP.md 2.3.0, DIRECTORY_PURPOSES.md 2.6.0, FILE_STRUCTURE.md 2.5.0
+- PASSATION.md: decision 135, Phase 15 in progress
+- 0.1.121 Completed; docs/lots/LOT123.md
+
+## Removed
+
+- presetStore: selectedPreset, setSelectedPreset, clearSelectedPreset and addPreset (never called; Q27 A); the list of the presets stays
+
+## Tests
+
+- tests/unit/recommendation_engine/PrintSettings.test.ts (17 tests), tests/unit/services/PrintSettings.test.ts (9 tests), tests/unit/project/ProjectFile.test.ts (3 tests): 29 tests more
+- tests/e2e/print-settings.spec.ts (3 tests, new); recommendation.spec.ts (the values of Details are fields), context-menu.spec.ts (the two new lines), units.spec.ts (the nozzle field at the left of its unit), hebrew-units.spec.ts (the Time And Material Window and its message): 94 e2e
+
+## Validation Result
+
+- Linux (2026-12-01): see LOT123.md
 
 ---
 

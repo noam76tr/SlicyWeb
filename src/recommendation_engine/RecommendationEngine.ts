@@ -34,6 +34,7 @@ import type { Filament } from "../types/Filament";
 import type { Material } from "../types/Material";
 import type { PrintPreset } from "../types/PrintPreset";
 import type { Printer } from "../types/Printer";
+import type { PrintSettings } from "../types/PrintSettings";
 import type { Recommendation } from "../types/Recommendation";
 
 import { DecisionEngine, isWarpFamily } from "./DecisionEngine";
@@ -44,6 +45,11 @@ import {
   type RecommendationWarning
 } from "./WarningEngine";
 import { RecommendationBuilder } from "./RecommendationBuilder";
+import {
+  applyUserValues,
+  hasUserValues,
+  userValueLimits,
+} from "./UserValues";
 
 /**
  * Inputs of a recommendation (RECOMMENDATION_RULES.md, Inputs And
@@ -73,6 +79,28 @@ export interface RecommendationInput {
 
   /** Loaded presets (preset:getAll) */
   presets: PrintPreset[];
+
+  /**
+   * Print settings chosen by the user for the object (Phase 15, lot 123,
+   * ADR-041): the preset chosen and the values changed; missing or null:
+   * Automatic, no value changed.
+   */
+  printSettings?: PrintSettings | null;
+}
+
+/**
+ * The Custom preset of a recommendation whose values were changed by the
+ * user (DATA_SCHEMA.md 3.22.0, Print Settings Rules): category custom,
+ * with the settings of the preset it starts from.
+ */
+export function customPresetOf(base: PrintPreset): PrintPreset {
+  return {
+    name: "Custom",
+    category: "custom",
+    description: base.description,
+    settings: base.settings,
+    confidenceScore: base.confidenceScore,
+  };
 }
 
 function insufficientData(reason: string): Error {
@@ -113,12 +141,18 @@ export class RecommendationEngine {
     const family = material.category;
     const warpFamily = isWarpFamily(family);
 
-    // 1. Preset
+    // 1. Preset: the one chosen by the user (Phase 15, ADR-041), or the
+    // one of the type of the object
+    const chosen = input.printSettings?.preset ?? null;
+    const values = input.printSettings?.values ?? {};
     const presetSelection =
-      this.decisionEngine.selectPreset(
-        classification,
-        input.presets
-      );
+      chosen === null
+        ? this.decisionEngine.selectPreset(classification, input.presets)
+        : this.decisionEngine.selectChosenPreset(
+            chosen,
+            classification,
+            input.presets,
+          );
 
     if (!presetSelection) {
       throw insufficientData("no Balanced print preset available.");
@@ -195,6 +229,51 @@ export class RecommendationEngine {
       warnings.push(recommendationWarning("EXTRUDER_UNKNOWN", "info"));
     }
 
+    // Vase chosen for an object that is not a vase (Q5 A)
+    if (
+      chosen !== null &&
+      preset.category === "vase" &&
+      classification.category !== "vase"
+    ) {
+      warnings.push(recommendationWarning("VASE_MODE_MANUAL", "medium"));
+    }
+
+    // Values of the user (RECOMMENDATION_RULES.md 1.3.0, Values Of The
+    // User): used at most at the limits of the printer and the material;
+    // the preset becomes Custom
+    let finalProfile = limits.profile;
+
+    if (hasUserValues(values)) {
+      finalProfile = {
+        ...applyUserValues(finalProfile, values, userValueLimits(printer, family)),
+        preset: customPresetOf(preset),
+      };
+
+      // A temperature typed outside the range of the filament (or of the
+      // material) is kept, with a warning (addition of Noam to Q9)
+      for (const part of ["nozzle", "bed"] as const) {
+        if (values.temperature?.[part] === undefined) {
+          continue;
+        }
+
+        const range = this.decisionEngine.temperatureRange(
+          part,
+          material,
+          filament,
+        );
+        const used = finalProfile.temperature[part];
+
+        if (range && (used < range.min || used > range.max)) {
+          warnings.push(
+            recommendationWarning(
+              part === "nozzle" ? "NOZZLE_OUT_OF_RANGE" : "BED_OUT_OF_RANGE",
+              "medium",
+            ),
+          );
+        }
+      }
+    }
+
     const recommendation = this.recommendationBuilder.build(
       analysis,
       classification,
@@ -203,7 +282,7 @@ export class RecommendationEngine {
         materialId: material.id,
         filamentId: filament?.id ?? null,
       },
-      limits.profile,
+      finalProfile,
       this.warningEngine.finalize(warnings)
     );
 

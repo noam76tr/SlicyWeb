@@ -35,6 +35,16 @@ export const PRESET_CATEGORIES = [
  * Category of the Vase preset: its recommendations are in vase mode
  * (DATA_SCHEMA.md 3.19.0, Vase Mode; RECOMMENDATION_RULES.md 1.2.0)
  */
+/**
+ * Presets the user can choose (Phase 15, lot 123, ADR-041; decision 135,
+ * Q4 A): the 11 shipped presets, in the order of PRESET_CATEGORIES;
+ * Custom is never chosen, it comes from the values changed.
+ */
+export const CHOSEN_PRESET_CATEGORIES = PRESET_CATEGORIES.filter(
+  (category): category is Exclude<(typeof PRESET_CATEGORIES)[number], "custom"> =>
+    category !== "custom",
+);
+
 export const VASE_PRESET_CATEGORY: PresetCategory = "vase";
 
 /**

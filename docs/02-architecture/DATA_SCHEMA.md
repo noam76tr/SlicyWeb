@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.21.0
+Version: 3.22.0
 
 Status: Approved
 
@@ -1063,7 +1063,8 @@ filament   a full copy of the selected filament (Filament Schema), or
            null; when material is not null, filament.material equals
            material.category
 preset     always null: the preset is chosen for each object, in its
-           recommendation (Phase 10)
+           recommendation (Phase 10) and, since 3.22.0, in the
+           printSettings of the object (Print Settings Rules)
 settings   always {} (no setting of its own yet); any field is refused
 scene      its objects only (Scene Schema)
 ```
@@ -1152,6 +1153,10 @@ locked    true: the position, the rotation and the scale of the object
           cannot change (no gizmo, Transform section read only, Arrange
           and Optimize Orientation leave it as it is). It can still be
           deleted, duplicated, renamed and hidden.
+printSettings
+          (3.22.0, ADR-041) the preset chosen by the user (or null,
+          Automatic) and the values changed by the user (Print Settings
+          Rules, Object In A Project File)
 ```
 
 Object In A Project File (3.16.0, lot 111, ADR-038, Q2 A):
@@ -1171,6 +1176,8 @@ Object In A Project File (3.16.0, lot 111, ADR-038, Q2 A):
  "visible": true,
 
  "locked": false,
+
+ "printSettings": { "preset": null, "values": {} },
 
  "transform": {},
 
@@ -1199,7 +1206,95 @@ meshData   the triangles of the object: 9 numbers per triangle (the
            at opening.
 ```
 
-Every field is required; any other field refuses the file (PROJ_002). Size: about 48 MB for an object of 1 000 000 triangles.
+Every field is required, except printSettings (3.22.0): a project written before 3.22.0 has none and is read with { "preset": null, "values": {} }. Any other field refuses the file (PROJ_002). Size: about 48 MB for an object of 1 000 000 triangles.
+
+Print Settings Of An Object (3.22.0, lot 123, ADR-041; PASSATION.md decision 135 of Noam, answers to lot 122, Q4 to Q15 A and the addition to Q9):
+
+```json
+
+{
+
+ "printSettings": {
+
+   "preset": null,
+
+   "values": {
+
+     "quality": { "layerHeight": 0.24, "wallCount": 2, "topLayers": 4, "bottomLayers": 3 },
+
+     "infillDensity": 10,
+
+     "infillPattern": "gyroid",
+
+     "supports": { "enabled": true, "type": "tree" },
+
+     "adhesion": "brim",
+
+     "temperature": { "nozzle": 215, "bed": 60 },
+
+     "cooling": { "fanSpeed": 100, "minimumLayerTime": 10 },
+
+     "speed": { "outerWall": 60, "innerWall": 120, "infill": 200, "travel": 250 },
+
+     "retraction": { "distance": 0.8, "speed": 35 }
+
+   }
+
+ }
+
+}
+
+```
+
+Print Settings Rules:
+
+```text
+preset   the preset chosen by the user: one of the 11 shipped categories
+         (Print Preset Categories, never custom), or null for Automatic
+         (the preset of the type of the object, PRINT_PRESETS_SPEC.md)
+values   only the values changed by the user, with the names of the
+         Recommended Profile Schema; every field is optional; an empty
+         group is not written. Bounds (RECOMMENDATION_RULES.md 1.3.0,
+         Values Of The User):
+           quality.layerHeight        0.08 to 0.28 mm
+           quality.wallCount          whole number, 1 to 10
+           quality.topLayers          whole number, 0 to 20
+           quality.bottomLayers       whole number, 0 to 20
+           infillDensity              0 to 100 %
+           infillPattern              gyroid, lightning, cubic
+           supports.enabled           true or false
+           supports.type              standard, tree
+           adhesion                   none, skirt, brim (never raft)
+           temperature.nozzle         at least 150 °C
+           temperature.bed            at least 0 °C
+           cooling.fanSpeed           0 to 100 %
+           cooling.minimumLayerTime   0 to 60 s
+           speed.outerWall, innerWall, infill, travel   at least 1 mm/s
+           retraction.distance        0 to 10 mm
+           retraction.speed           10 to 100 mm/s
+         whole numbers: wallCount, topLayers, bottomLayers,
+         infillDensity, temperature.nozzle, temperature.bed, fanSpeed
+         The limits of the printer and of the material are applied by the
+         Recommendation Engine, not stored: the value typed stays in the
+         file, the value used is in the recommendation.
+Default  { "preset": null, "values": {} } for an object imported
+Changes  choosing a preset (or Automatic) removes the values; another
+         material or filament removes the values of temperature, cooling
+         and retraction (no action of Undo / Redo, a message); each other
+         change is one action PRINT_SETTINGS (UNDO_REDO_SPEC.md 2.8.0)
+         and makes the project modified
+Recommendation
+         a change of printSettings makes the recommendation of the object
+         outdated, then it is generated again (rule 11); with values, the
+         preset of the recommendation is Custom (category custom, the
+         settings of the preset it starts from) and its profile holds the
+         final values
+Validation
+         PrintSettingsSchema (Zod) is strict: an unknown field, custom as
+         preset, or a value out of its bounds refuses the file (PROJ_002)
+```
+
+The WYPROJ format stays 3.0.0: the field is added (ADR-026, schema changes are additive).
 
 
 
@@ -2102,7 +2197,7 @@ Reference: ADR-026
 
 6. Object Removal: when an object is removed from the scene, its analysis and its recommendation are removed.
 
-7. Object Duplication: the copy receives a new objectId. The analysis and the recommendation of the original object are not copied. The copy has no analysis and no recommendation until it is analyzed. The copy keeps the name of the original (3.14.0), is not locked and is visible.
+7. Object Duplication: the copy receives a new objectId. The analysis and the recommendation of the original object are not copied. The copy has no analysis and no recommendation until it is analyzed. The copy keeps the name of the original (3.14.0), is not locked and is visible. The copy keeps the printSettings of the original, as a separate copy (3.22.0, ADR-041, Q13 A).
 
 8. Object Transformation: when the rotation or the scale of an object changes (Transform Schema), the status of its analysis and of its recommendation becomes outdated. A change of position alone does not change the status.
 
@@ -2112,7 +2207,7 @@ Reference: ADR-026
 
 11. Selection Change (3.10.0, ADR-035 D11): when the selected printer, material or filament changes, the recommendations of all the objects become outdated; when the category chosen for an object changes (classification.source), the recommendation of this object becomes outdated. They are generated again at once when an analysis up to date, a printer and a material exist; otherwise they stay outdated. The analyses do not change.
 
-12. Project Opening (3.16.0, lot 111, ADR-038, Q7 A): the analyses and the recommendations of a project file are shown as saved, with their status. An analysis up to date is not computed again: only what the file does not hold (triangles beyond 45 degrees, areas of the faces, mesh not closed) is computed, without changing it. An outdated analysis is computed again (rule 9). A recommendation is generated again only when it is outdated, or when the printer, the material or the filament differs from the copy of the project (rule 11).
+12. Project Opening (3.16.0, lot 111, ADR-038, Q7 A): the analyses and the recommendations of a project file are shown as saved, with their status. An analysis up to date is not computed again: only what the file does not hold (triangles beyond 45 degrees, areas of the faces, mesh not closed) is computed, without changing it. An outdated analysis is computed again (rule 9). A recommendation is generated again only when it is outdated, or when the printer, the material or the filament differs from the copy of the project (rule 11). The printSettings of the objects are applied as saved (3.22.0); they do not generate a recommendation up to date again.
 ```
 
 
@@ -2234,8 +2329,15 @@ supportReduction:
   defined, ADR-036 D3)
 
 timeReduction, materialReduction:
-  0: not measured before Phase 12 (Cost Estimation); their optimization
-  moves to Phase 15 (ADR-036 D1)
+  orientation: 0 (the orientation does not change the time nor the
+  material measured, ADR-036 D1)
+  time and material (3.22.0, lot 123, ADR-041, Q25 A): the gain of the
+  proposal applied, in % of the current settings, rounded to the nearest
+  whole number: (before - after) / before x 100, from the estimation
+  (printTime and the volume of plastic); below 0 when it grows. Kept in
+  memory for the message "Draft applied: −47 % time, −31 % material"
+  only; the result of the optimization is the printSettings of the
+  object (Object Schema)
 
 Validation:
   OptimizationSchema (Zod) refuses any other field (strict)

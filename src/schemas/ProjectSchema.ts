@@ -37,6 +37,7 @@ import { AnalysisSchema, ResultStatusSchema } from "./AnalysisSchema";
 import { FilamentSchema } from "./FilamentSchema";
 import { MaterialSchema } from "./MaterialSchema";
 import { PrinterSchema } from "./PrinterSchema";
+import { PrintSettingsSchema } from "./PrintSettingsSchema";
 import { RecommendationSchema } from "./RecommendationSchema";
 import { TargetSlicerSchema } from "./SlicerMappingSchema";
 
@@ -153,6 +154,9 @@ export const ProjectObjectFieldsSchema = z
     fileType: z.enum(["stl", "3mf"]),
     visible: z.boolean(),
     locked: z.boolean(),
+    // DATA_SCHEMA.md 3.22.0 (lot 123, ADR-041): optional (a project
+    // written before has none: read as Automatic, no value changed)
+    printSettings: PrintSettingsSchema.optional(),
     transform: TransformSchema,
     geometry: GeometrySchema,
     mesh: MeshStatisticsSchema,

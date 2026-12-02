@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.6.0
+Version: 3.7.0
 
 Status: Approved
 
@@ -654,6 +654,8 @@ Auto Save
 - projectId and createdAt are kept at each save (Save As included); updatedAt is the time of the save.
 - A project opened or saved goes to the top of File > Recent Projects (10 at most, USER_SETTINGS_SPEC.md File Settings).
 - Auto Save: every 5 minutes (project.autoSaveInterval), only when the project is modified, a copy is written in the recovery folder of the user data folder (Windows: %APPDATA%\SlicyWeb\recovery), never in the file of the user: autosave.wyproj (a project file) and autosave.json (its description). The copy is removed at a save, at "Don't Save" and at a normal close.
+
+3.7.0 (Phase 15, lot 123, ADR-041, Q12 and Q15 A): each object of the project keeps its print settings (printSettings: the preset chosen or Automatic, and the values changed by the user; DATA_SCHEMA.md 3.22.0). A project written before has none: its objects open with Automatic and no value. The format stays WYPROJ 3.0.0. The export to the slicer writes the values of the recommendation, which already holds the choices of the user (SLICER_EXPORT_SPEC.md: no change).
 
 ---
 

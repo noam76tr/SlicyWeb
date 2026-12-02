@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.4.0
+Version: 2.5.0
 
 Status: Approved
 
@@ -400,6 +400,9 @@ src/gui/
 │   ├── FilamentSection.tsx    = Filament section of the Properties Panel (Phase 8)
 │   ├── AnalysisSection.tsx    = Analysis section of the Properties Panel (Phase 9)
 │   ├── RecommendationSection.tsx = Recommendation section of the Properties Panel (Phase 10)
+│   ├── PresetSection.tsx      = Print Preset section: list Automatic and the 11 presets (Phase 15)
+│   ├── SettingsDetails.tsx    = "Details" with the values that can be changed (Phase 15)
+│   ├── ValueField.tsx         = one value of "Details": field or list, ↺, "Lowered to" (Phase 15)
 │   ├── EstimationSection.tsx  = Estimation section of the Settings tab (Phase 12)
 │   ├── estimationFormat.ts    = values of the estimation with "≈" and their unit (Phase 12)
 │   ├── profileRows.tsx        = rows of values of the Material and Filament sections (Phase 8)
@@ -413,7 +416,8 @@ src/gui/
 ├── analysis/
 │   └── AnalysisMessages.tsx   = messages ANA_001 and ANA_002 over the viewport (Phase 9)
 ├── optimization/
-│   └── OptimizationMessages.tsx = message of the result of the orientation search over the viewport (Phase 11)
+│   ├── OptimizationMessages.tsx = message of the result of the orientation search over the viewport (Phase 11)
+│   └── PrintSettingsMessages.tsx = messages of the print settings over the viewport (Phase 15)
 ├── plate/
 │   └── PlateMessage.tsx       = message SCN_001 over the viewport, objects out of the build volume (lot 101)
 ├── statusbar/
@@ -426,6 +430,7 @@ src/gui/
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
 │   ├── filamentForm.ts        = form of the Filament Manager and its conversion to a filament
 │   ├── PreferencesDialog.tsx  = Preferences window: pages General, Plate, Costs, Project (lot 114)
+│   ├── PrintOptimizationDialog.tsx = Time And Material Window (Phase 15)
 │   ├── preferences/
 │   │   ├── CostPage.tsx       = Costs page: currency, prices, power (Phase 12; Printer tab until lot 114)
 │   │   └── SettingField.tsx   = a number of the window, kept when left or with Enter, error under it (lot 114)
@@ -568,6 +573,7 @@ src/schemas/
 ├── ProfileRepositorySchema.ts = index.json of the profile repository (printers, materials, filaments), cache.json, last check (Phases 7 and 8)
 ├── ProjectSchema.ts
 ├── RecommendationSchema.ts
+├── PrintSettingsSchema.ts     = print settings of an object (Phase 15)
 ├── SlicerMappingSchema.ts     = mapping file of a family of target slicers (Phase 14)
 └── UserPreferencesSchema.ts
 ```
@@ -726,6 +732,7 @@ src/recommendation_engine/
 ├── DecisionEngine.ts
 ├── ValidationEngine.ts
 ├── WarningEngine.ts
+├── UserValues.ts              = values of the user: fields, bounds, limits of the printer and the material (Phase 15, ADR-041)
 └── RecommendationBuilder.ts
 ```
 
@@ -740,6 +747,7 @@ src/optimization_engine/
 ├── OptimizationError.ts       = optimization errors with their code (OPT_002), search dropped
 ├── OptimizationRunner.ts      = one search in the worker, cancel (ADR-036 D4)
 ├── OrientationOptimizer.ts    = candidates, Orientation Score, Reliability Rules (ADR-036 D2, D3)
+├── PrintSettingsOptimizer.ts  = proposals of time and material of one object (Phase 15, ADR-041)
 └── workers/
     └── orientationSearch.worker.ts = Web Worker of the orientation search (ADR-036 D4)
 ```
@@ -838,6 +846,7 @@ src/services/
 ├── PrinterService.ts
 ├── ProjectService.ts          = New, Open, Save, Save As, Close, recent projects, automatic save and recovery for the window (Phase 13)
 ├── RecommendationService.ts  = recommendation of one object through the engine (Phase 10)
+├── PrintSettingsService.ts    = preset chosen, values of the user, proposals of time and material, one history action each (Phase 15)
 ├── SlicerExportService.ts     = Export window: slicer of the project and last slicer, check of the plate, export through export:slicer (Phase 14)
 ├── ImportService.ts           = import queue, progress, cancel and errors for the GUI (ADR-029)
 ├── ObjectEditService.ts       = Edit > Delete and Edit > Duplicate, one history action each (lot 100), copy inside the plate (lot 101)
@@ -864,7 +873,8 @@ src/services/
 src/state/
 
 ├── filamentStore.ts
-├── presetStore.ts
+├── presetStore.ts             = list of the presets (the selection of the application removed in Phase 15)
+├── printSettingsMessageStore.ts = messages of the print settings over the viewport (Phase 15)
 ├── sceneStore.ts
 ├── objectStore.ts
 ├── printerStore.ts
@@ -900,6 +910,7 @@ src/types/
 ├── Analysis.ts
 ├── Classification.ts
 ├── Recommendation.ts
+├── PrintSettings.ts           = print settings of an object (Phase 15)
 ├── Project.ts
 ├── Scene.ts
 ├── Object3D.ts

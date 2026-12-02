@@ -2,6 +2,11 @@
  * SlicyWeb
  * Preset Store Definition
  *
+ * The presets loaded by preset:getAll (Phase 10 lot 88). The preset of an
+ * object is chosen in the object (printSettings, Phase 15 lot 123,
+ * ADR-041): selectedPreset, setSelectedPreset, clearSelectedPreset and
+ * addPreset, never called, are removed (decision 135 of Noam, Q27 A).
+ *
  * Based on:
  * - ARCHITECTURE.md
  * - DATA_SCHEMA.md
@@ -14,49 +19,17 @@ import type { PrintPreset } from "../types/PrintPreset";
 interface PresetState {
   presets: PrintPreset[];
 
-  selectedPreset: PrintPreset | null;
-
   setPresets: (
     presets: PrintPreset[]
   ) => void;
-
-  addPreset: (
-    preset: PrintPreset
-  ) => void;
-
-  setSelectedPreset: (
-    preset: PrintPreset | null
-  ) => void;
-
-  clearSelectedPreset: () => void;
 }
 
 export const usePresetStore =
   create<PresetState>((set) => ({
     presets: [],
 
-    selectedPreset: null,
-
     setPresets: (presets) =>
       set({
         presets
-      }),
-
-    addPreset: (preset) =>
-      set((state) => ({
-        presets: [
-          ...state.presets,
-          preset
-        ]
-      })),
-
-    setSelectedPreset: (preset) =>
-      set({
-        selectedPreset: preset
-      }),
-
-    clearSelectedPreset: () =>
-      set({
-        selectedPreset: null
       })
   }));

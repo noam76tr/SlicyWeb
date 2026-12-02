@@ -50,6 +50,7 @@ import { FilamentSchema } from "../schemas/FilamentSchema";
 import { MaterialSchema } from "../schemas/MaterialSchema";
 import { PrinterSchema } from "../schemas/PrinterSchema";
 import { ProjectObjectFieldsSchema } from "../schemas/ProjectSchema";
+import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 import { RecommendationSchema } from "../schemas/RecommendationSchema";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
 import { ProjectPreferencesSchema } from "../schemas/UserPreferencesSchema";
@@ -69,6 +70,7 @@ import {
   type ProjectIdentity,
 } from "../state/projectStore";
 import { useRecommendationStore } from "../state/recommendationStore";
+import { usePrintSettingsMessageStore } from "../state/printSettingsMessageStore";
 import { useRecommendationTaskStore } from "../state/recommendationTaskStore";
 import type { Analysis } from "../types/Analysis";
 import type { Filament } from "../types/Filament";
@@ -269,6 +271,7 @@ export function collectContent(): Record<string, unknown> {
       fileType: object.fileType,
       visible: object.visible,
       locked: object.locked,
+      printSettings: object.printSettings,
       transform: object.transform,
       geometry: object.geometry,
       mesh: object.mesh,
@@ -357,6 +360,8 @@ function clearScene(): void {
   useAnalysisStore.getState().clearAnalysis();
   useRecommendationStore.getState().clearRecommendations();
   useRecommendationTaskStore.getState().clearErrors();
+  // Lot 123: the messages of the print settings name objects that leave
+  usePrintSettingsMessageStore.getState().clear();
 
   const task = useAnalysisTaskStore.getState();
 
@@ -491,7 +496,15 @@ export function applyProject(opened: Opened, recovered: boolean): void {
       }
     }
 
-    useObjectStore.getState().setObjects(project.scene.objects as Object3D[]);
+    useObjectStore.getState().setObjects(
+      project.scene.objects.map(
+        (object): Object3D => ({
+          ...object,
+          // Lot 123: Automatic when the file has no printSettings
+          printSettings: object.printSettings ?? defaultPrintSettings(),
+        }),
+      ),
+    );
     useObjectStore.getState().selectObject(null);
     RecommendationService.flush();
 

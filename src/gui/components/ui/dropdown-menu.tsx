@@ -130,7 +130,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ms-auto" />
+      <ChevronRightIcon className="ms-auto rtl:-scale-x-100" />
     </MenuPrimitive.SubmenuTrigger>
   )
 }

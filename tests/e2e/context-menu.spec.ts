@@ -128,6 +128,8 @@ test("right click on an object not selected: selected, its menu, Duplicate", asy
     `${en["contextMenu.hide"]}H`,
     en["contextMenu.lock"],
     en["tools.optimizeOrientation"],
+    en["tools.optimizeTimeMaterial"],
+    en["contextMenu.preset"],
     en["transform.centerOnBed"],
     en["contextMenu.resetRotationScale"],
     en["tools.recomputeAnalysis"],

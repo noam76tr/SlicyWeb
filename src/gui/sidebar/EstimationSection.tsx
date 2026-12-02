@@ -30,6 +30,10 @@ import { useCostSettingsStore } from "../../state/costSettingsStore";
 import { useEstimationStore } from "../../state/estimationStore";
 import { useFilamentStore } from "../../state/filamentStore";
 import { useTranslation } from "../hooks/useTranslation";
+import {
+  openPrintOptimization,
+  useCanOptimizePrintSettings,
+} from "../dialogs/PrintOptimizationDialog";
 import { formatNumber } from "../../i18n/NumberFormatter";
 
 import {
@@ -52,6 +56,8 @@ export default function EstimationSection({
   objectIds,
 }: EstimationSectionProps): JSX.Element {
   const { t, language } = useTranslation();
+  // Phase 15, lot 123 (decision 135, Q20 A): Optimize… for one object
+  const canOptimize = useCanOptimizePrintSettings();
   // The sum is computed again when an estimation or a setting changes
   const estimations = useEstimationStore((state) => state.estimations);
   const noVolume = useEstimationStore((state) => state.noVolumeObjectIds);
@@ -164,6 +170,17 @@ export default function EstimationSection({
             <li key={note}>{note}</li>
           ))}
         </ul>
+      )}
+      {objectIds.length === 1 && (
+        <button
+          type="button"
+          className="rounded border border-input px-2 py-1 text-xs hover:bg-accent disabled:opacity-50"
+          disabled={!canOptimize}
+          data-time-material-open=""
+          onClick={openPrintOptimization}
+        >
+          {t("estimation.optimize")}
+        </button>
       )}
     </div>
   );

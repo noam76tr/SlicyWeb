@@ -22,6 +22,7 @@ import type {
   Geometry,
   Mesh,
 } from "../types/Object3D";
+import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 
 export class ObjectFactory {
   /**
@@ -77,6 +78,9 @@ export class ObjectFactory {
       visible: true,
 
       locked: false,
+
+      // Lot 123: Automatic, no value changed (ADR-041)
+      printSettings: defaultPrintSettings(),
 
       transform,
 

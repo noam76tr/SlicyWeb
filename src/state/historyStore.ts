@@ -58,13 +58,21 @@ export type SceneActionType = "DELETE" | "DUPLICATE";
  * Action types of the name, the visibility and the lock of objects
  * (UNDO_REDO_SPEC.md 2.6.0; lot 106, decision 112 of Noam, Q17 A)
  */
-export type ObjectStateActionType = "RENAME" | "VISIBILITY" | "LOCK";
+/**
+ * RENAME, VISIBILITY, LOCK (lot 106); PRINT_SETTINGS (Phase 15, lot 123,
+ * ADR-041, decision 135 Q14 A: a preset chosen, a value changed, the
+ * values reset, an optimization applied)
+ */
+export type ObjectStateActionType =
+  "RENAME" | "VISIBILITY" | "LOCK" | "PRINT_SETTINGS";
 
 export type HistoryActionType =
   TransformActionType | SceneActionType | ObjectStateActionType;
 
 /** Name, visibility and lock of an object (the fields an action changes) */
-export type ObjectState = Partial<Pick<Object3D, "name" | "visible" | "locked">>;
+export type ObjectState = Partial<
+  Pick<Object3D, "name" | "visible" | "locked" | "printSettings">
+>;
 
 /**
  * An object of the scene as it was when it left the scene (deleted, or
@@ -166,7 +174,8 @@ export function isObjectStateEntry(
   return (
     entry.type === "RENAME" ||
     entry.type === "VISIBILITY" ||
-    entry.type === "LOCK"
+    entry.type === "LOCK" ||
+    entry.type === "PRINT_SETTINGS"
   );
 }
 

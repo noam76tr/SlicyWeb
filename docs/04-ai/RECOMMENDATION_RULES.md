@@ -2,7 +2,7 @@
 
 # RECOMMENDATION RULES
 
-Version: 1.2.0
+Version: 1.3.0
 
 Status: Approved
 
@@ -286,6 +286,8 @@ Inputs:
   filament  (selected; optional, null when none is selected)
   analysis  (up to date) and its classification
   presets   (PRINT_PRESETS_SPEC.md 1.3.0, Shipped Presets)
+  printSettings of the object (1.3.0: the preset chosen and the values
+            of the user, Values Of The User)
 
 No printer or no material: no recommendation (ERROR_CODES_SPEC.md, REC_002)
 
@@ -484,6 +486,9 @@ ADR-035 D9. Warning Schema of DATA_SCHEMA.md 3.10.0: source "recommendation", re
 | VASE_SUPPORTS_IGNORED | Vase preset and a geometry that would require supports | medium |
 | EXTRUDER_UNKNOWN | extruder type unknown and a retraction value taken from the direct drive values | info |
 | VALUE_LIMITED | a value lowered by a limit (Limits) | info |
+| VASE_MODE_MANUAL | Vase chosen by the user for an object whose category is not vase (1.3.0) | medium |
+| NOZZLE_OUT_OF_RANGE | nozzle temperature typed by the user outside the range of the filament, or of the material without filament range (1.3.0) | medium |
+| BED_OUT_OF_RANGE | bed temperature typed by the user outside the range of the filament, or of the material without filament range (1.3.0) | medium |
 
 Order of display: critical first, then high, medium, low, info; the same severity in the order of this table. A critical warning does not block the recommendation: it is shown first, in red; nothing is blocked before the export (Phase 14).
 
@@ -518,6 +523,57 @@ Levels (Confidence Scale): 90-100 Excellent, 75-89 High, 60-74 Moderate,
 ```
 
 These levels are those of the recommendation; the levels of the classification (OBJECT_CLASSIFICATION_SPEC.md, Confidence Levels) have other names, and the interface shows both with distinct labels.
+
+---
+
+## Values Of The User
+
+1.3.0, Phase 15, lot 123, ADR-041 (PASSATION.md decision 135 of Noam, answers to lot 122, Q4 to Q11 A and the addition to Q9).
+
+```text
+Preset:
+  printSettings.preset null: the preset of the classification (Inputs And
+    Order, step 1), as before
+  a preset chosen: used instead, without CLASSIFICATION_UNCERTAIN; not
+    loaded: the preset of the classification with
+    EXPECTED_PRESET_UNAVAILABLE
+  Vase chosen for an object whose category is not vase: VASE_MODE_MANUAL
+    (medium); vaseMode true (Vase Mode)
+
+Values (printSettings.values; DATA_SCHEMA.md 3.22.0, Print Settings Rules):
+  applied after step 8, on the final profile: each value typed replaces
+    the value of the rules, then the limits below apply
+  supports enabled by the user with the type none of the preset: standard
+  the warnings of the rules stay (as OVERHANG_HIGH when the supports are
+    disabled by the user); the confidence does not change
+  the preset of the recommendation becomes Custom (category custom, name
+    "Custom", settings of the preset it starts from)
+
+Limits of a value typed (the value used is lowered, never refused; the
+  interface shows "Lowered to … (limit)"):
+  layer height: at most 0.28 mm and 75 % of the nozzle (Limits)
+  outer wall, inner wall and infill speeds: at most the print speed limit
+    of the printer (100 mm/s when not published), 30 mm/s for TPU
+  travel speed: at most maxTravelSpeed (150 mm/s when not published)
+  nozzle and bed temperatures: at most the maximum of the printer
+
+Simple bounds (when typed; DATA_SCHEMA.md 3.22.0):
+  layer 0.08 to 0.28 mm; walls 1 to 10; top and bottom layers 0 to 20;
+  infill 0 to 100 %; fan 0 to 100 %; minimum layer time 0 to 60 s;
+  speeds at least 1 mm/s; retraction 0 to 10 mm and 10 to 100 mm/s;
+  nozzle at least 150 °C; bed at least 0 °C; whole numbers for walls,
+  layers, infill, temperatures and fan; adhesion none, skirt or brim (no raft)
+
+Temperatures outside the range (addition of Noam to Q9):
+  a nozzle or bed temperature typed outside the range of the filament (or
+  of the material when the filament has none, or without filament) is
+  kept, with NOZZLE_OUT_OF_RANGE or BED_OUT_OF_RANGE (medium); the
+  interface shows the range: "Outside the range of the filament:
+  190 – 230 °C"
+
+Another material or filament: the values of temperature, cooling and
+  retraction are removed (DATA_SCHEMA.md 3.22.0)
+```
 
 ---
 

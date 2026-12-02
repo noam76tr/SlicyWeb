@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved  
 
@@ -438,6 +438,9 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `estimationFormat.ts` | Values of the estimation with "≈": duration, length, weight, amount in the currency (Phase 12 lot 108) |
 | `RecommendationSection.tsx` | Recommendation section of the Properties Panel (GUI_SPEC.md, Recommendation Section, Phase 10 lot 88, ADR-035 D12 option B): status; Object type ("Automatic (<category>)" then the 15 categories) with the confidence level of the automatic classification; preset; warnings (most severe first, critical in red); recommendation confidence; the values under "Details", folded by default; "Select a printer and a material"; REC_001 and REC_002; "Select a single object" for several objects; the Print Preset section and the status bar use its presetKey |
 | `objectNames.ts` | Display names of the objects: the name given by the user (lot 106), otherwise the source file name; "cube (1)", "cube (2)" for every name shown twice (IMPORT_EXPORT_SPEC.md, Duplicate Names) |
+| `PresetSection.tsx` | Print Preset section (Phase 15 lot 123, ADR-041, Q4 A): list "Automatic (<preset>)" then the 11 presets for one object, "Custom (from <preset>)" under it; through PrintSettingsService |
+| `SettingsDetails.tsx` | "Details" of the Recommendation section with the values that can be changed (lot 123, Q7 to Q11 A), the print speed shown only, "Back to the recommendation" |
+| `ValueField.tsx` | One value of "Details" (lot 123): a number field with its unit (left to right, also in Hebrew) or a list; dot and ↺ for a value changed; "Lowered to … (limit)"; "Type a number." |
 | `renameStore.ts` | Object whose name is edited in its row of the Object Panel (lot 106): startRename (double-click, F2, context menu), renameSelection (one object selected), request counter that opens a collapsed Object Panel |
 
 ---
@@ -477,6 +480,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | File | Role |
 |------|------|
 | `OptimizationMessages.tsx` | Message of the result of each orientation search over the viewport (GUI_SPEC.md, Error Handling UI, Phase 11 lot 98): one line per object searched, in the order of the scene (orientation optimized with the score before and after and what changed, already the best, OPT_002), translated, until closed; the clicks in the viewport go through it |
+| `PrintSettingsMessages.tsx` | Messages of the print settings over the viewport (Phase 15 lot 123, ADR-041, Q11 and Q25 A): values set again for another material, proposal applied with its gains; Close button |
 
 ---
 
@@ -518,6 +522,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `FilamentManagerDialog.tsx` | Filament Manager (GUI_SPEC.md, Filament Manager, Phase 8 lot 71): list of the filaments of the user, New filament, Copy a filament, form ("Edit: name" or "New filament" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown), Save, Delete with a confirmation; opened by Filament > Manage Filaments and by "Manage…" (openFilamentManager), on the selected filament when it is one of the user; calls MaterialSelectionService |
 | `filamentForm.ts` | Values of the form of the Filament Manager and their conversion to a filament: required fields, empty value = null, empty color = null, comma as decimal separator, minimum not above its maximum, fan 0 to 100 %, errors by field (translation keys) |
 | `PreferencesDialog.tsx` | Preferences window (GUI_SPEC.md, Preferences Window, lot 114, ADR-039): opened by Edit > Preferences and Ctrl+, (openPreferences); pages General (language, last printer and last material at start, check of the profiles), Plate (space between objects), Costs (CostPage), Project (automatic save and its interval in minutes); opens on the last page seen; each value kept at once; one button Close; through PreferencesService, PrinterSelectionService and CostSettingsService |
+| `PrintOptimizationDialog.tsx` | Time And Material Window (GUI_SPEC.md 2.5.0, lot 123, ADR-041): the current settings and the proposals with time, weight, cost, gains, surface and strength; note for Cura and PrusaSlicer; Apply and Close; openPrintOptimization and the rule to be enabled |
 | `preferences/CostPage.tsx` | Costs page of the Preferences window (lot 114, Q7 A; Costs section of the Printer tab in Phase 12, GUI_SPEC.md, Cost Section): currency, electricity price, power of the selected printer, price per kg of the selected filament; empty = not given; through CostSettingsService |
 | `preferences/SettingField.tsx` | A number of the Preferences window (lot 114): label and unit, Enter or leaving the field keeps the value, Escape gives it back without closing the window, a value refused shows its error under the field; the value in the format of the language |
 | `PrinterManagerDialog.tsx` | Printer Manager (GUI_SPEC.md, Printer Manager, Phase 7): list of the printers of the user, New printer, Copy a printer, form ("Edit: name" or "New printer" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown; lot 71), Save, Delete with a confirmation; opened by Printer > Manage Printers and by "Manage…" (openPrinterManager), on the selected printer when it is one of the user; calls PrinterSelectionService |
@@ -619,7 +624,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 
 **Purpose:** Print Optimization Engine
 
-**Role:** Orientation optimization (Phase 11, ADR-036): searches the best orientation of an object, which reduces the supports and the tip risk, with the measures of the analysis. Time, material and preset optimization come in Phase 15 (ADR-036 D1). It does not decide what the object is: object classification belongs to src/classification_engine/. It never depends on the recommendation (DOMAINS_DEPENDENCY_MATRIX.md, ADR-036 D7).
+**Role:** Orientation optimization (Phase 11, ADR-036): searches the best orientation of an object, which reduces the supports and the tip risk, with the measures of the analysis. Time, material and preset optimization since Phase 15 (lot 123, ADR-041: PrintSettingsOptimizer). It does not decide what the object is: object classification belongs to src/classification_engine/. It never depends on the recommendation (DOMAINS_DEPENDENCY_MATRIX.md, ADR-036 D7).
 
 **Contains:**
 
@@ -636,6 +641,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `OptimizationRunner.ts` | Runs the orientation search of one object in the Web Worker: copy of the triangle data transferred, worker terminated at the end, AbortSignal to drop the search (ADR-036 D4); used by OptimizationService (lot 98) |
 | `OrientationOptimizer.ts` | Candidates (6 axes, faces of the convex hull of at least 1 %), Orientation Score 100 - S - T - H, Reliability Rules, choice with 5 points more (AI_ENGINE_SPEC.md 1.1.0; ADR-036 D2, D3); measures each orientation with the functions of the analysis |
 | `workers/orientationSearch.worker.ts` | Web Worker running OptimizationEngine (ADR-036 D4; no Electron, KI-024) |
+| `PrintSettingsOptimizer.ts` | Optimization of time and material of one object (Phase 15 lot 123, ADR-041; AI_ENGINE_SPEC.md 1.2.0, Rules Of Version 1.2.0): the other presets and three lightenings (layer + 0.04 mm, one wall less, infill − 5 points), reliability rules, a gain of at least 5 %, 8 at most sorted by time; the generation of a recommendation and the estimation are given by the caller (no dependency on the Recommendation domain) |
 
 **Note:**
 
@@ -887,6 +893,7 @@ FilamentValidator.ts was replaced by FilamentSchema and deleted (Phase 8 lot 68,
 | `RecommendationEngine.ts` | Orchestrates the recommendation of one object in the order of RECOMMENDATION_RULES.md (Inputs And Order); REC_002 without printer, material, classification, Balanced preset or fan value; REC_001 when RecommendationSchema refuses the result |
 | `ValidationEngine.ts` | Bounds of the profile values (validate) and limits of the printer and the material (applyLimits: print speed, travel, layer height, temperatures; VALUE_LIMITED, never for the travel; TEMPERATURE_UNSUPPORTED) |
 | `WarningEngine.ts` | Warnings of the geometry, the printer and the material (Recommendation Warnings); one per code with its highest severity, most severe first |
+| `UserValues.ts` | Values of the user (Phase 15 lot 123, ADR-041; RECOMMENDATION_RULES.md 1.3.0, Values Of The User): the 19 fields of "Details" that can be changed, their kinds, choices and simple bounds; read and write a value in printSettings.values; the values removed by another material; the limits of the printer and the material, applied to the final profile (applyUserValues) |
 
 ---
 
@@ -1088,6 +1095,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `PrinterService.ts` | Printer service: add, remove, retrieve printers |
 | `ProjectService.ts` | Project service of the window (Phase 13 lot 111, ADR-038): New, Open, a recent project, a project dropped, Save, Save As, Close, Exit through the project channels; "Save the changes?" before an action when the project is modified; content of the scene collected for a save and put back at an opening (profiles of the project: same, changed or missing, Q3 A); automatic save every 5 minutes while modified; recovery at start |
 | `RecommendationService.ts` | Recommendation service (Phase 10 lots 87 and 88, ADR-035 D3, D11): reads the presets (preset:getAll, PresetSchema); generates the recommendation of each object with the RecommendationEngine once its analysis is up to date and a printer and a material are selected, and again after a change of the selection or of the object type (rule 11); Tools > Generate Recommendations; object type chosen by the user or Automatic; REC_001 and REC_002 in recommendationTaskStore |
+| `PrintSettingsService.ts` | Print settings of the objects (Phase 15 lot 123, ADR-041): preset chosen (several objects, one action), value of "Details", ↺, Back to the recommendation, each one action PRINT_SETTINGS; proposals of time and material with the RecommendationEngine and the estimation (PrintSettingsOptimizer); Apply with its message |
 | `SlicerExportService.ts` | Export window (Phase 14 lot 117): slicer of the project, otherwise the last one (export.lastSlicer), otherwise OrcaSlicer; waits for the analyses and recommendations of the visible objects, checks the plate through export:slicer 150 ms after a change, Export… and the report, Show in folder; a slicer chosen marks the project modified and is saved in the settings |
 | `StorageService.ts` | Storage service for the cache and the user settings |
 | `TransformService.ts` | The only way to change the transform of an object (fields, actions, gizmos): refuses invalid values, places the object on the plate (except the live steps of a rotation with the gizmo), writes the object store; records each change for undo and redo (a gesture is one action), undo(), redo() (also of Delete and Duplicate through ObjectSnapshots, lot 100) groups of objects (moveGroup, rotateGroup, scaleGroup, setGroupSize, groupInfo); option actionType of applyMany: the orientations of the optimization recorded as one action OPTIMIZATION (Phase 11 lot 98); |
@@ -1155,7 +1163,8 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `filamentStore.ts` | Zustand store for filaments (list and selection) |
 | `materialStore.ts` | Zustand store for materials (list and selection) |
 | `objectStore.ts` | Zustand store for 3D objects (list, selection of one or several objects, add, remove; several removed or put back at their place at once, lot 100) |
-| `presetStore.ts` | Zustand store for print presets (list and selection) |
+| `presetStore.ts` | Zustand store for the list of the print presets (the selection of the application was removed in lot 123, ADR-041 Q27 A: the preset is chosen for each object, printSettings) |
+| `printSettingsMessageStore.ts` | Messages of the print settings over the viewport (lot 123): values set again for another material, proposal applied; three at most |
 | `printerStore.ts` | Zustand store for printers (list and selection) |
 | `recommendationStore.ts` | Zustand store for print recommendations |
 | `recommendationTaskStore.ts` | Zustand store of the generation of the recommendations (Phase 10 lot 88): error of the last generation of each object (REC_001, REC_002), shown in the Recommendation section only; not saved |
@@ -1180,7 +1189,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | Selected printer | `printerStore.selectedPrinter` |
 | Selected material | `materialStore.selectedMaterial` |
 | Selected filament | `filamentStore.selectedFilament` |
-| Selected print preset | `presetStore.selectedPreset` |
+| Print preset chosen for an object | `objectStore.objects[].printSettings.preset` (lot 123, ADR-041) |
 
 No other store keeps a copy of a selection.
 
@@ -1304,6 +1313,7 @@ No other store keeps a copy of a selection.
 | `PrinterSchema.ts` | Zod schemas of a printer (null for an unknown value of motion or thermal) and of a printer profile file (Repository Data Schema envelope) |
 | `ProjectSchema.ts` | Zod schemas for runtime validation of the project (Project Schema) and of the WYPROJ file container (Project File Schema), including Object Reference Rules 3 to 5 (ADR-026) |
 | `RecommendationSchema.ts` | Zod schema for runtime validation of recommendation data |
+| `PrintSettingsSchema.ts` | Zod schema of the print settings of an object (lot 123, DATA_SCHEMA.md 3.22.0, Print Settings Rules): strict, never custom, values in their bounds; defaultPrintSettings |
 | `SlicerMappingSchema.ts` | Zod schema of a mapping file of a family of target slicers (DATA_SCHEMA.md 3.19.0, Slicer Mapping Schema); Target Slicer Values |
 | `UserPreferencesSchema.ts` | Zod schema for runtime validation of the user preferences (theme, language, units, printer) and their default values |
 
@@ -1339,6 +1349,7 @@ No other store keeps a copy of a selection.
 | `ProfileSync.ts` | Types of the synchronization of the printer profiles: origin and tag of the profiles in use, date of the last check, ProfileCacheStore contract of the cache |
 | `Project.ts` | Types for projects (metadata, scene, objects, WYPROJ format) |
 | `Recommendation.ts` | Types for print recommendations (profile, optimization, warnings) |
+| `PrintSettings.ts` | Types of the print settings of an object (lot 123): preset chosen, values of the user |
 | `Scene.ts` | Types for the 3D scene (objects, printer, material, filament, preset) |
 | `SlicerExport.ts` | Types of the export (Phase 14): request of the window, error or warning (code, key, params), mapped plate, file, export report |
 | `UserPreferences.ts` | Types for user preferences (theme, language, units) |
@@ -1836,6 +1847,8 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `i18n/NumberFormatter.test.ts` | Numbers in the format of the language: decimal separator (comma in French, point in English and Hebrew), 2 decimals at most, -0 shown as 0, digit grouping only for a value read, never in a field, ASCII minus sign in a field; values with a unit, isolated in Hebrew only (lot 89) |
 | `preset_engine/PresetLoading.test.ts` | The 11 presets of data/presets/: valid (PresetSchema, strict), values of Preset Values, id = category; field fanSpeed, support type organic, unknown field and wall count not whole refused; damaged file and invalid preset refused (SCH_001) without stopping the others; other source and duplicate id refused; preset:getAll returns the 11 presets |
 | `recommendation_engine/RecommendationEngine.test.ts` | Recommendation with the printers, materials, filaments and presets of data/: Ultimaker S5 + Fast Prototype (print 100 mm/s with VALUE_LIMITED, travel 150 mm/s), travel never VALUE_LIMITED, limits under 10 % without warning, TPU, layer height and nozzle; temperatures (Bambu PLA Basic, Prusament PLA, PolyLite PLA, without filament, capped, TEMPERATURE_UNSUPPORTED), fan by family, REC_002 without fan value; retraction by extruder, EXTRUDER_UNKNOWN; supports above 60 degrees or a bridge of 50 mm, Vase preset, brim; warnings once each, most severe first; confidence and its reductions; REC_002; RecommendationSchema; repeatable |
+| `recommendation_engine/PrintSettings.test.ts` | Preset chosen, Vase on another object (VASE_MODE_MANUAL), values of the user (Custom), limits of the printer and TPU, temperature outside the range kept with its warning, bounds, schema; proposals of time and material on the cube of 20 mm (Draft about −47 %), strength presets, Custom (lot 123) |
+| `services/PrintSettings.test.ts` | PrintSettingsService with the real engines: preset for two objects, values, ↺, undo and redo PRINT_SETTINGS, another material, Duplicate, propose and apply (lot 123) |
 | `material_database/MaterialLoading.test.ts` | MaterialSchema and FilamentSchema (null kept apart from 0; unknown field, family not listed, inverted range, sixth manufacturer setting, other diameter refused); Importers through the schemas; material files (MAT_002: damaged, too large, no temperature for a shipped material, wrong source, duplicate); missing folder; filaments of both folders, user filament never over an Official one; shipped filament with a color, a price or a missing temperature refused (FIL_002) |
 | `material_database/UserFilaments.test.ts` | Filaments of the user: file written in the user folder (envelope filament, Local Custom), id chosen by the main process (valid profile id), loaded again at the next start; update and remove of the file; Official filament never changed (FIL_003), unknown id (FIL_001), same brand, name and color (FIL_004; another color accepted), file not written (FIL_005, no path) |
 | `material_database/MaterialProfiles.test.ts` | The 5 materials and 11 filaments of data/: schema, file name = id, source Official, listed in SOURCES.md and in the index.json of its folder with its SHA-256; each filament in a shipped family; ranges of a family = smallest minimum and largest maximum of its filaments, density null when they differ; loaded without refused file |
@@ -1924,6 +1937,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 | `tabs.spec.ts` | Tabs of the Properties Panel (lot 93): Project line and three tabs, Printer at the first start, an import keeps the tab, arrow keys and Enter, Printer after a restart, settings.json of lot 93 opens Printer and keeps printer, material and filament at two starts (lot 95), Printer > Select Printer opens Printer; red dot on Settings for OBJECT_TOO_LARGE, screen reader name, kept in Settings, gone without selection; scroll kept; Hebrew order |
 | `transform.spec.ts` | Fields of the Transform section; undo and redo (toolbar, Ctrl+Z and Ctrl+Y in a field, no extra action); modes G, R, S, Escape; Ctrl+A, Shift+click, selection rectangle from the top corner (under the import messages) and the bottom corner, group moved |
 | `viewport.spec.ts` | Navigation cube: isometric view at the start (Top, Front, Right shown); a click on Top gives the top view and turns the cube; Home gives the isometric view again; a click on Front gives the front view; bottom right, bottom left in Hebrew |
+| `print-settings.spec.ts` | Print settings (lot 123): preset list, a value changed (Custom), temperature outside the range, text refused, ↺, undo, Back to the recommendation; Preset submenu for two objects; Time And Material Window, Apply and its message, button Optimize… |
 
 ---
 

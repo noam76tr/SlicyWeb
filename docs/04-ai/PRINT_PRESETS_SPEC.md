@@ -4,7 +4,7 @@
 
 
 
-Version: 1.3.1
+Version: 1.4.0
 
 
 
@@ -48,6 +48,10 @@ Users may also select presets manually.
 
 
 Version 1.3.0 (ADR-035 D1): in Phase 10, the preset is selected automatically only; the manual choice of a preset and the Custom preset come in Phase 15.
+
+
+
+Version 1.4.0 (Phase 15, lot 123, ADR-041; PASSATION.md decision 135 of Noam): the manual choice of a preset and the Custom preset (Manual Choice, User Control).
 
 
 
@@ -1141,6 +1145,10 @@ User controls all values.
 
 
 
+Version 1.4.0 (ADR-041, Q7 to Q10 A): the Custom preset is never chosen in the list; it is the preset of a recommendation when the user changed at least one value of "Details" (DATA_SCHEMA.md 3.22.0, Print Settings Rules). Its name is "Custom", its category custom, its settings those of the preset it starts from (the preset chosen, or the automatic one); the interface shows "Custom (from <preset>)". The values changed are applied by the Recommendation Engine under the limits of the printer and of the material (RECOMMENDATION_RULES.md 1.3.0, Values Of The User). No preset of the user is saved as a file (preset library: a later subject of Phase 15).
+
+
+
 ---
 
 
@@ -1265,6 +1273,39 @@ Clamp To Valid Value
 
 
 
+# Manual Choice
+
+
+
+Version 1.4.0 (ADR-041, Q4 to Q6 A):
+
+
+
+```text
+Where: the Print Preset section (a list) for one object; the submenu
+  Preset of the context menu for the objects selected (one action)
+Choices: "Automatic (<preset>)" first, the preset that the Classification
+  To Preset Mapping gives for the object (null in printSettings), then the
+  11 shipped presets; never Custom
+Allowed: every preset for every object. Vase on an object whose category
+  is not vase gives the warning VASE_MODE_MANUAL (medium) and the vase
+  mode; Flexible on a material that is not TPU keeps the limits of the
+  material
+Effect: the preset chosen replaces the automatic choice (no warning
+  CLASSIFICATION_UNCERTAIN); the values
+  changed by the user are removed; the recommendation is generated again
+  at once. A preset chosen that is not loaded: the automatic preset, with
+  EXPECTED_PRESET_UNAVAILABLE
+Kept: in the object (printSettings.preset), saved in the project, copied
+  by Duplicate, one action PRINT_SETTINGS of Undo / Redo
+```
+
+
+
+---
+
+
+
 # AI Preset Selection
 
 
@@ -1293,7 +1334,7 @@ User Goal
 
 Version 1.3.0 (DECISIONS.md, ADR-035 D4 and D5; decisions of Noam, 2026-11-05).
 
-SlicyWeb ships 11 presets: one per preset category, except Custom (Phase 15). The values are written by SlicyWeb, not taken from a manufacturer or a slicer.
+SlicyWeb ships 11 presets: one per preset category, except Custom (made by the recommendation from the values of the user, version 1.4.0). The values are written by SlicyWeb, not taken from a manufacturer or a slicer.
 
 ```text
 Location: data/presets/, one JSON file per preset (as balanced.json)

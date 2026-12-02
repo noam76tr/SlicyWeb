@@ -10,7 +10,8 @@
  * The test goes through the screens of the application in Hebrew: the
  * three tabs of the Properties Panel and all their sections, the status
  * bar, the size of the plate, the Printer Manager and the Filament
- * Manager, the menus and the messages over the viewport. On each screen,
+ * Manager, the menus, the window Optimize Time And Material (lot 123) and
+ * the messages over the viewport. On each screen,
  * every text shown is read; for each number followed by a unit, the
  * place where the number and the unit are drawn is measured: the number
  * must be at the left of its unit, on the same line. A currency symbol
@@ -363,6 +364,26 @@ test("draws every number at the left of its unit in Hebrew", async ({
     .locator("summary", { hasText: he["recommendation.details"] })
     .click();
   await look("settings tab");
+
+  // Window Optimize Time And Material (lot 123, Q26 A): times, weights,
+  // costs and gains; then the message of the proposal applied
+  await menu("menu.tools");
+  await window
+    .getByRole("menuitem", { name: he["tools.optimizeTimeMaterial"] })
+    .click();
+  const timeMaterial = window.getByRole("dialog", {
+    name: he["timeMaterial.title"],
+  });
+  await expect(timeMaterial.locator("tbody tr").nth(1)).toBeVisible();
+  await look("time and material window");
+  await timeMaterial.locator("tbody tr").nth(1).click();
+  await timeMaterial
+    .getByRole("button", { name: he["timeMaterial.apply"] })
+    .click();
+  await expect(
+    window.locator('[data-print-settings-message="applied"]'),
+  ).toBeVisible();
+  await look("message of the proposal applied");
 
   // All the objects: the sum in the Estimation section
   await rows.first().click();

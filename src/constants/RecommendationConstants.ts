@@ -105,7 +105,12 @@ export const RECOMMENDATION_WARNING_CODES = [
   "ENCLOSURE_RECOMMENDED",
   "VASE_SUPPORTS_IGNORED",
   "EXTRUDER_UNKNOWN",
-  "VALUE_LIMITED"
+  "VALUE_LIMITED",
+  // Phase 15, lot 123 (ADR-041; decision 135, Q5 A and the addition of
+  // Noam to Q9): RECOMMENDATION_RULES.md 1.3.0
+  "VASE_MODE_MANUAL",
+  "NOZZLE_OUT_OF_RANGE",
+  "BED_OUT_OF_RANGE"
 ] as const;
 
 export type RecommendationWarningCode =
@@ -134,7 +139,12 @@ export const RECOMMENDATION_WARNING_MESSAGES: Readonly<
   VASE_SUPPORTS_IGNORED: "Vase preset: supports not enabled.",
   EXTRUDER_UNKNOWN:
     "Extruder type unknown. Direct drive retraction used.",
-  VALUE_LIMITED: "A value was lowered by a limit."
+  VALUE_LIMITED: "A value was lowered by a limit.",
+  VASE_MODE_MANUAL:
+    "Vase mode on an object that is not a vase: one wall, no top, no infill.",
+  NOZZLE_OUT_OF_RANGE:
+    "Nozzle temperature outside the range of the filament.",
+  BED_OUT_OF_RANGE: "Bed temperature outside the range of the filament."
 };
 
 /** Severities from the most severe (order of display) */

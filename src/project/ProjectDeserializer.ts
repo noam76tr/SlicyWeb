@@ -21,6 +21,7 @@
  */
 
 import { VASE_PRESET_CATEGORY } from "../constants/PresetConstants";
+import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 import type { Project } from "../types/Project";
 
 import { ProjectError } from "./ProjectError";
@@ -89,6 +90,16 @@ export class ProjectDeserializer {
 
     return {
       ...project,
+      // DATA_SCHEMA.md 3.22.0 (lot 123): an object without printSettings
+      // is read as Automatic, no value changed
+      scene: {
+        ...project.scene,
+        objects: project.scene.objects.map((object) =>
+          object.printSettings
+            ? object
+            : { ...object, printSettings: defaultPrintSettings() },
+        ),
+      },
       recommendations,
       targetSlicer: project.targetSlicer ?? null,
     };

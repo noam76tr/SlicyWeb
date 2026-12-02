@@ -93,6 +93,7 @@ import { useIsModified, useProjectStore } from "../state/projectStore";
 
 import MainLayout from "./MainLayout";
 import DeleteObjectsDialog from "./dialogs/DeleteObjectsDialog";
+import PrintOptimizationDialog from "./dialogs/PrintOptimizationDialog";
 import ExportDialog from "./dialogs/ExportDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
@@ -240,6 +241,7 @@ export default function App(): JSX.Element {
       <FilamentManagerDialog />
       <DeleteObjectsDialog />
       <ExportDialog />
+      <PrintOptimizationDialog />
       <UnsavedChangesDialog />
       <RecoveryDialog />
       <ContextMenu />

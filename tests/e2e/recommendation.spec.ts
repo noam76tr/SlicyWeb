@@ -106,19 +106,17 @@ test("generates the recommendation by itself and shows it", async ({
     `${en["statusBar.preset"]}:${en["preset.balanced"]}`,
   );
 
-  // Details: folded by default
-  const layerHeight = row(window, en["recommendation.layerHeight"]);
+  // Details: folded by default; values that can be changed (lot 123)
+  const layerHeight = window.locator("#user-value-layerHeight");
   await expect(layerHeight).toBeHidden();
   await recommendationSection(window)
     .getByText(en["recommendation.details"], { exact: true })
     .click();
-  await expect(layerHeight).toHaveText("0.2 mm");
-  await expect(row(window, en["recommendation.supports"])).toHaveText(
-    en["recommendation.supportsNo"],
+  await expect(layerHeight).toHaveValue("0.2");
+  await expect(window.locator("#user-value-supportsEnabled")).toHaveValue(
+    "no",
   );
-  await expect(row(window, en["recommendation.adhesion"])).toHaveText(
-    en["recommendation.adhesionType.skirt"],
-  );
+  await expect(window.locator("#user-value-adhesion")).toHaveValue("skirt");
 
   // Object type chosen by the user: Prototype, Fast Prototype preset
   await objectType.selectOption("prototype");

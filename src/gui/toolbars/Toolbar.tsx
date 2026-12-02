@@ -65,6 +65,9 @@ interface ToolbarButtonDefinition {
   /** Dictionary key of the button label */
   key: string;
 
+  /** Dictionary key of the tooltip when it differs from the label */
+  tooltipKey?: string;
+
   icon: LucideIcon;
 
   /** The icon has a direction and is mirrored in right-to-left */
@@ -134,6 +137,9 @@ const TOOLBAR_GROUPS: ToolbarButtonDefinition[][] = [
     },
     {
       key: "toolbar.optimize",
+      // Lot 123 (decision 135, Q20 A): the name stays, the tooltip says
+      // what it optimizes
+      tooltipKey: "tools.optimizeOrientation",
       icon: Sparkles,
       needsObjects: true,
       needsNoSearch: true,
@@ -200,6 +206,7 @@ export default function Toolbar(): JSX.Element {
           {group.map((button) => {
             const Icon = button.icon;
             const label = t(button.key);
+            const tip = button.tooltipKey ? t(button.tooltipKey) : label;
             // Not available before its phase: the tooltip says so
             const notYet = !button.action;
             const empty =
@@ -212,10 +219,10 @@ export default function Toolbar(): JSX.Element {
               (button.needsVisibleObjects === true && !hasVisible);
             const disabled = notYet || empty;
             const title = notYet
-              ? `${label} (${notAvailable})`
+              ? `${tip} (${notAvailable})`
               : button.shortcut
-                ? `${label} (${button.shortcut})`
-                : label;
+                ? `${tip} (${button.shortcut})`
+                : tip;
 
             return (
               <button

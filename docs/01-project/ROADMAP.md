@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.2.0
+Version: 2.3.0
 
 Status: Approved
 
@@ -1544,6 +1544,8 @@ Preset Marketplace
 Plugin System
 
 Time, Material and Preset Optimization (2.2.0, ADR-036 D1: moved from Phase 9)
+
+2.3.0 (ADR-041, technical Phase 15, lot 123): first subject in progress: the preset chosen for each object, the values of the user (Custom preset) and the optimization of time and material. The other features of this phase come later, one subject at a time.
 
 ---
 

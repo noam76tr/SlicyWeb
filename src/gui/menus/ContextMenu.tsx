@@ -46,7 +46,15 @@ import { create } from "zustand";
 import { AnalysisService } from "../../services/AnalysisService";
 import { ArrangeService } from "../../services/ArrangeService";
 import { ObjectEditService } from "../../services/ObjectEditService";
+import { CHOSEN_PRESET_CATEGORIES } from "../../constants/PresetConstants";
 import { optimizeOrientation } from "../../services/OptimizationService";
+import { PrintSettingsService } from "../../services/PrintSettingsService";
+import type { ChosenPresetCategory } from "../../types/PrintSettings";
+import {
+  openPrintOptimization,
+  useCanOptimizePrintSettings,
+} from "../dialogs/PrintOptimizationDialog";
+import { presetKey } from "../sidebar/RecommendationSection";
 import { ObjectStateService } from "../../services/ObjectStateService";
 import { PropertiesTabService } from "../../services/PropertiesTabService";
 import { TransformService } from "../../services/TransformService";
@@ -60,6 +68,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "../components/ui/dropdown-menu";
 import { deleteSelectedObjects } from "../dialogs/DeleteObjectsDialog";
 import { useTranslation } from "../hooks/useTranslation";
@@ -118,6 +129,12 @@ interface ContextMenuItem {
   action: () => void;
 
   /**
+   * The item opens a submenu: the presets (Phase 15, lot 123, ADR-041;
+   * decision 135, Q6 A), for every selected object, one action
+   */
+  submenu?: "preset";
+
+  /**
    * Enabled only when objects are selected, or the scene has objects, or
    * the scene has objects and no search of orientation runs; one object
    * selected (Rename); objects selected none of them locked or hidden
@@ -129,8 +146,12 @@ interface ContextMenuItem {
     | "optimize"
     | "single"
     | "movable"
-    | "hidden";
+    | "hidden"
+    | "timeMaterial";
 }
+
+/** Value of Automatic in the submenu of the presets */
+const AUTOMATIC_PRESET = "automatic";
 
 function selection(): string[] {
   return [...useObjectStore.getState().selectedObjectIds];
@@ -219,6 +240,17 @@ const OBJECT_MENU: ContextMenuItem[][] = [
       key: "tools.optimizeOrientation",
       needs: "optimize",
       action: optimizeOrientation,
+    },
+    {
+      key: "tools.optimizeTimeMaterial",
+      needs: "timeMaterial",
+      action: openPrintOptimization,
+    },
+    {
+      key: "contextMenu.preset",
+      needs: "selection",
+      submenu: "preset",
+      action: () => undefined,
     },
     {
       key: "transform.centerOnBed",
@@ -315,6 +347,17 @@ export default function ContextMenu(): JSX.Element {
   // The labels Hide / Show and Lock / Unlock follow the objects
   useObjectStore((state) => state.objects);
   const optimizing = useOptimizationTaskStore((state) => state.running);
+  const canTimeMaterial = useCanOptimizePrintSettings();
+  // Preset of the selection: checked when every selected object has it
+  const selectionPreset = useObjectStore((state) => {
+    const presets = new Set(
+      state.objects
+        .filter((object) => state.selectedObjectIds.includes(object.objectId))
+        .map((object) => object.printSettings.preset ?? AUTOMATIC_PRESET),
+    );
+
+    return presets.size === 1 ? [...presets][0] : null;
+  });
 
   // Kept while the menu closes (animation): its content does not change
   const shown = useRef(menu);
@@ -329,7 +372,8 @@ export default function ContextMenu(): JSX.Element {
     (item.needs === "optimize" && !(hasObjects && !optimizing)) ||
     (item.needs === "single" && selectionCount !== 1) ||
     (item.needs === "movable" && !movable) ||
-    (item.needs === "hidden" && !hasHidden);
+    (item.needs === "hidden" && !hasHidden) ||
+    (item.needs === "timeMaterial" && !canTimeMaterial);
 
   /**
    * Focus when the menu closes: the element given at the opening (row of
@@ -387,7 +431,45 @@ export default function ContextMenu(): JSX.Element {
               <Fragment key={group[0].key}>
                 {index > 0 && <DropdownMenuSeparator />}
 
-                {group.map((item) => (
+                {group.map((item) =>
+                  item.submenu ? (
+                    <DropdownMenuSub key={item.key}>
+                      <DropdownMenuSubTrigger
+                        disabled={isDisabled(item)}
+                        data-context-submenu={item.submenu}
+                      >
+                        {t(item.key)}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent
+                        aria-label={t(item.key)}
+                        data-context-menu="preset"
+                      >
+                        {[AUTOMATIC_PRESET, ...CHOSEN_PRESET_CATEGORIES].map(
+                          (preset) => (
+                            <DropdownMenuItem
+                              key={preset}
+                              data-preset-choice={preset}
+                              onClick={() => {
+                                PrintSettingsService.choosePreset(
+                                  selection(),
+                                  preset === AUTOMATIC_PRESET
+                                    ? null
+                                    : (preset as ChosenPresetCategory),
+                                );
+                              }}
+                            >
+                              <span className="inline-block w-3 text-center" aria-hidden="true">
+                                {selectionPreset === preset ? "✓" : ""}
+                              </span>
+                              {preset === AUTOMATIC_PRESET
+                                ? t("preset.automaticShort")
+                                : t(presetKey(preset))}
+                            </DropdownMenuItem>
+                          ),
+                        )}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  ) : (
                   <DropdownMenuItem
                     key={item.key}
                     disabled={isDisabled(item)}
@@ -400,7 +482,8 @@ export default function ContextMenu(): JSX.Element {
                       </DropdownMenuShortcut>
                     )}
                   </DropdownMenuItem>
-                ))}
+                  ),
+                )}
               </Fragment>
             ))}
           </MenuPrimitive.Popup>

@@ -441,6 +441,73 @@ export class DecisionEngine {
       : null;
   }
 
+  /**
+   * Preset chosen by the user (Phase 15, lot 123, ADR-041; decision 135,
+   * Q4 A): that preset, without the warnings of the automatic choice;
+   * when it is not available, the automatic choice with the warning
+   * EXPECTED_PRESET_UNAVAILABLE.
+   */
+  public selectChosenPreset(
+    category: PrintPreset["category"],
+    classification: Classification,
+    presets: PrintPreset[],
+  ): PresetSelection | null {
+    const chosen = this.findByCategory(presets, category);
+
+    if (chosen) {
+      return { preset: chosen, warnings: [] };
+    }
+
+    const automatic = this.selectPreset(classification, presets);
+
+    return automatic
+      ? {
+          preset: automatic.preset,
+          warnings: [
+            ...automatic.warnings.filter(
+              (warning) => warning.code !== "EXPECTED_PRESET_UNAVAILABLE",
+            ),
+            EXPECTED_PRESET_UNAVAILABLE_WARNING,
+          ],
+        }
+      : null;
+  }
+
+  /**
+   * Range used for a temperature (Temperature And Cooling): the range of
+   * the filament, otherwise the range of the material; null when none is
+   * complete. source says which one (the text of NOZZLE_OUT_OF_RANGE and
+   * BED_OUT_OF_RANGE).
+   */
+  public temperatureRange(
+    part: "nozzle" | "bed",
+    material: Material,
+    filament: Filament | null,
+  ): { min: number; max: number; source: "filament" | "material" } | null {
+    const range = (
+      temperature: MaterialTemperature,
+    ): [number, number] | null => {
+      const [min, max] =
+        part === "nozzle"
+          ? [temperature.minNozzle, temperature.maxNozzle]
+          : [temperature.minBed, temperature.maxBed];
+
+      return min !== null && max !== null ? [min, max] : null;
+    };
+
+    const ofFilament = filament ? range(filament.temperature) : null;
+
+    if (ofFilament) {
+      return { min: ofFilament[0], max: ofFilament[1], source: "filament" };
+    }
+
+    const ofMaterial = range(material.temperature);
+
+    return ofMaterial
+      ? { min: ofMaterial[0], max: ofMaterial[1], source: "material" }
+      : null;
+  }
+
   private findByCategory(
     presets: PrintPreset[],
     category: PrintPreset["category"],

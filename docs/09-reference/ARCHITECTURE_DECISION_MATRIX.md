@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.12.0
+Version: 2.13.0
 
 Status: Approved
 
@@ -188,6 +188,7 @@ Requires:
 | ADM-034 | Project Persistence | Project Management | High | Approved |
 | ADM-035 | Preferences Window | GUI, Storage | Medium | Approved |
 | ADM-036 | Target Slicer Export | Slicer Export | High | Approved |
+| ADM-037 | Print Settings Of The User And Optimization Of Time And Material | Recommendation, Optimization | High | Approved |
 
 ---
 
@@ -1038,6 +1039,31 @@ Benefits:
 
 - The user prints without typing the settings again
 - A change of a slicer touches its mapping file and its exporter only (Rule V3)
+
+---
+
+ADM-037
+
+Title:
+
+Print Settings Of The User And Optimization Of Time And Material
+
+Decision:
+
+Each object keeps its print settings (printSettings: the preset chosen, or Automatic, and the values changed by the user), saved in the project. The Recommendation Engine applies them under the limits of the printer and of the material (Custom preset when a value is changed). The optimization of time and material (src/optimization_engine/PrintSettingsOptimizer.ts) has no dependency on the Recommendation or Cost domains: it receives the generation of a recommendation and the estimation as functions, given by PrintSettingsService. No new IPC channel (37).
+
+Rationale:
+
+A proposal must follow exactly the rules of the recommendation and the figures of the estimation, without a second copy of these rules.
+
+Reference:
+
+ADR-041 (DECISIONS.md), DATA_SCHEMA.md 3.22.0, AI_ENGINE_SPEC.md 1.2.0
+
+Benefits:
+
+- One place for the rules of the settings (Recommendation Engine)
+- The optimizer can be tested with any recommendation and any estimation
 
 ---
 

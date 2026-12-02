@@ -38,6 +38,7 @@ import { useTranslation } from "../hooks/useTranslation";
 
 import AnalysisMessages from "../analysis/AnalysisMessages";
 import OptimizationMessages from "../optimization/OptimizationMessages";
+import PrintSettingsMessages from "../optimization/PrintSettingsMessages";
 import PlateMessage from "../plate/PlateMessage";
 import ProjectMessages from "../project/ProjectMessages";
 
@@ -117,6 +118,7 @@ export default function ImportDropZone({
           <PlateMessage />
           <AnalysisMessages />
           <OptimizationMessages />
+          <PrintSettingsMessages />
         </div>
       </div>
     </div>

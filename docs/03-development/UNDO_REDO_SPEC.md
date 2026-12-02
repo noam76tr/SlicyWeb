@@ -2,7 +2,7 @@
 
 # UNDO REDO SPECIFICATION
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved
 
@@ -251,6 +251,8 @@ Lot 101 (2.5.0, outside the phases, request of Noam): Arrange Objects is undoabl
 Lot 106 (2.6.0, outside the phases, decision 112 of Noam, Q17 A): Rename, Hide and Show, Lock and Unlock are undoable (Visibility Actions, Rename Actions).
 
 Phase 13 (2.7.0, ADR-038; lot 111, decision 119 of Noam, Q11 and Q15 A): New Project, Close Project, Open Project, a recent project, a project dropped and Recover empty the Undo / Redo history (Project Loading); Save and Save As do not change it (Project Saving). The place of the history at the save is kept: Undo or Redo back to that place removes the "modified" mark of the project (GUI_SPEC.md, File Menu).
+
+Phase 15 (2.8.0, ADR-041; lot 123, decision 135 of Noam, Q14 A): the print settings of the objects are undoable (Print Settings Actions, action PRINT_SETTINGS).
 
 
 
@@ -774,6 +776,10 @@ Restore Previous Values
 
 
 
+Phase 15 (2.8.0, ADR-041, Q14 A; PrintSettingsService): choosing a preset (Print Preset section or the Preset submenu of the context menu, for all the objects selected), changing a value of "Details", ↺ of a value, "Back to the recommendation" and Apply in the Time And Material Window are each one action PRINT_SETTINGS. before and after hold the printSettings of each object changed (DATA_SCHEMA.md 3.22.0), by objectId; nothing is recorded when nothing changes, nor during a gesture. Undo and redo write the printSettings back; the objects of the action become the selection; their recommendation is generated again. The values removed by another material or filament are not an action (the change of the selection is not undoable). The choice of the object type stays outside Undo / Redo.
+
+
+
 ---
 
 
@@ -1209,6 +1215,10 @@ VISIBILITY
 
 
 LOCK
+
+
+
+PRINT_SETTINGS
 
 
 

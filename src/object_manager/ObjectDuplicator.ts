@@ -37,6 +37,10 @@ export class ObjectDuplicator {
 
       locked: false,
 
+      // Lot 123 (decision 135, Q13 A): the copy keeps the preset chosen
+      // and the values changed (Object Reference Rules, rule 7)
+      printSettings: structuredClone(object.printSettings),
+
       transform: {
         position: {
           ...object.transform.position

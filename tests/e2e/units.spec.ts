@@ -134,16 +134,17 @@ test("values with their unit stay left to right in Hebrew", async ({
     "150",
     "mm/s",
   );
-  await expectLeftToRight(
-    row(
-      window,
-      he["recommendation.title"],
-      he["recommendation.nozzleTemperature"],
-    ),
-    "210 °C",
-    "210",
-    "°C",
-  );
+  // The nozzle temperature can be changed (lot 123): the field stays at
+  // the left of its unit
+  const nozzle = window.locator("#user-value-nozzleTemperature");
+  await expect(nozzle).toHaveValue("210");
+  const field = await nozzle.boundingBox();
+  const unit = await window
+    .locator('[data-user-value="nozzleTemperature"] [data-unit]')
+    .boundingBox();
+  expect(unit).not.toBeNull();
+  expect(field).not.toBeNull();
+  expect(field!.x + field!.width).toBeLessThanOrEqual(unit!.x + 1);
 
   // Plate size at the bottom of the viewport
   await expect(

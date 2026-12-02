@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.4.0
+Version: 2.5.0
 
 Status: Approved
 
@@ -509,6 +509,8 @@ Recommendation Domain
 ```
 
 Phase 11 (2.1.0, ADR-036 D7): the Optimization Domain no longer depends on the Recommendation Domain; the Recommendation Domain may still depend on the Optimization Domain. Before, each could depend on the other: a cycle (Circular Dependency Rule). The orientation search uses the functions of the Analysis Domain (overhangs, stability) on the object turned, and the build volume of the selected printer (types of the Profiles Domain, given by the caller); it never reads a recommendation. After a new orientation, the recommendation is generated again from the new analysis (DATA_SCHEMA.md, Object Reference Rules).
+
+Phase 15 (2.5.0, ADR-041, ADM-037): the optimization of time and material (src/optimization_engine/PrintSettingsOptimizer.ts) still does not depend on the Recommendation Domain nor on the Cost Estimation: it reads only shared types (src/types/) and receives two functions from its caller, one that generates a recommendation with given print settings and one that estimates it. The caller is PrintSettingsService (Services layer), which may use the Recommendation Engine, the estimation and the stores. The values of the user (src/recommendation_engine/UserValues.ts) belong to the Recommendation Domain; the GUI reads them for the labels and the kinds of the fields only.
 
 ---
 

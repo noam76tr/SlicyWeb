@@ -55,6 +55,9 @@
 import { z } from "zod";
 
 import { ClassificationEngine } from "../classification_engine/ClassificationEngine";
+import { DecisionEngine } from "../recommendation_engine/DecisionEngine";
+import type { Filament } from "../types/Filament";
+import type { Material } from "../types/Material";
 import { ConfidenceScorer } from "../classification_engine/ConfidenceScorer";
 import {
   RecommendationEngine,
@@ -67,6 +70,9 @@ import { useFilamentStore } from "../state/filamentStore";
 import { useMaterialStore } from "../state/materialStore";
 import { useObjectStore } from "../state/objectStore";
 import { usePresetStore } from "../state/presetStore";
+import { usePrintSettingsMessageStore } from "../state/printSettingsMessageStore";
+import { withoutMaterialValues } from "../recommendation_engine/UserValues";
+import type { PrintSettings } from "../types/PrintSettings";
 import { usePrinterStore } from "../state/printerStore";
 import { useRecommendationStore } from "../state/recommendationStore";
 import {
@@ -180,6 +186,56 @@ function readSelection(): Selection {
   };
 }
 
+const rangeEngine = new DecisionEngine();
+
+/**
+ * Range of the filament (or of the material) used for a temperature: the
+ * text of NOZZLE_OUT_OF_RANGE and BED_OUT_OF_RANGE (lot 123)
+ */
+export function temperatureRangeOf(
+  part: "nozzle" | "bed",
+  material: Material,
+  filament: Filament | null,
+): { min: number; max: number; source: "filament" | "material" } | null {
+  return rangeEngine.temperatureRange(part, material, filament);
+}
+
+/**
+ * Inputs of the recommendation of an object now, without its print
+ * settings (the proposals of the optimization of time and material,
+ * Phase 15, lot 123); null without an analysis up to date, a printer or a
+ * material.
+ */
+export function recommendationInputOf(
+  objectId: string,
+): RecommendationInput | null {
+  const analysis = useAnalysisStore.getState().analysis[objectId];
+  const current = readSelection();
+
+  if (
+    !analysis ||
+    analysis.status !== "generated" ||
+    analysis.classification === null ||
+    current.printer === null ||
+    current.material === null
+  ) {
+    return null;
+  }
+
+  return {
+    analysis,
+    meshClosed: !useAnalysisTaskStore
+      .getState()
+      .openMeshObjectIds.includes(objectId),
+    printer: current.printer,
+    printerIsUser: current.printerIsUser,
+    material: current.material,
+    filament: current.filament,
+    filamentIsUser: current.filamentIsUser,
+    presets: current.presets,
+  };
+}
+
 function sameSelection(a: Selection, b: Selection): boolean {
   return (
     a.printer === b.printer &&
@@ -212,8 +268,17 @@ export function createRecommendationService(
   let scheduled = false;
   let stopWatching: (() => void) | null = null;
 
-  const generateOne = (analysis: Analysis, current: Selection): void => {
+  /** Print settings used by the last recommendation of each object */
+  const usedSettings = new Map<string, string>();
+
+  const generateOne = (
+    analysis: Analysis,
+    current: Selection,
+    printSettings: PrintSettings,
+  ): void => {
     const { objectId } = analysis;
+
+    usedSettings.set(objectId, JSON.stringify(printSettings));
 
     try {
       const recommendation = dependencies.generate({
@@ -227,6 +292,7 @@ export function createRecommendationService(
         filament: current.filament,
         filamentIsUser: current.filamentIsUser,
         presets: current.presets,
+        printSettings,
       });
 
       failed.delete(objectId);
@@ -253,6 +319,12 @@ export function createRecommendationService(
     for (const objectId of [...failed.keys()]) {
       if (!ids.has(objectId)) {
         failed.delete(objectId);
+      }
+    }
+
+    for (const objectId of [...usedSettings.keys()]) {
+      if (!ids.has(objectId)) {
+        usedSettings.delete(objectId);
       }
     }
 
@@ -288,11 +360,23 @@ export function createRecommendationService(
 
     const analyses = useAnalysisStore.getState().analysis;
     const recommendations = useRecommendationStore.getState().recommendations;
+    const materialReset: Record<string, PrintSettings> = {};
 
     for (const object of objects) {
       const { objectId } = object;
       const analysis = analyses[objectId];
-      const force = forced.has(objectId);
+      let printSettings = object.printSettings;
+      const settingsText = JSON.stringify(printSettings);
+
+      // Print settings changed by the user (Phase 15, ADR-041): the
+      // recommendation is generated again at once. A recommendation seen
+      // for the first time (a project opened) is taken as made with them.
+      if (!usedSettings.has(objectId)) {
+        usedSettings.set(objectId, settingsText);
+      }
+
+      const force =
+        forced.has(objectId) || usedSettings.get(objectId) !== settingsText;
 
       if (
         !analysis ||
@@ -300,6 +384,24 @@ export function createRecommendationService(
         analysis.classification === null
       ) {
         continue;
+      }
+
+      // Another material or filament (decision 135, Q11 A): the
+      // temperatures, the fan and the retraction typed by the user are
+      // removed; the other values stay
+      const before = recommendations[objectId];
+
+      if (
+        before &&
+        (before.materialId !== current.material.id ||
+          before.filamentId !== (current.filament?.id ?? null))
+      ) {
+        const values = withoutMaterialValues(printSettings.values);
+
+        if (JSON.stringify(values) !== JSON.stringify(printSettings.values)) {
+          printSettings = { ...printSettings, values };
+          materialReset[objectId] = printSettings;
+        }
       }
 
       if (!force) {
@@ -313,10 +415,24 @@ export function createRecommendationService(
         }
       }
 
-      generateOne(analysis, current);
+      generateOne(analysis, current, printSettings);
     }
 
     forced.clear();
+
+    const resetIds = Object.keys(materialReset);
+
+    if (resetIds.length > 0) {
+      useObjectStore.getState().updateObjectStates(
+        Object.fromEntries(
+          resetIds.map((objectId) => [
+            objectId,
+            { printSettings: materialReset[objectId] },
+          ]),
+        ),
+      );
+      usePrintSettingsMessageStore.getState().showMaterialReset(resetIds);
+    }
   };
 
   const schedule = (): void => {

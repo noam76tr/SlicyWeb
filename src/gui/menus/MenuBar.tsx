@@ -89,6 +89,10 @@ import { PrinterSelectionService } from "../../services/PrinterSelectionService"
 import { ProjectService } from "../../services/ProjectService";
 import { PropertiesTabService } from "../../services/PropertiesTabService";
 import { optimizeOrientation } from "../../services/OptimizationService";
+import {
+  openPrintOptimization,
+  useCanOptimizePrintSettings,
+} from "../dialogs/PrintOptimizationDialog";
 import { generateRecommendations } from "../../services/RecommendationService";
 import { useMaterialStore } from "../../state/materialStore";
 import { usePrinterStore } from "../../state/printerStore";
@@ -163,7 +167,8 @@ interface MenuItemDefinition {
     | "optimize"
     | "hidden"
     | "project"
-    | "export";
+    | "export"
+    | "timeMaterial";
 
   /** The submenu of the recent projects (lot 111, Q17 A) */
   recent?: boolean;
@@ -393,6 +398,12 @@ const MENUS: MenuDefinition[] = [
           needs: "optimize",
           action: optimizeOrientation,
         },
+        {
+          // Phase 15, lot 123 (ADR-041; decision 135, Q20 and Q21 A)
+          key: "tools.optimizeTimeMaterial",
+          needs: "timeMaterial",
+          action: openPrintOptimization,
+        },
       ],
     ],
   },
@@ -465,6 +476,7 @@ export default function MenuBar(): JSX.Element {
   );
   const canRecommend = hasPrinter && hasMaterial;
   const optimizing = useOptimizationTaskStore((state) => state.running);
+  const canTimeMaterial = useCanOptimizePrintSettings();
   const focusTarget = useRef<string | null>(null);
   const recentProjects = useProjectStore((state) => state.recentProjects);
   const hasProject = useProjectStore(
@@ -499,7 +511,8 @@ export default function MenuBar(): JSX.Element {
     (item.needs === "optimize" && !(hasObjects && !optimizing)) ||
     (item.needs === "hidden" && !hasHidden) ||
     (item.needs === "project" && !hasProject) ||
-    (item.needs === "export" && !(hasVisible && canRecommend));
+    (item.needs === "export" && !(hasVisible && canRecommend)) ||
+    (item.needs === "timeMaterial" && !canTimeMaterial);
 
   // File > Recent Projects (lot 111, Q17 A): name, full path on hover
   const renderRecent = (item: MenuItemDefinition): JSX.Element => (
