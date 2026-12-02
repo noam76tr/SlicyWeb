@@ -4588,7 +4588,7 @@ Release Type:
 Feature (Phase 15, Advanced Features: print settings and optimization of time and material)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-01
@@ -4623,6 +4623,30 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-01): see LOT123.md
+- Windows 11 (2026-12-02): lot 123 on GitHub (66b5024, the 65 files identical to the lot); 715 keys, 37 channels, typecheck and lint without error, 860 + 1 skipped tests, 94 e2e (Noam); lot 123 validated (decision 136)
+
+---
+
+# VERSION 0.1.124
+
+Release Type:
+Closure (Phase 15, subject 1: print settings and optimization of time and material)
+
+Status:
+In Progress
+
+Date:
+2026-12-02
+
+## Changed
+
+- TEST_PLAN.md 2.5.1, PHASES_IMPLEMENTATION_PLAN.md 2.9.1: the 5 closure checks of the subject (a preset and values exported to Cura; a project saved and opened again; Cura before and after an optimization on a model of Noam, KI-032; the Time And Material Window with undo)
+- PASSATION.md: decision 136
+- 0.1.123 Completed; docs/lots/LOT124.md
+
+## Validation Result
+
+- No code changed: the results of lot 123 stay (715 keys, 37 channels, 860 + 1 tests, 94 e2e); the subject becomes Completed with the results of the 5 checks of Noam
 
 ---
 

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.5.0
+Version: 2.5.1
 
 Status: Approved
 
@@ -1336,7 +1336,23 @@ End-to-end (tests/e2e/print-settings.spec.ts, context-menu.spec.ts,
   its unit
 ```
 
-Closure checks of the subject (lot 124, at most 5; decision 133): proposed in Q2 A of lot 122 (a preset chosen exported to Cura; a value changed exported to Cura; time and weight of Cura against the estimation before and after an optimization, KI-032; a project saved and opened keeps the choices; the optimization on a model of Noam).
+Closure checks of the subject (lot 124, 2.5.1; at most 5, decision 133; proposed in Q2 A of lot 122), on the PC of Noam, printer BIQU B1, PLA, Cura 5.13 (LOT124.md):
+
+```text
+1. Two objects: one with the preset Draft chosen, one with walls and
+   infill changed (Custom); exported to Cura: the per model settings of
+   each object hold its walls and its infill
+2. The project saved, closed and opened again: the preset chosen and the
+   values changed are kept
+3. One model of Noam, Automatic: duration and weight of SlicyWeb and of
+   Cura (KI-032, before the optimization)
+4. Optimize Time And Material on the same model: proposals shown, the
+   first applied, its message; Ctrl+Z gives the settings back, Ctrl+Y
+   applies them again
+5. The same model exported again to Cura after the optimization: duration
+   and weight; the gains of Cura against the gains shown by SlicyWeb
+   (KI-032)
+```
 
 ---
 

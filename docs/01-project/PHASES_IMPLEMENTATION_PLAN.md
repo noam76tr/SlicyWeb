@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.9.0
+Version: 2.9.1
 
 Status: Approved
 
@@ -2162,7 +2162,8 @@ Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answer
 - Data: printSettings of the object in the project (DATA_SCHEMA.md 3.22.0, WYPROJ 3.0.0); another material removes the temperatures, the fan and the retraction; Duplicate keeps them; one action PRINT_SETTINGS; project modified (Q11 to Q15 A)
 - Optimization: on request, for one object, the other presets and three lightenings, each through every rule of the recommendation and the estimation; reliability rules; a gain of at least 5 %, 8 at most, sorted by time; time, weight, cost and their gains; Apply as one action with a message (Q16 to Q25 A; AI_ENGINE_SPEC.md 1.2.0)
 - Hebrew: each number at the left of its unit, window mirrored (Q26 A); presetStore.selectedPreset and its functions removed (Q27 A)
-- Lot 123 (2026-12-01): everything above; 52 keys added (715), no new channel (37)
+- Lot 123 (2026-12-01): everything above; 52 keys added (715), no new channel (37); validated by Noam on 2026-12-02 (860 + 1 skipped, 94 e2e; decision 136)
+- Lot 124 (2026-12-02): closure of the subject; no code; 5 manual checks (TEST_PLAN.md 2.5.1): a preset and values exported to Cura, a project saved and opened again, Cura before and after an optimization on a model of Noam (KI-032), the Time And Material Window with undo; the subject becomes Completed with the results of Noam
 
 ## Objectives (subject 1)
 
