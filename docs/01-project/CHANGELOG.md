@@ -4819,7 +4819,7 @@ Release Type:
 Closure (Phase 15, subject 3: import and export of profiles)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-03
@@ -4833,6 +4833,30 @@ Date:
 ## Validation Result
 
 - No code changed: the results of lot 131 stay (794 keys, 43 channels, 902 + 1 tests, 97 e2e); subject 3 becomes Completed with the results of the 2 checks of Noam
+- Windows 11 (2026-12-03): lot 132 on GitHub (9c53a82, the files identical to the lots 125 to 132; PrinterImporter.ts and MaterialImporter.ts deleted); checks 1 and 2 passed (decision 144)
+
+---
+
+# VERSION 0.1.133
+
+Release Type:
+Closure (Phase 15, subject 3)
+
+Status:
+Completed
+
+Date:
+2026-12-03
+
+## Changed
+
+- Subject 3 of Phase 15 (import and export of profiles, ADR-043): Completed; TEST_PLAN.md 2.7.2 (results), PHASES_IMPLEMENTATION_PLAN.md 2.11.2
+- PASSATION.md: decision 144, lot 133
+- 0.1.132 Completed; docs/lots/LOT133.md
+
+## Validation Result
+
+- No code changed: the results of lot 131 stay (794 keys, 43 channels, 902 + 1 tests, 97 e2e)
 
 ---
 

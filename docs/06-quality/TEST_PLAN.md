@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.7.1
+Version: 2.7.2
 
 Status: Approved
 
@@ -1459,6 +1459,8 @@ Closure checks of subject 3 (lot 132, 2.7.1; at most 2 checks of 2 short steps e
    Import Profiles…, the file of the Desktop: this filament "Already here
    (different)", Replace, Import: the old price is back
 ```
+
+Results (Noam, 2026-12-03, decision 144): checks 1 and 2 passed; subject 3 Completed.
 
 ---
 
