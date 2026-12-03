@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.11.0
+Version: 2.11.1
 
 Status: Approved
 
@@ -2227,7 +2227,8 @@ Subject 3, Import And Export Of Profiles (ADR-043, answers of Noam to lot 130, Q
 - Rules: a profile not valid refused alone, a file not readable, too big or newer refused whole; the profiles past the limit of 100 refused; not undoable, a Replace marks the project modified (Q13 to Q15 A)
 - Data: main process only; profile:export, profile:read, profile:import (43 channels); source Local Custom; PRF_001 to PRF_005 (Q16 to Q18 A)
 - Cleaning: Import Material and Export Material removed from the Material menu; PrinterImporter.ts and MaterialImporter.ts deleted (Q19, Q20 A); three languages and a Hebrew end-to-end test of the windows (Q21 A)
-- Lot 131 (2026-12-03): everything above; 41 keys added and 2 removed (794), 3 channels added (43)
+- Lot 131 (2026-12-03): everything above; 41 keys added and 2 removed (794), 3 channels added (43); validated by Noam on 2026-12-03 (902 + 1 skipped, 97 e2e; decision 143)
+- Lot 132 (2026-12-03): closure of the subject; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.7.1): the profiles exported with the Save dialog of Windows, then the file dropped on the view (all the same); a filament changed, then the file imported with Replace; the subject becomes Completed with the results of Noam
 
 ## Create (subject 3)
 

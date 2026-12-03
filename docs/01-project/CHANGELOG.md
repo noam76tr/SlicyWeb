@@ -4774,7 +4774,7 @@ Release Type:
 Feature (Phase 15, Advanced Features: import and export of profiles)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-03
@@ -4809,6 +4809,30 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-03): see LOT131.md
+- Windows 11 (2026-12-03): 794 keys, 43 channels, typecheck and lint without error, 902 + 1 skipped tests, 97 e2e (Noam); lot 131 on GitHub (6a6f3be); PrinterImporter.ts and MaterialImporter.ts deleted (decision 143)
+
+---
+
+# VERSION 0.1.132
+
+Release Type:
+Closure (Phase 15, subject 3: import and export of profiles)
+
+Status:
+In Progress
+
+Date:
+2026-12-03
+
+## Changed
+
+- TEST_PLAN.md 2.7.1, PHASES_IMPLEMENTATION_PLAN.md 2.11.1: 2 closure checks of 2 short steps (the profiles exported with the Save dialog of Windows, then the file dropped on the view; a filament changed, then the file imported with Replace)
+- PASSATION.md: decision 143, lot 132
+- 0.1.131 Completed; docs/lots/LOT132.md
+
+## Validation Result
+
+- No code changed: the results of lot 131 stay (794 keys, 43 channels, 902 + 1 tests, 97 e2e); subject 3 becomes Completed with the results of the 2 checks of Noam
 
 ---
 

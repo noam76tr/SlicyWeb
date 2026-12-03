@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.7.0
+Version: 2.7.1
 
 Status: Approved
 
@@ -1449,7 +1449,16 @@ End-to-end (tests/e2e/profile-files.spec.ts): File > Import Profiles…:
   Profiles in Hebrew, each number at the left of its unit
 ```
 
-Closure checks of subject 3 (lot 132; at most 2 checks of 2 short steps each, rule of Noam of 2026-12-03, decision 142): proposed in LOT130-QUESTIONS.md Q2 (all profiles exported, then imported in an empty SlicyWeb; a file imported where a profile already exists); written in lot 132.
+Closure checks of subject 3 (lot 132, 2.7.1; at most 2 checks of 2 short steps each, rule of Noam of 2026-12-03, decisions 142 and 143), on the PC of Noam, with his own profiles (LOT132.md). What the end-to-end tests cannot check: the real Save and Open dialogs of Windows, and a file dropped from the Explorer of Windows (the path of a dropped file is given by Electron only).
+
+```text
+1. File > Export Profiles…, Export…, saved on the Desktop: the window
+   says how many profiles were written; the file dropped from the
+   Desktop on the view: every profile "Already here (same)"
+2. The price of one of his filaments changed in Manage Filaments; File >
+   Import Profiles…, the file of the Desktop: this filament "Already here
+   (different)", Replace, Import: the old price is back
+```
 
 ---
 
