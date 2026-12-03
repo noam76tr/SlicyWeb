@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.6.1
+Version: 2.6.2
 
 Status: Approved
 
@@ -1403,6 +1403,16 @@ Closure checks of subjects 1 and 2 (lot 127, 2.6.1; at most 5 in all, the checks
    applied, then exported again to Cura: duration and weight; the gains
    of Cura against the gains shown by SlicyWeb (KI-032; lot 124 checks
    4 and 5)
+```
+
+Lot 128 (2.6.2; rule of Noam of 2026-12-02, at most 2 manual checks at the closure of a subject, decision 140): the 5 checks above are replaced by 2 (LOT128.md). Checks 2 and 3 are left out (the restart and the copy of the project are covered by tests/e2e/preset-library.spec.ts and tests/unit/services/PresetLibrary.test.ts; OrcaSlicer by the export tests).
+
+```text
+1. Check 1 above: a preset of the user saved, applied, updated, and
+   the per model settings in Cura
+2. Checks 4 and 5 above in one: one model of Noam, Cura before and after
+   Optimize Time And Material; duration and weight of SlicyWeb and of
+   Cura, the gains (KI-032)
 ```
 
 ---

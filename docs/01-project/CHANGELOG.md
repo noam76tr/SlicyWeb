@@ -4701,7 +4701,7 @@ Release Type:
 Closure (Phase 15, subjects 1 and 2: print settings and optimization of time and material; preset library)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-02
@@ -4714,7 +4714,31 @@ Date:
 
 ## Validation Result
 
-- No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e); subjects 1 and 2 become Completed with the results of the 5 checks of Noam
+- No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e)
+- Windows 11 (2026-12-02): lot 127 on GitHub (ffb4fed, the files identical to the lot); 755 keys, 40 channels, no error, 886 + 1 skipped tests, 96 e2e (Noam); the 5 checks replaced by 2 in lot 128 (decision 140)
+
+---
+
+# VERSION 0.1.128
+
+Release Type:
+Closure (Phase 15, subjects 1 and 2: 2 checks instead of 5)
+
+Status:
+In Progress
+
+Date:
+2026-12-02
+
+## Changed
+
+- PASSATION.md §1: at most 2 manual checks at the closure of a subject (rule of Noam of 2026-12-02, replaces the limit of 5); decision 140
+- TEST_PLAN.md 2.6.2, PHASES_IMPLEMENTATION_PLAN.md 2.10.2: the 5 closure checks of lot 127 reduced to 2 (a preset of the user in Cura; Cura before and after an optimization, KI-032)
+- 0.1.127 Completed; docs/lots/LOT128.md
+
+## Validation Result
+
+- No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e); subjects 1 and 2 become Completed with the results of the 2 checks of Noam
 
 ---
 

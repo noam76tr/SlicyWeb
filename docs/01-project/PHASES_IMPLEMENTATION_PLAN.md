@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.10.1
+Version: 2.10.2
 
 Status: Approved
 
@@ -2199,6 +2199,7 @@ Subject 2, Preset Library (ADR-042, answers of Noam to lot 125, Q1 to Q24, 2026-
 - With the rest: the name in the Preset line, the status bar and the export report; the recommendation keeps category custom with the name; the optimization proposes only the shipped presets; Hebrew end-to-end test of the window (Q19 to Q22 A); no code deleted, KI-034 for the HTTP Print Preset API (Q23, Q24 A)
 - Lot 126 (2026-12-02): everything above; 40 keys added (755), 3 channels added (40); validated by Noam on 2026-12-02 (886 + 1 skipped, 96 e2e; decision 139)
 - Lot 127 (2026-12-02): closure of subjects 1 and 2; no code; 5 manual checks in all (TEST_PLAN.md 2.6.1), those of lot 124 included: a preset of the user saved, applied, updated and exported to Cura; the application started again and a project opened without the preset; the same plate in OrcaSlicer; Cura before and after an optimization on a model of Noam (KI-032); both subjects become Completed with the results of Noam
+- Lot 128 (2026-12-02): the 5 checks of lot 127 reduced to 2 (rule of Noam: at most 2 manual checks at the closure of a subject; decision 140; TEST_PLAN.md 2.6.2): the preset of the user in Cura; Cura before and after an optimization (KI-032)
 
 ## Create (subject 2)
 
