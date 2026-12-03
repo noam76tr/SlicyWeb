@@ -4866,7 +4866,7 @@ Release Type:
 Feature (Phase 15, Advanced Features: plates of a 3MF file)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-03
@@ -4894,6 +4894,31 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-03): see LOT135.md
+- Windows 11 (2026-12-03): 802 keys, 43 channels, typecheck and lint without error, 907 + 1 skipped tests, 100 e2e (Noam); lot 135 on GitHub (f29401c; decision 146)
+
+---
+
+# VERSION 0.1.136
+
+Release Type:
+Closure (Phase 15, subject 4: plates of a 3MF file)
+
+Status:
+In Progress
+
+Date:
+2026-12-03
+
+## Changed
+
+- TEST_PLAN.md 2.8.1, PHASES_IMPLEMENTATION_PLAN.md 2.12.1: 2 closure checks of 2 short steps (one plate chosen with the Open dialog of Windows; both plates with a file dropped from the Explorer)
+- A test file with 2 plates for Noam ("Essai 2 plateaux.3mf", given with the lot, not in the repository; made with tests/helpers/plates3mf.ts)
+- PASSATION.md: decision 146, lot 136
+- 0.1.135 Completed; docs/lots/LOT136.md
+
+## Validation Result
+
+- No code changed: the results of lot 135 stay (802 keys, 43 channels, 907 + 1 tests, 100 e2e); subject 4 becomes Completed with the results of the 2 checks of Noam
 
 ---
 

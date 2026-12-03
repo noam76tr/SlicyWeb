@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.8.0
+Version: 2.8.1
 
 Status: Approved
 
@@ -1480,6 +1480,16 @@ End-to-end (tests/e2e/import-plates.spec.ts): the window "This file has
   imported; plates not read: all the objects and the warning MF_005,
   closed by its button; hebrew-units.spec.ts: the window of the plates
   in Hebrew, each number at the left of its unit, then Cancel
+```
+
+Closure checks of subject 4 (lot 136, 2.8.1; at most 2 checks of 2 short steps each, decisions 145 and 146), on the PC of Noam, with a project of OrcaSlicer or Bambu Studio with 2 plates, or the test file "Essai 2 plateaux.3mf" given with the lot (plate 1 "Petits cubes": Cube A and Cube B; plate 2 "Grand cube": Cube C; LOT136.md). What the end-to-end tests cannot check: the real Open dialog of Windows, a file dropped from the Explorer of Windows, and a file written by the slicer itself.
+
+```text
+1. File > Import, the file: the window "This file has 2 plates"; plate 1
+   unchecked, Import: only the objects of plate 2 on the build plate
+2. The same file dropped from the Explorer on the view, Import (both
+   plates checked): the objects of both plates added, on the build
+   plate, none over another
 ```
 
 ---

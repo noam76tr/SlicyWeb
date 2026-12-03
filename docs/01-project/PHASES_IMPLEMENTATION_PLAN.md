@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.12.0
+Version: 2.12.1
 
 Status: Approved
 
@@ -2257,7 +2257,8 @@ Subject 4, Plates Of A 3MF File (KI-019; ADR-044, answers of Noam to lot 134, Q1
 - Rules: not undoable, the project becomes modified; nothing new in the project; the export unchanged; MF_005 only, no new channel (Q13 to Q16 A)
 - Tests and documents: test files built from the format of OrcaSlicer and Bambu Studio; unit and end-to-end tests, Hebrew included; KI-019 resolved (Q17 to Q19 A)
 - Lot 134 (2026-12-03): the questions; answers all A (decision 145)
-- Lot 135 (2026-12-03): everything above; 8 keys added (802), no channel added (43)
+- Lot 135 (2026-12-03): everything above; 8 keys added (802), no channel added (43); validated by Noam on 2026-12-03 (907 + 1 skipped, 100 e2e; decision 146)
+- Lot 136 (2026-12-03): closure of the subject; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.8.1): one plate chosen with the Open dialog of Windows; both plates with a file dropped from the Explorer; a test file with 2 plates given to Noam; the subject becomes Completed with the results of Noam
 
 ## Create (subject 4)
 
