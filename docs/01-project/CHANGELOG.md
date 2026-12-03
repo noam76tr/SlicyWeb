@@ -4633,7 +4633,7 @@ Release Type:
 Closure (Phase 15, subject 1: print settings and optimization of time and material)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-02
@@ -4725,7 +4725,7 @@ Release Type:
 Closure (Phase 15, subjects 1 and 2: 2 checks instead of 5)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-02
@@ -4739,6 +4739,31 @@ Date:
 ## Validation Result
 
 - No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e); subjects 1 and 2 become Completed with the results of the 2 checks of Noam
+- Windows 11 (2026-12-03): lot 128 on GitHub (5ad058c, the files identical to the lot); 755 keys, 40 channels, typecheck and lint without error, 886 + 1 skipped tests, 96 e2e (Noam); the 2 checks done in a short version (decision 141)
+
+---
+
+# VERSION 0.1.129
+
+Release Type:
+Closure (Phase 15, subjects 1 and 2)
+
+Status:
+Completed
+
+Date:
+2026-12-03
+
+## Changed
+
+- PASSATION.md §1: each closure check has at most 2 short steps, 2 checks at most (rule of Noam of 2026-12-03); decision 141
+- Subjects 1 (print settings and optimization of time and material, ADR-041) and 2 (Preset Library, ADR-042) of Phase 15: Completed; TEST_PLAN.md 2.6.3 (results), PHASES_IMPLEMENTATION_PLAN.md 2.10.3
+- KNOWN ISSUES: KI-032 stays open (the numbers of duration of check 2 of lot 128 not given)
+- 0.1.124 and 0.1.128 Completed; docs/lots/LOT129.md
+
+## Validation Result
+
+- No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e)
 
 ---
 
@@ -5708,7 +5733,7 @@ Issue: The accuracy of the estimated print time is not measured. One try only (c
 
 Resolve Before: Phase 15 - Advanced Features (technical plan; moved from Phase 14 in 0.1.121, check 3 of lot 120 not done)
 
-Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134); the method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it.
+Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134). Since 0.1.129: the closure of subjects 1 and 2 of Phase 15 (check 2 of lot 128, Cura before and after an optimization) was done without the numbers (decision 141). The method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it.
 
 ---
 

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.6.2
+Version: 2.6.3
 
 Status: Approved
 
@@ -1414,6 +1414,8 @@ Lot 128 (2.6.2; rule of Noam of 2026-12-02, at most 2 manual checks at the closu
    Optimize Time And Material; duration and weight of SlicyWeb and of
    Cura, the gains (KI-032)
 ```
+
+Results (Noam, 2026-12-03, decision 141): both checks done in a short version (the preset Solide with 5 walls on 2 objects, then Cura; an optimization applied, then Cura); subjects 1 and 2 Completed. The numbers of duration were not given: KI-032 stays open. From lot 129, each closure check has at most 2 short steps, 2 checks at most (rule of Noam of 2026-12-03).
 
 ---
 

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.10.2
+Version: 2.10.3
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: analysis lot 122, everything lot 123, closure lot 124, its checks done with those of lot 127; subject 2, Preset Library: questions lot 125, everything lot 126, closure lot 127)
+Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: questions lot 130)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2200,6 +2200,7 @@ Subject 2, Preset Library (ADR-042, answers of Noam to lot 125, Q1 to Q24, 2026-
 - Lot 126 (2026-12-02): everything above; 40 keys added (755), 3 channels added (40); validated by Noam on 2026-12-02 (886 + 1 skipped, 96 e2e; decision 139)
 - Lot 127 (2026-12-02): closure of subjects 1 and 2; no code; 5 manual checks in all (TEST_PLAN.md 2.6.1), those of lot 124 included: a preset of the user saved, applied, updated and exported to Cura; the application started again and a project opened without the preset; the same plate in OrcaSlicer; Cura before and after an optimization on a model of Noam (KI-032); both subjects become Completed with the results of Noam
 - Lot 128 (2026-12-02): the 5 checks of lot 127 reduced to 2 (rule of Noam: at most 2 manual checks at the closure of a subject; decision 140; TEST_PLAN.md 2.6.2): the preset of the user in Cura; Cura before and after an optimization (KI-032)
+- Lot 129 (2026-12-03): both checks done by Noam in a short version (decision 141); subjects 1 and 2 Completed; the numbers of duration not given, KI-032 stays open
 
 ## Create (subject 2)
 
