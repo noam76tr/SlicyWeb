@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.7.2
+Version: 2.8.0
 
 Status: Approved
 
@@ -1461,6 +1461,26 @@ Closure checks of subject 3 (lot 132, 2.7.1; at most 2 checks of 2 short steps e
 ```
 
 Results (Noam, 2026-12-03, decision 144): checks 1 and 2 passed; subject 3 Completed.
+
+
+Plates Of A 3MF File Tests, Phase 15 subject 4 (lot 135, 2.8.0; ADR-044; IMPORT_EXPORT_SPEC.md 3.10.0, Plates Of Bambu Studio And OrcaSlicer; ERROR_CODES_SPEC.md 2.15.0, MF_005; decision 145). The 3MF files are built by the tests in the format of Bambu Studio and OrcaSlicer (tests/helpers/plates3mf.ts, Q17 A):
+
+```text
+Unit (tests/unit/importer/ThreeMFPlates.test.ts): two plates read (number,
+  name, objects); an object on no plate goes with the first plate; one
+  plate with objects, or no plates: no plates; a config not XML, an
+  object unknown, a plate number twice or not a number, an object on two
+  plates: no plates, MF_005, all the objects; each instance of an
+  object found, the objects without triangles left out, an instance
+  past the last build item: MF_005
+End-to-end (tests/e2e/import-plates.spec.ts): the window "This file has
+  2 plates" (plates, names, objects, all checked); Uncheck all disables
+  Import; plate 2 alone: its object only; the same file, both plates:
+  all the objects; Cancel: nothing from the file, the next file (STL)
+  imported; plates not read: all the objects and the warning MF_005,
+  closed by its button; hebrew-units.spec.ts: the window of the plates
+  in Hebrew, each number at the left of its unit, then Cancel
+```
 
 ---
 

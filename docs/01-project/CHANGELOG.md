@@ -4860,6 +4860,43 @@ Date:
 
 ---
 
+# VERSION 0.1.135
+
+Release Type:
+Feature (Phase 15, Advanced Features: plates of a 3MF file)
+
+Status:
+In Progress
+
+Date:
+2026-12-03
+
+## Added
+
+- Plates of a 3MF file of Bambu Studio or OrcaSlicer (ADR-044; decision 145, answers to lot 134, Q1 to Q19 A; KI-019): the number, the name and the objects of each plate are read in Metadata/model_settings.config; an object on no plate goes with the first plate; one plate with objects: as before (IMPORT_EXPORT_SPEC.md 3.10.0)
+- Window Of The Plates: "This file has N plates", a check box per plate, all checked, the name of the plate, the number and the names of its objects; Check all, Uncheck all, Import, Cancel. Each plate chosen keeps its layout and goes to the free place nearest to the center; Cancel imports nothing from the file, the next files go on. File > Import, the Import button and a file dropped
+- Warning MF_005 (3MF Plates Not Read): all the objects imported together, the line of the import in the warning color until closed
+- src/importer/ThreeMFPlates.ts, src/gui/dialogs/PlateChoiceDialog.tsx, tests/helpers/plates3mf.ts
+- 8 translation keys: 802 keys; no channel added: 43
+
+## Changed
+
+- ThreeMFParser (Metadata/model_settings.config read; plates and platesUnread in the result), ImportManager (chooser of the plates, ImportOutcome with the warning), SceneIntegration (selectImportedObject), ImportService (window of the plates, Cancel, warning kept), importStore, ImportStatus, App
+- DECISIONS.md (ADR-044; note in ADR-030), ARCHITECTURE_DECISION_MATRIX.md 2.16.0 (ADM-040), IMPORT_EXPORT_SPEC.md 3.10.0, ERROR_CODES_SPEC.md 2.15.0, GUI_SPEC.md 2.8.0, DOMAINS_DEPENDENCY_MATRIX.md 2.8.0, TEST_PLAN.md 2.8.0, PHASES_IMPLEMENTATION_PLAN.md 2.12.0, ROADMAP.md 2.3.3, DIRECTORY_PURPOSES.md 2.9.0, FILE_STRUCTURE.md 2.8.0; DATA_SCHEMA.md and API_SPEC.md unchanged (Q19 A)
+- PASSATION.md: decision 145, lots 134 and 135; docs/lots/LOT135.md
+- KNOWN ISSUES: KI-019 resolved (removed)
+
+## Tests
+
+- tests/unit/importer/ThreeMFPlates.test.ts (5 tests, new): 908 tests
+- tests/e2e/import-plates.spec.ts (3 tests, new); hebrew-units.spec.ts (the window of the plates): 100 e2e
+
+## Validation Result
+
+- Linux (2026-12-03): see LOT135.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -5668,22 +5705,6 @@ Issue: These components are not used by the interface of Phase 3, and some of th
 Resolve Before: the phase that displays each component (Phases 7 to 10 for the panels); Renderer.ts can be removed at any time. ViewportToolbar and ViewportStatus removed in 0.1.56 (replaced by the mode buttons over the viewport and the status bar); PrinterPanel removed in 0.1.62 (replaced by the Printer section of the Properties Panel); MaterialPanel and FilamentPanel removed in 0.1.72 (replaced by the Material and Filament sections); AnalysisPanel removed in 0.1.81 (replaced by the Analysis section)
 
 Planned Resolution: When a component is used, read its texts from the dictionaries (useTranslation) and its colors from the theme variables, or remove it if the Properties Panel section replaces it. PresetPanel and RecommendationPanel: removed in 0.1.89 (lot 88), replaced by the Print Preset and Recommendation sections (ADR-035 D13); only src/renderer/Renderer.ts remains.
-
-
----
-
-
-Identifier: KI-019
-
-Since: 0.1.43
-
-Affected Module: src/importer/ThreeMFParser.ts, src/scene/SceneIntegration.ts
-
-Issue: A Bambu Studio (or OrcaSlicer) project with several build plates stores the objects of every plate in one build, each plate placed beside the previous one. The import keeps the layout of the file (ADR-030): the objects of the different plates are far from each other, and the group can be larger than the build plate.
-
-Resolve Before: Phase 15 - Advanced Features (technical plan; moved from Phase 14 in 0.1.116, answer Q33 A of Noam: the import is another subject, the export always writes one plate)
-
-Planned Resolution: Read the plate of each object (Metadata/model_settings.config of Bambu Studio), then import one plate chosen by the user or place each plate on the build plate; or keep the layout and let the user arrange the objects (Phase 6 - Transform System).
 
 
 ---

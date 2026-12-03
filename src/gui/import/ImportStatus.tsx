@@ -8,6 +8,8 @@
  * confirmation when the import succeeds, a clear message when it
  * fails (no technical details). Errors stay until closed. An import
  * waiting or in progress has a Cancel button (ImportService.cancel).
+ * A file imported with a warning (MF_005: plates of a 3MF file not read,
+ * lot 135) shows it in the color of the warnings, until closed.
  *
  * Placed over the viewport by ImportDropZone (top end).
  *
@@ -46,7 +48,9 @@ function useTaskText(): (task: ImportTask) => string {
       case "analyzing":
         return t("import.progress.analyzing", params);
       case "done":
-        return t("import.done", params);
+        return task.warningCode
+          ? t(`import.warning.${task.warningCode}`, params)
+          : t("import.done", params);
       case "error": {
         const key = `import.error.${task.errorCode ?? "UNKNOWN"}`;
         const text = t(key, params);
@@ -71,21 +75,33 @@ export default function ImportStatus(): JSX.Element | null {
     <ul className="pointer-events-none flex flex-col gap-2" aria-live="polite">
       {tasks.map((task) => {
         const failed = task.status === "error";
+        const warned = task.status === "done" && Boolean(task.warningCode);
         const running = !failed && task.status !== "done";
 
         return (
           <li
             key={task.taskId}
             role={failed ? "alert" : "status"}
+            data-import-warning={warned ? task.warningCode ?? "" : undefined}
             className={`rounded-md border bg-card px-3 py-2 text-xs shadow-md ${
-              failed ? "border-destructive" : "border-border"
+              failed
+                ? "border-destructive"
+                : warned
+                  ? "border-warning"
+                  : "border-border"
             }`}
           >
             <div className="flex items-start gap-2">
               <p
                 className={`min-w-0 flex-1 break-words ${
                   failed ? "text-destructive" : ""
-                } ${task.status === "done" ? "text-success" : ""}`}
+                } ${
+                  warned
+                    ? "text-warning"
+                    : task.status === "done"
+                      ? "text-success"
+                      : ""
+                }`}
               >
                 {text(task)}
               </p>
@@ -100,7 +116,7 @@ export default function ImportStatus(): JSX.Element | null {
                 </button>
               )}
 
-              {failed && (
+              {(failed || warned) && (
                 <button
                   type="button"
                   className="pointer-events-auto shrink-0 text-muted-foreground hover:text-foreground"

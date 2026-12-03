@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.14.0
+Version: 2.15.0
 
 Status: Approved
 
@@ -210,6 +210,24 @@ Corrupted 3MF File
 ```
 
 The content of the 3MF file is over the archive extraction limits (SECURITY_SPEC.md, Archive Extraction Limits): decompressed size of a part or of all the parts read, or number of triangles produced.
+
+
+
+---
+
+
+
+## MF_005
+
+
+
+```text
+
+3MF Plates Not Read
+
+```
+
+Severity: Warning, non-blocking (2.15.0, lot 135, ADR-044; decision 145 of Noam, Q6 and Q16 A). The plates of a 3MF file of Bambu Studio or OrcaSlicer (Metadata/model_settings.config) cannot be read: not valid XML or UTF-8, a plate number not a whole number from 1 or twice, an object or an instance unknown, an instance on two plates, more than 1000 plates (IMPORT_EXPORT_SPEC.md 3.10.0, Plates Of Bambu Studio And OrcaSlicer). The file is not refused: all the objects are imported together, as before. The line of the import shows "The plates of this file could not be read: all the objects are imported together" in the color of the warnings (key import.warning.MF_005), until closed. Not an ImportError: the import succeeds.
 
 
 

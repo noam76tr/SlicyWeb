@@ -2267,7 +2267,7 @@ Disadvantages:
 
 - Two new dependencies (fflate, fast-xml-parser)
 - Parsing a very large 3MF file is slower than an STL file of the same size (generic XML parser and validation)
-- Several build plates of Bambu Studio are imported as one layout (KNOWN ISSUES: KI-019)
+- Several build plates of Bambu Studio are imported as one layout (KNOWN ISSUES: KI-019). Lot 135 (ADR-044): the plates of Bambu Studio and OrcaSlicer are read; the user chooses the plates to import, each plate keeps its layout (KI-019 resolved)
 
 ## Alternatives Considered
 
@@ -3306,6 +3306,72 @@ Reason:
 - DOMAINS_DEPENDENCY_MATRIX.md 2.7.0
 - ADR-032, ADR-033, ADR-042
 - ARCHITECTURE_DECISION_MATRIX.md (ADM-039)
+
+---
+
+
+# ADR-044
+
+Title: Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer
+
+Status: Accepted
+
+Date: 2026-12-03
+
+## Context
+
+A project of Bambu Studio or OrcaSlicer with several build plates stores the objects of every plate in one build, each plate placed beside the previous one (KI-019). The import kept the layout of the file (ADR-030): the objects of the different plates were far from each other, and the group could be larger than the build plate. The plate of each object is written in Metadata/model_settings.config. Lot 134 asked 19 questions (LOT134-QUESTIONS.md; part E only for several plates in SlicyWeb). Answers of Noam on 2026-12-03: all A (decision 145), part E without object.
+
+## Decision
+
+- Scope and delivery (Q1, Q2): import only. SlicyWeb keeps one build plate; the export does not change. Lot 135 brings everything (documentation, code, tests, three languages), without manual checks; lot 136 closes the subject with 2 manual checks of 2 short steps at most, and a test file with 2 plates for Noam.
+- Files read (Q3, Q7): only the 3MF files of Bambu Studio and OrcaSlicer, by Metadata/model_settings.config. Each <plate> gives its number (plater_id), its name (plater_name) and its objects (model_instance: object_id, the id of the object of a build item of the root model, and instance_id, 0 for the first build item of this object, 1 for the second…). Nothing else of a plate is read. The files of PrusaSlicer are read as before.
+- Plates (Q4, Q5): an object on no plate goes with the first plate (lowest number). Only the plates with objects count; a file with one plate with objects, or without plates, is imported as before (no window).
+- Plates not read (Q6): a config not readable or not coherent (not valid XML or UTF-8, a plate number not a whole number from 1 or twice, an object or an instance unknown, an instance on two plates, more than 1000 plates): the plates are ignored, the objects are imported together as before, and the line of the import shows the warning MF_005 "The plates of this file could not be read: all the objects are imported together", until closed.
+- Window of the plates (Q8, Q10): "This file has N plates": one check box per plate with objects, all checked at the opening; each plate shows "Plate n" and its name, the number of its objects, and their names in small text (name in the file, otherwise the file name). Check all, Uncheck all, Import (at least one plate checked) and Cancel. The names of the objects do not change; the name of a plate is shown only in the window.
+- Placement (Q9): each plate chosen keeps the layout of its objects; the plates are placed one after the other, each at the free place nearest to the center (rule of lot 106, IMPORT_EXPORT_SPEC.md, Scene Integration). A plate that does not fit goes beside the build plate, with the warning of the Plate Check. The first object of the first plate chosen is selected.
+- Cancel and queue (Q11, Q12): Cancel (also Escape and the close button) imports nothing from this file; the next files of the import go on. One window per file; the import queue waits while the window is open. The same for File > Import, the Import button and a file dropped on the view; a .wyproj file is not concerned.
+- Undo, project, export (Q13 to Q15): the import is not undoable (as before); the project becomes modified. Nothing new in the project (WYPROJ unchanged); the export unchanged.
+- Codes and channels (Q16): one new warning code, MF_005 (3MF Plates Not Read). No new IPC channel: the file is read in the import Web Worker as before (ADR-029).
+- Tests and documents (Q17 to Q19): the test files are built from the format of OrcaSlicer and Bambu Studio (tests/helpers/plates3mf.ts); unit tests of the reading of the plates and of MF_005; end-to-end tests for one plate chosen, both plates, Cancel and MF_005; a Hebrew end-to-end test on the window. KI-019 is resolved. DATA_SCHEMA.md and API_SPEC.md do not change.
+
+## Consequences
+
+Advantages:
+
+- A project of Bambu Studio or OrcaSlicer with several plates can be imported plate by plate, each plate on the build plate of SlicyWeb
+- A config that cannot be read never refuses the file: the objects are imported as before, with a warning
+
+Disadvantages:
+
+- Only one build plate in SlicyWeb: a file with several plates gives one plate in SlicyWeb (the plates chosen side by side, or one at a time)
+- The plates of PrusaSlicer are not read (format not verified)
+
+## Alternatives Considered
+
+Several build plates in SlicyWeb
+
+Rejected
+
+Reason:
+
+- A change of the scene, of the project format and of the export; not asked (Q1 A)
+
+Import one plate only
+
+Rejected
+
+Reason:
+
+- The user can check one plate or several (Q8 A)
+
+## Related Documents
+
+- IMPORT_EXPORT_SPEC.md 3.10.0 (3MF Reading, Plates Of Bambu Studio And OrcaSlicer)
+- ERROR_CODES_SPEC.md 2.15.0 (MF_005)
+- GUI_SPEC.md 2.8.0 (Window Of The Plates)
+- ADR-029, ADR-030
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-040)
 
 ---
 

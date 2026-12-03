@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.9.0
+Version: 3.10.0
 
 Status: Approved
 
@@ -721,6 +721,7 @@ Codes of ERROR_CODES_SPEC.md used by the import (src/importer/StlParser.ts, Thre
 | MF_002 | Empty file; not a ZIP archive; [Content_Types].xml or _rels/.rels missing; no 3D model relationship, or its part missing |
 | MF_003 | Corrupted archive (part larger than its declared size, encrypted part, unknown compression method, duplicate part); invalid XML or UTF-8; DOCTYPE; no model element; invalid number, vertex index or transform; unknown unit; object or model part not found; component cycle or nesting deeper than 32; no build item; no triangle |
 | MF_004 | 3MF content over the archive extraction limits (SECURITY_SPEC.md, Archive Extraction Limits) |
+| MF_005 | Warning, the file is imported (3.10.0, lot 135): the plates of Bambu Studio or OrcaSlicer cannot be read; all the objects are imported together (Plates Of Bambu Studio And OrcaSlicer) |
 
 Every import refusal has a code of ERROR_CODES_SPEC.md (KI-018 resolved in 0.1.44).
 
@@ -759,7 +760,38 @@ The 3MF import follows the 3MF Core Specification and the Production extension (
 | Mirror transform | triangle order reversed, normals stay outward |
 | Mesh Statistics | vertices: vertices of the meshes used by the object; triangles: triangles produced |
 
-Not read: materials, colors, textures, thumbnails, slicer settings (Metadata/), build plates of Bambu Studio (KI-019).
+Not read: materials, colors, textures, thumbnails, slicer settings (Metadata/), except the plates of Bambu Studio and OrcaSlicer (below).
+
+## Plates Of Bambu Studio And OrcaSlicer
+
+3.10.0 (lot 135, ADR-044; PASSATION.md decision 145 of Noam, answers to lot 134, Q1 to Q19 A; KI-019 resolved). SlicyWeb keeps one build plate: the plates are read at the import only; the export does not change and nothing new is kept in the project.
+
+```text
+Part      Metadata/model_settings.config (Bambu Studio, OrcaSlicer);
+          PrusaSlicer files are read as before
+Read      each <plate>: plater_id (number, whole, from 1), plater_name
+          (name, trimmed, 100 characters at most; empty: no name), and
+          each <model_instance>: object_id (object of a build item of the
+          root model) and instance_id (0: first build item of this
+          object, 1: second…); nothing else
+Objects   an object on no plate goes with the first plate (lowest
+          number); objects without triangles are left out
+Plates    only the plates with objects count; one plate or none: the
+          file is imported as before (no window)
+Window    two plates or more: "This file has N plates" (GUI_SPEC.md,
+          Window Of The Plates); the import queue waits for the answer
+Import    each plate checked keeps its layout and is placed as one
+          group at the free place nearest to the center, one plate after
+          the other (Scene Integration); the first object of the first
+          plate is selected; the names of the objects do not change
+Cancel    nothing imported from this file; the next files go on
+Not read  config not valid XML or UTF-8, a plate number not valid or
+          twice, an object or an instance unknown, an instance on two
+          plates, more than 1000 plates: the plates are ignored, all the
+          objects are imported together, warning MF_005
+```
+
+The same for File > Import, the Import button and a file dropped on the view. The import stays not undoable; the project becomes modified. Code: src/importer/ThreeMFPlates.ts (pure, in the import Web Worker), ImportManager (chooser of the plates), ImportService, PlateChoiceDialog.
 
 ---
 

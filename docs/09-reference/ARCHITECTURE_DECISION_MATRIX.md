@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.15.0
+Version: 2.16.0
 
 Status: Approved
 
@@ -191,6 +191,7 @@ Requires:
 | ADM-037 | Print Settings Of The User And Optimization Of Time And Material | Recommendation, Optimization | High | Approved |
 | ADM-038 | Preset Library | Presets, Storage, Recommendation | Medium | Approved |
 | ADM-039 | Import And Export Of Profiles | Storage, Printers, Filaments, Presets, IPC | Medium | Approved |
+| ADM-040 | Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer | Import, Scene, Services | Medium | Approved |
 
 ---
 
@@ -1114,6 +1115,29 @@ Benefits:
 
 - Nothing of a file is written before the user sees the status of each profile
 - The renderer never reads nor writes a file chosen by the user
+
+ADM-040
+
+Title:
+
+Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer
+
+Decision:
+
+The import Web Worker reads Metadata/model_settings.config of a 3MF file (src/importer/ThreeMFPlates.ts, pure code): the number, the name and the objects of each plate. With two plates or more that have objects, ImportManager asks the user which plates to import through a chooser given by ImportService (window of the plates, importStore); each plate chosen is registered as one group at the free place nearest to the center (SceneIntegration). A config that cannot be read gives the warning MF_005 and the import of every object together. SlicyWeb keeps one build plate; nothing new in the project, no new IPC channel.
+
+Rationale:
+
+The plates are read where the 3MF file is already read (the Worker), and placed by the rule of the free place: no new layer, no change of the project format or of the export.
+
+Reference:
+
+ADR-044 (DECISIONS.md), IMPORT_EXPORT_SPEC.md 3.10.0, ERROR_CODES_SPEC.md 2.15.0, GUI_SPEC.md 2.8.0
+
+Benefits:
+
+- The Import Domain stays without GUI: the window is a chooser given by the Service Domain
+- A file never refused for its plates
 
 ---
 

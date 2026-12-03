@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved
 
@@ -1839,6 +1839,31 @@ Close, Import
 
 ---
 
+# Window Of The Plates
+
+Phase 15 (2.8.0, ADR-044, Q8 to Q12 A; lot 135). A dialog shown during the import of a 3MF file of Bambu Studio or OrcaSlicer with two plates or more that have objects (IMPORT_EXPORT_SPEC.md 3.10.0, Plates Of Bambu Studio And OrcaSlicer), by File > Import, the Import button or a file dropped on the viewport.
+
+Structure:
+
+```text
+"This file has <count> plates"
+"<file name>: choose the plates to import. Each plate keeps the layout
+  of its objects."
+Check all, Uncheck all
+Each plate: a check box, "Plate <n>" and its name, "<count> object(s)",
+  the names of its objects in small text
+Cancel, Import
+```
+
+- Every plate is checked at the opening. Import is disabled while nothing is checked.
+- A plate without a name in the slicer shows "Plate <n>" only. An object without a name shows the name of the file. The plate names are shown only here; the names of the objects do not change.
+- Import: the plates checked are placed one after the other, each one as a block at the free place nearest to the center; a plate that does not fit goes beside the build plate with the Plate message (SCN_001). The first object of the first plate is selected.
+- Cancel, Escape and the close button: nothing is imported from this file; the next files of the import go on. While the window is open, the line of the import waits.
+- One window per file. Names are shown as typed, never translated. In Hebrew the window is mirrored and each number stays at the left of its unit.
+- Plates that cannot be read: no window; the line of the import shows the warning MF_005 in the warning color, with a Close button, until closed (Error Handling UI).
+
+---
+
 # Print Preset Section
 
 Displays:
@@ -2363,6 +2388,8 @@ Phase 13 (Q15 A): a .wyproj dropped is opened as with Open Project (after the Un
 
 Phase 15 (lot 131, ADR-043, Q9 A): a .wyprofiles dropped opens the Import Profiles Window; the STL, 3MF and WYPROJ files dropped with it are handled as above. Only the first .wyprofiles is read.
 
+Phase 15 (lot 135, ADR-044, Q12 A): a 3MF file of Bambu Studio or OrcaSlicer with two plates or more that have objects, dropped, opens the Window Of The Plates, as with File > Import.
+
 
 
 ---
@@ -2702,6 +2729,8 @@ No technical stack traces visible to user.
 Analysis messages (Phase 9, ADR-034 D6; lot 80): ANA_001 (no analysis: empty or unreadable mesh, or failure of the computation) is an error; ANA_002 ("Mesh not closed: volume and wall thickness are approximate") is a warning that does not block: the analysis is shown. Both are translated and shown like the messages of the import.
 
 Lot 80 details: the messages of the analysis are shown under those of the import and stay until closed. ANA_002 is shown over the viewport once per object (not at each new computation); the Analysis section shows it as long as the last analysis of the object found a mesh not closed. After ANA_001, the object is not analyzed again by itself until its rotation or scale changes; Tools > Analyze Models and Recompute Analysis try again.
+
+Import warning (lot 135, ADR-044): a 3MF file whose plates cannot be read is imported with the warning MF_005 ("<file> imported. The plates of this file could not be read: all the objects are imported together."), in the warning color, with a Close button, until closed.
 
 Plate message (lot 101; Plate Check): SCN_001 ("cube is outside the build volume", "3 objects are outside the build volume") is a warning that blocks nothing, shown under the messages of the import and over those of the analysis, in the warning color, without a Close button: it goes away by itself when every object is back inside the build volume.
 

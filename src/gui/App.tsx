@@ -34,7 +34,9 @@
  * Save As Preset (SavePresetDialog) the presets of the user (Phase 15
  * lot 126, ADR-042); the windows Export Profiles and Import Profiles
  * (ProfileExportDialog, ProfileImportDialog) the files of the profiles of
- * the user (Phase 15 lot 131, ADR-043).
+ * the user (Phase 15 lot 131, ADR-043); the window of the plates
+ * (PlateChoiceDialog) the plates of a 3MF file of Bambu Studio or
+ * OrcaSlicer to import (Phase 15 lot 135, ADR-044).
  *
  * The analysis of the objects starts by itself (AnalysisService, Phase 9
  * lot 80): after the import of each object, and when its analysis
@@ -107,6 +109,7 @@ import ProfileImportDialog from "./dialogs/ProfileImportDialog";
 import SavePresetDialog from "./dialogs/SavePresetDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
+import PlateChoiceDialog from "./dialogs/PlateChoiceDialog";
 import RecoveryDialog from "./dialogs/RecoveryDialog";
 import UnsavedChangesDialog from "./dialogs/UnsavedChangesDialog";
 import { useEditShortcuts } from "./hooks/useEditShortcuts";
@@ -258,6 +261,7 @@ export default function App(): JSX.Element {
       <SavePresetDialog />
       <ProfileExportDialog />
       <ProfileImportDialog />
+      <PlateChoiceDialog />
       <DeleteObjectsDialog />
       <ExportDialog />
       <PrintOptimizationDialog />

@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved
 
@@ -431,6 +431,7 @@ src/gui/
 │   ├── ExportDialog.tsx       = Export window: slicer, check of the plate, Export…, report (Phase 14)
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
 │   ├── ProfileExportDialog.tsx = Export Profiles: profiles of the user to put in a file (Phase 15, ADR-043)
+│   ├── PlateChoiceDialog.tsx  = Window Of The Plates: plates of a 3MF file to import (Phase 15, ADR-044)
 │   ├── ProfileImportDialog.tsx = Import Profiles: status of each profile of a file, Keep both or Replace (Phase 15, ADR-043)
 │   ├── PresetManagerDialog.tsx = Manage Presets: presets of the user, Rename, Delete (Phase 15, ADR-042)
 │   ├── SavePresetDialog.tsx   = Save As Preset: name of a new preset of the user (Phase 15, ADR-042)
@@ -640,6 +641,7 @@ src/importer/
 ├── StlParser.ts               = binary and ASCII STL parser with validation (no DOM)
 ├── ThreeMFImporter.ts
 ├── ThreeMFParser.ts           = 3MF parser with fflate and fast-xml-parser (no DOM, ADR-030)
+├── ThreeMFPlates.ts           = plates of Bambu Studio and OrcaSlicer, pure (lot 135, ADR-044)
 ├── ZipReader.ts               = ZIP central directory, parts decompressed by chunks with limits
 ├── ImportRunner.ts            = file reading with progress, parser worker, cancel (STL and 3MF)
 ├── ImportManager.ts
@@ -1051,6 +1053,8 @@ tests/
 │   │   │   └── printerForm.test.ts = form of the Printer Manager (Phase 7)
 │   │   └── hooks/
 │   │       └── UndoRedoShortcuts.test.ts = keys of undo and redo (Phase 6)
+│   ├── importer/
+│   │   └── ThreeMFPlates.test.ts = plates of a 3MF file of Bambu Studio and OrcaSlicer, MF_005 (lot 135)
 │   ├── i18n/
 │   │   └── NumberFormatter.test.ts = numbers in the format of the language (lot 81)
 │   ├── material_database/
@@ -1100,6 +1104,8 @@ tests/
 │       ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
 │       ├── TransformService.test.ts = transform changes, object on the plate, gesture state
 │       └── UndoRedo.test.ts = undo and redo of the transform changes
+├── helpers/
+│   └── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
 ├── integration/
 └── e2e/
     ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window
@@ -1110,6 +1116,7 @@ tests/
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
     ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14); Cura (lot 118); PrusaSlicer (lot 119)
     ├── import.spec.ts = STL and 3MF import, refused files
+    ├── import-plates.spec.ts = plates of a 3MF file: one plate, both plates, Cancel, MF_005 (lot 135)
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)
     ├── material.spec.ts = materials and filaments served by the main process (Phase 8)

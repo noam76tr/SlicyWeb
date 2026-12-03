@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.11.2
+Version: 2.12.0
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144)
+Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): In Progress, lots 134 and 135, closure lot 136)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2247,6 +2247,29 @@ src/gui/dialogs/ProfileExportDialog.tsx, ProfileImportDialog.tsx
 ## Validation (subject 3)
 
 All the profiles of the user exported, then imported in an empty SlicyWeb; a file imported where a profile already exists (closure lot 132).
+
+Subject 4, Plates Of A 3MF File (KI-019; ADR-044, answers of Noam to lot 134, Q1 to Q19, 2026-12-03, all A, part E without object; LOT134-QUESTIONS.md; decision 145).
+
+- Scope: import only; SlicyWeb keeps one build plate, the export does not change; the 3MF files of Bambu Studio and OrcaSlicer (Metadata/model_settings.config), PrusaSlicer read as before (Q1, Q3 A)
+- Delivery: lot 135 everything (documentation, code, tests, three languages), no manual check; lot 136 closure with 2 checks of 2 short steps at most, and a test file with 2 plates for Noam (Q2 A; decision 145)
+- Reading: the number, the name and the objects of each plate; an object on no plate goes with the first plate; one plate with objects: as before; a config not readable: all the objects together and the warning MF_005 (Q4 to Q7 A)
+- Interface: the window "This file has N plates", a check box per plate, all checked, the names of the objects; Check all, Uncheck all, Import, Cancel; each plate keeps its layout at the free place nearest to the center; Cancel imports nothing from the file; File > Import, the Import button and a file dropped (Q8 to Q12 A)
+- Rules: not undoable, the project becomes modified; nothing new in the project; the export unchanged; MF_005 only, no new channel (Q13 to Q16 A)
+- Tests and documents: test files built from the format of OrcaSlicer and Bambu Studio; unit and end-to-end tests, Hebrew included; KI-019 resolved (Q17 to Q19 A)
+- Lot 134 (2026-12-03): the questions; answers all A (decision 145)
+- Lot 135 (2026-12-03): everything above; 8 keys added (802), no channel added (43)
+
+## Create (subject 4)
+
+```text
+src/importer/ThreeMFPlates.ts
+src/gui/dialogs/PlateChoiceDialog.tsx
+tests/helpers/plates3mf.ts
+```
+
+## Validation (subject 4)
+
+A project of Bambu Studio or OrcaSlicer with 2 plates: one plate chosen, then both plates (closure lot 136).
 
 ---
 

@@ -31,6 +31,10 @@
  *   is given) is kept: it becomes the name of the object (lot 111,
  *   decision 119 of Noam, Q21 A: KI-020). The other metadata of the file
  *   (author, date, application) are not kept.
+ * - the plates of Bambu Studio and OrcaSlicer (Metadata/model_settings.
+ *   config) give the plate of each object (lot 135, ADR-044, KI-019;
+ *   ThreeMFPlates.ts); a part of plates that cannot be read gives the
+ *   warning MF_005, and the objects are imported together as before.
  *
  * Security (SECURITY_SPEC.md, 3MF Validation, 3MF Rejection Conditions,
  * Archive Extraction Limits):
@@ -63,6 +67,14 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 
 import { ImportError } from "./ImportError";
 import { TriangleCollector, type TriangleData } from "./StlParser";
+import {
+  assignPlates,
+  collectPlates,
+  PLATES_PART,
+  type PlateItem,
+  type PlateReading,
+  type ThreeMFPlate,
+} from "./ThreeMFPlates";
 import { extractZipParts, readZipDirectory } from "./ZipReader";
 
 /** One object of the 3MF file (one build item), millimeters */
@@ -77,6 +89,15 @@ export interface ThreeMFObject extends TriangleData {
 export interface ThreeMFParseResult {
   /** Objects in the order of the build items */
   objects: ThreeMFObject[];
+
+  /**
+   * The plates of Bambu Studio and OrcaSlicer, when two plates or more
+   * have objects (lot 135, ADR-044); null otherwise
+   */
+  plates: ThreeMFPlate[] | null;
+
+  /** The plates of the file could not be read: warning MF_005 */
+  platesUnread: boolean;
 }
 
 /** Progress callback: fraction from 0 to 1 */
@@ -273,9 +294,15 @@ export function parse3mf(
   onProgress(UNZIP_SHARE + XML_SHARE);
 
   const objects: ThreeMFObject[] = [];
+  const plateItems: PlateItem[] = [];
   let built = 0;
 
   for (const { item, triangles } of items) {
+    plateItems.push({
+      objectId: item.objectId,
+      objectIndex: triangles === 0 ? null : objects.length,
+    });
+
     if (triangles === 0) {
       continue;
     }
@@ -313,9 +340,37 @@ export function parse3mf(
     throw corrupted("The model contains no triangle.");
   }
 
+  const reading = readPlates(parts, plateItems);
+
   onProgress(1);
 
-  return { objects };
+  return { objects, plates: reading.plates, platesUnread: reading.unread };
+}
+
+/**
+ * The plates of Bambu Studio and OrcaSlicer (ThreeMFPlates.ts): a part
+ * that cannot be read gives the warning MF_005, never an error (Q6 A).
+ */
+function readPlates(
+  parts: Map<string, Uint8Array>,
+  items: PlateItem[],
+): PlateReading {
+  const bytes = parts.get(PLATES_PART);
+
+  if (!bytes) {
+    return { plates: null, unread: false };
+  }
+
+  try {
+    const text = decode(PLATES_PART, bytes);
+
+    return assignPlates(
+      collectPlates((handler) => readXml(PLATES_PART, text, handler)),
+      items,
+    );
+  } catch {
+    return { plates: null, unread: true };
+  }
 }
 
 /**
@@ -338,7 +393,8 @@ function unzip(
       return (
         lower.endsWith(".rels") ||
         lower.endsWith(".model") ||
-        lower === "[content_types].xml"
+        lower === "[content_types].xml" ||
+        lower === PLATES_PART
       );
     },
     { maxPartBytes: MAX_PART_BYTES, maxTotalBytes: MAX_TOTAL_BYTES },

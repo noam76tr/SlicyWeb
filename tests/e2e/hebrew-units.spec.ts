@@ -13,7 +13,8 @@
  * Manager, the menus, the window Optimize Time And Material (lot 123),
  * the window Manage Presets with a preset saved under a Hebrew name (lot
  * 126, ADR-042, Q22 A), the windows Export Profiles and Import Profiles
- * (lot 131, ADR-043, Q21 A) and the messages over the viewport. On each
+ * (lot 131, ADR-043, Q21 A), the window of the plates of a 3MF file (lot
+ * 135, ADR-044, Q18 A) and the messages over the viewport. On each
  * screen, every text shown is read; for each number followed by a unit,
  * the place where the number and the unit are drawn is measured: the
  * number must be at the left of its unit, on the same line. A currency
@@ -28,6 +29,7 @@ import type { Page } from "@playwright/test";
 
 import en from "../../public/locales/en.json";
 import he from "../../public/locales/he.json";
+import { platesThreeMf } from "../helpers/plates3mf";
 
 import {
   closePreferences,
@@ -472,6 +474,31 @@ test("draws every number at the left of its unit in Hebrew", async ({
   await look("import profiles window");
   await window.keyboard.press("Escape");
   await expect(importProfiles).toBeHidden();
+
+  // Lot 135 (decision 145, Q18 A): the window of the plates of a 3MF
+  // file in Hebrew, then Cancel (nothing imported)
+  const plateChooser = window.waitForEvent("filechooser");
+  await window
+    .getByRole("toolbar", { name: he["toolbar.title"] })
+    .getByRole("button", { name: he["toolbar.import"] })
+    .click();
+  await (await plateChooser).setFiles([
+    files(
+      "plates.3mf",
+      platesThreeMf([
+        { name: "גלגלי שיניים", objects: [{ name: "גלגל", size: 10, x: 0, y: 0 }] },
+        { name: "", objects: [{ name: "קופסה", size: 10, x: 300, y: 0 }] },
+      ]),
+    ),
+  ]);
+  const plateWindow = window.locator("[data-plate-choice]");
+  await expect(plateWindow).toContainText(
+    he["import.plates.title"].replace("{count}", "2"),
+  );
+  await expect(plateWindow).toContainText("גלגלי שיניים");
+  await look("window of the plates");
+  await plateWindow.locator("[data-plate-cancel]").click();
+  await expect(plateWindow).toBeHidden();
 
   // All the objects: the sum in the Estimation section
   await rows.first().click();

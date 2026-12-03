@@ -4,7 +4,8 @@
  *
  * Imports in progress and their result, displayed by the GUI
  * (progress, success, errors; IMPORT_EXPORT_SPEC.md, Performance
- * Requirements: Provide Progress Updates).
+ * Requirements: Provide Progress Updates), and the plates of a 3MF file
+ * to choose (lot 135, ADR-044: window of the plates).
  *
  * No business logic.
  *
@@ -35,10 +36,37 @@ export interface ImportTask {
 
   /** Error code (ImportError) when status is "error" */
   errorCode: string | null;
+
+  /**
+   * Warning of a file imported (MF_005, lot 135) when status is "done";
+   * the line then stays until closed
+   */
+  warningCode?: string | null;
+}
+
+/** A plate of a 3MF file in the window of the plates */
+export interface PlateChoiceEntry {
+  number: number;
+  name: string | null;
+  objectNames: string[];
+}
+
+/** The plates of a 3MF file to choose (lot 135, Q8 A) */
+export interface PlateChoiceRequest {
+  taskId: string;
+  fileName: string;
+  plates: PlateChoiceEntry[];
 }
 
 interface ImportState {
   tasks: ImportTask[];
+
+  /** Window of the plates open; null when closed */
+  plateChoice: PlateChoiceRequest | null;
+
+  setPlateChoice: (
+    request: PlateChoiceRequest | null
+  ) => void;
 
   addTask: (
     task: ImportTask
@@ -57,6 +85,11 @@ interface ImportState {
 export const useImportStore =
   create<ImportState>((set) => ({
     tasks: [],
+
+    plateChoice: null,
+
+    setPlateChoice: (request) =>
+      set({ plateChoice: request }),
 
     addTask: (task) =>
       set((state) => ({

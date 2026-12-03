@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved  
 
@@ -522,6 +522,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `ExportDialog.tsx` | Export Window (GUI_SPEC.md 2.4.0, lot 117; Cura in lot 118, PrusaSlicer in lot 119): opened by File > Export To Slicer…, Ctrl+E and the button Export (openExport); slicer, what blocks, critical warnings, exported objects and details, profiles, warnings, Export…; the report with the files, Show in folder and the steps in the slicer (the steps of Cura for Cura; for PrusaSlicer, its steps and the values to set by hand); through SlicerExportService |
 | `FilamentManagerDialog.tsx` | Filament Manager (GUI_SPEC.md, Filament Manager, Phase 8 lot 71): list of the filaments of the user, New filament, Copy a filament, form ("Edit: name" or "New filament" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown), Save, Delete with a confirmation; opened by Filament > Manage Filaments and by "Manage…" (openFilamentManager), on the selected filament when it is one of the user; calls MaterialSelectionService |
 | `ProfileExportDialog.tsx` | Export Profiles Window (GUI_SPEC.md 2.7.0, lot 131, ADR-043): the profiles of the user in three groups, a check box each, all checked; Check all, Uncheck all; Export… (ProfileFileService) |
+| `PlateChoiceDialog.tsx` | Window Of The Plates (GUI_SPEC.md 2.8.0, lot 135, ADR-044): "This file has N plates", a check box per plate, all checked, its name, the number and the names of its objects; Check all, Uncheck all, Import, Cancel (ImportService.answerPlates) |
 | `ProfileImportDialog.tsx` | Import Profiles Window (GUI_SPEC.md 2.7.0, lot 131, ADR-043): the profiles of the file read with their status (New, Already here, Refused), Keep both or Replace, Import, then what was added, replaced, skipped or not written |
 | `PresetManagerDialog.tsx` | Window Manage Presets (GUI_SPEC.md 2.6.0, Preset Manager, lot 126, ADR-042): list of the presets of the user, values read only, Rename, Delete with a confirmation |
 | `SavePresetDialog.tsx` | Window Save As Preset (lot 126, ADR-042, Q8 A): the name asked ("Custom 1" proposed), Enter saves, Escape cancels, the warning at the limit of 100 |
@@ -596,7 +597,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `ObjectBounds.ts` | Box of an object on the plate (lot 101), kept around its position while its geometry, rotation and scale do not change (a move does not read the vertices again); used by the Plate Check, Arrange and Duplicate |
 | `PlateLayout.ts` | Place of the objects on the build plate (lot 101, decision 103): isOutsideBuildVolume (box seen from above out of the plate, or higher than the build height), arrangeLayout (Arrange: rows, deepest first, 5 mm apart, block centered, objects that do not fit to the right of the plate), findFreePlace (copy of Duplicate: to the right when free, otherwise the nearest free place); pure functions |
 | `ObjectSnapshots.ts` | Objects taken out of the scene with their analysis, recommendation and geometry (Object Reference Rule 6), and put back at their place with their analysis as it was (lot 100, UNDO_REDO_SPEC.md 2.4.0): Delete, Duplicate and their undo and redo; the geometry is referenced, not copied |
-| `SceneIntegration.ts` | Registers imported models: centered on the origin at Z = 0 (the objects of one 3MF file keep their layout), local origin at the center of each object, geometry and mesh statistics, objects added, first one selected (ADR-029, ADR-030) |
+| `SceneIntegration.ts` | Registers imported models: centered on the origin at Z = 0 (the objects of one 3MF file keep their layout), local origin at the center of each object, geometry and mesh statistics, objects added, first one selected (ADR-029, ADR-030); selectImportedObject selects the first object of the first plate chosen (lot 135) |
 
 ---
 
@@ -692,13 +693,14 @@ SupportOptimizer.ts, SpeedOptimizer.ts and MaterialOptimizer.ts (numbers without
 | File | Role |
 |------|------|
 | `FileValidator.ts` | Validates files before import (name, size, extension) |
-| `ImportError.ts` | Import error with its code of ERROR_CODES_SPEC.md (IMP_001, IMP_002, STL_001 to STL_004, MF_001 to MF_004) |
+| `ImportError.ts` | Import error with its code of ERROR_CODES_SPEC.md (IMP_001, IMP_002, STL_001 to STL_004, MF_001 to MF_004); MF_005 is a warning, not an ImportError (lot 135) |
 | `ImportRunner.ts` | Shared steps of the importers: reads the file with progress, runs the parser Web Worker; cancel (AbortSignal) aborts the reading or terminates the worker |
-| `ImportManager.ts` | Import workflow: validation, format detection, parsing, scene integration; errors with codes |
+| `ImportManager.ts` | Import workflow: validation, format detection, parsing, scene integration; errors with codes; the plates of a 3MF file chosen through the chooser of the caller, each plate placed as one group, warning MF_005 (lot 135, ADR-044) |
 | `StlParser.ts` | Parses binary and ASCII STL files with the validation of SECURITY_SPEC.md; vertices, normals, bounds, volume, surface area |
 | `STLImporter.ts` | Reads an STL file (progress) and parses it in the Web Worker |
 | `workers/stlParser.worker.ts` | Web Worker running StlParser, with progress messages (ADR-029) |
-| `ThreeMFParser.ts` | Parses 3MF files (fflate, fast-xml-parser): units, build items, components, Production extension; archive extraction limits; one object per build item (ADR-030) |
+| `ThreeMFParser.ts` | Parses 3MF files (fflate, fast-xml-parser): units, build items, components, Production extension; archive extraction limits; one object per build item (ADR-030); the plates of Bambu Studio and OrcaSlicer (lot 135) |
+| `ThreeMFPlates.ts` | Plates of a 3MF file of Bambu Studio or OrcaSlicer (lot 135, ADR-044; IMPORT_EXPORT_SPEC.md 3.10.0), pure: the plates of Metadata/model_settings.config, the plate of each object, an object on no plate with the first plate; plates not read (MF_005) |
 | `ThreeMFImporter.ts` | Reads a 3MF file (progress) and parses it in the Web Worker |
 | `ZipReader.ts` | Reads the central directory of a ZIP archive (data descriptor, Zip64) and decompresses the parts asked for, by chunks, stopped at their declared size; extraction limits (ADR-030) |
 | `workers/threeMfParser.worker.ts` | Web Worker running ThreeMFParser, with progress messages (ADR-030) |
@@ -1123,7 +1125,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `PropertiesTabService.ts` | Open tab of the Properties Panel (lot 93): choose() opens the tab chosen by the user; nothing is saved (lot 95, Q3 B: Printer at every start) |
 | `PrinterSelectionService.ts` | Printers of the window: reads printer:getAll (checked with PrinterSchema), sorted by brand and model, in the printer store; chooses the last printer again (settings, printer.defaultPrinter, when autoloadLastPrinter is true and the printer is still loaded); select() saves the choice (settings:update); add(), update(), remove(): printers of the user (printer:add, printer:update, printer:remove), then the printers are read again and the selected printer follows; refresh(): checks the profile repository (printer:refresh) in the background at start and with Printer > Refresh Profiles, origin and tag of the profiles and message in the printer store, printers read again after an update. Outside Electron: nothing |
 | `ProfileSyncService.ts` | Check of the SlicyWeb profile repository: at most once every 24 hours unless forced, one check at a time; new index.json kept in the cache, then the printers loaded again; failure keeps the profiles in use; each check saved; a cache lost after a successful check is rebuilt at once; profiles older than those of the application (tag vX.Y.Z) are never kept. No Electron or Node.js module: the cache is a ProfileCacheStore |
-| `ImportService.ts` | Imports the chosen files one after the other; progress and errors in the import store; cancel of an import waiting or in progress (ADR-029) |
+| `ImportService.ts` | Imports the chosen files one after the other; progress and errors in the import store; cancel of an import waiting or in progress (ADR-029); the window of the plates of a 3MF file (the queue waits), Cancel of the window, warning MF_005 kept until closed (lot 135) |
 
 ---
 
@@ -1182,7 +1184,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `recommendationStore.ts` | Zustand store for print recommendations |
 | `recommendationTaskStore.ts` | Zustand store of the generation of the recommendations (Phase 10 lot 88): error of the last generation of each object (REC_001, REC_002), shown in the Recommendation section only; not saved |
 | `optimizationTaskStore.ts` | Zustand store of the orientation search (Phase 11 lot 98): search running (status bar "Optimizing…", menu and button disabled), messages of the result, one line per object; not saved |
-| `importStore.ts` | Zustand store for the imports in progress (file, phase, progress, error code) |
+| `importStore.ts` | Zustand store for the imports in progress (file, phase, progress, error code); warning of a file imported (MF_005); the plates of a 3MF file to choose (lot 135) |
 | `sceneStore.ts` | Zustand store for the 3D scene (scene of the project) |
 | `viewportStore.ts` | Zustand store for the viewport (projection, requested view preset, mode of the gizmo, lock of the scale, Overhang Display on or off, lot 82) |
 | `costSettingsStore.ts` | Zustand store of the cost settings (Phase 12 lot 108): currency, electricity price, powers, prices of the shipped filaments, as read from the preferences |
@@ -1863,6 +1865,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `gui/dialogs/filamentForm.test.ts` | Form of the Filament Manager: empty value and empty color = null (never 0), comma as decimal separator, required and invalid fields, fan over 100 %, maximum below its minimum, filament unchanged through the form (also in French and Hebrew, numbers with the separator of the language) |
 | `gui/dialogs/printerForm.test.ts` | Form of the Printer Manager: empty limit = null (never 0), comma as decimal separator, lists of nozzles and materials, required and invalid fields, default nozzle in the list, printer unchanged through the form; numbers shown with the separator of the language and read back unchanged in English, French and Hebrew |
 | `gui/hooks/UndoRedoShortcuts.test.ts` | Keys of undo and redo: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Cmd, AZERTY letter, Hebrew layout (key position), Alt and other keys ignored |
+| `importer/ThreeMFPlates.test.ts` | Plates of a 3MF file of Bambu Studio and OrcaSlicer (lot 135, ADR-044): two plates read, an object on no plate with the first plate, one plate as before, plates not read (MF_005) with all the objects, each instance of an object, objects without triangles left out |
 | `i18n/NumberFormatter.test.ts` | Numbers in the format of the language: decimal separator (comma in French, point in English and Hebrew), 2 decimals at most, -0 shown as 0, digit grouping only for a value read, never in a field, ASCII minus sign in a field; values with a unit, isolated in Hebrew only (lot 89) |
 | `preset_engine/PresetLoading.test.ts` | The 11 presets of data/presets/: valid (PresetSchema, strict), values of Preset Values, id = category; field fanSpeed, support type organic, unknown field and wall count not whole refused; damaged file and invalid preset refused (SCH_001) without stopping the others; other source and duplicate id refused; preset:getAll returns the 11 presets |
 | `recommendation_engine/RecommendationEngine.test.ts` | Recommendation with the printers, materials, filaments and presets of data/: Ultimaker S5 + Fast Prototype (print 100 mm/s with VALUE_LIMITED, travel 150 mm/s), travel never VALUE_LIMITED, limits under 10 % without warning, TPU, layer height and nozzle; temperatures (Bambu PLA Basic, Prusament PLA, PolyLite PLA, without filament, capped, TEMPERATURE_UNSUPPORTED), fan by family, REC_002 without fan value; retraction by extruder, EXTRUDER_UNKNOWN; supports above 60 degrees or a bridge of 50 mm, Vase preset, brim; warnings once each, most severe first; confidence and its reductions; REC_002; RecommendationSchema; repeatable |
@@ -1914,6 +1917,16 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 
 ---
 
+## tests/helpers/
+
+**Purpose:** Test data shared by the unit tests and the end-to-end tests
+
+| File | Role |
+|------|------|
+| `plates3mf.ts` | Builds a 3MF file as Bambu Studio and OrcaSlicer write it, with its plates in Metadata/model_settings.config (lot 135, ADR-044, Q17 A): cubes with their names, objects on no plate, a config written as is |
+
+---
+
 ## tests/integration/
 
 **Purpose:** Integration Testing
@@ -1943,6 +1956,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 | File | Tests |
 |------|-------|
 | `fixtures.ts` | Starts the built application (dist/electron/main.js) in a new user data folder; writes the test files (STL cube); imports with the Import button; openTab() opens a tab of the Properties Panel (lot 93) |
+| `import-plates.spec.ts` | Plates of a 3MF file (lot 135, ADR-044): the window "This file has 2 plates" (plates, names, objects, all checked), Uncheck all, plate 2 alone, both plates; Cancel imports nothing from the file and the next file goes on; plates not read: all the objects and the warning MF_005 |
 | `analysis.spec.ts` | Analysis (Phase 9 lot 80): cube of 20 mm analyzed after the import (Up to date, 20 × 20 × 20 mm, 8 cm³, 24 cm², no overhang, no bridge, contact 4 cm², risk 0 Very low, status bar); analyzed again after a scale of 50 %; mesh not closed: ANA_002 over the viewport and in the section, closed; Tools menu and Analyze button disabled without object, Recompute Analysis; "Select a single object" for two objects |
 | `app.spec.ts` | Main window without console error, 9 menus, toolbar, no Node.js in the window; language changed and kept after a restart; Hebrew from right to left; numbers in the format of the language (lot 81: comma in French in the Printer, Filament, Transform and Analysis sections, value typed with a comma, point again in English) |
 | `object-state.spec.ts` | Rename, Hide, Lock (lot 106): double-click and Enter, F2 and Escape, Ctrl+Z, Rename of the context menu, empty name, "(1)" and "(2)"; eye, Ctrl+A, H (a hidden object stays selected, H again and again), Alt+H in English, French and Hebrew (no menu opens); padlock: no handles, fields read only, a drag moves nothing; a click in the empty part of the Object Panel selects nothing |

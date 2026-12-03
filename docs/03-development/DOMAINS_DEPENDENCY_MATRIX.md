@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved
 
@@ -294,6 +294,8 @@ Scene Domain
 ```
 
 The Service Domain triggers the import (ImportService, ADR-029); the GUI calls ImportService.
+
+Phase 15 (2.8.0, ADR-044, ADM-040; lot 135): the plates of a 3MF file are read by the Import Domain (ThreeMFPlates, in the import Web Worker). ImportManager asks which plates to import through a chooser given by ImportService; ImportService opens the window of the plates through State Management (importStore) and waits for its answer. The Import Domain never knows the GUI.
 
 The Service Domain changes the transform of the objects (TransformService, Phase 6): it uses the geometry and the meaning of the transform of the Scene Domain (GeometryRegistry, ObjectTransform, ADR-031); the GUI calls TransformService.
 

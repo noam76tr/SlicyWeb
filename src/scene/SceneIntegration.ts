@@ -218,3 +218,13 @@ export function registerImportedObjects(
 
   return objectIds;
 }
+
+/**
+ * Selects an object just imported: the first object of the first plate
+ * chosen (lot 135, ADR-044)
+ */
+export function selectImportedObject(objectId: string | undefined): void {
+  if (objectId !== undefined) {
+    useObjectStore.getState().selectObject(objectId);
+  }
+}

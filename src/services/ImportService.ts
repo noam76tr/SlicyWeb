@@ -14,6 +14,13 @@
  * once; nothing is added to the scene; the line is removed and the next
  * file of the queue starts.
  *
+ * Plates (lot 135, ADR-044; decision 145 of Noam, Q8 to Q12 A): a 3MF
+ * file of Bambu Studio or OrcaSlicer with two plates or more opens the
+ * window of the plates (PlateChoiceDialog). The queue waits while it is
+ * open. Cancel imports nothing from this file; the next files go on.
+ * Plates that cannot be read: the success line shows the warning MF_005
+ * and stays until closed.
+ *
  * Domain: Service. Depends on the Import Domain and on State
  * Management (DOMAINS_DEPENDENCY_MATRIX.md, ADR-029).
  *
@@ -23,7 +30,7 @@
  */
 
 import { ImportCancelledError, ImportError } from "../importer/ImportError";
-import { ImportManager } from "../importer/ImportManager";
+import { ImportManager, type PlateChooser } from "../importer/ImportManager";
 import { useImportStore } from "../state/importStore";
 
 import { ProjectService } from "./ProjectService";
@@ -38,6 +45,18 @@ let queue: Promise<void> = Promise.resolve();
 
 /** Cancel controller of each import waiting or in progress */
 const controllers = new Map<string, AbortController>();
+
+/** Answer of the window of the plates open */
+let plateAnswer: ((numbers: number[] | null) => void) | null = null;
+
+/** Opens the window of the plates of a file and waits for its answer */
+function plateChooser(taskId: string): PlateChooser {
+  return (request) =>
+    new Promise((resolve) => {
+      plateAnswer = resolve;
+      useImportStore.getState().setPlateChoice({ taskId, ...request });
+    });
+}
 
 export const ImportService = {
   /**
@@ -55,6 +74,7 @@ export const ImportService = {
         status: "waiting",
         progress: 0,
         errorCode: null,
+        warningCode: null,
       });
 
       controllers.set(taskId, new AbortController());
@@ -70,9 +90,25 @@ export const ImportService = {
   },
 
   /**
+   * Answer of the window of the plates: the numbers of the plates chosen,
+   * or null for Cancel (Q11 A).
+   */
+  answerPlates(numbers: number[] | null): void {
+    const answer = plateAnswer;
+
+    plateAnswer = null;
+    useImportStore.getState().setPlateChoice(null);
+    answer?.(numbers);
+  },
+
+  /**
    * Cancels an import waiting or in progress.
    */
   cancel(taskId: string): void {
+    if (useImportStore.getState().plateChoice?.taskId === taskId) {
+      ImportService.answerPlates(null);
+    }
+
     controllers.get(taskId)?.abort();
     controllers.delete(taskId);
     useImportStore.getState().removeTask(taskId);
@@ -89,12 +125,13 @@ async function importOne(taskId: string, file: File): Promise<void> {
   }
 
   try {
-    await importManager.importFile(
+    const outcome = await importManager.importFile(
       file,
       (phase, fraction) => {
         store.updateTask(taskId, { status: phase, progress: fraction });
       },
       controller.signal,
+      plateChooser(taskId),
     );
 
     controllers.delete(taskId);
@@ -102,15 +139,24 @@ async function importOne(taskId: string, file: File): Promise<void> {
     // An import is a change of the project (lot 111, Q11 A)
     ProjectService.markChanged();
 
-    store.updateTask(taskId, { status: "done", progress: 1 });
+    store.updateTask(taskId, {
+      status: "done",
+      progress: 1,
+      warningCode: outcome.warningCode,
+    });
 
-    setTimeout(() => {
-      useImportStore.getState().removeTask(taskId);
-    }, DONE_DISPLAY_MS);
+    // A warning stays until closed (MF_005, lot 135)
+    if (outcome.warningCode === null) {
+      setTimeout(() => {
+        useImportStore.getState().removeTask(taskId);
+      }, DONE_DISPLAY_MS);
+    }
   } catch (error) {
     controllers.delete(taskId);
 
+    // Cancel button, or Cancel in the window of the plates (Q11 A)
     if (error instanceof ImportCancelledError) {
+      store.removeTask(taskId);
       return;
     }
 
