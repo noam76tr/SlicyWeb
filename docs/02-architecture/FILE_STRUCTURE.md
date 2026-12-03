@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved
 
@@ -347,6 +347,7 @@ src/electron/
     ├── MaterialIPC.ts         = material:getAll (Phase 8)
     ├── PresetIPC.ts           = preset:getAll (Phase 10)
     ├── PrinterIPC.ts
+    ├── ProfileFileIPC.ts      = profile:export, profile:read, profile:import; dialogs and profile files (Phase 15, ADR-043)
     ├── ProjectIPC.ts
     ├── SettingsIPC.ts
     └── StorageIPC.ts
@@ -429,6 +430,8 @@ src/gui/
 │   ├── DeleteObjectsDialog.tsx = confirmation before deleting several objects (lot 100)
 │   ├── ExportDialog.tsx       = Export window: slicer, check of the plate, Export…, report (Phase 14)
 │   ├── FilamentManagerDialog.tsx = Filament Manager: filaments entered by the user (Phase 8)
+│   ├── ProfileExportDialog.tsx = Export Profiles: profiles of the user to put in a file (Phase 15, ADR-043)
+│   ├── ProfileImportDialog.tsx = Import Profiles: status of each profile of a file, Keep both or Replace (Phase 15, ADR-043)
 │   ├── PresetManagerDialog.tsx = Manage Presets: presets of the user, Rename, Delete (Phase 15, ADR-042)
 │   ├── SavePresetDialog.tsx   = Save As Preset: name of a new preset of the user (Phase 15, ADR-042)
 │   ├── filamentForm.ts        = form of the Filament Manager and its conversion to a filament
@@ -574,6 +577,7 @@ src/schemas/
 ├── PrintPresetSchema.ts
 ├── PrinterSchema.ts
 ├── ProfileRepositorySchema.ts = index.json of the profile repository (printers, materials, filaments), cache.json, last check (Phases 7 and 8)
+├── ProfileFileSchema.ts      = header of a profile file .wyprofiles (Phase 15, ADR-043)
 ├── ProjectSchema.ts
 ├── RecommendationSchema.ts
 ├── PrintSettingsSchema.ts     = print settings of an object (Phase 15)
@@ -655,9 +659,10 @@ src/printer_database/
 
 ├── PrinterManager.ts
 ├── PrinterRepository.ts
-├── PrinterValidator.ts
-└── PrinterImporter.ts         = not used yet (Import Profile, Phase 15)
+└── PrinterValidator.ts
 ```
+
+Phase 15 (lot 131, ADR-043, Q20 A): PrinterImporter.ts removed (never used); Import Profile reads a profile file in the main process.
 
 ---
 
@@ -668,9 +673,10 @@ src/material_database/
 
 ├── MaterialManager.ts         = loading of the material profile files (Phase 8)
 ├── MaterialFamilies.ts        = words of a printer compared with the families, aliases (Phase 8)
-├── MaterialRepository.ts
-└── MaterialImporter.ts        = not used yet (Import Material, Phase 15)
+└── MaterialRepository.ts
 ```
+
+Phase 15 (lot 131, ADR-043, Q20 A): MaterialImporter.ts removed (no material of the user).
 
 ---
 # Filament Database
@@ -852,6 +858,7 @@ src/services/
 ├── PrinterService.ts
 ├── ProjectService.ts          = New, Open, Save, Save As, Close, recent projects, automatic save and recovery for the window (Phase 13)
 ├── RecommendationService.ts  = recommendation of one object through the engine (Phase 10)
+├── ProfileFileService.ts      = Export Profiles and Import Profiles windows, profile files dropped (Phase 15, ADR-043)
 ├── PresetLibraryService.ts    = save as preset, update, rename, delete a preset of the user (Phase 15, ADR-042)
 ├── PrintSettingsService.ts    = preset chosen, values of the user, proposals of time and material, one history action each (Phase 15)
 ├── SlicerExportService.ts     = Export window: slicer of the project and last slicer, check of the plate, export through export:slicer (Phase 14)
@@ -885,6 +892,7 @@ src/state/
 ├── sceneStore.ts
 ├── objectStore.ts
 ├── printerStore.ts
+├── profileFileStore.ts        = state of the Export Profiles and Import Profiles windows (Phase 15)
 ├── materialStore.ts
 ├── analysisStore.ts
 ├── analysisTaskStore.ts       = objects being analyzed, warnings and messages of the analysis (Phase 9), triangles beyond 45 degrees (lot 82), areas of the faces (Phase 12)
@@ -919,6 +927,7 @@ src/types/
 ├── Recommendation.ts
 ├── PrintSettings.ts           = print settings of an object (Phase 15)
 ├── UserPreset.ts              = preset of the user (Phase 15, ADR-042)
+├── ProfileFile.ts             = profile files: kinds, status, choices, summary (Phase 15, ADR-043)
 ├── Project.ts
 ├── Scene.ts
 ├── Object3D.ts
@@ -977,6 +986,7 @@ src/storage/
 ├── CacheStorage.ts
 ├── PrinterProfileCache.ts     = cache of the downloaded profiles, cache/printers/ (Phase 7), cache/materials/ and cache/filaments/ (Phase 8)
 ├── PrinterProfileStorage.ts
+├── ProfileFile.ts             = content and reading of a profile file, status and profiles to write (Phase 15, ADR-043)
 ├── RecentProjectsStorage.ts   = the 10 last projects, files.recentProjects of settings.json (Phase 13)
 ├── SettingsStorage.ts
 └── StorageManager.ts
@@ -1003,6 +1013,7 @@ src/constants
 ├── OptimizationConstants.ts   = numbers of the orientation search (Phase 11)
 ├── HistoryConstants.ts        = MAX_HISTORY_SIZE (undo and redo)
 ├── LayoutConstants.ts         = space between the objects: 10 mm by default, 0 to 50 mm; minutes of the automatic save (lot 114)
+├── ProfileFileConstants.ts    = profile files: extension, format, limits; 100 printers and filaments of the user (Phase 15)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```

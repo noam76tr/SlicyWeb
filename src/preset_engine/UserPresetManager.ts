@@ -30,6 +30,7 @@
 import { randomUUID } from "node:crypto";
 
 import { CHOSEN_PRESET_CATEGORIES } from "../constants/PresetConstants";
+import { LIMIT_REASON } from "../constants/ProfileFileConstants";
 import {
   MAX_USER_PRESETS,
   sameUserPresetName,
@@ -61,7 +62,7 @@ export type UserPresetChangeResult =
 const USER_PRESET_VERSION = "1.0.0";
 
 /** Reason of PRE_005 when MAX_USER_PRESETS presets exist */
-export const LIMIT_REASON = "LIMIT";
+export { LIMIT_REASON };
 
 /** Stored values of the shipped presets (never changed, PRE_003) */
 const SHIPPED = new Set<string>(CHOSEN_PRESET_CATEGORIES);
@@ -168,6 +169,27 @@ export class UserPresetManager {
   }
 
   /** Replaces a preset of the user, found by its id */
+  /**
+   * Import of a profile file (lot 131, ADR-043): the preset keeps its id.
+   * A preset of the user with this id is replaced; otherwise it is added
+   * (limit of 100, PRE_005 LIMIT). A shipped id is refused (PRE_003).
+   */
+  public importPreset(preset: UserPreset): UserPresetChangeResult {
+    if (SHIPPED.has(preset.id) || preset.id === "custom") {
+      return { ok: false, code: "PRE_003", reason: `id: ${preset.id}` };
+    }
+
+    if (this.files.has(preset.id)) {
+      return this.update(preset);
+    }
+
+    if (this.presets.length >= MAX_USER_PRESETS) {
+      return { ok: false, code: "PRE_005", reason: LIMIT_REASON };
+    }
+
+    return this.checkName(preset) ?? this.save(preset, `${preset.id}.json`);
+  }
+
   public update(preset: UserPreset): UserPresetChangeResult {
     const refused = this.checkEditable(preset.id) ?? this.checkName(preset);
 

@@ -4764,6 +4764,51 @@ Date:
 ## Validation Result
 
 - No code changed: the results of lot 126 stay (755 keys, 40 channels, 886 + 1 tests, 96 e2e)
+- Windows 11 (2026-12-03): lots 129 and 130 on GitHub (cf47c4d); lot 130 asked the 22 questions of the import and export of profiles (LOT130-QUESTIONS.md), all A (decision 142)
+
+---
+
+# VERSION 0.1.131
+
+Release Type:
+Feature (Phase 15, Advanced Features: import and export of profiles)
+
+Status:
+In Progress
+
+Date:
+2026-12-03
+
+## Added
+
+- Import and export of profiles (ADR-043; decision 142, answers to lot 130, Q1 to Q22 A): the printers, the filaments and the presets of the user in one file of SlicyWeb (.wyprofiles: a header and the Repository Data Schema envelopes, 300 profiles and 5 MB at most; Profile File Schema, DATA_SCHEMA.md 3.24.0); never a profile of SlicyWeb; the price and the color of the filaments go with them
+- File > Export Profiles…: the Export Profiles Window (three groups, a check box each, all checked, Check all, Uncheck all), then the Save dialog of Windows ("SlicyWeb Profiles" proposed)
+- File > Import Profiles… and a .wyprofiles dropped on the view: the Import Profiles Window shows each profile New, Already here (same or different) or Refused with its reason; Keep both (a new id and "(2)") or Replace; "(2)", "(3)" for a name taken; then the profiles added, replaced, skipped or not written. Printer > Import Profile / Export Profile and Filament > Import Filament / Export Filament open the same windows
+- 100 printers and 100 filaments of the user at most, as the presets (decision 142): PRN_007 and FIL_005 with the reason LIMIT, a message in the Printer Manager and the Filament Manager; the profiles of a file past the limit are refused
+- Channels profile:export, profile:read, profile:import (43), main process only, a token for the file read; errors PRF_001 to PRF_005
+- src/constants/ProfileFileConstants.ts, src/types/ProfileFile.ts, src/schemas/ProfileFileSchema.ts, src/storage/ProfileFile.ts, src/electron/ipc/ProfileFileIPC.ts, src/services/ProfileFileService.ts, src/state/profileFileStore.ts, src/gui/dialogs/ProfileExportDialog.tsx, ProfileImportDialog.tsx
+- 41 translation keys added, 2 removed: 794 keys; 3 channels: 43
+
+## Changed
+
+- PrinterManager, FilamentManager, UserPresetManager: importUserPrinter, importUserFilament, importPreset (a profile of a file, its id kept; the limit of 100); PrinterService, FilamentService; PrinterIPC, FilamentIPC: "(LIMIT)"; PrinterManagerDialog, FilamentManagerDialog: the message of the limit; PrinterSelectionService.reload; MenuBar, App, ImportDropZone; IpcChannels, main
+- DECISIONS.md (ADR-043; ADR-032: the profiles of a slicer stay postponed; ADR-033 D11), ARCHITECTURE_DECISION_MATRIX.md 2.15.0 (ADM-039), DATA_SCHEMA.md 3.24.0, IMPORT_EXPORT_SPEC.md 3.9.0, API_SPEC.md 2.6.0, ERROR_CODES_SPEC.md 2.14.0, SECURITY_SPEC.md 2.4.0, GUI_SPEC.md 2.7.0, DOMAINS_DEPENDENCY_MATRIX.md 2.7.0, TEST_PLAN.md 2.7.0, PHASES_IMPLEMENTATION_PLAN.md 2.11.0, ROADMAP.md 2.3.2, DIRECTORY_PURPOSES.md 2.8.0, FILE_STRUCTURE.md 2.7.0
+- PASSATION.md: decision 142, lots 130 and 131; docs/lots/LOT131.md
+- KNOWN ISSUES: KI-023 and KI-034 stay open
+
+## Removed
+
+- Material menu: Import Material and Export Material, with their 2 keys (Q19 A)
+- src/printer_database/PrinterImporter.ts, src/material_database/MaterialImporter.ts and the test of MaterialImporter (Q20 A)
+
+## Tests
+
+- tests/unit/storage/ProfileFile.test.ts (8 tests), tests/unit/electron/ProfileFileIPC.test.ts (7 tests), PrinterIPC.test.ts and MaterialIPC.test.ts (the 101st printer and filament, 2 tests); MaterialLoading.test.ts (the test of MaterialImporter removed): 16 tests more
+- tests/e2e/profile-files.spec.ts (1 test, new); hebrew-units.spec.ts (the windows Export Profiles and Import Profiles): 97 e2e
+
+## Validation Result
+
+- Linux (2026-12-03): see LOT131.md
 
 ---
 

@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.8.0
+Version: 3.9.0
 
 Status: Approved
 
@@ -763,6 +763,36 @@ Not read: materials, colors, textures, thumbnails, slicer settings (Metadata/), 
 
 ---
 
+# Profile Files
+
+3.9.0 (lot 131, ADR-043; PASSATION.md decision 142 of Noam, answers to lot 130, Q1 to Q22 A): the printers, the filaments and the presets of the user are exported in a file of SlicyWeb and imported from such a file. Format: DATA_SCHEMA.md 3.24.0, Profile File Schema (.wyprofiles).
+
+```text
+Export   File > Export Profiles… (and Printer > Export Profile,
+         Filament > Export Filament): the window lists the profiles of
+         the user, all checked; Export… opens the Save dialog of Windows
+         (name proposed: "SlicyWeb Profiles", translated); ".wyprofiles"
+         is added when missing
+Import   File > Import Profiles… (and Printer > Import Profile,
+         Filament > Import Filament): Open dialog of Windows; or a
+         .wyprofiles file dropped on the viewport (the other files
+         dropped with it are imported as models)
+```
+
+Rules:
+
+- Only the profiles of the user (source Local Custom) are exported. A profile shipped with SlicyWeb (Official) is never exported, and is refused at import (Q5 A). The price per kg and the color of a filament are exported (Q6 A).
+- Nothing is written before the Import window shows each profile: New, Already here (same), Already here (different), or Refused (not valid, profile of SlicyWeb, twice in the file, the limit reached) (Q10, Q13, Q14 A). A profile is "already here" when a profile of the user of the same kind has its id; same or different by its whole content.
+- The new and the different profiles are checked. A different profile: "Keep both" (proposed; a new id and "(2)" after the name) or "Replace" (same id, the content of the file) (Q11 A). An added profile whose name is taken gets "(2)", "(3)"…: the model of a printer, the name of a filament (with its brand and color), the name of a preset (50 characters at most) (Q12 A).
+- A new profile keeps the id of the file. Each profile is written as a profile entered by the user (Local Custom), through its manager: the PRN, FIL and PRE codes apply to each one; a profile not written is listed by name after the import (Q16, Q17 A).
+- A whole file is refused when it cannot be read (PRF_001), has another extension, another format or a newer major version of the format (PRF_002), or is over 5 MB or 300 profiles (PRF_003) (Q13 A). ERROR_CODES_SPEC.md 2.14.0, Profile File Errors.
+- 100 printers, 100 filaments and 100 presets of the user at most (decision 142, Q14 A).
+- An import is not undoable (UNDO_REDO_SPEC.md: files of the user data folder are out of the history); a Replace marks the project modified when it has objects; the objects that use a profile replaced follow its new content (Q15 A).
+- The main process alone opens the dialogs, reads, checks and writes the files; the window knows the file read only by a token (SECURITY_SPEC.md 2.4.0, Profile Files Chosen By The User; API_SPEC.md 2.6.0, ProfileFileIPC Channels).
+- The profiles of a slicer (Cura, OrcaSlicer, Bambu Studio, PrusaSlicer) are not read: Phase 16, after the legal review (ADR-032, KI-023).
+
+---
+
 # Security Requirements
 
 The import system must:
@@ -844,6 +874,7 @@ IMPORT_MANAGER
 STL_IMPORTER
 THREEMF_IMPORTER
 PROJECT_MANAGER
+PROFILE_FILE_IPC
 WYPROJ_IMPORTER
 WYPROJ_EXPORTER
 SCENE_MANAGER

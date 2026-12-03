@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved
 
@@ -698,6 +698,8 @@ Access Storage Directly
 ```
 
 Phase 13 (2.2.0, ADR-038): ProjectIPC uses the Project Management Domain as its service in the main process (ProjectManager, AutoSaveService, RecoveryManager), as PresetIPC uses PresetLoader. The list of recent projects (RecentProjectsStorage, files.recentProjects of settings.json) is given to ProjectIPC at its creation by main.ts, as SettingsIPC is given its storage through StorageService: ProjectIPC only calls its add, remove, list and clear.
+
+Phase 15 (2.7.0, ADR-043, ADM-039; lot 131): ProfileFileIPC is given PrinterService, FilamentService (Service Domain) and UserPresetManager (Presets Domain, as PresetIPC) by main.ts; it writes every profile of a file through them, never in the user data folder by itself. It opens the Windows dialogs and reads or writes the chosen .wyprofiles file itself, as ProjectIPC and ExportIPC do for the files chosen by the user. The content of the file is built and read by pure functions of the Storage Domain (src/storage/ProfileFile.ts), with the strict schemas of the Validation Domain. In the window, ProfileFileService (Services layer) calls profile:export, profile:read and profile:import and keeps the state of the windows in profileFileStore (State Management); the GUI only reads it.
 
 ---
 

@@ -259,3 +259,20 @@ it("refuses an invalid filament or the same brand, name and color", async () => 
   });
   expect(fs.readdirSync(path.join(root, "user"))).toEqual(["mine.json"]);
 });
+
+it("refuses the 101st filament of the user (FIL_005, LIMIT)", async () => {
+  // "mine" is already a filament of the user
+  for (let index = 1; index < 100; index += 1) {
+    expect(
+      await invoke("filament:add", { ...filament("new", "Blue"), name: `N ${index}` }),
+    ).toMatchObject({ success: true });
+  }
+
+  expect(
+    await invoke("filament:add", { ...filament("new", "Blue"), name: "One more" }),
+  ).toMatchObject({
+    success: false,
+    errors: ["FIL_005 Filament Not Saved (LIMIT)"],
+  });
+  expect(fs.readdirSync(path.join(root, "user"))).toHaveLength(100);
+});

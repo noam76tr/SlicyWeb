@@ -2433,6 +2433,7 @@ Postponed
 Reason:
 
 - Possible later as Import Profile (Phase 15), after the legal review
+- Lot 131 (ADR-043, Q1 A): Import Profile reads only files of SlicyWeb (.wyprofiles); the reading of the profiles of a slicer stays postponed to Phase 16, after the legal review (KI-023)
 
 ## Related Documents
 
@@ -2469,7 +2470,7 @@ Phase 8 (Material Database) needs materials and filaments. data/materials/ and d
 - First list (D8): 5 families: PLA, PETG, ABS, ASA, TPU. 12 product lines in 1.75 mm: Bambu Lab PLA Basic, PLA Matte, PETG HF, ABS, TPU 95A HF; Prusament PLA, PETG, ASA; Polymaker PolyLite PLA, PolyLite PETG; eSUN PLA+ (family PLA); Elegoo PLA. A product line whose official sheet cannot be found or read is not shipped.
 - Interface (D9): Material and Filament sections of the Properties panel; the filaments are filtered by the chosen family; choosing a filament chooses its family; the last choice is kept in the user settings (material.defaultMaterial, material.defaultFilament, material.autoloadLastMaterial; DATA_SCHEMA.md 3.7.0) until projects keep it (Phase 13).
 - Filaments of the user (D10): Manage Filaments window (Phase 8, lot 71), as the Printer Manager (lot 61).
-- Unused files (D11): MaterialPanel.tsx, FilamentPanel.tsx, MaterialValidator.ts, FilamentValidator.ts, MaterialCache.ts, FilamentCache.ts and DefaultMaterial.ts are deleted in the lot that replaces them; MaterialRepositorySync.ts and FilamentRepositorySync.ts are rewritten in lot 72 (model: PrinterRepositorySync); MaterialImporter.ts and FilamentImporter.ts are kept for Import Material and Import Filament (Phase 15).
+- Unused files (D11): MaterialPanel.tsx, FilamentPanel.tsx, MaterialValidator.ts, FilamentValidator.ts, MaterialCache.ts, FilamentCache.ts and DefaultMaterial.ts are deleted in the lot that replaces them; MaterialRepositorySync.ts and FilamentRepositorySync.ts are rewritten in lot 72 (model: PrinterRepositorySync); MaterialImporter.ts and FilamentImporter.ts are kept for Import Material and Import Filament (Phase 15). Lot 131 (ADR-043, Q20 A): MaterialImporter.ts is deleted; Import Filament reads a profile file of SlicyWeb.
 
 ## Consequences
 
@@ -3235,6 +3236,76 @@ Reason:
 - DOMAINS_DEPENDENCY_MATRIX.md 2.6.0
 - ADR-041
 - ARCHITECTURE_DECISION_MATRIX.md (ADM-038)
+
+---
+
+
+# ADR-043
+
+Title: Import And Export Of Profiles
+
+Status: Accepted
+
+Date: 2026-12-03
+
+## Context
+
+The printers, the filaments and the presets of the user (ADR-032 D10, ADR-033 D10, ADR-042) stay in the user data folder of one computer: they cannot be kept aside, copied to another computer or given to someone. GUI_SPEC.md 2.6.0 listed six menu items for this (Printer: Import Profile, Export Profile; Material: Import Material, Export Material; Filament: Import Filament, Export Filament), all disabled, without a window; DATA_SCHEMA.md had no format for a file of profiles; ERROR_CODES_SPEC.md no code. PrinterImporter.ts and MaterialImporter.ts, never used, read JSON in the window without a strict schema. Lot 130 asked 22 questions (LOT130-QUESTIONS.md). Answers of Noam on 2026-12-03: all A (decision 142), with a limit of 100 printers and 100 filaments of the user, as the presets (Q14 A applies to them too).
+
+## Decision
+
+- Scope and delivery (Q1, Q2): export the printers, the filaments and the presets of the user in a file of SlicyWeb, and import such a file. No reading of the profiles of Cura, OrcaSlicer, Bambu Studio or PrusaSlicer (licenses, KI-023: Phase 16, after the legal review); no sharing on line. Lot 131 brings everything (documentation, code, tests, three languages), without manual checks; lot 132 closes the subject with 2 manual checks of 2 short steps at most.
+- Format (Q3, Q4): one JSON file, extension .wyprofiles: a header (format "SlicyWeb Profiles", formatVersion 1.0.0, applicationVersion, createdAt), then the list of the profiles, each with the Repository Data Schema envelope of the user data folder. Kinds mixed; 300 profiles at most (100 of each kind at most by the limits), 5 MB at most.
+- What goes in a file (Q5, Q6, Q8): only the profiles of the user (source Local Custom). The profiles shipped with SlicyWeb (Official) are never exported nor imported. The price per kg and the color of a filament go with it; the Export window says so in one line. Each profile stands alone: nothing is added by itself.
+- Export (Q7): File > "Export Profiles…" opens a window: the profiles of the user in three groups (Printers, Filaments, Presets), a check box each, all checked at the opening, "Check all" and "Uncheck all"; "Export…" opens the Save dialog of Windows; name proposed "SlicyWeb Profiles" (translated).
+- Import (Q9, Q10): File > "Import Profiles…" (Open dialog of Windows) and a .wyprofiles file dropped on the view. Printer > Import Profile / Export Profile and Filament > Import Filament / Export Filament open the same windows. Before anything is written, a window lists the profiles of the file in three groups, each "New", "Already here (same)", "Already here (different)" or "Refused" with its reason; the new and the different profiles are checked. "Import" writes the profiles checked, then the window says how many were added, replaced or skipped.
+- Conflicts (Q11, Q12): a profile already here with the same id but another content offers "Replace" or "Keep both" (proposed); "Keep both" gives the copy a new id and "(2)" after its name. Objects that use a profile replaced follow its new content, as an update. A name already taken (same name, another id) gets "(2)", "(3)"… after it; the name of a preset stays unique (lot 126) and 50 characters at most.
+- Refusals and limits (Q13, Q14): a profile not valid (strict schema), of SlicyWeb, or twice in the file is refused alone, with its reason in one line. A file not readable, too big, of another format or of a newer major version of the format is refused whole. 100 printers, 100 filaments and 100 presets of the user at most: the new profiles past the limit are shown "Refused (you have the most possible)" and are not checked; the Printer Manager and the Filament Manager refuse a 101st profile with a message (decision 142).
+- Undo (Q15): an import is not undoable (files of the user data folder, out of the history). A "Replace" marks the project modified when it has objects.
+- Main process (Q16, Q17, Q18): the main process alone opens the Windows dialogs, reads and checks the file, and writes the profiles through the managers of the user (PrinterManager, FilamentManager, UserPresetManager), with the source Local Custom. The window never knows a path: profile:read gives a token for the file read, profile:import takes the token and the choices. Three IPC channels: profile:export, profile:read, profile:import (43). Errors PRF_001 to PRF_005; PRN, FIL and PRE codes for the writing of each profile; the limit is PRN_007, FIL_005 or PRE_005 with the reason LIMIT.
+- Cleaning (Q19, Q20): the Material menu loses "Import Material" and "Export Material" (no material of the user exists) with their two keys in the three languages. PrinterImporter.ts and MaterialImporter.ts are deleted with the test of MaterialImporter; FilamentImporter.ts stays (not in the question).
+- Languages and documents (Q21, Q22): three languages; a Hebrew end-to-end test on the Export and Import windows, each number at the left of its unit. The reading of the profiles of a slicer stays postponed (ADR-032, KI-023). KI-034 stays open.
+
+## Consequences
+
+Advantages:
+
+- The profiles of the user can be kept aside, moved to another computer or given, without any conversion: a file holds the same envelopes as the user data folder, read with the same strict schemas
+- The window never reads nor writes a file; one path for every profile written (the managers of the user)
+- Nothing of a file is written before the user sees it
+
+Disadvantages:
+
+- An import cannot be undone; a profile replaced must be replaced again by hand
+- The price of a filament goes with the file; the user is told, but may forget it before giving the file
+
+## Alternatives Considered
+
+One .json file per profile, exactly the file of the user data folder
+
+Rejected
+
+Reason:
+
+- Several profiles of mixed kinds in one file are easier to keep and to give; a header gives a format version (Q3)
+
+The window reads the file (as PrinterImporter.ts)
+
+Rejected
+
+Reason:
+
+- The renderer never reads a file chosen by the user (SECURITY_SPEC.md); the main process already reads the project and writes the exports (Q16)
+
+## Related Documents
+
+- DATA_SCHEMA.md 3.24.0 (Profile File Schema)
+- IMPORT_EXPORT_SPEC.md 3.9.0 (Profile Files)
+- API_SPEC.md 2.6.0 (ProfileFileIPC Channels), ERROR_CODES_SPEC.md 2.14.0 (Profile File Errors), SECURITY_SPEC.md 2.4.0 (Profile Files Chosen By The User)
+- GUI_SPEC.md 2.7.0 (Export Profiles Window, Import Profiles Window, menus)
+- DOMAINS_DEPENDENCY_MATRIX.md 2.7.0
+- ADR-032, ADR-033, ADR-042
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-039)
 
 ---
 

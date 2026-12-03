@@ -46,6 +46,11 @@ export class PrinterService {
     );
   }
 
+  /** Import of a profile file (lot 131): the printer keeps its id */
+  public importUserPrinter(printer: Printer): PrinterChangeResult {
+    return this.printerManager.importUserPrinter(printer);
+  }
+
   public updateUserPrinter(
     printer: Printer
   ): PrinterChangeResult {

@@ -157,6 +157,22 @@ describe("Printer IPC", () => {
     expect(service.getPrinters()).toEqual([printer]);
   });
 
+  it("refuses the 101st printer of the user (PRN_007, LIMIT)", async () => {
+    for (let index = 0; index < 100; index += 1) {
+      expect(
+        await invoke("printer:add", { ...printer, model: `Mine ${index}` }),
+      ).toMatchObject({ success: true });
+    }
+
+    expect(
+      await invoke("printer:add", { ...printer, model: "One more" }),
+    ).toMatchObject({
+      success: false,
+      errors: ["PRN_007 Printer Not Saved (LIMIT)"],
+    });
+    expect(fs.readdirSync(path.join(root, "printers"))).toHaveLength(100);
+  });
+
   it("never changes a printer that is not of the user (PRN_005)", async () => {
     expect(
       await invoke("printer:update", { ...printer, model: "Changed" }),

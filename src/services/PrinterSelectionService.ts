@@ -443,6 +443,24 @@ export const PrinterSelectionService = {
     }
   },
 
+  /**
+   * Reads the printers again after an import of profiles (lot 131,
+   * ADR-043): the selected printer follows its new version.
+   */
+  async reload(): Promise<void> {
+    const bridge = getBridge();
+
+    if (!bridge) {
+      return;
+    }
+
+    try {
+      await followSelection((await readPrinters(bridge)) ?? []);
+    } catch (error) {
+      console.error("Printers could not be read.", error);
+    }
+  },
+
   async select(printerId: string | null): Promise<void> {
     const store = usePrinterStore.getState();
     const printer =

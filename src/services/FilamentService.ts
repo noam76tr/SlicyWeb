@@ -46,6 +46,11 @@ export class FilamentService {
     );
   }
 
+  /** Import of a profile file (lot 131): the filament keeps its id */
+  public importUserFilament(filament: Filament): FilamentChangeResult {
+    return this.filamentManager.importUserFilament(filament);
+  }
+
   public updateUserFilament(
     filament: Filament
   ): FilamentChangeResult {

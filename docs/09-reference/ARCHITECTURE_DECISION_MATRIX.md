@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.14.0
+Version: 2.15.0
 
 Status: Approved
 
@@ -190,6 +190,7 @@ Requires:
 | ADM-036 | Target Slicer Export | Slicer Export | High | Approved |
 | ADM-037 | Print Settings Of The User And Optimization Of Time And Material | Recommendation, Optimization | High | Approved |
 | ADM-038 | Preset Library | Presets, Storage, Recommendation | Medium | Approved |
+| ADM-039 | Import And Export Of Profiles | Storage, Printers, Filaments, Presets, IPC | Medium | Approved |
 
 ---
 
@@ -1090,6 +1091,29 @@ Benefits:
 
 - The same pattern as the printers and the filaments of the user (files, channels, errors)
 - A preset changed changes every object that uses it, and a project still opens on a computer without it
+
+ADM-039
+
+Title:
+
+Import And Export Of Profiles
+
+Decision:
+
+The printers, the filaments and the presets of the user are exported in one JSON file (.wyprofiles): a header and the Repository Data Schema envelopes of the user data folder, source Local Custom only. The main process alone opens the Windows dialogs, reads the file, checks each profile with the strict schemas and writes the profiles chosen through the managers of the user (ProfileFileIPC, Storage Domain for the pure reading: ProfileFile.ts). Three IPC channels: profile:export, profile:read, profile:import (43); the window gets a token for the file read, never a path. 100 printers, 100 filaments and 100 presets of the user at most.
+
+Rationale:
+
+A file of profiles is the user data folder put together: no conversion, the same schemas, the same managers and the same error codes as a profile entered by the user.
+
+Reference:
+
+ADR-043 (DECISIONS.md), DATA_SCHEMA.md 3.24.0, IMPORT_EXPORT_SPEC.md 3.9.0, API_SPEC.md 2.6.0, SECURITY_SPEC.md 2.4.0
+
+Benefits:
+
+- Nothing of a file is written before the user sees the status of each profile
+- The renderer never reads nor writes a file chosen by the user
 
 ---
 

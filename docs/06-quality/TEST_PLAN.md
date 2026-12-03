@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.6.3
+Version: 2.7.0
 
 Status: Approved
 
@@ -1416,6 +1416,40 @@ Lot 128 (2.6.2; rule of Noam of 2026-12-02, at most 2 manual checks at the closu
 ```
 
 Results (Noam, 2026-12-03, decision 141): both checks done in a short version (the preset Solide with 5 walls on 2 objects, then Cura; an optimization applied, then Cura); subjects 1 and 2 Completed. The numbers of duration were not given: KI-032 stays open. From lot 129, each closure check has at most 2 short steps, 2 checks at most (rule of Noam of 2026-12-03).
+
+
+Profile File Tests, Phase 15 subject 3 (lot 131, 2.7.0; ADR-043; DATA_SCHEMA.md 3.24.0, Profile File Schema; IMPORT_EXPORT_SPEC.md 3.9.0, Profile Files; decision 142):
+
+```text
+Unit (tests/unit/storage/ProfileFile.test.ts): the file written (header,
+  envelopes) is read again as written; a whole file refused: not JSON
+  (PRF_001), another format or a newer major version (PRF_002), more
+  than 300 profiles (PRF_003); a newer minor version read; a profile not
+  valid, of SlicyWeb, twice in the file or of an unknown kind refused
+  alone; status new, identical, different, of SlicyWeb; the limit of 100
+  refuses the new profiles in excess; a new profile keeps its id, Keep
+  both gives a new id and "(2)", a name taken "(2)" then "(3)", Replace
+  keeps the id; a preset name of 50 characters stays at 50 with "(2)"
+Unit (tests/unit/electron/ProfileFileIPC.test.ts): profile:export writes
+  the profiles of the user chosen, never a profile of SlicyWeb,
+  .wyprofiles added, no temporary file left; cancelled; nothing chosen;
+  the name proposed; profile:read then profile:import on another
+  computer (new, then identical), the token used once; Replace and Keep
+  both; the limit reached between the reading and the import; a file
+  not read, of another kind or too big (PRF_001 to PRF_003), no path in
+  the error
+Unit (tests/unit/electron/PrinterIPC.test.ts, MaterialIPC.test.ts): the
+  101st printer and filament of the user refused (PRN_007, FIL_005 with
+  "(LIMIT)")
+End-to-end (tests/e2e/profile-files.spec.ts): File > Import Profiles…:
+  two new, one refused (SlicyWeb), Import; Filament > Import Filament:
+  the same file already here; a price changed: different, Replace;
+  File > Export Profiles…: all checked, Uncheck all, Export…, the file
+  written; hebrew-units.spec.ts: the windows Export Profiles and Import
+  Profiles in Hebrew, each number at the left of its unit
+```
+
+Closure checks of subject 3 (lot 132; at most 2 checks of 2 short steps each, rule of Noam of 2026-12-03, decision 142): proposed in LOT130-QUESTIONS.md Q2 (all profiles exported, then imported in an empty SlicyWeb; a file imported where a profile already exists); written in lot 132.
 
 ---
 

@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.23.0
+Version: 3.24.0
 
 Status: Approved
 
@@ -2530,6 +2530,61 @@ Several objects (the selection, or the visible objects of the plate):
 
 Compatibility: no field is added to a project; no change of the WYPROJ format (3.0.0).
 
+
+---
+
+
+# Profile File Schema
+
+A file of profiles of the user, to keep, move or give (3.24.0, lot 131, Import And Export Of Profiles, ADR-043; PASSATION.md decision 142 of Noam, answers to lot 130, Q3 to Q5, Q13, Q14 and Q17 A; IMPORT_EXPORT_SPEC.md 3.9.0, Profile Files):
+
+```json
+{
+  "format": "SlicyWeb Profiles",
+  "formatVersion": "1.0.0",
+  "applicationVersion": "1.0.0",
+  "createdAt": "2026-12-03T10:00:00.000Z",
+  "profiles": [
+    {
+      "id": "user_0123456789abcdef0123456789abcdef",
+      "type": "preset",
+      "version": "1.0.0",
+      "source": "Local Custom",
+      "data": { "id": "user_0123456789abcdef0123456789abcdef", "...": "..." },
+      "validated": false
+    }
+  ]
+}
+```
+
+```text
+file                one JSON file, extension .wyprofiles, UTF-8, 5 MB at
+                    most; language-neutral (names as typed by the user)
+format              always "SlicyWeb Profiles"
+formatVersion       version of this format, "1.0.0"; a newer major version
+                    refuses the whole file (PRF_002), a newer minor version
+                    is read
+applicationVersion  version of SlicyWeb that wrote the file (1 to 50
+                    characters)
+createdAt           ISO 8601 date and time of the export
+profiles            0 to 300 profiles (more: PRF_003), kinds mixed; each
+                    is the Repository Data Schema envelope of the user
+                    data folder:
+  type              "printer", "filament" or "preset"
+  source            always "Local Custom"; any other source is refused
+                    (a profile of SlicyWeb is never imported, Q5 A)
+  id                the id of the profile (A-Z, a-z, 0-9, _ and -, 1 to
+                    100 characters), equal to data.id
+  data              a Printer (Printer Schema), a Filament (Filament
+                    Schema) or a preset of the user (User Preset Schema),
+                    checked with the strict schema of its kind
+  validated         written false
+no other field in the header (ProfileFileHeaderSchema, strict)
+```
+
+Reading (Q13 A): the header is checked first; then each profile on its own. A profile not valid, of another source or whose kind and id are already met in the file is refused alone, with its reason; the others are read.
+
+Limits (decision 142, Q14 A): 100 printers, 100 filaments and 100 presets of the user at most. A new profile past the limit of its kind is not imported; the Printer Manager and the Filament Manager refuse a 101st profile (PRN_007, FIL_005 with the reason LIMIT, as PRE_005). Profiles already in the user data folder are always loaded.
 
 ---
 

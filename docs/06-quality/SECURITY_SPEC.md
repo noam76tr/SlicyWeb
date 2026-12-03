@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -245,6 +245,27 @@ Written to a temporary file, then renamed: never left half written
 Shipped presets are never written or deleted (PRE_003)
 A failed write or delete changes nothing (PRE_005); the error gives no path
 The name of a preset is text only: shown as typed, never run as code or used as a file name
+```
+
+---
+
+# Profile Files Chosen By The User
+
+A file of profiles exported or imported by the user (.wyprofiles; Phase 15 lot 131, Import And Export Of Profiles; DECISIONS.md, ADR-043; decision 142, Q13, Q16 and Q17 A). The file comes from anywhere: it is untrusted, as a Community profile.
+
+```text
+Only the main process opens the Windows dialogs, reads and writes the file
+The renderer never sends a path to write; it sends the ids of the profiles of the user to export
+A file read is known by the renderer through a random token only; profile:import takes the token and the choices (one file pending at a time)
+Paths read: the file of the Open dialog, and a .wyprofiles dropped on the viewport (path given by Electron for the dropped file)
+Only files ending with .wyprofiles are read (PRF_002); size checked before reading: 5 MB at most (PRF_003)
+Header checked (format, formatVersion, strict); 300 profiles at most (PRF_003)
+Each profile checked with the strict schema of its kind before it is shown; a refused profile is never written
+Only the source Local Custom is accepted; a profile with another source is refused (never Official)
+An id of the file: letters, digits, "_" and "-" only, 1 to 100 characters: it is the file name in the user data folder
+Each profile is written through its manager, with the rules of Printer Profile Files, Material and Filament Profile Files and Preset Files Of The User (same folder, same limits, Official never changed)
+The exported file is written to a temporary file, then renamed: never left half written (PRF_005)
+Errors give no path; names of profiles are text only, never run as code
 ```
 
 ---

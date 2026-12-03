@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.3.1
+Version: 2.3.2
 
 Status: Approved
 
@@ -1548,6 +1548,8 @@ Time, Material and Preset Optimization (2.2.0, ADR-036 D1: moved from Phase 9)
 2.3.0 (ADR-041, technical Phase 15, lot 123): first subject in progress: the preset chosen for each object, the values of the user (Custom preset) and the optimization of time and material. The other features of this phase come later, one subject at a time.
 
 2.3.1 (ADR-042, technical Phase 15, lot 126): second subject, the Preset Library (the presets of the user: saved, chosen, updated, renamed, deleted, kept in the project). Then the import and export of profiles, several plates (KI-019) and the object sunk into the plate (KI-021) (decision 137). The Preset Marketplace stays in the Future.
+
+2.3.2 (ADR-043, technical Phase 15, lot 131): third subject, the import and export of profiles: the printers, the filaments and the presets of the user in a file of SlicyWeb (.wyprofiles), to keep, move or give. The profiles of a slicer are not read (KI-023, Phase 16); Community Profiles and the Profile Marketplace stay in the Future.
 
 ---
 

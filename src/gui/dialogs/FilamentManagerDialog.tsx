@@ -39,6 +39,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { create } from "zustand";
 
+import { LIMIT_REASON } from "../../constants/ProfileFileConstants";
 import { formatNumber } from "../../i18n/NumberFormatter";
 import { MaterialSelectionService } from "../../services/MaterialSelectionService";
 import { useFilamentStore } from "../../state/filamentStore";
@@ -93,6 +94,11 @@ const ERROR_CODES = ["FIL_001", "FIL_003", "FIL_004", "FIL_005"];
 
 /** Translation key of an error of the main process */
 function errorKey(error: string): string {
+  // 100 filaments of the user at most (lot 131, decision 142)
+  if (error.endsWith(`(${LIMIT_REASON})`)) {
+    return "filamentManager.error.LIMIT";
+  }
+
   const code = ERROR_CODES.find((item) => error.startsWith(item));
   return code
     ? `filamentManager.error.${code}`

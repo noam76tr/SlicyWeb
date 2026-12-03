@@ -88,6 +88,7 @@ import { ArrangeService } from "../../services/ArrangeService";
 import { ObjectEditService } from "../../services/ObjectEditService";
 import { ObjectStateService } from "../../services/ObjectStateService";
 import { PrinterSelectionService } from "../../services/PrinterSelectionService";
+import { ProfileFileService } from "../../services/ProfileFileService";
 import { ProjectService } from "../../services/ProjectService";
 import { PropertiesTabService } from "../../services/PropertiesTabService";
 import { optimizeOrientation } from "../../services/OptimizationService";
@@ -191,6 +192,16 @@ function requestView(view: ViewPreset): () => void {
   };
 }
 
+/** Import Profiles… (Open dialog, then the Import window; lot 131) */
+function openProfileImport(): void {
+  void ProfileFileService.openImport();
+}
+
+/** Export Profiles… (the Export window; lot 131) */
+function openProfileExport(): void {
+  ProfileFileService.openExport();
+}
+
 function closeApplication(): void {
   // Closing the only window quits the application
   // (src/electron/main.ts, window-all-closed); "Save the changes?" first
@@ -244,6 +255,11 @@ const MENUS: MenuDefinition[] = [
           needs: "export",
           action: openExport,
         },
+      ],
+      // Lot 131 (ADR-043, Q7 and Q9 A): files of the profiles of the user
+      [
+        { key: "profileFile.importMenu", action: openProfileImport },
+        { key: "profileFile.exportMenu", action: openProfileExport },
       ],
       [
         {
@@ -339,8 +355,8 @@ const MENUS: MenuDefinition[] = [
           key: "printer.refreshProfiles",
           action: () => void PrinterSelectionService.refresh(true),
         },
-        { key: "printer.importProfile" },
-        { key: "printer.exportProfile" },
+        { key: "printer.importProfile", action: openProfileImport },
+        { key: "printer.exportProfile", action: openProfileExport },
       ],
     ],
   },
@@ -355,7 +371,6 @@ const MENUS: MenuDefinition[] = [
         },
         { key: "material.manage" },
       ],
-      [{ key: "material.import" }, { key: "material.export" }],
     ],
   },
   {
@@ -369,7 +384,10 @@ const MENUS: MenuDefinition[] = [
         },
         { key: "filament.manage", action: openFilamentManager },
       ],
-      [{ key: "filament.import" }, { key: "filament.export" }],
+      [
+        { key: "filament.import", action: openProfileImport },
+        { key: "filament.export", action: openProfileExport },
+      ],
     ],
   },
   {

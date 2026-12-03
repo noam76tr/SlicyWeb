@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved  
 
@@ -521,6 +521,8 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `DeleteObjectsDialog.tsx` | Delete Confirmation (GUI_SPEC.md, lot 100): deleteSelectedObjects() deletes one selected object at once, several after the window "Delete 3 objects?" (Cancel, Delete focused; Escape deletes nothing); calls ObjectEditService |
 | `ExportDialog.tsx` | Export Window (GUI_SPEC.md 2.4.0, lot 117; Cura in lot 118, PrusaSlicer in lot 119): opened by File > Export To Slicer…, Ctrl+E and the button Export (openExport); slicer, what blocks, critical warnings, exported objects and details, profiles, warnings, Export…; the report with the files, Show in folder and the steps in the slicer (the steps of Cura for Cura; for PrusaSlicer, its steps and the values to set by hand); through SlicerExportService |
 | `FilamentManagerDialog.tsx` | Filament Manager (GUI_SPEC.md, Filament Manager, Phase 8 lot 71): list of the filaments of the user, New filament, Copy a filament, form ("Edit: name" or "New filament" at its top; errors shown as soon as a value is typed, Save disabled while an error is shown), Save, Delete with a confirmation; opened by Filament > Manage Filaments and by "Manage…" (openFilamentManager), on the selected filament when it is one of the user; calls MaterialSelectionService |
+| `ProfileExportDialog.tsx` | Export Profiles Window (GUI_SPEC.md 2.7.0, lot 131, ADR-043): the profiles of the user in three groups, a check box each, all checked; Check all, Uncheck all; Export… (ProfileFileService) |
+| `ProfileImportDialog.tsx` | Import Profiles Window (GUI_SPEC.md 2.7.0, lot 131, ADR-043): the profiles of the file read with their status (New, Already here, Refused), Keep both or Replace, Import, then what was added, replaced, skipped or not written |
 | `PresetManagerDialog.tsx` | Window Manage Presets (GUI_SPEC.md 2.6.0, Preset Manager, lot 126, ADR-042): list of the presets of the user, values read only, Rename, Delete with a confirmation |
 | `SavePresetDialog.tsx` | Window Save As Preset (lot 126, ADR-042, Q8 A): the name asked ("Custom 1" proposed), Enter saves, Escape cancels, the warning at the limit of 100 |
 | `filamentForm.ts` | Values of the form of the Filament Manager and their conversion to a filament: required fields, empty value = null, empty color = null, comma as decimal separator, minimum not above its maximum, fan 0 to 100 %, errors by field (translation keys) |
@@ -737,10 +739,11 @@ SupportOptimizer.ts, SpeedOptimizer.ts and MaterialOptimizer.ts (numbers without
 
 | File | Role |
 |------|------|
-| `PrinterImporter.ts` | Imports printer profiles from JSON with validation; not used yet (Import Profile, Phase 15) |
 | `PrinterManager.ts` | Printer profile management (add, remove, retrieve); loads the profile files of the folders given by the main process (Official first), refused files reported with PRN_002; adds, updates and removes the printers of the user (file written first; PRN_001, PRN_005, PRN_006, PRN_007) |
 | `PrinterRepository.ts` | In-memory storage and retrieval of printer profiles |
 | `PrinterValidator.ts` | Validation of printers and of printer profile files with PrinterSchema (Zod), source of the file checked |
+
+PrinterImporter.ts (never used, JSON read in the window without a strict schema) was deleted in Phase 15 lot 131 (ADR-043, Q20 A): Import Profile reads a profile file of SlicyWeb in the main process (src/electron/ipc/ProfileFileIPC.ts). PrinterManager.importUserPrinter writes a printer of such a file (lot 131); 100 printers of the user at most.
 
 ---
 
@@ -761,10 +764,11 @@ SupportOptimizer.ts, SpeedOptimizer.ts and MaterialOptimizer.ts (numbers without
 
 | File | Role |
 |------|------|
-| `MaterialImporter.ts` | Imports material profiles from JSON, validated with MaterialSchema (not used yet: Import Material, Phase 15) |
 | `MaterialManager.ts` | Material profile management (add, remove, retrieve); loads the material profile files of data/materials/ (MaterialProfileFileSchema, MAT_002 for a refused file; Phase 8 lot 68) |
 | `MaterialFamilies.ts` | Words of the materials of a printer compared with the families (aliases of MATERIAL_PROFILE_SPEC.md: Flex = TPU, NYLON = PA); warning when a printer that lists materials does not list the family (Phase 8 lot 70) |
 | `MaterialRepository.ts` | In-memory storage and retrieval of material profiles |
+
+MaterialImporter.ts (only used by a test) was deleted in Phase 15 lot 131 (ADR-043, Q20 A): no material of the user exists, Import Material and Export Material left the Material menu (Q19 A).
 
 MaterialValidator.ts was replaced by MaterialSchema and deleted (Phase 8 lot 68, ADR-033 D11). MaterialPanel.tsx and FilamentPanel.tsx (src/gui/panels/) were replaced by the Material and Filament sections and deleted (Phase 8 lot 70). MaterialCache.ts (never used) was deleted in Phase 8 lot 72: the downloaded materials are kept by PrinterProfileCache (src/storage/).
 
@@ -1020,6 +1024,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `CacheStorage.ts` | Generic cache storage using a Map |
 | `PrinterProfileCache.ts` | Cache of the downloaded profiles of one list in cache/printers/, cache/materials/ or cache/filaments/ of the user data folder (index valid only with the type of its list, Phase 8 lot 72): profile files and index.json (folder replaced at once), cache.json (Cache Schema), sync.json (last check, RepositorySync Result Schema); validated again before use (CACHE_001 when it fails); main process only |
 | `PrinterProfileStorage.ts` | Reads the *.json printer profile files of a folder, and the material and filament profile files the same way (Phase 8 lot 68) (1 MB at most, links and subfolders not followed; index.json is not a profile); writes (temporary file, then renamed) and deletes a file of the printers of the user, by file name only; main process only |
+| `ProfileFile.ts` | File of profiles of the user (lot 131, ADR-043; DATA_SCHEMA.md 3.24.0, Profile File Schema), pure functions: the content written (header and envelopes), the reading of a file (PRF_001 to PRF_003, each profile checked with its strict schema), the status of each profile against the profiles here, the profiles to write for the choices of the user (Keep both, "(2)") |
 | `RecentProjectsStorage.ts` | The 10 last projects opened or saved, files.recentProjects of settings.json (Phase 13 lot 111): the most recent first, paths compared without case on Windows; main process only |
 | `SettingsStorage.ts` | Reads and writes the user preferences in settings.json (user data folder), printer settings included, layout (lot 114); main process only |
 | `StorageManager.ts` | Orchestrates storage (cache and user settings) |
@@ -1098,6 +1103,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `FilamentService.ts` | Filament service: add, remove, retrieve filaments |
 | `MaterialService.ts` | Material service: add, remove, retrieve materials |
 | `PrinterService.ts` | Printer service: add, remove, retrieve printers |
+| `ProfileFileService.ts` | Import and export of profiles in the window (Phase 15 lot 131, ADR-043): opens the windows, profile:export, profile:read (Open dialog or a .wyprofiles dropped), profile:import, then the printers, the filaments and the presets read again; a Replace marks the project modified |
 | `ProjectService.ts` | Project service of the window (Phase 13 lot 111, ADR-038): New, Open, a recent project, a project dropped, Save, Save As, Close, Exit through the project channels; "Save the changes?" before an action when the project is modified; content of the scene collected for a save and put back at an opening (profiles of the project: same, changed or missing, Q3 A); automatic save every 5 minutes while modified; recovery at start |
 | `RecommendationService.ts` | Recommendation service (Phase 10 lots 87 and 88, ADR-035 D3, D11): reads the presets (preset:getAll, PresetSchema); generates the recommendation of each object with the RecommendationEngine once its analysis is up to date and a printer and a material are selected, and again after a change of the selection or of the object type (rule 11); Tools > Generate Recommendations; object type chosen by the user or Automatic; REC_001 and REC_002 in recommendationTaskStore |
 | `PrintSettingsService.ts` | Print settings of the objects (Phase 15 lot 123, ADR-041): preset chosen (several objects, one action), value of "Details", ↺, Back to the recommendation, each one action PRINT_SETTINGS; proposals of time and material with the RecommendationEngine and the estimation (PrintSettingsOptimizer); Apply with its message |
@@ -1171,6 +1177,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `objectStore.ts` | Zustand store for 3D objects (list, selection of one or several objects, add, remove; several removed or put back at their place at once, lot 100) |
 | `presetStore.ts` | Zustand store for the list of the print presets (the selection of the application was removed in lot 123, ADR-041 Q27 A: the preset is chosen for each object, printSettings) |
 | `printSettingsMessageStore.ts` | Messages of the print settings over the viewport (lot 123): values set again for another material, proposal applied; three at most |
+| `profileFileStore.ts` | State of the windows Export Profiles and Import Profiles (lot 131): open, file read with its profiles, import running, summary or error |
 | `printerStore.ts` | Zustand store for printers (list and selection) |
 | `recommendationStore.ts` | Zustand store for print recommendations |
 | `recommendationTaskStore.ts` | Zustand store of the generation of the recommendations (Phase 10 lot 88): error of the last generation of each object (REC_001, REC_002), shown in the Recommendation section only; not saved |
@@ -1253,6 +1260,7 @@ No other store keeps a copy of a selection.
 | `HistoryConstants.ts` | Undo and redo: MAX_HISTORY_SIZE (50 actions) |
 | `LayoutConstants.ts` | Space between the objects (lot 114): 10 mm by default, 0 to 50 mm; interval of the automatic save shown in whole minutes, 1 to 60 |
 | `ObjectConstants.ts` | Name of an object: MAX_NAME_LENGTH (100) and the name kept for a text (lot 106; also the project file and the names of a 3MF, Phase 13) |
+| `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
 
@@ -1317,6 +1325,7 @@ No other store keeps a copy of a selection.
 | `PrintPresetSchema.ts` | Zod schema for runtime validation of print preset data |
 | `ProfileRepositorySchema.ts` | Zod schemas of index.json of the profile repository (Profile Repository Index Schema, printer-index, material-index and filament-index: tag vX.Y.Z, file names, ids, SHA-256; compareTags orders two tags), of cache.json (Cache Schema) and of the last check (RepositorySync Result Schema) |
 | `PrinterSchema.ts` | Zod schemas of a printer (null for an unknown value of motion or thermal) and of a printer profile file (Repository Data Schema envelope) |
+| `ProfileFileSchema.ts` | Zod schemas of the header of a profile file (lot 131, DATA_SCHEMA.md 3.24.0, Profile File Schema): format, formatVersion, applicationVersion, createdAt, 300 profiles at most (strict), and of an id of a profile of a file |
 | `ProjectSchema.ts` | Zod schemas for runtime validation of the project (Project Schema) and of the WYPROJ file container (Project File Schema), including Object Reference Rules 3 to 5 (ADR-026) |
 | `RecommendationSchema.ts` | Zod schema for runtime validation of recommendation data |
 | `PrintSettingsSchema.ts` | Zod schema of the print settings of an object (lot 123, DATA_SCHEMA.md 3.22.0, Print Settings Rules): strict, never custom, values in their bounds; defaultPrintSettings |
@@ -1354,6 +1363,7 @@ No other store keeps a copy of a selection.
 | `PrintPreset.ts` | Types for print presets (quality, speed and support parameters) |
 | `Printer.ts` | Types for printers (brand, model, systems) |
 | `ProfileSync.ts` | Types of the synchronization of the printer profiles: origin and tag of the profiles in use, date of the last check, ProfileCacheStore contract of the cache |
+| `ProfileFile.ts` | Types of the profile files (lot 131): kind of a profile, status and refusal of each profile, choices of the user, summary of an import, selection of an export |
 | `Project.ts` | Types for projects (metadata, scene, objects, WYPROJ format) |
 | `Recommendation.ts` | Types for print recommendations (profile, optimization, warnings) |
 | `PrintSettings.ts` | Types of the print settings of an object (lot 123): preset chosen, values of the user |
@@ -1432,6 +1442,7 @@ No other store keeps a copy of a selection.
 | `ExportIPC.ts` | Export channels (Phase 14 lot 117, API_SPEC.md, ExportIPC Channels): export:slicer (check, or Save dialog then files written), export:showInFolder (by export id); the window never sends a path; every payload validated with Zod |
 | `IpcChannels.ts` | Allow list of the IPC channels the renderer may use (invoke, send, receive), read by preload.ts (API_SPEC.md, Allowed IPC Channels) |
 | `MaterialIPC.ts` | IPC communication for the materials: material:getAll (Phase 8 lot 68) |
+| `ProfileFileIPC.ts` | Profile file channels (Phase 15 lot 131, API_SPEC.md 2.6.0, ProfileFileIPC Channels): profile:export (Save dialog, file written), profile:read (Open dialog or file dropped, status of each profile, a token), profile:import (the choices, written through PrinterService, FilamentService and UserPresetManager) |
 | `PresetIPC.ts` | IPC communication for the print presets: preset:getAll (Phase 10 lot 86) |
 | `PrinterIPC.ts` | IPC communication for printer operations (get, get all, add, update, remove, count) |
 | `ProjectIPC.ts` | Project channels (Phase 13 lot 111, API_SPEC.md, ProjectIPC Channels): Open and Save As dialogs of Windows, open (dialog, recent, dropped), save, recent projects, automatic save, recovery; the file of a project known by a token, never a path sent by the window; main process only |

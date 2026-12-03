@@ -51,6 +51,7 @@ import { FilamentIPC } from "./ipc/FilamentIPC";
 import { ImportIPC } from "./ipc/ImportIPC";
 import { MaterialIPC } from "./ipc/MaterialIPC";
 import { PresetIPC } from "./ipc/PresetIPC";
+import { ProfileFileIPC } from "./ipc/ProfileFileIPC";
 import { PrinterIPC } from "./ipc/PrinterIPC";
 import { SettingsIPC } from "./ipc/SettingsIPC";
 import { StorageIPC } from "./ipc/StorageIPC";
@@ -297,6 +298,14 @@ async function registerIPCHandlers(): Promise<void> {
 
   const presetIPC = new PresetIPC(presetLoader, userPresetManager);
   presetIPC.register();
+
+  // Lot 131 (ADR-043): files of the profiles of the user (.wyprofiles)
+  const profileFileIPC = new ProfileFileIPC({
+    printers: printerService,
+    filaments: filamentService,
+    presets: userPresetManager,
+  });
+  profileFileIPC.register();
 
   // User preferences: settings.json in the user data folder
   // (Windows: %APPDATA%\SlicyWeb), separate from WYPROJ project files

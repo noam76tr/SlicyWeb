@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved
 
@@ -354,6 +354,10 @@ Import 3MF
 
 Export To Slicer…
 
+Import Profiles…
+
+Export Profiles…
+
 Close Project
 
 Exit
@@ -370,6 +374,7 @@ Phase 13 (lot 111; DECISIONS.md, ADR-038; decision 119 of Noam, Q8 to Q19 A):
 - Exit (and the close button of the window) asks "Save the changes?" first when the project is modified.
 - Before New, Open, a recent project, a .wyproj dropped, Close and Exit, the Unsaved Changes Dialog is shown when the project is modified.
 - Export To Slicer… (Ctrl+E; Phase 14, lot 117, ADR-040; decision 126 of Noam, Q23 A), in its own group after Import 3MF, opens the Export Window. Disabled while no object is visible, or no printer or no material is selected; Ctrl+E then does nothing.
+- Import Profiles… and Export Profiles… (Phase 15, lot 131, ADR-043; decision 142 of Noam, Q7 and Q9 A), in their own group after Export To Slicer…: Import Profiles… opens the Open dialog of Windows, filtered on .wyprofiles, then the Import Profiles Window; Export Profiles… opens the Export Profiles Window. Always enabled.
 
 Modified (Q11 A): the project is modified by every change written in the file: import, delete, duplicate, move, rotate, scale, rename, hide, lock, arrange, optimize, a change of printer, material or filament, a type of object chosen. The selection, the camera, the tab, the overhang display, the costs and the language do not count. Undo or Redo back to the state saved removes the mark (the place of the history at the save is kept). An empty project never saved is never modified.
 
@@ -560,7 +565,7 @@ Export Profile
 
 ```
 
-Select Printer (Phase 7) moves the focus to the Printer Selector of the Properties Panel, when the menu closes; since lot 93, it first opens the Printer tab when another tab is open (Properties Tabs: a command of the user, answer A of Noam, 2026-11-08). Select Material and Select Filament do the same. Manage Printers (Phase 7) opens the Printer Manager. The other items stay disabled until the phase that provides their action.
+Select Printer (Phase 7) moves the focus to the Printer Selector of the Properties Panel, when the menu closes; since lot 93, it first opens the Printer tab when another tab is open (Properties Tabs: a command of the user, answer A of Noam, 2026-11-08). Select Material and Select Filament do the same. Manage Printers (Phase 7) opens the Printer Manager. Import Profile and Export Profile (Phase 15 lot 131, ADR-043, Q9 A) do the same as File > Import Profiles… and File > Export Profiles…: a file of SlicyWeb, never the profiles of a slicer (ADR-032, KI-023).
 
 
 
@@ -582,11 +587,9 @@ Select Material
 
 Manage Materials
 
-Import Material
-
-Export Material
-
 ```
+
+Import Material and Export Material are removed (Phase 15 lot 131, ADR-043, Q19 A): no material of the user exists, so there is nothing to export.
 
 
 ---
@@ -605,7 +608,7 @@ Import Filament
 Export Filament
 ```
 
-Select Filament (Phase 8 lot 70) moves the focus to the Filament Selector of the Properties Panel. Manage Filaments (Phase 8 lot 71) opens the Filament Manager. Import Filament and Export Filament stay disabled until the phase that provides their action.
+Select Filament (Phase 8 lot 70) moves the focus to the Filament Selector of the Properties Panel. Manage Filaments (Phase 8 lot 71) opens the Filament Manager. Import Filament and Export Filament (Phase 15 lot 131, ADR-043, Q9 A) do the same as File > Import Profiles… and File > Export Profiles….
 
 ---
 
@@ -1614,7 +1617,7 @@ End side: form of the printer chosen, Save, Delete
 - Form (DATA_SCHEMA.md, Printer Schema): Brand, Model, Build Volume X, Y, Z, Default Nozzle and Nozzles are required (the default nozzle is one of the nozzles); Series, Manufacturer, Firmware, Release Date are free text; Printer Limits left empty are null, shown as "Not published"; part, auxiliary and chamber fans; extruder type (direct drive, bowden, unknown) and number of extruders; materials separated by commas. supported is always true; supportedFilaments stays empty until the filaments exist (Phase 8).
 - Numbers accept a comma as decimal separator and are shown in the format of the language (Localization Support, Number Format). Nozzles are separated by semicolons or spaces.
 - Opened while the selected printer is a printer of the user, the dialog opens on that printer, in edition (lot 71). The top of the form says what Save does: "Edit: Brand Model" for a printer of the user, "New printer" for a new printer or a copy.
-- Errors are shown under their field: an invalid value as soon as it is typed, a required field left empty when the field is left or at Save; Save is disabled while an error is shown (lot 71). Errors of the main process (PRN_005, PRN_006, PRN_007) are shown under the form.
+- Errors are shown under their field: an invalid value as soon as it is typed, a required field left empty when the field is left or at Save; Save is disabled while an error is shown (lot 71). Errors of the main process (PRN_005, PRN_006, PRN_007) are shown under the form. 100 printers of the user at most (lot 131, decision 142): a 101st is refused with "You have the most printers possible: delete one to add another."
 - Delete asks for a confirmation ("Delete Brand Model?"). When the printer deleted is the selected printer, no printer is selected and the saved choice is cleared. A change of the selected printer updates the Printer Section and the build plate at once.
 - Changes of printers are not part of Undo / Redo (UNDO_REDO_SPEC.md: transforms only in Phase 6).
 
@@ -1762,7 +1765,7 @@ End side: form of the filament chosen, Save, Delete
 - Numbers accept a comma as decimal separator and are shown in the format of the language (Localization Support, Number Format).
 - In the lists, a filament is named "Brand Name (Color)".
 - Opened while the selected filament is a filament of the user, the dialog opens on that filament, in edition. The top of the form says what Save does: "Edit: Brand Name (Color)" for a filament of the user, "New filament" for a new filament or a copy.
-- Errors are shown under their field: an invalid value as soon as it is typed, a required field left empty when the field is left or at Save; Save is disabled while an error is shown. Errors of the main process (FIL_001, FIL_003, FIL_004, FIL_005) are shown under the form. Two filaments with the same brand, name and color are refused.
+- Errors are shown under their field: an invalid value as soon as it is typed, a required field left empty when the field is left or at Save; Save is disabled while an error is shown. Errors of the main process (FIL_001, FIL_003, FIL_004, FIL_005) are shown under the form. Two filaments with the same brand, name and color are refused. 100 filaments of the user at most (lot 131, decision 142): a 101st is refused with "You have the most filaments possible: delete one to add another."
 - Delete asks for a confirmation ("Delete Brand Name?"). When the filament deleted is the selected filament, no filament is selected and the saved choice is cleared; the material stays selected. A change of the selected filament updates the Filament Section at once, and its family when the family changed.
 - Changes of filaments are not part of Undo / Redo (UNDO_REDO_SPEC.md: transforms only in Phase 6).
 
@@ -1788,6 +1791,51 @@ End side: the preset chosen, read only: Starts from (shipped preset),
 - Errors of the main process (PRE_001, PRE_004, PRE_005) are shown under the preset.
 - Names of the user are shown as typed, never translated (a name mixing Hebrew and Latin letters keeps its order). In Hebrew each number stays at the left of its unit.
 - Changes of the library are not part of Undo / Redo (UNDO_REDO_SPEC.md 2.8.1).
+
+---
+
+# Export Profiles Window
+
+Phase 15 (2.7.0, ADR-043, Q6 and Q7 A; lot 131). A dialog "Export Profiles", opened by File > Export Profiles…, Printer > Export Profile and Filament > Export Filament (IMPORT_EXPORT_SPEC.md 3.9.0, Profile Files).
+
+Structure:
+
+```text
+Title, "Check the profiles to put in the file."
+Check all, Uncheck all, "<count> checked"
+Printers, Filaments, Presets: the profiles of the user, a check box each
+"The price and the color of the filaments go in the file." (when a
+  filament is listed)
+Close, Export…
+```
+
+- Only the profiles of the user are listed (printers as "Brand Model", filaments as "Brand Name Color", presets by name); the profiles of SlicyWeb never are. A group without profile is not shown; with no profile at all: "You have no printer, filament or preset of your own yet."
+- Everything is checked at each opening. Export… is disabled while nothing is checked.
+- Export… opens the Save dialog of Windows: folder proposed = the folder of the last profile file of the session, otherwise Documents; name proposed "SlicyWeb Profiles" (translated); .wyprofiles is added when missing. Cancelled: the window stays as it was.
+- Written: "<count> profiles written in <file name>." under the list; the window stays open. A file not written: its message (PRF_003, PRF_005).
+
+---
+
+# Import Profiles Window
+
+Phase 15 (2.7.0, ADR-043, Q9 to Q15 A; lot 131). A dialog "Import Profiles", shown after the Open dialog of File > Import Profiles…, Printer > Import Profile and Filament > Import Filament, or after a .wyprofiles file dropped on the viewport.
+
+Structure:
+
+```text
+Title, the name of the file
+Printers, Filaments, Presets (and Unknown for a profile of an unknown
+  kind): each profile with a check box, its name and its status;
+  a different profile has a list "Keep both" / "Replace"
+Close, Import
+```
+
+- Status: "New", "Already here (same)", "Already here (different)", or, in red, "Refused: not valid" (with the first error of the schema under it), "Refused: profile of SlicyWeb", "Refused: twice in the file", "Refused: you have the most possible" (the limit of 100 of its kind).
+- The new and the different profiles are checked; the others cannot be checked. A different profile proposes "Keep both" (a copy with a new id and "(2)" after its name); "Replace" writes the content of the file over the profile of the user. Import is disabled while nothing is checked.
+- After Import: "Added: <n>. Replaced: <n>. Skipped: <n>." and, in red, each profile not written ("<name> could not be written.", or "<name> was not added: you have the most possible."). The lists of printers, filaments and presets are read again; the objects that use a profile replaced follow it, and the project becomes modified (Q15 A).
+- A file refused whole shows its message in the window (PRF_001: "The file could not be read.", PRF_002, PRF_003); nothing is written.
+- An import is not undoable (UNDO_REDO_SPEC.md: changes of the profiles of the user are out of the history).
+- Names are shown as typed, never translated. In Hebrew the window is mirrored and each number stays at the left of its unit.
 
 ---
 
@@ -2307,9 +2355,13 @@ STL
 3MF
 
 WYPROJ
+
+WYPROFILES
 ```
 
 Phase 13 (Q15 A): a .wyproj dropped is opened as with Open Project (after the Unsaved Changes Dialog), and keeps its path: Ctrl+S writes in it. Dropped with STL or 3MF files, only the project is refused, with the message "Drop a project alone: the project was not opened."; the STL and 3MF files are imported.
+
+Phase 15 (lot 131, ADR-043, Q9 A): a .wyprofiles dropped opens the Import Profiles Window; the STL, 3MF and WYPROJ files dropped with it are handled as above. Only the first .wyprofiles is read.
 
 
 

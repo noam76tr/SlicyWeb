@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved
 
@@ -242,6 +242,8 @@ Printers (DATA_SCHEMA.md, Printer Schema), loaded at start by the main process (
 | `printer:remove` | `{ printerId }` | `{ printerId }`; unknown id: `PRN_001`; printer not entered by the user: `PRN_005` |
 | `printer:refresh` | `{ force }` (boolean, default false); optional | `{ status, profiles }`: status `skipped` (checked less than 24 hours ago, force false), `upToDate` (same index.json, or profiles of the repository older than those of the application, which are kept), `updated` (new profiles kept in the cache and loaded), `notPublished` (the repository answers HTTP 404 for index.json or for a file at the tag: no version published yet, the profiles in use are kept; success true, no error) or `failed`; profiles as for printer:getAll. Since Phase 8 lot 72 also `materials` and `filaments`, each `{ status, profiles }` with the same statuses, for the check of the list of materials and of the list of filaments (status and profiles stay those of the printers). A failed check of any list returns `success: false` with `SYNC_001 Repository Synchronization Failed` (cache not written), `SYNC_002 Remote Source Unavailable`, `SYNC_003 Remote Source Timeout` or `SYNC_004 Remote Data Validation Failed`, and the profiles in use are kept |
 
+100 printers of the user at most (2.6.0, lot 131, decision 142): printer:add past the limit returns `PRN_007 Printer Not Saved (LIMIT)` and changes nothing.
+
 A value of motion or thermal of a printer may be null (unknown, never 0). An invalid payload returns `success: false` with the validation errors ("path: message"); for printer:add and printer:update, the default nozzle must be one of the nozzles of the printer. A refused profile file (PRN_002) is left out of the printers and reported in the log of the main process.
 
 printer:add, printer:update and printer:remove change only the printers entered by the user (Local Custom, Phase 7 lot 61): the main process writes or deletes their file in the printers/ folder of the user data folder (one file per printer, Repository Data Schema envelope, source Local Custom), then changes the printers. A file that cannot be written or deleted returns `PRN_007 Printer Not Saved`, and nothing is changed. The renderer never gives a path.
@@ -273,6 +275,8 @@ Filaments (DATA_SCHEMA.md, Filament Schema), loaded at start by the main process
 | `filament:update` | a filament (FilamentSchema) | `{ filament }`; unknown id: `FIL_001 Filament Not Found`; filament not entered by the user: `FIL_003 Filament Not Editable`; same brand, name and color as another filament: `FIL_004 Filament Already Exists` |
 | `filament:remove` | `{ filamentId }` | `{ filamentId }`; unknown id: `FIL_001`; filament not entered by the user: `FIL_003` |
 
+100 filaments of the user at most (2.6.0, lot 131, decision 142): filament:add past the limit returns `FIL_005 Filament Not Saved (LIMIT)` and changes nothing.
+
 density, pricePerKg, the values of temperature and of manufacturerSettings of a filament may be null (not published, never 0). An invalid payload returns `success: false` with the validation errors ("path: message"). A refused profile file (FIL_002) is left out of the filaments and reported in the log of the main process.
 
 filament:add, filament:update and filament:remove change only the filaments entered by the user (Local Custom, Manage Filaments, Phase 8 lot 71): the main process writes or deletes their file in the filaments/ folder of the user data folder (one file per filament, Repository Data Schema envelope, type filament, source Local Custom), then changes the filaments. The brand, name and color are compared with case and outer spaces ignored; a filament without color has the color null. A file that cannot be written or deleted returns `FIL_005 Filament Not Saved`, and nothing is changed. The renderer never gives a path.
@@ -293,6 +297,20 @@ Print presets (DATA_SCHEMA.md 3.10.0, Print Preset Schema), loaded at start by t
 A refused preset file (SCH_001) is left out of the presets and reported in the log of the main process (PRINT_PRESETS_SPEC.md 1.3.1, Shipped Presets).
 
 Presets of the user (2.5.0, Phase 15 lot 126, Preset Library; DECISIONS.md, ADR-042; PRINT_PRESETS_SPEC.md 1.5.0): read at start by the main process (UserPresetManager) from the presets/ folder of the user data folder (one file per preset, Repository Data Schema envelope, type preset, source Local Custom). A refused file (PRE_002: not valid, the same id or name twice, more than 100) is left out and reported in the log of the main process. preset:add, preset:update and preset:remove write or delete the file of the preset first, then change the presets; a file that cannot be written or deleted returns `PRE_005 Preset Not Saved` (the reason is a system code, never a path), and nothing is changed. An invalid payload returns `success: false` with the validation errors ("path: message"). The shipped presets are never changed. The renderer never gives a path.
+
+---
+
+## ProfileFileIPC Channels
+
+Files of profiles of the user (2.6.0, Phase 15 lot 131, Import And Export Of Profiles; DECISIONS.md, ADR-043; DATA_SCHEMA.md 3.24.0, Profile File Schema; IMPORT_EXPORT_SPEC.md 3.9.0, Profile Files; src/electron/ipc/ProfileFileIPC.ts). The Windows dialogs, the reading and the writing of the files are done by the main process only; the window knows a file read only by a token (SECURITY_SPEC.md 2.4.0, Profile Files Chosen By The User).
+
+| Channel | Payload | Response data |
+|---|---|---|
+| `profile:export` | `{ selection: { printerIds, filamentIds, presetIds }, texts: { title, filterName, defaultName } }` (texts of the Save dialog, translated by the window) | `{ fileName, count }`: the file written (.wyprofiles added when missing) and the number of profiles in it; dialog cancelled: `{ canceled: true }`. Only the profiles of the user are written; an id of SlicyWeb or unknown is ignored; nothing left: `success: false` |
+| `profile:read` | `{ texts: { title, filterName } }` (Open dialog) or `{ filePath }` (absolute path of a .wyprofiles dropped on the view) | `{ token, fileName, entries }`; dialog cancelled: `{ canceled: true }`. entries = `[{ index, kind, name, status, refusal, detail }]`: kind printer, filament, preset or null; status new, identical, different or refused; refusal invalid, official, duplicate, limit or null; detail the first error of the schema ("path: message") or null. Nothing is written |
+| `profile:import` | `{ token, choices: [{ index, action }] }`: action import (a new profile), replace or keepBoth (a different profile) | `{ summary: { added, replaced, skipped, failed } }`: failed = `[{ index, name, code, limit }]`, the profiles not written, with the code of their manager (PRN, FIL or PRE) and limit true when the limit of 100 was reached; skipped = the other profiles of the file. The token is used once; an unknown token: `success: false` |
+
+Errors: `success: false`, `errors: ["PRF_00X Name (reason)"]`, `data: { code }` with code PRF_001 (file not read), PRF_002 (another extension, another format, a newer major version), PRF_003 (over 5 MB or 300 profiles) or PRF_005 (file not written) (ERROR_CODES_SPEC.md 2.14.0); the reason is a system code or a field, never a path. An invalid payload returns `success: false` with `data: { code: null }` without throwing. One file read is kept at a time: a new profile:read replaces the token. Each profile is written as a profile entered by the user (Local Custom) through PrinterService, FilamentService or UserPresetManager: an existing id of the user is replaced (update), a new id keeps the id of the file, "Keep both" gives a new id chosen by the main process; a name already taken gets "(2)", "(3)"…
 
 ---
 
@@ -350,7 +368,7 @@ The preload bridge (src/electron/preload.ts, window.slicyWeb) accepts only the c
 
 | Bridge method | Allow list | Channels |
 |---|---|---|
-| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (40): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
+| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (43): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `profile:export`, `profile:import`, `profile:read`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
 | `send(channel, data)` | SEND_CHANNELS | none yet |
 | `on(channel, callback)` | RECEIVE_CHANNELS | none yet |
 

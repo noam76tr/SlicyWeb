@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.10.3
+Version: 2.11.0
 
 Status: Approved
 
@@ -1313,7 +1313,7 @@ Validation result (Windows 11, checks and manual controls of Noam, lots 58 to 63
 - Hebrew checked for the Printer section, the Printer Manager and the messages of the profiles
 - With lot 63 (CHANGELOG 0.1.65): npm run check:locales (318 keys), npm run check:ipc (23 channels), npm run typecheck and npm run lint with no errors, npm test 134 tests passed and 1 skipped (link test, Windows), npm run test:e2e 22 tests passed; npm audit reports only zod (KI-026)
 
-Open issues after the closure: KI-023 (legal review of the profiles, Phase 16), KI-025 (signature of index.json, Phase 16), KI-026 (zod 4, Phase 16). Import Profile and Export Profile (Printer menu) come with Phase 15. The control "Repository unreachable" without network was checked with lot 62, not again with lot 63.
+Open issues after the closure: KI-023 (legal review of the profiles, Phase 16), KI-025 (signature of index.json, Phase 16), KI-026 (zod 4, Phase 16). Import Profile and Export Profile (Printer menu) come with Phase 15 (lot 131, ADR-043: files of SlicyWeb only). The control "Repository unreachable" without network was checked with lot 62, not again with lot 63.
 
 ---
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: questions lot 130)
+Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: questions lot 130, all A (decision 142), lot 131 delivered)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2217,6 +2217,34 @@ src/gui/dialogs/SavePresetDialog.tsx, PresetManagerDialog.tsx
 ## Validation (subject 2)
 
 A preset of the user saved, applied to another object and updated changes both objects; a project with a preset of the user opens on a computer without it; the export report names it (closure lot 127).
+
+Subject 3, Import And Export Of Profiles (ADR-043, answers of Noam to lot 130, Q1 to Q22, 2026-12-03, all A; LOT130-QUESTIONS.md; decision 142, with 100 printers and 100 filaments of the user at most, as the presets).
+
+- Scope: the printers, the filaments and the presets of the user exported in a file of SlicyWeb (.wyprofiles) and imported from it; no profiles of a slicer (KI-023, Phase 16), no sharing on line (Q1 A)
+- Delivery: lot 131 everything (documentation, code, tests, three languages), no manual check; lot 132 closure with 2 checks of 2 short steps at most (Q2 A; decision 142)
+- File: a header and the Repository Data Schema envelopes, kinds mixed, 300 profiles and 5 MB at most; only the profiles of the user (Local Custom), price and color of the filaments included; each profile stands alone (Q3 to Q6, Q8 A)
+- Interface: File > Export Profiles… (window with check boxes, all checked) and File > Import Profiles… (Open dialog, or a file dropped); the Printer and Filament menus open the same windows; the Import window shows each profile New, Already here (same or different), or Refused; Keep both or Replace; "(2)" for a name taken (Q7, Q9 to Q12 A)
+- Rules: a profile not valid refused alone, a file not readable, too big or newer refused whole; the profiles past the limit of 100 refused; not undoable, a Replace marks the project modified (Q13 to Q15 A)
+- Data: main process only; profile:export, profile:read, profile:import (43 channels); source Local Custom; PRF_001 to PRF_005 (Q16 to Q18 A)
+- Cleaning: Import Material and Export Material removed from the Material menu; PrinterImporter.ts and MaterialImporter.ts deleted (Q19, Q20 A); three languages and a Hebrew end-to-end test of the windows (Q21 A)
+- Lot 131 (2026-12-03): everything above; 41 keys added and 2 removed (794), 3 channels added (43)
+
+## Create (subject 3)
+
+```text
+src/constants/ProfileFileConstants.ts
+src/types/ProfileFile.ts
+src/schemas/ProfileFileSchema.ts
+src/storage/ProfileFile.ts
+src/electron/ipc/ProfileFileIPC.ts
+src/services/ProfileFileService.ts
+src/state/profileFileStore.ts
+src/gui/dialogs/ProfileExportDialog.tsx, ProfileImportDialog.tsx
+```
+
+## Validation (subject 3)
+
+All the profiles of the user exported, then imported in an empty SlicyWeb; a file imported where a profile already exists (closure lot 132).
 
 ---
 

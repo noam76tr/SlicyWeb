@@ -48,6 +48,7 @@
 import { ipcMain } from "electron";
 import { z } from "zod";
 
+import { LIMIT_REASON } from "../../constants/ProfileFileConstants";
 import type { PrinterChangeResult } from "../../printer_database/PrinterManager";
 import { PrinterSchema } from "../../schemas/PrinterSchema";
 import type { PrinterService } from "../../services/PrinterService";
@@ -123,7 +124,10 @@ const ERROR_NAMES: Record<
 function changeError(
   result: Extract<PrinterChangeResult, { ok: false }>,
 ): string {
-  return `${result.code} ${ERROR_NAMES[result.code]}`;
+  // The limit of 100 profiles of the user (lot 131, decision 142)
+  const limit = result.reason === LIMIT_REASON ? ` (${LIMIT_REASON})` : "";
+
+  return `${result.code} ${ERROR_NAMES[result.code]}${limit}`;
 }
 
 /** Validation errors of a payload: "path: message" */

@@ -38,6 +38,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { create } from "zustand";
 
+import { LIMIT_REASON } from "../../constants/ProfileFileConstants";
 import { PrinterSelectionService } from "../../services/PrinterSelectionService";
 import { usePrinterStore } from "../../state/printerStore";
 import type { ExtruderType, Printer } from "../../types/Printer";
@@ -88,6 +89,11 @@ const ERROR_CODES = ["PRN_001", "PRN_005", "PRN_006", "PRN_007"];
 
 /** Translation key of an error of the main process */
 function errorKey(error: string): string {
+  // 100 printers of the user at most (lot 131, decision 142)
+  if (error.endsWith(`(${LIMIT_REASON})`)) {
+    return "printerManager.error.LIMIT";
+  }
+
   const code = ERROR_CODES.find((item) => error.startsWith(item));
   return code ? `printerManager.error.${code}` : "printerManager.error.invalid";
 }

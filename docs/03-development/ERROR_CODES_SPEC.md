@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.13.0
+Version: 2.14.0
 
 Status: Approved
 
@@ -351,6 +351,8 @@ Printer Not Saved
 
 The file of a printer of the user could not be written or deleted (disk full, no right to write). Nothing is changed. The message gives the system error code, never a path.
 
+Reason LIMIT (lot 131, decision 142): 100 printers of the user exist already (printer:add, or a new printer of a profile file). The message ends with "(LIMIT)": the Printer Manager says "You have the most printers possible", the Import window lists the printer as not added.
+
 
 
 ---
@@ -459,6 +461,8 @@ Filament Not Saved
 
 The file of a filament of the user could not be written or deleted (disk full, no right to write). Nothing is changed. The message gives the system error code, never a path.
 
+Reason LIMIT (lot 131, decision 142): 100 filaments of the user exist already (filament:add, or a new filament of a profile file). The message ends with "(LIMIT)": the Filament Manager says "You have the most filaments possible", the Import window lists the filament as not added.
+
 ---
 
 # Preset Errors
@@ -504,6 +508,52 @@ Preset Not Saved
 ```
 
 The file of a preset of the user could not be written or deleted (disk full, no right to write), or 100 presets of the user exist already (reason LIMIT: a simple warning in the window, "You have 100 presets…"). Nothing is changed. The message gives the system error code, never a path.
+
+---
+
+# Profile File Errors
+
+Phase 15, lot 131 (Import And Export Of Profiles), ADR-043; decision 142 of Noam, Q13 and Q18 A. A file of profiles of the user (DATA_SCHEMA.md 3.24.0, Profile File Schema; API_SPEC.md 2.6.0, ProfileFileIPC Channels). PRF_001, PRF_002, PRF_003 and PRF_005 refuse the whole file, with a message in the window; PRF_004 refuses one profile, and the others are read. Each profile is then written with the codes of its kind (PRN, FIL, PRE).
+
+## PRF_001
+
+```text
+Profile File Not Read
+```
+
+The file chosen or dropped cannot be found or read, or is not JSON. The window says "The file could not be read." Nothing is written.
+
+## PRF_002
+
+```text
+Profile File Not Supported
+```
+
+The file does not end with .wyprofiles, its format is not "SlicyWeb Profiles", its header fails the Profile File Schema, or its formatVersion has a newer major version than this SlicyWeb. The window says that it is not a file of profiles of SlicyWeb, or that it comes from a newer version. Nothing is written.
+
+## PRF_003
+
+```text
+Profile File Too Large
+```
+
+The file is larger than 5 MB (checked before reading, and before writing at export), or holds more than 300 profiles. Nothing is read or written.
+
+## PRF_004
+
+```text
+Profile Refused
+```
+
+One profile of the file fails the strict schema of its kind (or has an unknown kind, or an id not allowed), comes from SlicyWeb (a source other than Local Custom), or has the kind and the id of a profile met before in the file. It is shown "Refused" in the Import window with its reason (not valid, profile of SlicyWeb, twice in the file) and the first error of the schema; it is never written. Not an error of the channel: the other profiles are read.
+
+## PRF_005
+
+```text
+Profile File Not Saved
+```
+
+The file of the export could not be written (disk full, no right to write, file locked). It is written to a temporary file first: a file already there is never left half written. The message gives the system error code, never a path.
 
 ---
 

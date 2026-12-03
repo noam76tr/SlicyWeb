@@ -32,7 +32,9 @@
  * Manager (FilamentManagerDialog) the filaments entered by the user
  * (Phase 8 lot 71); the windows Manage Presets (PresetManagerDialog) and
  * Save As Preset (SavePresetDialog) the presets of the user (Phase 15
- * lot 126, ADR-042).
+ * lot 126, ADR-042); the windows Export Profiles and Import Profiles
+ * (ProfileExportDialog, ProfileImportDialog) the files of the profiles of
+ * the user (Phase 15 lot 131, ADR-043).
  *
  * The analysis of the objects starts by itself (AnalysisService, Phase 9
  * lot 80): after the import of each object, and when its analysis
@@ -86,6 +88,7 @@ import { MaterialSelectionService } from "../services/MaterialSelectionService";
 import { PlateCheckService } from "../services/PlateCheckService";
 import { PreferencesService } from "../services/PreferencesService";
 import { PrinterSelectionService } from "../services/PrinterSelectionService";
+import { ProfileFileService } from "../services/ProfileFileService";
 import { ProjectService } from "../services/ProjectService";
 import { RecommendationService } from "../services/RecommendationService";
 import { SlicerExportService } from "../services/SlicerExportService";
@@ -99,6 +102,8 @@ import PrintOptimizationDialog from "./dialogs/PrintOptimizationDialog";
 import ExportDialog from "./dialogs/ExportDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
 import PresetManagerDialog from "./dialogs/PresetManagerDialog";
+import ProfileExportDialog from "./dialogs/ProfileExportDialog";
+import ProfileImportDialog from "./dialogs/ProfileImportDialog";
 import SavePresetDialog from "./dialogs/SavePresetDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
@@ -156,6 +161,12 @@ export default function App(): JSX.Element {
       openTitle: t("project.dialog.openTitle"),
       saveTitle: t("project.dialog.saveTitle"),
       filterName: t("project.dialog.filterName"),
+    });
+    ProfileFileService.setDialogTexts({
+      exportTitle: t("profileFile.exportTitle"),
+      importTitle: t("profileFile.importTitle"),
+      filterName: t("profileFile.filterName"),
+      defaultName: t("profileFile.defaultName"),
     });
   }, [t]);
 
@@ -245,6 +256,8 @@ export default function App(): JSX.Element {
       <FilamentManagerDialog />
       <PresetManagerDialog />
       <SavePresetDialog />
+      <ProfileExportDialog />
+      <ProfileImportDialog />
       <DeleteObjectsDialog />
       <ExportDialog />
       <PrintOptimizationDialog />

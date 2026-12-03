@@ -32,6 +32,10 @@
 
 import { randomUUID } from "node:crypto";
 
+import {
+  LIMIT_REASON,
+  MAX_USER_PRINTERS,
+} from "../constants/ProfileFileConstants";
 import type { PrinterProfileSource } from "../schemas/PrinterSchema";
 import { PrinterProfileStorage } from "../storage/PrinterProfileStorage";
 import type { Printer } from "../types/Printer";
@@ -184,6 +188,10 @@ export class PrinterManager {
    * is ignored.
    */
   public addUserPrinter(printer: Printer): PrinterChangeResult {
+    if (this.userFiles.size >= MAX_USER_PRINTERS) {
+      return this.limitReached();
+    }
+
     const created: Printer = { ...printer, id: this.createId() };
 
     const refused = this.checkName(created);
@@ -192,6 +200,32 @@ export class PrinterManager {
     }
 
     return this.saveUserPrinter(created, `${created.id}.json`);
+  }
+
+  /**
+   * Import of a profile file (lot 131, ADR-043): the printer keeps its id.
+   * A printer of the user with this id is replaced; a printer of SlicyWeb
+   * is refused (PRN_005); otherwise it is added (limit of 100, PRN_007
+   * LIMIT; same brand and model, PRN_006).
+   */
+  public importUserPrinter(printer: Printer): PrinterChangeResult {
+    if (this.repository.exists(printer.id)) {
+      return this.updateUserPrinter(printer);
+    }
+
+    if (this.userFiles.size >= MAX_USER_PRINTERS) {
+      return this.limitReached();
+    }
+
+    return (
+      this.checkName(printer) ??
+      this.saveUserPrinter(printer, `${printer.id}.json`)
+    );
+  }
+
+  /** PRN_007 with the reason LIMIT: 100 printers of the user (decision 142) */
+  private limitReached(): PrinterChangeResult {
+    return { ok: false, code: "PRN_007", reason: LIMIT_REASON };
   }
 
   /**

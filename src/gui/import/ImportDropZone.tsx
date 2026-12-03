@@ -7,7 +7,9 @@
  * (ImportService); a file of another format is refused by the import
  * with a message. A project (.wyproj) dropped alone is opened; dropped
  * with other files, it is refused with a message and the others are
- * imported (ProjectService.dropFiles; lot 111, Q15 A).
+ * imported (ProjectService.dropFiles; lot 111, Q15 A). A profile file
+ * (.wyprofiles) dropped is read and shown in the Import Profiles window;
+ * the other files go on (ProfileFileService.dropFiles; lot 131, Q9 A).
  *
  * Messages over the viewport, top end: the imports (ImportStatus), then
  * the messages of the project (ProjectMessages, lot 111), then
@@ -33,6 +35,7 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 
 import { ImportService } from "../../services/ImportService";
+import { ProfileFileService } from "../../services/ProfileFileService";
 import { ProjectService } from "../../services/ProjectService";
 import { useTranslation } from "../hooks/useTranslation";
 
@@ -87,8 +90,9 @@ export default function ImportDropZone({
 
         event.preventDefault();
         setDragging(false);
+        // A .wyprofiles file opens the Import Profiles window (lot 131)
         const files = ProjectService.dropFiles(
-          Array.from(event.dataTransfer.files),
+          ProfileFileService.dropFiles(Array.from(event.dataTransfer.files)),
         );
 
         if (files.length > 0) {

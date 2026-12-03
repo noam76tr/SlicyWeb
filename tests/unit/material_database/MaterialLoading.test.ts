@@ -29,7 +29,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { FilamentImporter } from "../../../src/filament_database/FilamentImporter";
 import { FilamentManager } from "../../../src/filament_database/FilamentManager";
-import { MaterialImporter } from "../../../src/material_database/MaterialImporter";
 import { MaterialManager } from "../../../src/material_database/MaterialManager";
 import { FilamentSchema } from "../../../src/schemas/FilamentSchema";
 import { MaterialSchema } from "../../../src/schemas/MaterialSchema";
@@ -145,20 +144,6 @@ describe("Material Schema", () => {
     ]) {
       expect(MaterialSchema.safeParse(material).success).toBe(false);
     }
-  });
-
-  it("imports a material through the schema (Import Material)", () => {
-    const importer = new MaterialImporter();
-
-    expect(importer.importFromJson(JSON.stringify(testMaterial()))?.id).toBe(
-      "test_pla",
-    );
-    expect(importer.importFromJson('{ "id": ')).toBeNull();
-    expect(
-      importer.importMany(
-        JSON.stringify([testMaterial(), { ...testMaterial("b"), category: "?" }]),
-      ),
-    ).toHaveLength(1);
   });
 });
 

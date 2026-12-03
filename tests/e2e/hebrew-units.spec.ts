@@ -12,14 +12,17 @@
  * bar, the size of the plate, the Printer Manager and the Filament
  * Manager, the menus, the window Optimize Time And Material (lot 123),
  * the window Manage Presets with a preset saved under a Hebrew name (lot
- * 126, ADR-042, Q22 A) and the messages over the viewport. On each screen,
- * every text shown is read; for each number followed by a unit, the
- * place where the number and the unit are drawn is measured: the number
- * must be at the left of its unit, on the same line. A currency symbol
- * or a unit written before its number is refused. In the Preferences
- * window, the unit of each field is right after its label, at its left
- * (request of Noam, 2026-11-28, lot 114 v2).
+ * 126, ADR-042, Q22 A), the windows Export Profiles and Import Profiles
+ * (lot 131, ADR-043, Q21 A) and the messages over the viewport. On each
+ * screen, every text shown is read; for each number followed by a unit,
+ * the place where the number and the unit are drawn is measured: the
+ * number must be at the left of its unit, on the same line. A currency
+ * symbol or a unit written before its number is refused. In the
+ * Preferences window, the unit of each field is right after its label, at
+ * its left (request of Noam, 2026-11-28, lot 114 v2).
  */
+
+import path from "node:path";
 
 import type { Page } from "@playwright/test";
 
@@ -429,6 +432,46 @@ test("draws every number at the left of its unit in Hebrew", async ({
     .first()
     .click();
   await expect(presetManager).toBeHidden();
+
+  // Lot 131 (decision 142, Q21 A): the windows Export Profiles and
+  // Import Profiles in Hebrew, with the preset saved above
+  const folder = path.dirname(files("profiles.txt", "-"));
+  await started.app.evaluate(({ dialog }, filePath) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    dialog.showOpenDialog = async () => ({
+      canceled: false,
+      filePaths: [`${filePath}.wyprofiles`],
+    });
+  }, path.join(folder, "פרופילים"));
+  await menu("menu.file");
+  await window
+    .getByRole("menuitem", { name: he["profileFile.exportMenu"] })
+    .click();
+  const exportProfiles = window.getByRole("dialog", {
+    name: he["profileFile.exportTitle"],
+  });
+  await expect(exportProfiles.locator("[data-export-profile]")).toHaveCount(1);
+  await exportProfiles.locator("[data-profile-export-confirm]").click();
+  await expect(
+    exportProfiles.locator("[data-profile-export-done]"),
+  ).toBeVisible();
+  await look("export profiles window");
+  await window.keyboard.press("Escape");
+  await expect(exportProfiles).toBeHidden();
+  await menu("menu.file");
+  await window
+    .getByRole("menuitem", { name: he["profileFile.importMenu"] })
+    .click();
+  const importProfiles = window.getByRole("dialog", {
+    name: he["profileFile.importTitle"],
+  });
+  await expect(
+    importProfiles.locator('[data-import-status="identical"]'),
+  ).toHaveCount(1);
+  await expect(importProfiles).toContainText(he["profileFile.status.identical"]);
+  await look("import profiles window");
+  await window.keyboard.press("Escape");
+  await expect(importProfiles).toBeHidden();
 
   // All the objects: the sum in the Estimation section
   await rows.first().click();

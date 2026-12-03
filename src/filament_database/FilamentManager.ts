@@ -27,6 +27,10 @@
 
 import { randomUUID } from "node:crypto";
 
+import {
+  LIMIT_REASON,
+  MAX_USER_FILAMENTS,
+} from "../constants/ProfileFileConstants";
 import { FilamentProfileFileSchema } from "../schemas/FilamentSchema";
 import type { ProfileSource } from "../schemas/MaterialSchema";
 import { PrinterProfileStorage } from "../storage/PrinterProfileStorage";
@@ -199,6 +203,10 @@ export class FilamentManager {
    * is ignored.
    */
   public addUserFilament(filament: Filament): FilamentChangeResult {
+    if (this.userFiles.size >= MAX_USER_FILAMENTS) {
+      return this.limitReached();
+    }
+
     const created: Filament = { ...filament, id: this.createId() };
 
     const refused = this.checkName(created);
@@ -207,6 +215,32 @@ export class FilamentManager {
     }
 
     return this.saveUserFilament(created, `${created.id}.json`);
+  }
+
+  /**
+   * Import of a profile file (lot 131, ADR-043): the filament keeps its id.
+   * A filament of the user with this id is replaced; a filament of
+   * SlicyWeb is refused (FIL_003); otherwise it is added (limit of 100,
+   * FIL_005 LIMIT; same brand, name and color, FIL_004).
+   */
+  public importUserFilament(filament: Filament): FilamentChangeResult {
+    if (this.repository.exists(filament.id)) {
+      return this.updateUserFilament(filament);
+    }
+
+    if (this.userFiles.size >= MAX_USER_FILAMENTS) {
+      return this.limitReached();
+    }
+
+    return (
+      this.checkName(filament) ??
+      this.saveUserFilament(filament, `${filament.id}.json`)
+    );
+  }
+
+  /** FIL_005 with the reason LIMIT: 100 filaments of the user (decision 142) */
+  private limitReached(): FilamentChangeResult {
+    return { ok: false, code: "FIL_005", reason: LIMIT_REASON };
   }
 
   /**
