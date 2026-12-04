@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.3.3
+Version: 2.4.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -39,6 +39,8 @@ Version 2.0.0 (lot 116, ADR-040) follows the answers of Noam to the questions of
 Version 2.2.0 (lot 118, PASSATION.md decision 129): the Cura Family is implemented (Cura 5.13): the files, the profile named "<name> - SlicyWeb", the place on the plate of SlicyWeb with the warning EXP_017 when Cura shifts the objects (decision 130), the print speed exported, the rules of the plate written for Cura (EXP_015).
 
 Version 2.3.0 (lot 119, PASSATION.md decision 131): the Prusa Family is implemented (PrusaSlicer 2.9, source read in version_2.9.2): a 3MF with the settings of each object, imported (not opened as a project) so that PrusaSlicer keeps the profiles chosen by the user and centers the objects on its plate; no profile is written, because PrusaSlicer fills every setting missing from an imported profile with its factory values; the settings of the whole plate are listed in the report, to set by hand.
+
+Version 2.4.0 (lot 139, ADR-045, PASSATION.md decision 148): an object sunk under the plate is cut at Z = 0 and its cut closed before the export (Placement Of The Objects, Sunk Objects); the report gives the depth cut; EXP_018 when the cut cannot be closed.
 
 ---
 
@@ -322,6 +324,26 @@ Cura (2.2.0, lot 118, PASSATION.md decision 130 of Noam): Cura always counts the
 
 PrusaSlicer (2.3.0, lot 119): a 3MF that is not a project (no Slic3r_PE.config) is placed by PrusaSlicer: it centers the group of the objects on its own plate (Plater.cpp, center_instances_around_point), each object keeping its place in the group. No plate size of PrusaSlicer is needed and none is kept.
 
+## Sunk Objects
+
+2.4.0 (lot 139, ADR-045; PASSATION.md decision 148 of Noam, answers to lot 138, Q16 to Q18 A). An object sunk under the plate (DATA_SCHEMA.md 3.25.0, Transform Rules, Sunk object) is cut by SlicyWeb before the export, for the 4 slicers:
+
+```text
+cut         the mesh placed on the plate (rotation, scale, position) is cut
+            at Z = 0; the part above is kept; the cut is closed by a face
+            on the plate (src/scene/MeshCut.ts)
+exported    the printed part only, standing on the plate: its mesh in its
+            own coordinate system (relative to the center of its box), no
+            rotation, scale 1, position = the center of its box; then the
+            placement above
+report      one line under the object: "<object>: cut <depth> mm from its
+            bottom" (no code)
+not closed  the cut cannot be closed (an open or damaged mesh): EXP_018,
+            the export is stopped (an error, with the Validation Rules)
+```
+
+No setting of the slicer is needed (Cura: "Automatically drop models to the build plate" does not change the part exported). The Validation Rules 5 and 6 see the whole object, as the Plate Check (height above the plate, footprint of the whole object; Q14 A). The project and the meshes of SlicyWeb do not change.
+
 The mapping file of Cura says, for each printer, only whether this shift is more than 2 mm (plateShifted, a yes or no, checked against the definitions of Cura 5.13.0 when the file is made). When it is yes, the warning EXP_017 says that the objects are shifted in Cura and asks to check their place (or to use Arrange in Cura). On 2026-11-29, 8 of the 25 printers are shifted: Anycubic Kobra 3 V2, BIQU Hurakan, Creality Ender-3 V2 and Ender-3 V2 Neo, ELEGOO Neptune 4, 4 Max, 4 Plus and 4 Pro.
 
 ---
@@ -509,6 +531,8 @@ Before writing any file:
    (EXP_013, same test as the Plate Check SCN_001; Q20 A)
 6. No two visible objects touch: their boxes seen from above do not overlap
    (EXP_014, the boxes of Arrange; Q21 A)
+7. The cut of every sunk object is closed (EXP_018; 2.4.0, lot 139,
+   Placement Of The Objects, Sunk Objects)
 ```
 
 Any failed rule stops the export before any file is written; the window says why.
@@ -547,7 +571,8 @@ Report       in the same window: the files written (name, folder, button
              reason), the warnings, what to do in the slicer; for
              PrusaSlicer, the values to set by hand (2.3.0); the preset
              of each object, by the name of the preset of the user when
-             it uses one (2.3.3, lot 126, ADR-042, Q19 A)
+             it uses one (2.3.3, lot 126, ADR-042, Q19 A); the depth
+             cut from each sunk object (2.4.0, lot 139, Q17 A)
 ```
 
 The report is not stored (Q25 A).
@@ -591,6 +616,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_015 | Warning | Common value different between the objects |
 | EXP_016 | Warning | Printer, or material family, without equivalent in the target slicer |
 | EXP_017 | Warning | Objects shifted in the target slicer: its plate has another size (Cura, 2.2.0) |
+| EXP_018 | Error | The cut of a sunk object under the plate could not be closed (2.4.0, lot 139) |
 
 All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 
@@ -677,10 +703,12 @@ Unit tests:
 - The placement (a cube at x = -20 mm on a plate of 235 mm is at 97.5 mm in the slicer)
 - PrusaSlicer: the settings of each object in Metadata/Slic3r_PE_model.config, one volume with every triangle, no Slic3r_PE.config, the values to set by hand in the report
 - The files written: structure of the zip, XML and JSON read back
+- Sunk objects (2.4.0, lot 139): the cut at Z = 0 (volume, face on the plate, closed mesh, damaged mesh), the depth in the report, EXP_018
 
 End-to-end tests:
 
 - File > Export To Slicer, the window, a file written in a temporary folder, the report
+- A sunk object exported to OrcaSlicer: the 3MF read back holds only the part above the plate; the line of the report (2.4.0, lot 139)
 
 Manual checks (Noam, 2026-12-01, decision 133; replaces the rule of 2026-11-29): no manual check during the phase; at the closure (lot 120) only, at most 5 important checks of what the end-to-end tests cannot check (opening the files in the slicers, Windows dialogs): the profile imported in Cura, the 3MF opened in Cura with the settings of each model, the duration and weight of Cura against the estimation of SlicyWeb (KI-032), the profiles and the 3MF in OrcaSlicer, the 3MF imported in PrusaSlicer (optional). They replace the checks of lots 117 to 119, not done. A mapping entry becomes Verified (file) after its check.
 
@@ -725,7 +753,7 @@ Lot 120   closure: the 5 manual checks of the phase (KI-032 measured with Cura)
 
 ```text
 PROJECT_SPEC.md
-DECISIONS.md (ADR-024, ADR-040)
+DECISIONS.md (ADR-024, ADR-040, ADR-045)
 IMPORT_EXPORT_SPEC.md
 PRINT_SETTINGS_SPEC.md
 PRINT_PRESETS_SPEC.md

@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.3.3
+Version: 2.3.4
 
 Status: Approved
 
@@ -1552,6 +1552,8 @@ Time, Material and Preset Optimization (2.2.0, ADR-036 D1: moved from Phase 9)
 2.3.2 (ADR-043, technical Phase 15, lot 131): third subject, the import and export of profiles: the printers, the filaments and the presets of the user in a file of SlicyWeb (.wyprofiles), to keep, move or give. The profiles of a slicer are not read (KI-023, Phase 16); Community Profiles and the Profile Marketplace stay in the Future.
 
 2.3.3 (ADR-044, technical Phase 15, lot 135): fourth subject, the plates of a 3MF file of Bambu Studio or OrcaSlicer (KI-019): the user chooses the plates to import, each plate keeps its layout. SlicyWeb keeps one build plate. Then the object sunk into the plate (KI-021).
+
+2.3.4 (ADR-045, technical Phase 15, lot 139): fifth and last subject, the object sunk under the plate (KI-021): Position Z can go down; the part under the plate is not drawn, not analyzed, not estimated and not exported (SlicyWeb cuts it at Z = 0 for the 4 slicers). After its closure (lot 140), Phase 15 is Completed.
 
 ---
 

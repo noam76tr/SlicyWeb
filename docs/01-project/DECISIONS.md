@@ -2317,7 +2317,7 @@ Phase 6 (Transform System) moves, rotates and scales objects. The Transform Sche
 - Scale: along the axes of the object, applied before the rotation.
 - Pivot and position: the local origin of the object is the center of the base defined at import (center in X and Y, lowest point in Z); position is the place of this point on the plate. After a rotation, this point is not necessarily at the bottom of the object.
 - Point on the plate = position + R · (S · point of the object).
-- After each change of rotation or scale, the object is placed back on the plate (lowest point at Z = 0), as in Bambu Studio, OrcaSlicer and PrusaSlicer.
+- After each change of rotation or scale, the object is placed back on the plate (lowest point at Z = 0), as in Bambu Studio, OrcaSlicer and PrusaSlicer. Since ADR-045 (lot 139), Position Z of one object can sink it under the plate; a change of rotation or scale still places it back on the plate.
 - Export: 3MF build item transform = (R · S) transposed, translation = position + offset of the printer origin; mesh in the coordinate system of the object (DATA_SCHEMA.md, Transform Rules).
 - The computation is in src/scene/ObjectTransform.ts (Scene Domain), used by the viewport and by the transform tools; it is checked by unit tests (Vitest, TECH_STACK.md).
 - Amendment (2026-10-19, CHANGELOG 0.1.51, DATA_SCHEMA.md 3.4.0, decision of Noam): the local origin of an object is the center of its bounding box at import (X, Y and Z), no longer the center of its base. The object turns around its center, and its position is the place of its center: a rotation keeps position X and Y, as in Bambu Studio and OrcaSlicer; position Z is the height of the center. With the gizmo, the object turns freely during the gesture and is placed back on the plate on release (only Z changes). The export formula is unchanged (the mesh is exported relative to the local origin). No WYPROJ file was affected: projects are not saved yet (Phase 13).
@@ -3372,6 +3372,71 @@ Reason:
 - GUI_SPEC.md 2.8.0 (Window Of The Plates)
 - ADR-029, ADR-030
 - ARCHITECTURE_DECISION_MATRIX.md (ADM-040)
+
+---
+
+# ADR-045
+
+Title: Sunk Objects
+
+Status: Accepted
+
+Date: 2026-12-04
+
+## Context
+
+An object always stood on the plate: its lowest point at Z = 0 (DATA_SCHEMA.md, Transform Rules; decision 35: "no object under the plate for now"; KI-021). Bambu Studio, OrcaSlicer and PrusaSlicer let the user sink an object under the plate: the part under the plate is not printed (a base too much, a bottom that is not flat). Nothing said what the analysis, the estimation, the Plate Check and the export become for such an object. Lot 138 asked 20 questions (LOT138-QUESTIONS.md). Answers of Noam on 2026-12-04: all A (decision 148); closure with 2 checks with Cura and OrcaSlicer only.
+
+## Decision
+
+- Scope and delivery (Q1, Q2): sink only; an object never floats above the plate. Lot 139 brings everything (documentation, code, tests, three languages), without manual checks; lot 140 closes the subject with 2 checks of 2 short steps at most (Cura and OrcaSlicer).
+- Sinking (Q3 to Q5): Position Z of the Transform section is editable for one object, down only. Example: a cube of 20 mm has Position Z = 10; typing 4 sinks it by 6 mm. A value above "on the plate" puts the object on the plate; at least 0.1 mm of the object stays above the plate; a value out of the limits is brought to the limit, without message. Several objects: Position Z is greyed out.
+- Other actions (Q6 to Q8): a change of rotation or scale puts the object back on the plate. A move along X or Y, Arrange, the free place and Duplicate keep the sink; the optimization of the orientation puts the object on a face (undoable). A locked or hidden object cannot be sunk. Sinking is one action of the history (Ctrl+Z).
+- Display (Q9, Q10): the part under the plate is not drawn; a yellow line shows the cut at the level of the plate. Under the Position row, a small line "Sunk by 6 mm" (nothing when the object stands on the plate); nothing in the Object Panel.
+- Computations (Q11 to Q14): the analysis (contact, stability, overhangs, bridges, thin walls), the classification, the recommendation and the estimation (material, time, cost) use the printed part: the object cut at Z = 0, the cut closed by its face on the plate (the contact area). The Plate Check and Arrange count the height above the plate; the footprint stays the one of the whole object.
+- Project (Q15): position.z is already stored: WYPROJ 3.0.0 does not change. At the opening, a height out of the limits is brought inside them.
+- Export (Q16 to Q18): SlicyWeb cuts the mesh at Z = 0 and closes the cut; the slicer receives only the printed part, standing on the plate, for the 4 slicers, without a setting in the slicer. The report gives one line per sunk object: "Cube: cut 6 mm from its bottom" (no code). A cut that cannot be closed (open or damaged mesh) stops the export: new blocking code EXP_018, "Cube: the cut under the plate could not be closed. Raise it or repair the model."; the analysis of this object stays the one of the whole object, with ANA_002.
+- Tests and documents (Q19, Q20): three languages; unit tests of the cut (volume, contact area, closed mesh, damaged mesh), of TransformService, of the analysis, of the export; end-to-end tests: Z typed, limits, undo, the project reopened, the exported 3MF read back; a Hebrew end-to-end test ("Sunk by … mm", number at the left of the unit). KI-021 is resolved. After the closure (lot 140), Phase 15 becomes Completed and KI-032 moves to Phase 16.
+
+## Consequences
+
+Advantages:
+
+- The bottom of a model can be cut away without another tool
+- What SlicyWeb analyzes and estimates is what the slicer prints
+- The 4 slicers receive the same part, already cut
+
+Disadvantages:
+
+- The mesh is cut at each analysis and each export (no cache)
+- An open or damaged mesh cannot be exported while it is sunk (EXP_018)
+
+## Alternatives Considered
+
+Write the whole object under the plate and let the slicer cut it
+
+Rejected
+
+Reason:
+
+- Each slicer would need a check; Cura drops the objects on its plate by default (Q16 A)
+
+A separate field "Sink depth (mm)"
+
+Rejected
+
+Reason:
+
+- Position Z already says the height (Q3 A)
+
+## Related Documents
+
+- DATA_SCHEMA.md 3.25.0 (Transform Rules, Sunk object; Object Reference Rules, rule 8)
+- SLICER_EXPORT_SPEC.md 2.4.0 (Placement Of The Objects, Sunk Objects)
+- ERROR_CODES_SPEC.md 2.16.0 (EXP_018)
+- GUI_SPEC.md 2.9.0 (Transform Section, 3D Viewport, Export Window)
+- ADR-031, ADR-040
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-041)
 
 ---
 

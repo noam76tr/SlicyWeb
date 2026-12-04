@@ -84,6 +84,7 @@ import type { UserPreset } from "../types/UserPreset";
 
 import { RecommendationService } from "./RecommendationService";
 import { SlicerExportService } from "./SlicerExportService";
+import { withHeightInLimits } from "./TransformService";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
@@ -561,12 +562,29 @@ export function applyProject(opened: Opened, recovered: boolean): void {
       project.scene.objects.map(
         (object): Object3D => ({
           ...object,
+          // Lot 139 (Q15 A): never floating, never all under the plate
+          transform: withHeightInLimits(
+            object.transform,
+            meshes[object.objectId],
+          ),
           // Lot 123: Automatic when the file has no printSettings
           printSettings: object.printSettings ?? defaultPrintSettings(),
         }),
       ),
     );
     useObjectStore.getState().selectObject(null);
+
+    // A height brought back in the limits: its analysis is computed again
+    for (const object of useObjectStore.getState().objects) {
+      const read = project.scene.objects.find(
+        (item) => item.objectId === object.objectId,
+      );
+
+      if (read && read.transform.position.z !== object.transform.position.z) {
+        useAnalysisStore.getState().markAnalysisOutdated(object.objectId);
+      }
+    }
+
     RecommendationService.flush();
 
     const profiles: [ResolvedProfile<Printer | Material | Filament>, string, string][] = [

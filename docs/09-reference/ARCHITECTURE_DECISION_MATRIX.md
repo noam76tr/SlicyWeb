@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -192,6 +192,7 @@ Requires:
 | ADM-038 | Preset Library | Presets, Storage, Recommendation | Medium | Approved |
 | ADM-039 | Import And Export Of Profiles | Storage, Printers, Filaments, Presets, IPC | Medium | Approved |
 | ADM-040 | Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer | Import, Scene, Services | Medium | Approved |
+| ADM-041 | Sunk Objects | Scene, Services, Analysis, Viewport, Slicer Export | Medium | Approved |
 
 ---
 
@@ -1138,6 +1139,29 @@ Benefits:
 
 - The Import Domain stays without GUI: the window is a chooser given by the Service Domain
 - A file never refused for its plates
+
+ADM-041
+
+Title:
+
+Sunk Objects
+
+Decision:
+
+Position Z of one object can go down under "on the plate" (TransformService.setPositionZ, limits: at least 0.1 mm above the plate). The cut at the plate is one pure module of the Scene Domain (src/scene/MeshCut.ts): the analysis (in its Web Worker), the export (main process) and the viewport (the line of the cut) use the same cut. The analysis and the export cut the mesh at Z = 0 and close the cut; a cut that cannot be closed gives the analysis of the whole object (ANA_002) and stops the export (EXP_018). The viewport does not cut the mesh: its materials clip at Z = 0. Nothing new in the project (position.z already stored), no new IPC channel.
+
+Rationale:
+
+One cut for everything that counts (what is analyzed is what is exported); the meshes of the scene and of the project never change, so the user can raise the object at any time.
+
+Reference:
+
+ADR-045 (DECISIONS.md), DATA_SCHEMA.md 3.25.0, SLICER_EXPORT_SPEC.md 2.4.0, ERROR_CODES_SPEC.md 2.16.0, GUI_SPEC.md 2.9.0
+
+Benefits:
+
+- The 4 slicers receive the printed part only, without a setting to change
+- No new dependency between domains
 
 ---
 

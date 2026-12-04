@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved
 
@@ -356,7 +356,9 @@ projectToken is the token of the project opened or saved (ProjectIPC Channels), 
 
 manualSettings (2.4.0, lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): the settings of the whole plate to set by hand in the slicer, each `{ setting, value }`: setting one of nozzleTemperature, bedTemperature, fanSpeed, minimumLayerTime, retractionDistance, retractionSpeed, travelSpeed (value a number, in °C, %, s, mm or mm/s) or skirt, vaseMode (value true or false). Empty for every slicer but PrusaSlicer. The window validates the report with Zod (SlicerExportService).
 
-An error and a warning are `{ code, severity, key, params }`: code EXP_001 to EXP_016 (ERROR_CODES_SPEC.md 2.10.0), key the translation key of the message, params the names and values it shows.
+cutDepth (2.7.0, lot 139, ADR-045; SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects): in each object of the report, the depth in mm cut from an object sunk under the plate, or null for an object on the plate. A sunk object whose cut cannot be closed blocks the export: EXP_018 in errors (check and export).
+
+An error and a warning are `{ code, severity, key, params }`: code EXP_001 to EXP_018 (ERROR_CODES_SPEC.md 2.16.0), key the translation key of the message, params the names and values it shows.
 
 Errors: `success: false`, `errors: [message]`, `data: { code, params }` with code EXP_001, EXP_005 or EXP_006. An invalid payload returns EXP_006 without throwing.
 

@@ -33,6 +33,7 @@ export const ExportReportBuilder = {
     files: ExportFile[],
     folder: string,
     presetName: string,
+    cutDepths: ReadonlyMap<string, number> = new Map(),
   ): ExportReport {
     const hasProfiles = files.length > 1;
 
@@ -61,6 +62,8 @@ export const ExportReportBuilder = {
             profile.preset.name !== CUSTOM_PRESET_NAME
               ? profile.preset.name
               : null,
+          // Lot 139 (Q17 A): the part cut under the plate
+          cutDepth: cutDepths.get(object.objectId) ?? null,
         };
       }),
       hiddenCount: request.hiddenCount,

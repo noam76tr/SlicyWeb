@@ -65,6 +65,7 @@ import { ClassificationEngine } from "../classification_engine/ClassificationEng
 import { AnalysisCancelledError } from "../model_analysis/AnalysisError";
 import { runModelAnalysis } from "../model_analysis/AnalysisRunner";
 import type { AnalysisTransform } from "../model_analysis/MeshAnalyzer";
+import { sinkDepth } from "../scene/MeshCut";
 import type { ModelAnalysisResult } from "../model_analysis/ModelAnalyzer";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { AnalysisSchema } from "../schemas/AnalysisSchema";
@@ -120,13 +121,22 @@ export interface AnalysisServiceInstance {
   idle: () => Promise<void>;
 }
 
-/** Rotation and scale of an object: what the analysis depends on */
+/**
+ * Rotation, scale and height of an object: what the analysis depends on
+ * (the height: an object sunk under the plate, lot 139, ADR-045)
+ */
 function orientationKey(object: Object3D): string {
-  const { rotation, scale } = object.transform;
+  const { position, rotation, scale } = object.transform;
 
-  return [rotation.x, rotation.y, rotation.z, scale.x, scale.y, scale.z].join(
-    ";",
-  );
+  return [
+    rotation.x,
+    rotation.y,
+    rotation.z,
+    scale.x,
+    scale.y,
+    scale.z,
+    position.z,
+  ].join(";");
 }
 
 function findObject(objectId: string): Object3D | undefined {
@@ -306,6 +316,8 @@ export function createAnalysisService(
     const transform: AnalysisTransform = {
       rotation: { ...object.transform.rotation },
       scale: { ...object.transform.scale },
+      // Only the part above the plate (lot 139, Q11 A)
+      sinkDepth: positions ? sinkDepth(object.transform, positions) : 0,
     };
 
     const entry = {

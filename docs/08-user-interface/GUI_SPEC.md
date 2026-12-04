@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -1207,6 +1207,8 @@ Decision of Noam (2026-11-01, ADR-034 D8 option B), lot 82; choices of Noam (202
 - The selection does not change the display (a selected object keeps its accent color under the red faces); a hidden object shows nothing; the red faces never stop a click on the object.
 - Turned on and off with the button Overhangs over the viewport and View > Show Overhangs; off at each start, not saved (no setting, nothing in a project).
 
+Sunk objects (2.9.0, lot 139, ADR-045, Q9 A): the part of an object under the build plate is not drawn (the objects and their red faces are cut at Z = 0), and a yellow line (#FFD23F) shows the cut, on the plate, around the object. The line follows the object; a hidden object shows no line.
+
 
 
 ---
@@ -1301,7 +1303,7 @@ Z
 
 ```
 
-The gizmo moves the object along X and Y only: the object always stands on the build plate (Position Z is computed, Transform Section).
+The gizmo moves the object along X and Y only: the object keeps its height (it stands on the build plate, or stays sunk under it: 2.9.0, lot 139, Transform Section).
 
 Arrows (lot 102, decisions of Noam Q1 to Q4 A), as in Bambu Studio and OrcaSlicer:
 - one arrow per axis, toward +X (red) and +Y (green), from the center of the object (of the group when several objects are selected), at its mid-height;
@@ -1744,6 +1746,7 @@ Bottom     Cancel, Export…
 - Export… opens the Save dialog of Windows (title "Export To Slicer", filter "3MF file"): name and folder as SLICER_EXPORT_SPEC.md, Export Window; Windows asks before replacing a file. Cancelled: the window stays as it was.
 - Report, in the same window (Q24 A): "Export done for <slicer>: <count> objects.", the files written and their folder, the button "Show in folder" (the folder window of Windows, the 3MF selected), the hidden objects not exported, the warnings, then "In <slicer>": the steps of SLICER_EXPORT_SPEC.md 2.2.0 (OrcaSlicer and Bambu Studio: add the printer, Import Configs, select the profiles, Open Project; Cura: add the printer and make it active, Preferences > Configure Cura… > Profiles > Import, choose the profile and the material, File > Open File(s)…; PrusaSlicer: choose the printer, the filament and the print settings, set the values listed, File > Import > Import STL/3MF/STEP/OBJ/AMF… (Ctrl+I)), and the line "Every other setting (first layer, bridges, accelerations, seam…) stays the value of the <slicer> profile." PrusaSlicer (lot 119): then "Values to set by hand in PrusaSlicer", one line each "<setting>: <value>" (nozzle temperature, bed temperature, fan, minimum layer time, retraction length, retraction speed, travel, with their unit; skirt and vase mode, Yes or No); the value is drawn as in English in every language, the number before its unit (Localization Support, Number Format). Buttons: "Back to the settings" and Close.
 - Since 2.6.0 (ADR-042, Q19 A; lot 126), after "Show in folder": "Preset of each object", one line each "<object>: <preset>" (the name of the preset of the user, otherwise the translated name of the preset).
+- Since 2.9.0 (ADR-045, Q17 A; lot 139), under the line of a sunk object: "<object>: cut <depth> mm from its bottom". A sunk object whose cut cannot be closed stops the export (EXP_018, in red with the other errors).
 - A file that cannot be written (EXP_006) or a damaged mapping file (EXP_005): the message in red, nothing written.
 - Escape and the cross close the window, except while the files are written. The export is not part of Undo / Redo.
 
@@ -1927,10 +1930,13 @@ Details (Phase 6, decisions of Noam; DATA_SCHEMA.md, Transform Rules):
 ```text
 Position X, Y   mm, editable: place of the center of the object
                 (DATA_SCHEMA.md 3.4.0, Transform Rules)
-Position Z      mm, shown but not editable: height of the center of the
-                object, computed so that the object always stands on the
-                build plate (an object can never be placed under the
-                plate; sunk objects: KI-021)
+Position Z      mm: height of the center of the object, computed so that
+                the object stands on the build plate; since 2.9.0 (lot
+                139, ADR-045, Q3 to Q5 A) editable for one object, down
+                only: a lower value sinks the object under the plate, a
+                higher one puts it back on the plate, at least 0.1 mm
+                stays above the plate (no message); read only for a
+                locked or hidden object
 Rotation X Y Z  degrees, around the axes of the build plate
 Scale X Y Z     %, 100 % = imported size; a lock keeps the proportions
                 (on by default)
@@ -1952,7 +1958,8 @@ Several objects selected (group, decision of Noam, Phase 6): the fields act like
 
 ```text
 Position X, Y   center of the group; a value moves the whole group
-Position Z      height of the center of the group, not editable
+Position Z      height of the center of the group, not editable (greyed
+                out: one object at a time, lot 139, Q5 A)
 Rotation X Y Z  0: a value turns the group around its center, around this
                 axis of the build plate, then the field goes back to 0
 Scale X Y Z     100 %: a value scales the group uniformly around its
@@ -1964,6 +1971,8 @@ Reset Position, Center On Bed   center of the group at the center of the
                                 build plate
 Reset Rotation, Reset Scale     rotation 0 or scale 100 % for each object
 ```
+
+Sunk object (2.9.0, lot 139, ADR-045, Q10 A): under the Position row, a small line "Sunk by <depth> mm" (number then unit in the three languages), nothing when the object stands on the plate; nothing in the Object Panel. Sinking is one action of the history (Q8 A); a change of rotation or scale puts the object back on the plate (Q6 A).
 
 Locked or hidden (lot 106, Q11 A, Q12 A, Q15 A): while an object of the selection is locked or hidden, the fields are read only (their values stay readable), the lock of the scale and the Transform Actions are disabled, and a line over the fields says why: "Object locked", "The selection contains a locked object", "Object hidden" or "The selection contains a hidden object".
 

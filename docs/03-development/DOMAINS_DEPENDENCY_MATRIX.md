@@ -2,7 +2,7 @@
 
 # DOMAINS DEPENDENCY MATRIX
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -397,6 +397,8 @@ RepositorySync Domain
 ```
 
 The Import Domain registers imported objects in the scene (IMPORT_EXPORT_SPEC.md, Scene Integration); the Scene Domain does not depend on the Import Domain (no circular dependency).
+
+Phase 15 (2.9.0, ADR-045, ADM-041; lot 139): the cut of a sunk object at the plate belongs to the Scene Domain (src/scene/MeshCut.ts, pure code, three.js only). The Analysis Domain (ModelAnalyzer), the Slicer Export Domain (SlicerExportManager), the Viewport (ObjectRenderer) and the Service Domain (TransformService, AnalysisService) use it; each of them could already depend on the Scene Domain. No new dependency between domains.
 
 ---
 

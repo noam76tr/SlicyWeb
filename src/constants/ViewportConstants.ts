@@ -102,6 +102,15 @@ export const OUTSIDE_OBJECT_COLOR = 0xa86a08;
 export const OVERHANG_COLOR = 0xe5484d;
 
 /**
+ * Line of the cut of a sunk object, at the level of the plate (lot 139,
+ * ADR-045, Q9 A): yellow, seen on the plate and on the objects
+ */
+export const SINK_CUT_COLOR = 0xffd23f;
+
+/** Height of the line of the cut above the plate, so that it is not hidden */
+export const SINK_CUT_LIFT_MM = 0.05;
+
+/**
  * Navigation cube (GUI_SPEC.md, Navigation Cube): square area in the
  * bottom corner on the end side of the viewport, edge of the cube, axes
  * from its front-left-bottom corner (GUI_SPEC.md, Axis Display).

@@ -2,7 +2,7 @@
 
 # UNDO REDO SPECIFICATION
 
-Version: 2.8.1
+Version: 2.8.2
 
 Status: Approved
 
@@ -243,6 +243,8 @@ Be Deterministic
 Phase 6 (Transform System, decision of Noam, 2026-10-20): only the transform actions are undoable (MOVE, ROTATE, SCALE): fields of the Transform section, Reset and Center On Bed, gizmos, drag on the plate. TransformService (src/services/TransformService.ts) records each change; a gesture (drag on the plate, drag of a handle of a gizmo) is recorded as one action. The other categories come with their phase (import, delete, duplicate, printer, material, settings).
 
 Phase 11 (2.3.0, ADR-036 D4; lot 98): Orientation Optimization is undoable (Optimization Actions).
+
+Lot 139 (2.8.2, ADR-045, Q8 A): sinking an object under the plate (Position Z) is one MOVE action, as a change of Position X or Y.
 
 Lot 100 (2.4.0, outside the phases, request of Noam): Delete and Duplicate are undoable (Delete Actions, Duplicate Actions). Import, printer, material and settings actions are still not recorded.
 

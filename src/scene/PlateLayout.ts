@@ -79,8 +79,12 @@ function depth(bounds: Bounds): number {
   return bounds.max.y - bounds.min.y;
 }
 
+/**
+ * Height above the plate: the part of a sunk object under the plate is
+ * not printed (lot 139, ADR-045, Q14 A)
+ */
 function height(bounds: Bounds): number {
-  return bounds.max.z - bounds.min.z;
+  return bounds.max.z - Math.max(bounds.min.z, 0);
 }
 
 /** The object can stand on the plate when nothing else is on it */

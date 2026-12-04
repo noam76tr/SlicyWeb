@@ -441,6 +441,15 @@ function Report(): JSX.Element | null {
                     : t(presetKey(object.presetCategory)),
                 })}
               </span>
+              {/* Lot 139 (Q17 A): the part cut under the plate */}
+              {object.cutDepth !== null && (
+                <span className="block text-muted-foreground" dir="auto" data-export-cut>
+                  {t("export.objectCut", {
+                    name: isolateName(object.name, language),
+                    depth: formatQuantity(object.cutDepth, t("unit.mm"), language),
+                  })}
+                </span>
+              )}
             </li>
           ))}
         </ul>

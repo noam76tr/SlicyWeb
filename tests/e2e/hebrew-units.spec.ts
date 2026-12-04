@@ -14,7 +14,8 @@
  * the window Manage Presets with a preset saved under a Hebrew name (lot
  * 126, ADR-042, Q22 A), the windows Export Profiles and Import Profiles
  * (lot 131, ADR-043, Q21 A), the window of the plates of a 3MF file (lot
- * 135, ADR-044, Q18 A) and the messages over the viewport. On each
+ * 135, ADR-044, Q18 A), the line of a sunk object (lot 139, ADR-045,
+ * Q19 A: "Sunk by 6 mm") and the messages over the viewport. On each
  * screen, every text shown is read; for each number followed by a unit,
  * the place where the number and the unit are drawn is measured: the
  * number must be at the left of its unit, on the same line. A currency
@@ -360,7 +361,33 @@ test("draws every number at the left of its unit in Hebrew", async ({
     await expect(
       window.getByText(he["analysis.dimensions"], { exact: true }),
     ).toBeVisible();
+
+    if (index === 0) {
+      // The cube sunk by 6 mm (lot 139, Q19 A): "שקוע לעומק 6 מ״מ"
+      const positionZ = window.getByRole("textbox", {
+        name: `${he["transform.position"]} Z`,
+        exact: true,
+      });
+      await positionZ.fill("4");
+      await positionZ.press("Enter");
+      await expect(window.locator("[data-transform-sunk]")).toContainText("6");
+      await expect(
+        window.getByText(he["analysis.dimensions"], { exact: true }),
+      ).toBeVisible();
+    }
+
     await look(`object tab, object ${index + 1}`);
+
+    if (index === 0) {
+      // Back on the plate for the next screens
+      const positionZ = window.getByRole("textbox", {
+        name: `${he["transform.position"]} Z`,
+        exact: true,
+      });
+      await positionZ.fill("10");
+      await positionZ.press("Enter");
+      await expect(window.locator("[data-transform-sunk]")).toHaveCount(0);
+    }
   }
 
   // Settings tab: recommendation with its details, estimation

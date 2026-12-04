@@ -23,8 +23,10 @@ import { GeometryRegistry } from "../../../src/scene/GeometryRegistry";
 import { worldBounds } from "../../../src/scene/ObjectTransform";
 import { registerImportedObject } from "../../../src/scene/SceneIntegration";
 import {
+  heightLimits,
   scaleWithAxis,
   TransformService,
+  withHeightInLimits,
 } from "../../../src/services/TransformService";
 import { useObjectStore } from "../../../src/state/objectStore";
 
@@ -66,6 +68,9 @@ beforeEach(() => {
     volume: 1000,
     surfaceArea: 600,
   };
+  // Standing on the plate (center at 5 mm): a lower Z is a sunk object
+  // (lot 139, ADR-045)
+  object.transform.position.z = 5;
   useObjectStore.getState().addObject(object);
 });
 
@@ -261,5 +266,70 @@ describe("TransformService", () => {
     TransformService.beginGesture([ID]);
     TransformService.endGesture();
     expect(ends).toBe(1);
+  });
+});
+
+describe("Sunk object (lot 139, ADR-045, decision 148)", () => {
+  it("Position Z lower than on the plate sinks the object (Q3 A)", () => {
+    expect(TransformService.setPositionZ(ID, 2)).toBe(true);
+    expect(cube().transform.position.z).toBe(2);
+    expect(TransformService.sinkDepth(cube())).toBeCloseTo(3, 6);
+  });
+
+  it("limits: higher puts it on the plate, at least 0.1 mm stays above (Q4 A)", () => {
+    TransformService.setPositionZ(ID, 40);
+    expect(cube().transform.position.z).toBeCloseTo(5, 6);
+    expect(TransformService.sinkDepth(cube())).toBe(0);
+
+    TransformService.setPositionZ(ID, -100);
+    expect(cube().transform.position.z).toBeCloseTo(-4.9, 6);
+    expect(worldBounds(cube().transform, CUBE).max.z).toBeCloseTo(0.1, 6);
+
+    expect(TransformService.setPositionZ(ID, Number.NaN)).toBe(false);
+  });
+
+  it("a move along X or Y keeps the sink; a rotation or a scale puts it back on the plate (Q6 A, Q7 A)", () => {
+    TransformService.setPositionZ(ID, 2);
+    TransformService.setPosition(ID, "x", 30);
+    expect(cube().transform.position.z).toBe(2);
+
+    TransformService.setRotation(ID, "z", 30);
+    expect(cube().transform.position.z).toBeCloseTo(5, 6);
+
+    TransformService.setPositionZ(ID, 2);
+    TransformService.setScale(ID, "x", 2, true);
+    expect(TransformService.sinkDepth(cube())).toBe(0);
+  });
+
+  it("is one action of the history (Q8 A)", () => {
+    TransformService.clearHistory();
+    TransformService.setPositionZ(ID, 1);
+    expect(TransformService.undo()).toBe(true);
+    expect(cube().transform.position.z).toBeCloseTo(5, 6);
+    expect(TransformService.redo()).toBe(true);
+    expect(cube().transform.position.z).toBe(1);
+  });
+
+  it("a locked object cannot be sunk (Q7 A)", () => {
+    useObjectStore.getState().clearObjects();
+    const locked = ObjectFactory.create(ID, "cube.stl", "stl");
+    locked.transform.position.z = 5;
+    locked.locked = true;
+    useObjectStore.getState().addObject(locked);
+    expect(TransformService.setPositionZ(ID, 2)).toBe(false);
+    expect(cube().transform.position.z).toBeCloseTo(5, 6);
+  });
+
+  it("a project opened: the height is brought inside the limits (Q15 A)", () => {
+    const { transform } = cube();
+    const limits = heightLimits(transform, CUBE);
+
+    expect(limits).toEqual({ onPlate: 5, lowest: expect.closeTo(-4.9, 6) });
+    const floating = { ...transform, position: { ...transform.position, z: 30 } };
+    expect(withHeightInLimits(floating, CUBE).position.z).toBeCloseTo(5, 6);
+    const deep = { ...transform, position: { ...transform.position, z: -50 } };
+    expect(withHeightInLimits(deep, CUBE).position.z).toBeCloseTo(-4.9, 6);
+    const kept = { ...transform, position: { ...transform.position, z: 1 } };
+    expect(withHeightInLimits(kept, CUBE)).toBe(kept);
   });
 });

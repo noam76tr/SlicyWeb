@@ -42,10 +42,14 @@
  *
  * apply():
  * - refuses values that are not finite and scales of 0.1 % or less;
- * - places the object on the plate (lowest point at Z = 0): the position
- *   Z is never chosen by the user (DATA_SCHEMA.md, Transform Rules;
- *   Noam, Phase 6); an object can never be placed under the plate
- *   (sunk objects: KI-021);
+ * - places the object on the plate (lowest point at Z = 0) after a change
+ *   of rotation or scale (DATA_SCHEMA.md, Transform Rules; Noam, Phase 6;
+ *   lot 139, Q6 A: a sunk object comes back on the plate); a change of X
+ *   or Y alone keeps its height, so a sunk object stays sunk (Q7 A);
+ * - setPositionZ() sinks one object under the plate (lot 139, ADR-045;
+ *   decision 148 of Noam, Q3 to Q5 A): a value above "on the plate" puts
+ *   it on the plate, at least 0.1 mm of it stays above the plate; never
+ *   floating (Q1 A);
  * - during a rotation with the gizmo (live: true), the object turns freely
  *   around its center and may go under the plate for a moment; the gizmo
  *   applies the final transform on release, placed on the plate (as in
@@ -89,12 +93,19 @@ import {
   type TransformActionType,
 } from "../state/historyStore";
 import { useObjectStore } from "../state/objectStore";
+import { MIN_ABOVE_PLATE_MM, sinkDepth } from "../scene/MeshCut";
 
 import type { Object3D, Transform } from "../types/Object3D";
 
 export type Axis = "x" | "y" | "z";
 
 export interface ApplyOptions {
+  /**
+   * The position Z given is kept as it is: already computed by
+   * setPositionZ() (lot 139)
+   */
+  keepZ?: boolean;
+
   /**
    * Step of a gesture of the gizmo: the position Z is kept, the object is
    * not placed on the plate (the end of the gesture is applied without
@@ -108,6 +119,44 @@ export interface ApplyOptions {
    * ARRANGE: positions applied by Arrange, lot 101)
    */
   actionType?: "OPTIMIZATION" | "ARRANGE";
+}
+
+/**
+ * Position Z of an object on the plate, and the lowest one accepted (at
+ * least MIN_ABOVE_PLATE_MM of the object above the plate; lot 139, Q4 A)
+ */
+export function heightLimits(
+  transform: Transform,
+  positions: ArrayLike<number>,
+): { onPlate: number; lowest: number } {
+  const onPlate = placeOnPlate(
+    { ...transform, position: { ...transform.position, z: 0 } },
+    positions,
+  ).position.z;
+  const bounds = worldBounds(transform, positions);
+  const height = bounds.max.z - bounds.min.z;
+
+  return {
+    onPlate,
+    lowest: onPlate - Math.max(0, height - MIN_ABOVE_PLATE_MM),
+  };
+}
+
+/**
+ * The transform with its height inside the limits: never floating, at
+ * least MIN_ABOVE_PLATE_MM above the plate (a project opened; lot 139,
+ * Q15 A)
+ */
+export function withHeightInLimits(
+  transform: Transform,
+  positions: ArrayLike<number>,
+): Transform {
+  const height = heightLimits(transform, positions);
+  const z = Math.min(height.onPlate, Math.max(height.lowest, transform.position.z));
+
+  return z === transform.position.z || !Number.isFinite(z)
+    ? transform
+    : { ...transform, position: { ...transform.position, z } };
 }
 
 /** Smallest scale factor accepted (0.1 %) */
@@ -218,6 +267,12 @@ function record(
 /** Gesture in progress: one action for all its changes */
 let gesture: { before: Record<string, Transform> } | null = null;
 
+/**
+ * Transform of each object before its first live step (a gizmo moved
+ * without a gesture): the reference of placed() at the release
+ */
+const liveBefore = new Map<string, Transform>();
+
 /** Called at the end of each gesture (AnalysisService, ADR-034 D7) */
 const gestureEndListeners = new Set<() => void>();
 
@@ -248,8 +303,28 @@ function mapTransforms(
   );
 }
 
-/** Transform placed on the plate: Z computed, never chosen */
+/**
+ * Transform placed on the plate: Z computed after a change of rotation or
+ * scale; with the same rotation and scale, the height of the object is
+ * kept (a sunk object stays sunk: lot 139, Q7 A)
+ */
 function placed(objectId: string, transform: Transform): Transform {
+  const reference =
+    gesture?.before[objectId] ??
+    liveBefore.get(objectId) ??
+    findObject(objectId)?.transform;
+
+  if (
+    reference &&
+    sameVector(reference.rotation, transform.rotation) &&
+    sameVector(reference.scale, transform.scale)
+  ) {
+    return {
+      ...transform,
+      position: { ...transform.position, z: reference.position.z },
+    };
+  }
+
   const positions = vertexPositions(objectId);
   const flat: Transform = {
     ...transform,
@@ -385,10 +460,19 @@ export const TransformService = {
     const after: Record<string, Transform> = {};
 
     for (const id of objectIds) {
+      if (options.live && !liveBefore.has(id)) {
+        liveBefore.set(id, before[id]);
+      }
+
       // Live step: Z kept; otherwise Z computed so that the object stands
       // on the plate
-      after[id] = options.live ? transforms[id] : placed(id, transforms[id]);
+      after[id] =
+        options.live || options.keepZ ? transforms[id] : placed(id, transforms[id]);
       useObjectStore.getState().updateObjectTransform(id, after[id]);
+
+      if (!options.live) {
+        liveBefore.delete(id);
+      }
     }
 
     // Inside a gesture, recorded once at its end
@@ -415,6 +499,7 @@ export const TransformService = {
   endGesture(): void {
     const current = gesture;
     gesture = null;
+    liveBefore.clear();
 
     if (current) {
       record(current.before, currentTransforms(Object.keys(current.before)));
@@ -683,6 +768,34 @@ export const TransformService = {
       : false;
   },
 
+  /**
+   * Position Z of one object (mm): lower than "on the plate", the object
+   * is sunk under the plate (lot 139, ADR-045, Q3 and Q4 A); higher, it is
+   * put on the plate; at least MIN_ABOVE_PLATE_MM of it stays above.
+   */
+  setPositionZ(objectId: string, value: number): boolean {
+    const object = findObject(objectId);
+    const positions = vertexPositions(objectId);
+
+    if (!object || !positions || !Number.isFinite(value)) {
+      return false;
+    }
+
+    const height = heightLimits(object.transform, positions);
+
+    return this.apply(
+      objectId,
+      {
+        ...object.transform,
+        position: {
+          ...object.transform.position,
+          z: Math.min(height.onPlate, Math.max(height.lowest, value)),
+        },
+      },
+      { keepZ: true },
+    );
+  },
+
   /** Rotation around one axis of the plate, in degrees */
   setRotation(objectId: string, axis: Axis, degrees: number): boolean {
     const object = findObject(objectId);
@@ -788,6 +901,16 @@ export const TransformService = {
         z: position.z,
       },
     });
+  },
+
+  /**
+   * Depth of the object under the plate, in mm (0 when it stands on the
+   * plate; lot 139, Q10 A)
+   */
+  sinkDepth(object: Object3D): number {
+    const positions = vertexPositions(object.objectId);
+
+    return positions ? sinkDepth(object.transform, positions) : 0;
   },
 
   /** Size of the object along its own axes, in millimeters */

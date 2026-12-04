@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.12.2
+Version: 2.13.0
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): Completed, lots 134 to 136, closed at lot 137, decision 147)
+Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): Completed, lots 134 to 136, closed at lot 137, decision 147; subject 5, sunk objects (KI-021): In Progress, lots 138 to 140, the last subject of Phase 15)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2272,6 +2272,28 @@ tests/helpers/plates3mf.ts
 ## Validation (subject 4)
 
 A project of Bambu Studio or OrcaSlicer with 2 plates: one plate chosen, then both plates (closure lot 136).
+
+Subject 5, Sunk Objects (KI-021; ADR-045, answers of Noam to lot 138, Q1 to Q20, 2026-12-04, all A; LOT138-QUESTIONS.md; decision 148). The last subject of Phase 15.
+
+- Scope: sink an object under the plate; the part under the plate is not printed; never floating (Q1 A)
+- Delivery: lot 139 everything (documentation, code, tests, three languages), no manual check; lot 140 closure with 2 checks of 2 short steps at most, with Cura and OrcaSlicer only (Q2 A; decision 148)
+- Sinking: Position Z editable for one object, down only; above "on the plate": on the plate; at least 0.1 mm above the plate, no message; greyed out for several objects; a rotation or a scale puts it back on the plate; a move, Arrange, the free place and Duplicate keep it; the optimization of the orientation resets it; a locked object cannot be sunk; one action of the history (Q3 to Q8 A)
+- Display: the part under the plate not drawn, a line of the cut; "Sunk by N mm" under the Position row (Q9, Q10 A)
+- Computations: analysis, classification, recommendation and estimation on the printed part; the Plate Check counts the height above the plate, the footprint of the whole object (Q11 to Q14 A)
+- Project and export: WYPROJ unchanged, limits at the opening; the mesh cut at Z = 0 and closed at the export for the 4 slicers; one line per sunk object in the report; EXP_018 when the cut cannot be closed (Q15 to Q18 A)
+- Tests and documents: three languages, unit and end-to-end tests, Hebrew included; ADR-045, ADM-041; KI-021 resolved; after the closure, Phase 15 Completed and KI-032 moved to Phase 16 (Q19, Q20 A)
+- Lot 138 (2026-12-04): the questions; answers all A (decision 148)
+- Lot 139 (2026-12-04): everything above; 4 keys added (806), no channel added (43)
+
+## Create (subject 5)
+
+```text
+src/scene/MeshCut.ts
+```
+
+## Validation (subject 5)
+
+An object sunk, exported to Cura and to OrcaSlicer: only the part above the plate arrives (closure lot 140).
 
 ---
 

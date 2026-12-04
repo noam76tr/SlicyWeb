@@ -74,6 +74,11 @@ import {
   type PlacedBVH,
 } from "./PrintabilityAnalyzer";
 import { analyzeStability } from "./StabilityAnalyzer";
+import {
+  cutMesh,
+  placedTriangles,
+  SINK_TOLERANCE_MM,
+} from "../scene/MeshCut";
 
 /**
  * The object as placed on the build plate, as the analysis computes it:
@@ -156,7 +161,10 @@ export interface ModelAnalysisResult {
 /**
  * Analysis of one object.
  * positions: x, y, z of the 3 corners of each triangle, coordinates of the
- * object (GeometryRegistry); transform: its scale and rotation.
+ * object (GeometryRegistry); transform: its scale and rotation, and the
+ * depth of an object sunk under the plate: only the part above the plate
+ * is analyzed, closed by its face on the plate (lot 139, ADR-045, Q11 and
+ * Q12 A); a cut that cannot be closed: the whole object (Q18 A).
  * classify: classification of the result (Web Worker of the analysis);
  * without it, classification is null.
  * Throws AnalysisError ANA_001 when the mesh is empty or cannot be read.
@@ -168,6 +176,23 @@ export function analyzeModel(
 ): ModelAnalysisResult {
   checkMeshData(positions);
   checkTransform(transform);
+
+  const sunk = sunkPart(positions, transform);
+
+  if (sunk) {
+    const result = analyzeModel(sunk.positions, UPRIGHT, classify);
+
+    // The red triangles are shown on the object as imported
+    result.overhangTriangles = Uint32Array.from(
+      new Set(
+        Array.from(result.overhangTriangles)
+          .map((index) => sunk.source[index])
+          .filter((index) => index >= 0),
+      ),
+    ).sort();
+
+    return result;
+  }
 
   const welded = weldVertices(positions);
   const placed = placeVertices(welded.vertices, welded.vertexCount, transform);
@@ -223,6 +248,43 @@ export function analyzeModel(
   }
 
   return result;
+}
+
+/** No rotation, scale 1: the part of a sunk object, already placed */
+const UPRIGHT: AnalysisTransform = {
+  rotation: { x: 0, y: 0, z: 0 },
+  scale: { x: 1, y: 1, z: 1 },
+};
+
+/**
+ * The part above the plate of a sunk object, placed (rotation and scale
+ * applied); null when the object is not sunk or the cut cannot be closed.
+ */
+function sunkPart(
+  positions: Float32Array,
+  transform: AnalysisTransform,
+): { positions: Float32Array; source: Int32Array } | null {
+  const depth = transform.sinkDepth ?? 0;
+
+  if (!(depth > SINK_TOLERANCE_MM) || !Number.isFinite(depth)) {
+    return null;
+  }
+
+  const placed = placedTriangles(
+    { ...UPRIGHT, ...transform, position: { x: 0, y: 0, z: 0 } },
+    positions,
+  );
+  let lowest = Infinity;
+
+  for (let i = 2; i < placed.length; i += 3) {
+    lowest = Math.min(lowest, placed[i]);
+  }
+
+  const cut = cutMesh(placed, lowest + depth);
+
+  return cut.closed && cut.positions.length > 0
+    ? { positions: cut.positions, source: cut.source }
+    : null;
 }
 
 /** Scale and rotation must be finite numbers, the scale above 0 */

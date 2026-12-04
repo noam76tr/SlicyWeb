@@ -71,6 +71,9 @@ beforeEach(() => {
     volume: 1000,
     surfaceArea: 600,
   };
+  // Standing on the plate (center at 5 mm): a lower Z is a sunk object
+  // (lot 139, ADR-045)
+  object.transform.position.z = 5;
   useObjectStore.getState().addObject(object);
   // Standing on the plate, as after an import
   TransformService.apply(ID, object.transform);

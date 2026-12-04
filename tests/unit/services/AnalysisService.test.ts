@@ -177,9 +177,16 @@ function harness(): Harness {
 
 function addObject(h: Harness, objectId: string, mesh: Float32Array): void {
   h.meshes.set(objectId, mesh);
-  useObjectStore
-    .getState()
-    .addObject(ObjectFactory.create(objectId, `${objectId}.stl`, "stl"));
+  const object = ObjectFactory.create(objectId, `${objectId}.stl`, "stl");
+  let lowest = Infinity;
+
+  for (let i = 2; i < mesh.length; i += 3) {
+    lowest = Math.min(lowest, mesh[i]);
+  }
+
+  // Standing on the plate: a lower Z is a sunk object (lot 139, ADR-045)
+  object.transform.position.z = Number.isFinite(lowest) ? -lowest : 0;
+  useObjectStore.getState().addObject(object);
 }
 
 function transformOf(objectId: string): Transform {

@@ -6,7 +6,7 @@
  * by SlicyWeb, their handles placed beside the object, so that a drag
  * anywhere on it moves it freely (ObjectInteraction):
  * - Move: the arrows of MoveGizmo (lot 102), along X and Y only (the
- *   object always stands on the plate);
+ *   object keeps its height: on the plate, or sunk, lot 139);
  * - Rotate: the rings of RotateGizmo (lot 103), around the axes of the
  *   plate, around the object; free, by steps of 15 degrees while Shift is
  *   held; the object turns around its center (local origin, ADR-031) and

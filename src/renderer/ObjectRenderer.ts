@@ -16,6 +16,10 @@
  * objects (GUI_SPEC.md, Overhang Display, lot 82): a second mesh, child
  * of the object, made of these triangles only and drawn over its faces;
  * it never answers pick() nor the selection rectangle.
+ * Sunk objects (lot 139, ADR-045, Q9 A): the part under the plate is not
+ * drawn (clipping plane at Z = 0 on every material of the objects; the
+ * renderer has localClippingEnabled), and a yellow line shows the cut at
+ * the level of the plate.
  *
  * Domain: Viewport. Depends on the Scene Domain (geometry, transform).
  *
@@ -32,8 +36,11 @@ import {
   OUTSIDE_SELECTED_OBJECT_COLOR,
   OVERHANG_COLOR,
   SELECTED_OBJECT_COLOR,
+  SINK_CUT_COLOR,
+  SINK_CUT_LIFT_MM,
 } from "../constants/ViewportConstants";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
+import { plateCrossing, sinkDepth } from "../scene/MeshCut";
 import { objectMatrix } from "../scene/ObjectTransform";
 
 import type { Object3D } from "../types/Object3D";
@@ -155,33 +162,50 @@ function overhangGeometry(
   return geometry;
 }
 
+/** Nothing under the plate is drawn (lot 139, Q9 A) */
+const PLATE_CLIP = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)];
+
 export class ObjectRenderer {
   private readonly scene: THREE.Scene;
 
   private readonly meshes = new Map<string, THREE.Mesh>();
 
+  /** Line of the cut of each sunk object, and the transform it was built for */
+  private readonly cuts = new Map<
+    string,
+    { key: string; line: THREE.LineSegments }
+  >();
+
+  private readonly cutMaterial = new THREE.LineBasicMaterial({
+    color: SINK_CUT_COLOR,
+  });
+
   private readonly material = new THREE.MeshStandardMaterial({
     color: OBJECT_COLOR,
     roughness: 0.6,
     metalness: 0.05,
+    clippingPlanes: PLATE_CLIP,
   });
 
   private readonly selectedMaterial = new THREE.MeshStandardMaterial({
     color: SELECTED_OBJECT_COLOR,
     roughness: 0.6,
     metalness: 0.05,
+    clippingPlanes: PLATE_CLIP,
   });
 
   private readonly outsideMaterial = new THREE.MeshStandardMaterial({
     color: OUTSIDE_OBJECT_COLOR,
     roughness: 0.6,
     metalness: 0.05,
+    clippingPlanes: PLATE_CLIP,
   });
 
   private readonly outsideSelectedMaterial = new THREE.MeshStandardMaterial({
     color: OUTSIDE_SELECTED_OBJECT_COLOR,
     roughness: 0.6,
     metalness: 0.05,
+    clippingPlanes: PLATE_CLIP,
   });
 
   /** Red triangles of each object, built from these triangle indices */
@@ -198,6 +222,7 @@ export class ObjectRenderer {
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
+    clippingPlanes: PLATE_CLIP,
   });
 
   constructor(scene: THREE.Scene) {
@@ -255,6 +280,7 @@ export class ObjectRenderer {
         : isSelected
           ? this.selectedMaterial
           : this.material;
+      this.syncCut(object, geometry);
     }
 
     for (const [objectId, mesh] of this.meshes) {
@@ -263,6 +289,62 @@ export class ObjectRenderer {
         this.meshes.delete(objectId);
       }
     }
+
+    for (const objectId of [...this.cuts.keys()]) {
+      if (!present.has(objectId)) {
+        this.removeCut(objectId);
+      }
+    }
+  }
+
+  /** Line of the cut of a sunk object at the level of the plate (Q9 A) */
+  private syncCut(object: Object3D, geometry: THREE.BufferGeometry): void {
+    const positions = geometry.getAttribute("position")?.array;
+    const key = JSON.stringify(object.transform);
+    const entry = this.cuts.get(object.objectId);
+
+    if (entry && entry.key === key) {
+      entry.line.visible = object.visible;
+      return;
+    }
+
+    this.removeCut(object.objectId);
+
+    if (!positions || sinkDepth(object.transform, positions) <= 0) {
+      return;
+    }
+
+    const segments = plateCrossing(object.transform, positions);
+    const points = new Float32Array((segments.length / 2) * 3);
+
+    for (let i = 0, j = 0; i < segments.length; i += 2, j += 3) {
+      points[j] = segments[i];
+      points[j + 1] = segments[i + 1];
+      points[j + 2] = SINK_CUT_LIFT_MM;
+    }
+
+    const lineGeometry = new THREE.BufferGeometry();
+    lineGeometry.setAttribute("position", new THREE.BufferAttribute(points, 3));
+    const line = new THREE.LineSegments(lineGeometry, this.cutMaterial);
+    line.name = `sink-cut-${object.objectId}`;
+    line.visible = object.visible;
+    this.scene.add(line);
+    this.cuts.set(object.objectId, { key, line });
+  }
+
+  private removeCut(objectId: string): void {
+    const entry = this.cuts.get(objectId);
+
+    if (entry) {
+      this.scene.remove(entry.line);
+      entry.line.geometry.dispose();
+      this.cuts.delete(objectId);
+    }
+  }
+
+  /** Lines of the cut drawn, by object (tests) */
+  public cutLineCount(): number {
+    return this.cuts.size;
   }
 
   /**
@@ -379,7 +461,12 @@ export class ObjectRenderer {
       this.scene.remove(mesh);
     }
 
+    for (const objectId of [...this.cuts.keys()]) {
+      this.removeCut(objectId);
+    }
+
     this.meshes.clear();
+    this.cutMaterial.dispose();
     this.material.dispose();
     this.selectedMaterial.dispose();
     this.outsideMaterial.dispose();

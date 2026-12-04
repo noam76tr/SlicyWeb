@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -602,6 +602,7 @@ src/scene/
 ├── ObjectTransform.ts         = meaning of the transform: matrix, placement on the plate, 3MF export (ADR-031)
 ├── ObjectSnapshots.ts         = objects taken out of the scene and put back as they were (Delete, Duplicate, undo; lot 100)
 ├── ObjectBounds.ts            = box of an object on the plate, kept between two moves (lot 101)
+├── MeshCut.ts                 = sunk objects: depth, cut at the plate closed by a face (lot 139, ADR-045)
 ├── PlateLayout.ts             = out of the build volume, Arrange, free place of a copy (lot 101)
 └── SceneIntegration.ts        = registers imported models in the scene (ADR-029, ADR-030)
 ```
@@ -1078,12 +1079,14 @@ tests/
 │   │   ├── NavigationCube.test.ts = navigation cube: faces, axes, face looked at (lot 74)
 │   │   └── ObjectRenderer.test.ts = selection rectangle (Phase 6)
 │   ├── scene/
+│   │   ├── MeshCut.test.ts = cut of a sunk object at the plate: area, volume, hole, open mesh (lot 139)
 │   │   ├── ObjectTransform.test.ts = Transform Rules (ADR-031)
 │   │   ├── PlateLayout.test.ts = out of the build volume, Arrange, free place of a copy (lot 101); objects turned moved apart, 10 mm (lot 106)
 │   │   └── SceneIntegration.test.ts = place of a new object: center, or the nearest free place (lot 106)
 │   ├── slicer_export/
 │   │   ├── CuraExport.test.ts = Cura: mapping file, plate rules, 3MF and profile read back, placement, EXP_017 (lot 118)
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
+│   │   ├── SinkExport.test.ts = sunk object cut at the export, depth in the report, EXP_018 (lot 139)
 │   │   ├── PrusaExport.test.ts = PrusaSlicer: mapping file, settings of each object, values by hand, 3MF read back, placement (lot 119)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/
@@ -1118,6 +1121,7 @@ tests/
     ├── import.spec.ts = STL and 3MF import, refused files
     ├── import-plates.spec.ts = plates of a 3MF file: one plate, both plates, Cancel, MF_005 (lot 135)
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
+    ├── sink.spec.ts = sunk object: Position Z, limits, undo, project, export read back (lot 139)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)
     ├── material.spec.ts = materials and filaments served by the main process (Phase 8)
     ├── preferences.spec.ts = Preferences window: menu and Ctrl+, pages, space between objects, start and automatic save, Hebrew (lot 114)

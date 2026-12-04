@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.15.0
+Version: 2.16.0
 
 Status: Approved
 
@@ -1146,6 +1146,16 @@ Objects Shifted In The Slicer
 ```
 
 Severity: Warning, non-blocking (2.11.0, lot 118, decision 130 of Noam). The plate of the printer in the target slicer has another size than the build volume of SlicyWeb, and the slicer places the objects from the corner of its own plate: the objects are shifted by more than 2 mm (Cura; plateShifted in cura_family/mapping.json). The report names the printer and asks to check the place of the objects, or to use Arrange in the slicer.
+
+## EXP_018
+
+```text
+
+Cut Of A Sunk Object Not Closed
+
+```
+
+Severity: Error, blocking (2.16.0, lot 139, ADR-045; decision 148 of Noam, Q18 A). An object sunk under the plate is cut at Z = 0 before the export (SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects); its mesh is open or damaged and the cut cannot be closed. Nothing is written. Message: "<object>: the cut under the plate could not be closed. Raise it or repair the model." The analysis of this object is the analysis of the whole object, with ANA_002.
 
 
 ---

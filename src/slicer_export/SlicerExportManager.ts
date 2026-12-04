@@ -11,6 +11,12 @@
  * PrusaFamilyExporter) and writes them in the folder
  * chosen by the user.
  *
+ * Sunk objects (lot 139, ADR-045, Q16 A, Q18 A): before the mapping,
+ * every object sunk under the plate is cut at Z = 0 and the cut is closed
+ * (MeshCut): the slicer receives the printed part only, standing on the
+ * plate. A cut that cannot be closed stops the export (EXP_018). The
+ * Validation Rules see the whole object, as the Plate Check does (Q14 A).
+ *
  * Writing (EXP_006): every file is first written as a temporary file of
  * the same folder, then renamed; a failure removes the temporary files
  * and no file is left half written.
@@ -31,6 +37,7 @@ import path from "node:path";
 
 import type { z } from "zod";
 
+import { cutAtPlate } from "../scene/MeshCut";
 import {
   BambuMappingSchema,
   CuraMappingSchema,
@@ -77,6 +84,43 @@ export interface ExportCheck {
   versions: string[];
   printerProfile: string | null;
   filamentProfile: string | null;
+}
+
+/**
+ * The request with every sunk object cut at the plate (lot 139): the
+ * blocking issues of the cuts that cannot be closed (EXP_018) and the
+ * depth cut from each object.
+ */
+export function cutSunkObjects(request: ExportRequest): {
+  request: ExportRequest;
+  errors: ExportIssue[];
+  cutDepths: Map<string, number>;
+} {
+  const errors: ExportIssue[] = [];
+  const cutDepths = new Map<string, number>();
+  const objects = request.objects.map((object) => {
+    const cut = cutAtPlate(object.transform, object.positions);
+
+    if (!cut) {
+      return object;
+    }
+
+    if (!cut.closed || cut.positions.length === 0) {
+      errors.push({
+        code: "EXP_018",
+        severity: "error",
+        key: "export.issue.cutNotClosed",
+        params: { object: object.name },
+      });
+      return object;
+    }
+
+    cutDepths.set(object.objectId, cut.depth);
+
+    return { ...object, transform: cut.transform, positions: cut.positions };
+  });
+
+  return { request: { ...request, objects }, errors, cutDepths };
 }
 
 /** Base name of the export: the file chosen without .3mf */
@@ -182,6 +226,10 @@ export class SlicerExportManager {
   public check(request: ExportRequest): ExportCheck {
     const errors = new ExportValidator().validate(request);
 
+    if (!errors.some((issue) => issue.code === "EXP_001")) {
+      errors.push(...cutSunkObjects(request).errors);
+    }
+
     if (errors.some((issue) => issue.code === "EXP_001")) {
       return {
         errors,
@@ -237,27 +285,31 @@ export class SlicerExportManager {
     filePath: string,
   ): Promise<{ errors: ExportIssue[] } | { report: ExportReport }> {
     const errors = new ExportValidator().validate(request);
+    const cut = cutSunkObjects(request);
+
+    errors.push(...cut.errors);
 
     if (errors.length > 0) {
       return { errors };
     }
 
-    const plan = this.plan(request);
+    const plan = this.plan(cut.request);
     const plate = plan.map();
     const name = exportBaseName(filePath);
     const folder = path.dirname(filePath);
-    const files = this.build(request, plate, name);
+    const files = this.build(cut.request, plate, name);
 
     await this.write(folder, files);
 
     return {
       report: ExportReportBuilder.build(
-        request,
+        cut.request,
         plan.versions,
         plate,
         files,
         folder,
         presetName(name),
+        cut.cutDepths,
       ),
     };
   }

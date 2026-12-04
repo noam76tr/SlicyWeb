@@ -24,8 +24,15 @@ import { objectMatrix } from "../scene/ObjectTransform";
 import type { MeshStatistics } from "../types/Analysis";
 import type { Transform } from "../types/Object3D";
 
-/** Scale and rotation of an object: the position does not change the analysis */
-export type AnalysisTransform = Pick<Transform, "rotation" | "scale">;
+/**
+ * Scale and rotation of an object: the position does not change the
+ * analysis, except the depth of an object sunk under the plate (lot 139,
+ * ADR-045, Q11 A): only the part above the plate is analyzed.
+ */
+export type AnalysisTransform = Pick<Transform, "rotation" | "scale"> & {
+  /** Depth of the lowest point under the plate (mm); absent or 0: none */
+  sinkDepth?: number;
+};
 
 /** Mesh with its distinct vertices */
 export interface WeldedMesh {

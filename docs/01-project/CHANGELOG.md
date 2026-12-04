@@ -4945,6 +4945,44 @@ Date:
 
 ---
 
+# VERSION 0.1.139
+
+Release Type:
+Feature (Phase 15, Advanced Features: sunk objects)
+
+Status:
+In Progress
+
+Date:
+2026-12-04
+
+## Added
+
+- Sunk objects (ADR-045; decision 148, answers to lot 138, Q1 to Q20 A; KI-021): Position Z of one object editable, down only; a value above "on the plate" puts it on the plate; at least 0.1 mm stays above the plate, without message; greyed out for several objects; one action of the history (DATA_SCHEMA.md 3.25.0, Transform Rules)
+- Under the Position row: "Sunk by N mm"; in the 3D viewport, the part under the plate is not drawn and a yellow line shows the cut (GUI_SPEC.md 2.9.0)
+- Analysis, classification, recommendation and estimation on the printed part (the object cut at Z = 0, the cut closed by its face on the plate); a cut that cannot be closed: the whole object, with ANA_002
+- Export (4 slicers): the object cut at Z = 0 and its cut closed; one line per sunk object in the report "<object>: cut N mm from its bottom"; new blocking code EXP_018 when the cut cannot be closed (SLICER_EXPORT_SPEC.md 2.4.0, ERROR_CODES_SPEC.md 2.16.0)
+- src/scene/MeshCut.ts
+- 4 translation keys: 806 keys; no channel added: 43
+
+## Changed
+
+- TransformService (setPositionZ, sinkDepth, heightLimits, withHeightInLimits; a sunk object stays sunk while its rotation and scale do not change), TransformValidator (a change of Z makes the analysis outdated), AnalysisService (depth sent to the analysis), ModelAnalyzer and MeshAnalyzer (the printed part analyzed), ProjectService (height brought inside the limits at the opening), PlateLayout (height above the plate), ObjectRenderer and RendererManager (clipping at Z = 0, line of the cut), ViewportConstants, TransformSection, SlicerExportManager (cutSunkObjects, EXP_018), ExportReportBuilder, SlicerExport types, SlicerExportService, ExportDialog
+- DECISIONS.md (ADR-045; note in ADR-031), ARCHITECTURE_DECISION_MATRIX.md 2.17.0 (ADM-041), DATA_SCHEMA.md 3.25.0 (WYPROJ 3.0.0 unchanged), GUI_SPEC.md 2.9.0, SLICER_EXPORT_SPEC.md 2.4.0, ERROR_CODES_SPEC.md 2.16.0, UNDO_REDO_SPEC.md 2.8.2, API_SPEC.md 2.7.0 (cutDepth of the report), DOMAINS_DEPENDENCY_MATRIX.md 2.9.0, TEST_PLAN.md 2.9.0, PHASES_IMPLEMENTATION_PLAN.md 2.13.0, ROADMAP.md 2.3.4, DIRECTORY_PURPOSES.md 2.10.0, FILE_STRUCTURE.md 2.9.0
+- PASSATION.md: decision 148, lots 138 and 139; docs/lots/LOT139.md
+- KNOWN ISSUES: KI-021 resolved (removed); KI-032 moves to Phase 16 at the closure of Phase 15 (lot 140, Q20 A)
+
+## Tests
+
+- tests/unit/scene/MeshCut.test.ts (5 tests, new), tests/unit/slicer_export/SinkExport.test.ts (5 tests, new); TransformService.test.ts (+6), ModelAnalyzer.test.ts (+2), ObjectRenderer.test.ts (+1): 927 tests
+- tests/e2e/sink.spec.ts (3 tests, new); hebrew-units.spec.ts (the line "Sunk by 6 mm" in Hebrew): 103 e2e
+
+## Validation Result
+
+- Linux (2026-12-04): see LOT139.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -5753,22 +5791,6 @@ Issue: These components are not used by the interface of Phase 3, and some of th
 Resolve Before: the phase that displays each component (Phases 7 to 10 for the panels); Renderer.ts can be removed at any time. ViewportToolbar and ViewportStatus removed in 0.1.56 (replaced by the mode buttons over the viewport and the status bar); PrinterPanel removed in 0.1.62 (replaced by the Printer section of the Properties Panel); MaterialPanel and FilamentPanel removed in 0.1.72 (replaced by the Material and Filament sections); AnalysisPanel removed in 0.1.81 (replaced by the Analysis section)
 
 Planned Resolution: When a component is used, read its texts from the dictionaries (useTranslation) and its colors from the theme variables, or remove it if the Properties Panel section replaces it. PresetPanel and RecommendationPanel: removed in 0.1.89 (lot 88), replaced by the Print Preset and Recommendation sections (ADR-035 D13); only src/renderer/Renderer.ts remains.
-
-
----
-
-
-Identifier: KI-021
-
-Since: 0.1.51
-
-Affected Module: src/services/TransformService.ts, DATA_SCHEMA.md (Transform Rules)
-
-Issue: An object is always placed on the build plate (lowest point at Z = 0); it cannot be sunk partly under the plate (advanced feature of the slicers, used to cut off the bottom of a model). Decision of Noam: not allowed for now.
-
-Resolve Before: Phase 15 - Advanced Features (technical plan)
-
-Planned Resolution: Decide how a sunk object is chosen (Position Z editable below its resting height, or a dedicated tool), how it is stored (Transform Rules) and exported (cut at Z = 0), then allow it in TransformService.
 
 
 ---

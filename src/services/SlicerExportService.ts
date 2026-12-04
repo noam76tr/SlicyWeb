@@ -96,6 +96,8 @@ const ReportSchema = z.object({
       // Preset of each object (lot 126, ADR-042, Q19 A)
       presetCategory: z.enum(PRESET_CATEGORIES),
       userPresetName: z.string().nullable(),
+      // Sunk object cut at the plate (lot 139, Q17 A)
+      cutDepth: z.number().nullable(),
     }),
   ),
   hiddenCount: z.number(),

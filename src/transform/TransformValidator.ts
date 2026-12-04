@@ -26,7 +26,9 @@ export class TransformValidator {
   /**
    * Returns whether a transform change modifies the rotation
    * or the scale of an object (DATA_SCHEMA.md, Object Reference
-   * Rule 8). A change of position alone returns false.
+   * Rule 8), or its height: with the same rotation and scale, a change of
+   * position Z sinks the object under the plate or brings it back (lot
+   * 139, ADR-045). A change of position X or Y alone returns false.
    */
   public static changesOrientation(
     before: Transform,
@@ -38,7 +40,8 @@ export class TransformValidator {
       before.rotation.z !== after.rotation.z ||
       before.scale.x !== after.scale.x ||
       before.scale.y !== after.scale.y ||
-      before.scale.z !== after.scale.z
+      before.scale.z !== after.scale.z ||
+      before.position.z !== after.position.z
     );
   }
 

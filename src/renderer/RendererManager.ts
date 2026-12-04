@@ -48,6 +48,10 @@ export class RendererManager {
   }
 
   private initializeRenderer(): void {
+    // Objects sunk under the plate: their materials clip at Z = 0
+    // (ObjectRenderer, lot 139)
+    this.renderer.localClippingEnabled = true;
+
     this.renderer.setPixelRatio(
       window.devicePixelRatio
     );

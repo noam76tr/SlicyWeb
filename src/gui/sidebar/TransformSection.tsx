@@ -4,8 +4,10 @@
  *
  * Transform of the selected object (GUI_SPEC.md, Transform Section,
  * Transform Actions):
- * - Position X, Y in mm; Position Z shown, not editable: the object always
- *   stands on the plate;
+ * - Position X, Y in mm; Position Z of one object editable downward only:
+ *   lower than "on the plate", the object is sunk under the plate, and a
+ *   line "Sunk by N mm" is shown under the row (lot 139, ADR-045, Q3 A,
+ *   Q5 A, Q10 A); greyed out for several objects;
  * - Rotation X, Y, Z in degrees (around the axes of the plate, ADR-031);
  * - Scale X, Y, Z in %, with a lock that keeps the proportions (on by
  *   default);
@@ -64,7 +66,7 @@ import {
 } from "react";
 
 import type { SupportedLanguage } from "../../i18n/LanguageManager";
-import { formatFieldNumber } from "../../i18n/NumberFormatter";
+import { formatFieldNumber, formatQuantity } from "../../i18n/NumberFormatter";
 import { TransformService, type Axis } from "../../services/TransformService";
 import {
   useViewportStore,
@@ -112,6 +114,10 @@ interface PanelModel {
   /** Group: always uniform, the lock cannot be opened */
   lockForced: boolean;
   setPosition: (axis: "x" | "y", value: number) => boolean;
+  /** One object only (lot 139): undefined for a group */
+  setPositionZ?: (value: number) => boolean;
+  /** mm under the plate (lot 139) */
+  sinkDepth: number;
   setRotation: (axis: Axis, degrees: number) => boolean;
   setScale: (axis: Axis, percent: number, uniform: boolean) => boolean;
   setSize: (axis: Axis, millimeters: number, uniform: boolean) => boolean;
@@ -133,6 +139,8 @@ function objectModel(object: Object3D): PanelModel {
     lockForced: false,
     setPosition: (axis, value) =>
       TransformService.setPosition(objectId, axis, value),
+    setPositionZ: (value) => TransformService.setPositionZ(objectId, value),
+    sinkDepth: TransformService.sinkDepth(object),
     setRotation: (axis, degrees) =>
       TransformService.setRotation(objectId, axis, degrees),
     setScale: (axis, percent, uniform) =>
@@ -160,6 +168,7 @@ function groupModel(objectIds: string[]): PanelModel {
     lockForced: true,
     setPosition: (axis, value) =>
       TransformService.moveGroup(objectIds, axis, value),
+    sinkDepth: 0,
     setRotation: (axis, degrees) =>
       TransformService.rotateGroup(objectIds, axis, degrees),
     setScale: (_axis, percent) =>
@@ -336,7 +345,7 @@ export default function TransformSection({
   /** Selected objects: one object, or a group */
   objects: Object3D[];
 }): JSX.Element {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const mode = useViewportStore((state) => state.transformMode);
   const keepProportions = useViewportStore((state) => state.keepProportions);
   const setUniform = useViewportStore((state) => state.setKeepProportions);
@@ -370,8 +379,9 @@ export default function TransformSection({
               axis={axis}
               value={model.position.z}
               label={fieldLabel(t("transform.position"), axis)}
-              readOnly
-              title={t("transform.onPlate")}
+              readOnly={blocked || !model.setPositionZ}
+              title={t(model.setPositionZ ? "transform.sinkHint" : "transform.onPlate")}
+              onCommit={model.setPositionZ}
             />
           ) : (
             <NumberField
@@ -464,7 +474,16 @@ export default function TransformSection({
       )}
 
       {layout.rows.map((row) => (
-        <Fragment key={row}>{rows[row]}</Fragment>
+        <Fragment key={row}>
+          {rows[row]}
+          {row === "position" && model.sinkDepth > 0 && (
+            <p className="text-muted-foreground" data-transform-sunk="">
+              {t("transform.sunk", {
+                depth: formatQuantity(model.sinkDepth, t("unit.mm"), language),
+              })}
+            </p>
+          )}
+        </Fragment>
       ))}
 
       <div className="grid grid-cols-2 gap-1.5">

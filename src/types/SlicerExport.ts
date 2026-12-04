@@ -65,7 +65,8 @@ export type ExportCode =
   | "EXP_014"
   | "EXP_015"
   | "EXP_016"
-  | "EXP_017";
+  | "EXP_017"
+  | "EXP_018";
 
 /**
  * An error or a warning of the export. key: the translation key of its
@@ -141,6 +142,11 @@ export interface ExportedObjectSummary {
    */
   presetCategory: PresetCategory;
   userPresetName: string | null;
+  /**
+   * Sunk object (lot 139, ADR-045, Q17 A): mm cut from its bottom at the
+   * level of the plate; null when it stands on the plate
+   */
+  cutDepth: number | null;
 }
 
 /**

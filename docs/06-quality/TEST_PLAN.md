@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.8.2
+Version: 2.9.0
 
 Status: Approved
 
@@ -1493,6 +1493,30 @@ Closure checks of subject 4 (lot 136, 2.8.1; at most 2 checks of 2 short steps e
 ```
 
 Results (Noam, 2026-12-04, decision 147): checks 1 and 2 passed; subject 4 Completed.
+
+
+Sunk Object Tests, Phase 15 subject 5 (lot 139, 2.9.0; ADR-045; DATA_SCHEMA.md 3.25.0, Transform Rules; SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects; ERROR_CODES_SPEC.md 2.16.0, EXP_018; decision 148, Q19 A):
+
+```text
+Unit: the cut (tests/unit/scene/MeshCut.test.ts): depth under the plate,
+  a cube cut (area of the cut, volume, closed), a square tube with its
+  hole, an open mesh not closed, the segments of the cut;
+  TransformService.test.ts: Position Z, limits (on the plate, 0.1 mm
+  above), kept by a move along X, reset by a rotation and a scale, one
+  action of the history, a locked object, the limits at the opening of
+  a project; ModelAnalyzer.test.ts: a cube sunk by 6 mm (height 14,
+  volume 5600, contact 400, closed), a cut not closed (whole object,
+  ANA_002); ObjectRenderer.test.ts: the clipping plane and the line of
+  the cut; SinkExport.test.ts: the cut at the export (OrcaSlicer and
+  Cura), only the part above the plate in the 3MF, the depth in the
+  report, EXP_018 (nothing written)
+End-to-end (tests/e2e/sink.spec.ts): Position Z typed (4: "Sunk by 6
+  mm"), 50: on the plate, -100: 0.1 mm above, Undo, greyed out for two
+  objects; the project saved and opened again; the export to
+  OrcaSlicer: the line of the report and the 3MF read back (Z from 0 to
+  14); hebrew-units.spec.ts: the line "Sunk by 6 mm" in Hebrew, the
+  number at the left of its unit
+```
 
 ---
 

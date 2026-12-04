@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.24.0
+Version: 3.25.0
 
 Status: Approved
 
@@ -1432,8 +1432,28 @@ Point on the plate = position + R · (S · point of the object), S = diag(scale)
 Placement on the plate:
   after each change of rotation or scale, the object is placed back on the
   plate: position.z is changed so that the lowest point of the object is at
-  Z = 0 (as in Bambu Studio, OrcaSlicer and PrusaSlicer); an object is never
-  placed under the plate (sunk objects: KI-021)
+  Z = 0 (as in Bambu Studio, OrcaSlicer and PrusaSlicer); a change of
+  position X or Y alone keeps position.z
+
+Sunk object (3.25.0, lot 139, ADR-045; PASSATION.md decision 148 of Noam,
+answers to lot 138, Q1, Q3 to Q7, Q15 A):
+  position.z of one object may be lower than "on the plate": the object is
+  sunk under the plate by depth = -(lowest Z of the object), and the part
+  under the plate is not printed; an object never floats above the plate
+  limits: on the plate >= position.z >= on the plate - (height - 0.1 mm):
+         at least 0.1 mm of the object stays above the plate; a value out
+         of the limits is brought to the nearest limit, without message
+  kept by: a move along X or Y, Arrange, the free place, Duplicate
+  reset by: a change of rotation or scale, the optimization of the
+            orientation (the object is placed back on the plate)
+  project: the format does not change (WYPROJ 3.0.0, position.z already
+           stored); at the opening, a height out of the limits is brought
+           inside them
+  printed part: the object cut at Z = 0, the cut closed by a face on the
+                plate; analysis, classification, recommendation and
+                estimation use it; the Plate Check counts its height, with
+                the footprint of the whole object; the export writes it
+                (SLICER_EXPORT_SPEC.md, Sunk Objects)
 ```
 
 Conversion at export (3MF build item, transform attribute, row vectors of the 3MF Core Specification: point of the plate = point of the object · M):
@@ -2276,7 +2296,7 @@ Reference: ADR-026
 
 7. Object Duplication: the copy receives a new objectId. The analysis and the recommendation of the original object are not copied. The copy has no analysis and no recommendation until it is analyzed. The copy keeps the name of the original (3.14.0), is not locked and is visible. The copy keeps the printSettings of the original, as a separate copy (3.22.0, ADR-041, Q13 A), with the link to the preset of the user (3.23.0, ADR-042, Q18 A).
 
-8. Object Transformation: when the rotation or the scale of an object changes (Transform Schema), the status of its analysis and of its recommendation becomes outdated. A change of position alone does not change the status.
+8. Object Transformation: when the rotation or the scale of an object changes (Transform Schema), the status of its analysis and of its recommendation becomes outdated. A change of position X or Y alone does not change the status; a change of position Z (sunk object, 3.25.0, lot 139) makes them outdated.
 
 9. When the analysis of an object becomes outdated or is recomputed, the recommendation of the same object becomes outdated. A recomputed analysis keeps the analysisId of the object, so that rule 5 remains satisfied.
 

@@ -190,3 +190,31 @@ describe("Plate Check colors (lot 101)", () => {
     expect(color(scene, "b")).toBe(0xb4b8c0);
   });
 });
+
+describe("Sunk object (lot 139, ADR-045, Q9 A)", () => {
+  it("hides the part under the plate and draws the line of the cut", () => {
+    const scene = new THREE.Scene();
+    const sunkRenderer = new ObjectRenderer(scene);
+    GeometryRegistry.set("s", new THREE.BoxGeometry(10, 10, 10).toNonIndexed());
+    const object = ObjectFactory.create("s", "s.stl", "stl");
+    object.transform.position.z = 2;
+
+    sunkRenderer.sync([object], []);
+
+    const mesh = scene.getObjectByName("object-s") as THREE.Mesh;
+    const material = mesh.material as THREE.Material;
+    expect(material.clippingPlanes?.[0].normal.z).toBe(1);
+    expect(material.clippingPlanes?.[0].constant).toBe(0);
+    expect(sunkRenderer.cutLineCount()).toBe(1);
+
+    const line = scene.getObjectByName("sink-cut-s") as THREE.LineSegments;
+    // The 4 sides of the cube cut at the plate: 8 segments, 16 points
+    expect(line.geometry.getAttribute("position").count).toBe(16);
+
+    // Back on the plate: no line
+    object.transform = { ...object.transform, position: { x: 0, y: 0, z: 5 } };
+    sunkRenderer.sync([object], []);
+    expect(sunkRenderer.cutLineCount()).toBe(0);
+    expect(scene.getObjectByName("sink-cut-s")).toBeUndefined();
+  });
+});

@@ -205,6 +205,39 @@ function blocks(layers: string[][]): number[] {
 const extruded = (rows: string[], depth: number): number[] =>
   blocks(Array.from({ length: depth }, () => rows));
 
+describe("ModelAnalyzer: sunk object (lot 139, ADR-045, Q11 to Q13, Q18 A)", () => {
+  it("analyzes only the part above the plate: cube of 20 mm sunk by 6 mm", () => {
+    const result = analyzeModel(cube20(), { ...IDENTITY, sinkDepth: 6 });
+
+    expect(result.dimensions.height).toBeCloseTo(14, 4);
+    expect(result.geometry.volume).toBeCloseTo(5600, 3);
+    expect(result.stability.contactArea).toBeCloseTo(400, 3);
+    expect(result.meshClosed).toBe(true);
+  });
+
+  it("a cut that cannot be closed: the whole object, with its hole (ANA_002)", () => {
+    // One side triangle removed: the mesh is open
+    const positions = cube20();
+    let side = -1;
+
+    for (let t = 0; t + 8 < positions.length && side < 0; t += 9) {
+      const zs = [positions[t + 2], positions[t + 5], positions[t + 8]];
+
+      if (Math.min(...zs) < -1 && Math.max(...zs) > 1) {
+        side = t;
+      }
+    }
+
+    const open = new Float32Array(positions.length - 9);
+    open.set(positions.subarray(0, side));
+    open.set(positions.subarray(side + 9), side);
+    const result = analyzeModel(open, { ...IDENTITY, sinkDepth: 6 });
+
+    expect(result.dimensions.height).toBeCloseTo(20, 4);
+    expect(result.meshClosed).toBe(false);
+  });
+});
+
 describe("ModelAnalyzer: cube of 20 mm", () => {
   const result = analyzeModel(cube20(), IDENTITY);
 
