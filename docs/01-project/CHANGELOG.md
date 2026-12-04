@@ -4951,7 +4951,7 @@ Release Type:
 Feature (Phase 15, Advanced Features: sunk objects)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-04
@@ -4980,6 +4980,31 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-04): see LOT139.md
+- Windows 11 (2026-12-04): 806 keys, 43 channels, typecheck and lint without error, 926 + 1 skipped tests, 103 e2e (Noam); lot 139 on GitHub (a3f1c1c; decision 149)
+
+---
+
+# VERSION 0.1.140
+
+Release Type:
+Closure (Phase 15, subject 5: sunk objects; last subject of Phase 15)
+
+Status:
+In Progress
+
+Date:
+2026-12-04
+
+## Changed
+
+- TEST_PLAN.md 2.9.1, PHASES_IMPLEMENTATION_PLAN.md 2.13.1: 2 closure checks of 2 short steps, with Cura and OrcaSlicer only (decision 148): a cube sunk by 6 mm, exported to Cura, then to OrcaSlicer; only the part above the plate arrives (14 mm high)
+- A test file for Noam ("Cube 20 mm.stl", given with the lot, not in the repository)
+- PASSATION.md: decision 149, lot 140
+- 0.1.139 Completed; docs/lots/LOT140.md
+
+## Validation Result
+
+- No code changed: the results of lot 139 stay (806 keys, 43 channels, 926 + 1 tests, 103 e2e); subject 5 and Phase 15 become Completed, and KI-032 moves to Phase 16, with the results of the 2 checks of Noam (Q20 A)
 
 ---
 

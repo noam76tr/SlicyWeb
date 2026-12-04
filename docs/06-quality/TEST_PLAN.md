@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.9.0
+Version: 2.9.1
 
 Status: Approved
 
@@ -1516,6 +1516,17 @@ End-to-end (tests/e2e/sink.spec.ts): Position Z typed (4: "Sunk by 6
   OrcaSlicer: the line of the report and the 3MF read back (Z from 0 to
   14); hebrew-units.spec.ts: the line "Sunk by 6 mm" in Hebrew, the
   number at the left of its unit
+```
+
+Closure checks of subject 5 (lot 140, 2.9.1; at most 2 checks of 2 short steps each, with Cura and OrcaSlicer only, decision 148), on the PC of Noam, with a cube of 20 mm ("Cube 20 mm.stl", given with the lot; LOT140.md). What the end-to-end tests cannot check: the 3MF opened in the slicers.
+
+```text
+1. The cube imported, Position Z = 4: "Sunk by 6 mm", the bottom hidden,
+   the yellow line; exported to Cura and opened in Cura: the cube is
+   20 x 20 x 14 mm, on the plate
+2. The same cube exported to OrcaSlicer: the report says "cut 6 mm from
+   its bottom"; the 3MF opened in OrcaSlicer: the cube is 14 mm high, on
+   the plate
 ```
 
 ---

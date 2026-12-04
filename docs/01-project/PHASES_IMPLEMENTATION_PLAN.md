@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.13.0
+Version: 2.13.1
 
 Status: Approved
 
@@ -2283,7 +2283,8 @@ Subject 5, Sunk Objects (KI-021; ADR-045, answers of Noam to lot 138, Q1 to Q20,
 - Project and export: WYPROJ unchanged, limits at the opening; the mesh cut at Z = 0 and closed at the export for the 4 slicers; one line per sunk object in the report; EXP_018 when the cut cannot be closed (Q15 to Q18 A)
 - Tests and documents: three languages, unit and end-to-end tests, Hebrew included; ADR-045, ADM-041; KI-021 resolved; after the closure, Phase 15 Completed and KI-032 moved to Phase 16 (Q19, Q20 A)
 - Lot 138 (2026-12-04): the questions; answers all A (decision 148)
-- Lot 139 (2026-12-04): everything above; 4 keys added (806), no channel added (43)
+- Lot 139 (2026-12-04): everything above; 4 keys added (806), no channel added (43); validated by Noam on 2026-12-04 (926 + 1 skipped, 103 e2e; decision 149)
+- Lot 140 (2026-12-04): closure of the subject and of Phase 15; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.9.1): a cube sunk by 6 mm, exported to Cura, then to OrcaSlicer, opened in each; the subject and Phase 15 become Completed with the results of Noam, KI-032 moves to Phase 16
 
 ## Create (subject 5)
 
