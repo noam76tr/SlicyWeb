@@ -4904,7 +4904,7 @@ Release Type:
 Closure (Phase 15, subject 4: plates of a 3MF file)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-03
@@ -4919,6 +4919,29 @@ Date:
 ## Validation Result
 
 - No code changed: the results of lot 135 stay (802 keys, 43 channels, 907 + 1 tests, 100 e2e); subject 4 becomes Completed with the results of the 2 checks of Noam
+
+---
+
+# VERSION 0.1.137
+
+Release Type:
+Closure (Phase 15, subject 4)
+
+Status:
+Completed
+
+Date:
+2026-12-04
+
+## Changed
+
+- Subject 4 of Phase 15 (plates of a 3MF file, ADR-044): Completed; TEST_PLAN.md 2.8.2 (results), PHASES_IMPLEMENTATION_PLAN.md 2.12.2
+- PASSATION.md: decision 147, lot 137
+- 0.1.136 Completed; docs/lots/LOT137.md
+
+## Validation Result
+
+- No code changed: the results of lot 135 stay (802 keys, 43 channels, 907 + 1 tests, 100 e2e)
 
 ---
 

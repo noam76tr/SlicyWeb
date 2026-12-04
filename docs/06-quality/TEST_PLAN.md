@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.8.1
+Version: 2.8.2
 
 Status: Approved
 
@@ -1491,6 +1491,8 @@ Closure checks of subject 4 (lot 136, 2.8.1; at most 2 checks of 2 short steps e
    plates checked): the objects of both plates added, on the build
    plate, none over another
 ```
+
+Results (Noam, 2026-12-04, decision 147): checks 1 and 2 passed; subject 4 Completed.
 
 ---
 

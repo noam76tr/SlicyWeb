@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.12.1
+Version: 2.12.2
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): In Progress, lots 134 and 135, closure lot 136)
+Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): Completed, lots 134 to 136, closed at lot 137, decision 147)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2259,6 +2259,7 @@ Subject 4, Plates Of A 3MF File (KI-019; ADR-044, answers of Noam to lot 134, Q1
 - Lot 134 (2026-12-03): the questions; answers all A (decision 145)
 - Lot 135 (2026-12-03): everything above; 8 keys added (802), no channel added (43); validated by Noam on 2026-12-03 (907 + 1 skipped, 100 e2e; decision 146)
 - Lot 136 (2026-12-03): closure of the subject; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.8.1): one plate chosen with the Open dialog of Windows; both plates with a file dropped from the Explorer; a test file with 2 plates given to Noam; the subject becomes Completed with the results of Noam
+- Lot 137 (2026-12-04): both checks passed (decision 147); subject 4 Completed
 
 ## Create (subject 4)
 
