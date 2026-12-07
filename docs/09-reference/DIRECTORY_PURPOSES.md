@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.10.0
+Version: 2.10.1
 
 Status: Approved  
 
@@ -968,7 +968,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `SlicerExportManager.ts` | Reads and validates the mapping file of each family once (EXP_005; Cura in lot 118, PrusaSlicer in lot 119); check (Validation Rules and warnings, nothing written); export to the file chosen: the 3MF and the profiles next to it, written through temporary files then renamed (EXP_006); the report; sunk objects cut at the plate before the mapping, EXP_018 when a cut cannot be closed (cutSunkObjects, lot 139) |
 | `ExportValidator.ts` | Validation Rules: slicer exported (EXP_001), recommendation up to date for the printer, material and filament (EXP_003), limits of the printer and ranges of the schema (EXP_004), build volume (EXP_013), boxes seen from above overlapping (EXP_014) |
 | `SettingsMapper.ts` | Settings of each object and common settings of the process and filament profiles, with the names and values of the slicer; profile names of the printer, process and generic filament; plate rules (skirt, vase mode, common values of the first object, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016 |
-| `BambuFamilyExporter.ts` | OrcaSlicer and Bambu Studio: the 3MF (geometry, place on the plate, Application mark, model_settings.config) and the two JSON profiles "<name> - SlicyWeb" |
+| `BambuFamilyExporter.ts` | OrcaSlicer and Bambu Studio: the 3MF (geometry, place on the plate, Application mark, mark "OrcaSlicer" with its version for OrcaSlicer (lot 142, KI-035), model_settings.config) and the two JSON profiles "<name> - SlicyWeb" |
 | `CuraSettingsMapper.ts` | Cura (lot 118): settings of each object (those Cura accepts for one model) and settings of the whole plate with the names and values of Cura; plate rules (smallest layer height, strongest adhesion, tree supports, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009, EXP_016, EXP_017 |
 | `CuraFamilyExporter.ts` | Cura (lot 118): the 3MF (geometry, place on the plate, settings cura:* of each object) and the profile "<name> - SlicyWeb.curaprofile" (quality_changes) |
 | `PrusaSettingsMapper.ts` | PrusaSlicer (lot 119): settings of each object (those PrusaSlicer accepts for one object, the brim and the supports included) with the names and values of PrusaSlicer; the settings of the whole plate given as values to set by hand (manual), with the plate rules (skirt, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009 |

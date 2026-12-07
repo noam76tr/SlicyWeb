@@ -7,7 +7,11 @@
  * 2.5.2 and Bambu Studio):
  * - <name>.3mf: the objects at their place (Placement Of The Objects) and
  *   the settings of each object (Metadata/model_settings.config), with the
- *   Application mark of the slicer (lot 115, Q8 A; KI-023);
+ *   Application mark of the slicer (lot 115, Q8 A; KI-023); for
+ *   OrcaSlicer, also the metadata "OrcaSlicer" with its version (lot 142,
+ *   KI-035): OrcaSlicer knows its own files by it (Plater::load_files of
+ *   OrcaSlicer 2.5.2); without it, a file of a version above 2.3.2 is
+ *   loaded as a file of Bambu Studio, geometry only;
  * - <name> - filament.json and <name> - process.json: two profiles of the
  *   user, imported with File > Import > Import Configs; each inherits from
  *   a profile of the slicer named by its name (decision 47: names only,
@@ -33,6 +37,19 @@ import type {
   ExportRequest,
   MappedPlate,
 } from "../types/SlicerExport";
+
+/** Prefix of the Application mark of OrcaSlicer */
+const ORCA_APPLICATION_PREFIX = "OrcaSlicer-";
+
+/**
+ * Version of the metadata "OrcaSlicer" (lot 142, KI-035): the version of
+ * the Application mark of OrcaSlicer, null for Bambu Studio
+ */
+export function orcaSlicerVersion(application: string): string | null {
+  return application.startsWith(ORCA_APPLICATION_PREFIX)
+    ? application.slice(ORCA_APPLICATION_PREFIX.length)
+    : null;
+}
 
 /** Names of the files of an export of base name <name> */
 export function bambuFileNames(name: string): {
@@ -186,8 +203,11 @@ export class BambuFamilyExporter {
       y: request.printer.buildVolume.y / 2,
       z: 0,
     };
+    const orcaVersion = orcaSlicerVersion(this.target.application);
     const metadata: [string, string][] = [
       ["Application", this.target.application],
+      // Lot 142 (KI-035): the mark of a file of OrcaSlicer
+      ...(orcaVersion ? [["OrcaSlicer", orcaVersion] as [string, string]] : []),
       ["BambuStudio:3mfVersion", "1"],
       ["Designer", "SlicyWeb"],
       ["Title", title],

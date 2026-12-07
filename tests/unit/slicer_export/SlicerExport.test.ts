@@ -30,6 +30,7 @@ import { BambuMappingSchema } from "../../../src/schemas/SlicerMappingSchema";
 import {
   BambuFamilyExporter,
   bambuFileNames,
+  orcaSlicerVersion,
   presetName,
   xmlText,
 } from "../../../src/slicer_export/BambuFamilyExporter";
@@ -450,6 +451,11 @@ describe("Bambu family exporter", () => {
     expect(model["3D/3dmodel.model"]).toContain(
       '<metadata name="Application">OrcaSlicer-2.5.2</metadata>',
     );
+    // Lot 142 (KI-035): the mark of a file of OrcaSlicer, so that
+    // OrcaSlicer does not load it as a file of Bambu Studio
+    expect(model["3D/3dmodel.model"]).toContain(
+      '<metadata name="OrcaSlicer">2.5.2</metadata>',
+    );
     expect(model["3D/3dmodel.model"]).toContain('name="Pied &lt;gauche&gt;"');
     // Shared vertices: 8 corners and 12 triangles of a box
     const first = model["3D/3dmodel.model"].split('<object id="2"')[0];
@@ -516,7 +522,16 @@ describe("Bambu family exporter", () => {
     expect(unzip(files[0].bytes)["3D/3dmodel.model"]).toContain(
       "BambuStudio-02.00.00.00",
     );
+    // No mark of OrcaSlicer for Bambu Studio (lot 142)
+    expect(unzip(files[0].bytes)["3D/3dmodel.model"]).not.toContain(
+      'name="OrcaSlicer"',
+    );
     expect(JSON.parse(strFromU8(files[2].bytes)).version).toBe("2.0.0.0");
+  });
+
+  it("gives the version of the mark of OrcaSlicer from its Application mark (lot 142)", () => {
+    expect(orcaSlicerVersion("OrcaSlicer-2.5.2")).toBe("2.5.2");
+    expect(orcaSlicerVersion("BambuStudio-02.00.00.00")).toBeNull();
   });
 
   it("places a cube at x = -20 mm on a plate of 235 mm at 97.5 mm", () => {

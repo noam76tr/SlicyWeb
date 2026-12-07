@@ -141,6 +141,10 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
   const model = unzipSync(fs.readFileSync(target));
 
   expect(strFromU8(model["3D/3dmodel.model"])).toContain("OrcaSlicer-2.5.2");
+  // Lot 142 (KI-035): OrcaSlicer knows its own files by this mark
+  expect(strFromU8(model["3D/3dmodel.model"])).toContain(
+    '<metadata name="OrcaSlicer">2.5.2</metadata>',
+  );
   expect(strFromU8(model["Metadata/model_settings.config"])).toContain(
     '<metadata key="layer_height" value="0.2"/>',
   );
