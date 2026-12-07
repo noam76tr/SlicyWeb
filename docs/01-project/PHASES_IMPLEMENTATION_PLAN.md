@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.13.1
+Version: 2.14.0
 
 Status: Approved
 
@@ -2151,7 +2151,7 @@ Unsupported settings are reported in the export report.
 
 Moved from Phase 11 (ADR-036 D1): Time Optimization, Material Optimization and Preset Optimization, measurable only with the estimation of Phase 12 (Cost Estimation), with the manual choice of a preset and the Custom preset (ADR-035 D1).
 
-Status: In Progress (subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): Completed, lots 134 to 136, closed at lot 137, decision 147; subject 5, sunk objects (KI-021): In Progress, lots 138 to 140, the last subject of Phase 15)
+Status: Completed (2026-12-07, lot 141; subject 1, print settings and optimization of time and material: Completed, lots 122 to 124; subject 2, Preset Library: Completed, lots 125 to 128; both closed at lot 129, decision 141; subject 3, import and export of profiles: Completed, lots 130 to 132, closed at lot 133, decision 144; subject 4, plates of a 3MF file (KI-019): Completed, lots 134 to 136, closed at lot 137, decision 147; subject 5, sunk objects (KI-021): Completed, lots 138 to 140, closed at lot 141, decision 150)
 
 Subject 1, Print Settings And Optimization Of Time And Material (ADR-041, answers of Noam to lot 122, Q1 to Q28, 2026-12-01, all A with one addition to Q9; LOT122-QUESTIONS.md; decision 135):
 
@@ -2285,6 +2285,7 @@ Subject 5, Sunk Objects (KI-021; ADR-045, answers of Noam to lot 138, Q1 to Q20,
 - Lot 138 (2026-12-04): the questions; answers all A (decision 148)
 - Lot 139 (2026-12-04): everything above; 4 keys added (806), no channel added (43); validated by Noam on 2026-12-04 (926 + 1 skipped, 103 e2e; decision 149)
 - Lot 140 (2026-12-04): closure of the subject and of Phase 15; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.9.1): a cube sunk by 6 mm, exported to Cura, then to OrcaSlicer, opened in each; the subject and Phase 15 become Completed with the results of Noam, KI-032 moves to Phase 16
+- Lot 141 (2026-12-07): check 1 (Cura) passed, check 2 (OrcaSlicer) failed outside the cut: OrcaSlicer loads the 3MF as geometry only (KI-035, lot 142); Noam closes the subject (decision 150); subject 5 and Phase 15 Completed; KI-032 moves to Phase 16
 
 ## Create (subject 5)
 
@@ -2295,6 +2296,10 @@ src/scene/MeshCut.ts
 ## Validation (subject 5)
 
 An object sunk, exported to Cura and to OrcaSlicer: only the part above the plate arrives (closure lot 140).
+
+Validation result (closure checks of Noam, 2026-12-07, decision 150): the cube sunk by 6 mm is 20 x 20 x 14 mm in Cura (check 1) and in the 3MF for OrcaSlicer (read by the reviewer of Noam); OrcaSlicer 2.5.2 loads that 3MF as geometry only (check 2 failed, KI-035, lot 142).
+
+Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 16); KI-035 (3MF for OrcaSlicer loaded as geometry only, lot 142). Next: Phase 16.
 
 ---
 
