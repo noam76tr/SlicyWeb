@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.14.0
+Version: 2.14.1
 
 Status: Approved
 
@@ -2286,6 +2286,7 @@ Subject 5, Sunk Objects (KI-021; ADR-045, answers of Noam to lot 138, Q1 to Q20,
 - Lot 139 (2026-12-04): everything above; 4 keys added (806), no channel added (43); validated by Noam on 2026-12-04 (926 + 1 skipped, 103 e2e; decision 149)
 - Lot 140 (2026-12-04): closure of the subject and of Phase 15; no code; 2 manual checks of 2 short steps (TEST_PLAN.md 2.9.1): a cube sunk by 6 mm, exported to Cura, then to OrcaSlicer, opened in each; the subject and Phase 15 become Completed with the results of Noam, KI-032 moves to Phase 16
 - Lot 141 (2026-12-07): check 1 (Cura) passed, check 2 (OrcaSlicer) failed outside the cut: OrcaSlicer loads the 3MF as geometry only (KI-035, lot 142); Noam closes the subject (decision 150); subject 5 and Phase 15 Completed; KI-032 moves to Phase 16
+- Lot 142 (2026-12-07): the 3MF for OrcaSlicer carries the metadata "OrcaSlicer" (KI-035); check of Noam in OrcaSlicer 2.5.2 x64 passed (lot 143, decision 151)
 
 ## Create (subject 5)
 
@@ -2299,7 +2300,7 @@ An object sunk, exported to Cura and to OrcaSlicer: only the part above the plat
 
 Validation result (closure checks of Noam, 2026-12-07, decision 150): the cube sunk by 6 mm is 20 x 20 x 14 mm in Cura (check 1) and in the 3MF for OrcaSlicer (read by the reviewer of Noam); OrcaSlicer 2.5.2 loads that 3MF as geometry only (check 2 failed, KI-035, lot 142).
 
-Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 16); KI-035 (3MF for OrcaSlicer loaded as geometry only, lot 142). Next: Phase 16.
+Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 16); KI-035 resolved (lot 142, check passed, decision 151). Next: Phase 16.
 
 ---
 
