@@ -128,7 +128,7 @@ export interface ProfileIndex {
 }
 
 /** A schema that reads an index.json */
-export type ProfileIndexParser = z.ZodType<ProfileIndex, z.ZodTypeDef, unknown>;
+export type ProfileIndexParser = z.ZodType<ProfileIndex, unknown>;
 
 /** Cache Schema (DATA_SCHEMA.md): metadata of the cached profiles */
 export const CacheMetadataSchema = z
@@ -155,7 +155,7 @@ export const RepositorySyncResultSchema = z
     source: z.string(),
     repository: z.string(),
     version: z.string(),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
     errors: z.array(z.string()),
     synchronizedAt: z.string().datetime(),
   })

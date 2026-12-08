@@ -84,7 +84,7 @@ const IPCResponseSchema = z.object({
   channel: z.string(),
   requestId: z.string(),
   success: z.boolean(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   errors: z.array(z.string()).default([]),
 });
 
@@ -105,17 +105,17 @@ const IdentitySchema = z
  */
 const ContentSchema = z
   .object({
-    objects: z.array(z.record(z.unknown())),
+    objects: z.array(z.record(z.string(), z.unknown())),
     meshes: z.record(z.string(), z.instanceof(Float32Array)),
     analysis: z.record(z.string(), z.unknown()),
     recommendations: z.record(z.string(), z.unknown()),
-    printer: z.record(z.unknown()).nullable(),
-    material: z.record(z.unknown()).nullable(),
-    filament: z.record(z.unknown()).nullable(),
+    printer: z.record(z.string(), z.unknown()).nullable(),
+    material: z.record(z.string(), z.unknown()).nullable(),
+    filament: z.record(z.string(), z.unknown()).nullable(),
     // Lot 117 (DATA_SCHEMA.md 3.19.0): the target slicer of the project
     targetSlicer: TargetSlicerSchema.nullable().optional(),
     // Lot 126 (DATA_SCHEMA.md 3.23.0): the presets of the user used
-    userPresets: z.array(z.record(z.unknown())).max(200).optional(),
+    userPresets: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
   })
   .strict();
 

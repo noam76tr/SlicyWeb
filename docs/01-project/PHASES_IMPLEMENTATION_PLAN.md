@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.0
+Version: 2.15.1
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-07, lot 145; questions lot 144, documentation lot 145; subjects 1 to 6 to come)
+Status: In Progress (2026-12-08, lot 146; questions lot 144, documentation lot 145; subject 1 in progress: zod 4 in lot 146)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2351,6 +2351,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Release of 1.0.0: the 6 subjects closed, no known critical bug; closure checks: install 1.0.0-rc and open it, then uninstall it; then Noam publishes 1.0.0 (Q33 A)
 - Lot 144 (2026-12-07): inventory and the 34 questions; answers all A except Q9 B (decision 152)
 - Lot 145 (2026-12-07): documentation of the phase (ADR-046, ADM-042, this section, ROADMAP.md 2.4.0); no code
+- Lot 146 (2026-12-08, subject 1): every schema to zod 4 (4.6.x), behavior unchanged, ADR-025 amended, KI-026 resolved; next lot of the subject: fast-xml-parser, npm audit fix without --force, Electron (KI-036)
 
 ## Objectives
 

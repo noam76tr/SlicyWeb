@@ -44,7 +44,7 @@ export const SlicerPrinterNamesSchema = z
     printer: SlicerName,
     process: SlicerName,
     /** Generic filament of each family; a family missing has none */
-    filaments: z.record(z.enum(EXPORT_MATERIAL_FAMILIES), SlicerName),
+    filaments: z.partialRecord(z.enum(EXPORT_MATERIAL_FAMILIES), SlicerName),
   })
   .strict();
 

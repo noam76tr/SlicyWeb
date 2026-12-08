@@ -64,14 +64,14 @@ const IPCResponseSchema = z.object({
   channel: z.string(),
   requestId: z.string(),
   success: z.boolean(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   errors: z.array(z.string()).default([]),
 });
 
 const RefreshSchema = z
   .object({ force: z.boolean().default(false) })
   .strict()
-  .default({});
+  .default({ force: false });
 
 /** Status without a profile synchronization (tests) */
 const NO_SYNC: ProfilesStatus = {

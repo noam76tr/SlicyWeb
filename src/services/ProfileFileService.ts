@@ -66,7 +66,7 @@ const FILE_ERRORS = ["PRF_001", "PRF_002", "PRF_003", "PRF_005"] as const;
 
 const ResponseSchema = z.object({
   success: z.boolean(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   errors: z.array(z.string()).default([]),
 });
 

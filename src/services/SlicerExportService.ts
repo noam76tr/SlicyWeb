@@ -69,7 +69,7 @@ const IssueSchema = z.object({
   code: z.string(),
   severity: z.enum(["error", "warning"]),
   key: z.string(),
-  params: z.record(z.string()),
+  params: z.record(z.string(), z.string()),
 });
 
 const CheckSchema = z.object({
@@ -127,7 +127,7 @@ const ReportSchema = z.object({
 
 const ResponseSchema = z.object({
   success: z.boolean(),
-  data: z.record(z.unknown()).default({}),
+  data: z.record(z.string(), z.unknown()).default({}),
 });
 
 const SettingsSchema = z.object({

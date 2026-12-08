@@ -111,7 +111,7 @@ export interface ProfileList<P extends ProfileFile> {
   /** Schema of its index.json */
   indexSchema: ProfileIndexParser;
   /** Schema of a profile file (Repository Data Schema envelope) */
-  fileSchema: z.ZodType<P, z.ZodTypeDef, unknown>;
+  fileSchema: z.ZodType<P, unknown>;
 }
 
 export interface ProfileRepositorySyncOptions {

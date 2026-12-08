@@ -147,7 +147,7 @@ const ErrorSchema = z.object({
   data: z
     .object({
       code: z.string().optional(),
-      params: z.record(z.union([z.string(), z.boolean()])).optional(),
+      params: z.record(z.string(), z.union([z.string(), z.boolean()])).optional(),
     })
     .default({}),
 });

@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.18.0
+Version: 2.18.1
 
 Status: Approved
 
@@ -675,11 +675,11 @@ Build Tooling And Library Versions
 
 Decision:
 
-Vite with vite-plugin-electron builds the renderer, the Electron main process and the preload bridge. React uses major version 18. Zod uses version 3.25.x from Phase 1. Electron uses major version 44. Tailwind CSS uses major version 4 (@tailwindcss/vite), Lucide React major version 1; shadcn/ui is installed with its command line tool, with the "@/" alias for src/, Base UI and the base-nova style; font Inter, with Noto Sans Hebrew for Hebrew characters; resizable panels with react-resizable-panels major version 4 (shadcn/ui Resizable).
+Vite with vite-plugin-electron builds the renderer, the Electron main process and the preload bridge. React uses major version 18. Zod uses version 3.25.x from Phase 1, major version 4 (4.6.x) since CHANGELOG 0.1.146 (ADR-025 amendment, ADR-046). Electron uses major version 44. Tailwind CSS uses major version 4 (@tailwindcss/vite), Lucide React major version 1; shadcn/ui is installed with its command line tool, with the "@/" alias for src/, Base UI and the base-nova style; font Inter, with Noto Sans Hebrew for Hebrew characters; resizable panels with react-resizable-panels major version 4 (shadcn/ui Resizable).
 
 Rationale:
 
-Reproducible tooling, compatible with the existing Zod 3 code.
+Reproducible tooling, compatible with the existing Zod 3 code; moved to Zod 4 in Phase 16 (KI-026, behavior unchanged).
 
 Reference:
 

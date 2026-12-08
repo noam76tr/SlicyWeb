@@ -44,7 +44,7 @@ const IPCResponseSchema = z.object({
   channel: z.string(),
   requestId: z.string(),
   success: z.boolean(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   errors: z.array(z.string()).default([]),
 });
 

@@ -170,7 +170,7 @@ function fallbackName(content: unknown, index: number): string {
 
 /** First issue of a schema, "path: message" */
 function firstIssue(error: {
-  issues: { path: (string | number)[]; message: string }[];
+  issues: { path: PropertyKey[]; message: string }[];
 }): string {
   const issue = error.issues[0];
 

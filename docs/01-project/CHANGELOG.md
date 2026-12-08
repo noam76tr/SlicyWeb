@@ -5095,7 +5095,7 @@ Release Type:
 Documentation (Phase 16, Production Release)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-07
@@ -5120,6 +5120,37 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-07): see LOT145.md
+- Noam (2026-12-08, lot 145 v2, main b939367): 806 keys, 43 channels, typecheck and lint 0 errors, 927 + 1 skipped, 103 e2e
+
+---
+
+# VERSION 0.1.146
+
+Release Type:
+Dependencies (Phase 16, subject 1)
+
+Status:
+In Progress
+
+Date:
+2026-12-08
+
+## Changed
+
+- zod 3.25.76 -> 4.6.7 (~4.6.7 in package.json, installed by Noam; ADR-046 Q4 A): every schema of the application moves to Zod 4, behavior unchanged; npm audit no longer reports zod (GHSA-mrhx-c7xc-m3w5, KI-026 resolved, removed)
+- Code adapted to the calls that Zod 4 removed or changed: z.record() with the type of its keys (IPC envelopes of ExportIPC, FilamentIPC, ImportIPC, MaterialIPC, PresetIPC, PrinterIPC, ProfileFileIPC, ProjectIPC, SettingsIPC, StorageIPC; ProfileRepositorySchema; ProfileFileService, ProjectService, SlicerExportService); generic filaments of a slicer by family with z.partialRecord (SlicerMappingSchema: a family missing has none, as before); default of printer:refreshProfiles given whole ({ force: false }, PrinterIPC); z.ZodType with two type parameters (ProfileRepositorySchema, ProfileRepositorySync); path of an issue as PropertyKey (ProfileFile)
+- Texts of the Zod messages (logs, reasons of refused files, technical detail of a refused profile in Import Profiles, in English): new wording of Zod 4; codes and translated texts unchanged
+- DECISIONS.md: ADR-025 amended (Zod major version 4); ARCHITECTURE_DECISION_MATRIX.md 2.18.1 (ADM-022); TECH_STACK.md 2.1.2 (Zod); PHASES_IMPLEMENTATION_PLAN.md 2.15.1 (lot 146)
+- PASSATION.md: decision 153, lot 146; docs/lots/LOT146.md
+- 0.1.145 Completed
+
+## Tests
+
+- No test changed: 928 tests (927 + 1 skipped on Windows), 103 e2e, all passed with Zod 4
+
+## Validation Result
+
+- Linux (2026-12-08): see LOT146.md
 
 ---
 
@@ -5967,22 +5998,6 @@ Issue: The SHA-256 of index.json checks the integrity of the profile files, not 
 Resolve Before: Phase 16 - Production Release
 
 Planned Resolution: Signature of index.json: a private key kept by Noam signs index.json when the profiles are published; the public key is in the application, which refuses an index without a valid signature (SYNC_004). Decided in 0.1.145 (ADR-046, Q8 A, Q9 B, Q10 A): Ed25519; a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; two public keys in the application, a main one and a backup one kept apart (each pair created by npm run profiles:keygen); a signature valid with one of them is accepted; mandatory from the lot of subject 2 of Phase 16. File format in DATA_SCHEMA.md and SECURITY_SPEC.md in that lot.
-
-
----
-
-
-Identifier: KI-026
-
-Since: 0.1.65
-
-Affected Module: package.json (zod 3.25, used by the application for every runtime validation; also by shadcn and eslint-plugin-react-hooks)
-
-Issue: npm audit reports GHSA-mrhx-c7xc-m3w5 (high): zod before 4.6.6 can exhaust memory while validating oversized constrained collections. The only fix is zod 4 (npm audit fix --force installs zod 4.6.7), a major version with breaking changes for the schemas of the application (ADR-025: Zod 3.25.x). In the application, the data validated by zod is bounded before validation: profile files and index.json at 1 MB each (20 MB for a download), 500 profiles, imported files read by size-limited readers, IPC payloads from the window of the application only.
-
-Resolve Before: Phase 16 - Production Validation and Release
-
-Planned Resolution: Migrate the schemas to zod 4 in a dedicated lot (ADR-025 amendment, all tests), then check npm audit. Never run npm audit fix --force: it changes major versions without review. Since 0.1.145 (ADR-046, Q4 A): subject 1 of Phase 16, in a lot of its own, behavior unchanged.
 
 
 ---

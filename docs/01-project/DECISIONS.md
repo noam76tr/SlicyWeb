@@ -1841,7 +1841,7 @@ Build Tool:
 Library Versions:
 
 - React: major version 18.
-- Zod: 3.25.x, installed from Phase 1.
+- Zod: 3.25.x, installed from Phase 1; major version 4 (4.6.x) since CHANGELOG 0.1.146 (amendment below).
 - Electron: major version 44 (44.7.0 or a later 44.x patch release; 44.9.3 since CHANGELOG 0.1.65, fix of GHSA-jr5w-w6x2-84p9).
 - Tailwind CSS: major version 4, through the @tailwindcss/vite plugin; the styles entry point is src/gui/styles/global.css (no Tailwind configuration file).
 - Content Security Policy: vite.config.mts adds a meta tag to index.html, strict for the built application and adapted for the development server (SECURITY_SPEC.md, Renderer Content Security Policy).
@@ -1859,6 +1859,8 @@ Electron 44 is the latest stable major version and the supported version with th
 Before the end of support of Electron 44 (planned 2027-03-02), the project moves to a supported major version.
 
 A change of the major version of one of these tools is recorded in this document before implementation.
+
+- Amendment (2026-12-08, CHANGELOG 0.1.146, ADR-046 Q4 A, lot 146): Zod moves to major version 4 (4.6.x, ~4.6.7 in package.json), the only fix of GHSA-mrhx-c7xc-m3w5 (KI-026, resolved). The schemas keep their rules and their behavior; only the calls that Zod 4 removed or changed are adapted: z.record() always names the type of its keys (z.record(z.string(), ...)); the record of the generic filaments of a slicer by material family stays partial (z.partialRecord: a family missing has none, as with Zod 3, where Zod 4 z.record() with an enum would require every family); a default of an object is given whole (.default({ force: false })), because Zod 4 returns a default without parsing it; z.ZodType takes two type parameters (output, input), z.ZodTypeDef no longer exists; the path of an issue may hold symbols (PropertyKey). The calls that Zod 4 keeps for compatibility (.strict(), z.ZodIssueCode.custom, z.string().uuid(), z.string().datetime()) are not rewritten. The texts of the Zod messages changed (for example "Invalid input: expected string, received undefined" instead of "Required"); they appear only in the logs, in the reasons of refused files and in the technical detail (in English, not translated) of a refused profile in the Import Profiles window; never in a translated text. Zod 4 refuses Infinity and NaN in z.number() even without .finite(); no data of SlicyWeb can hold them (JSON has neither).
 
 ## Consequences
 
