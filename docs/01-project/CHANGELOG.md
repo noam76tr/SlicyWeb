@@ -5089,6 +5089,40 @@ Date:
 
 ---
 
+# VERSION 0.1.145
+
+Release Type:
+Documentation (Phase 16, Production Release)
+
+Status:
+In Progress
+
+Date:
+2026-12-07
+
+## Added
+
+- DECISIONS.md: ADR-046 (Production Release, version 1.0 for Windows; answers of Noam to lot 144, Q1 to Q34 all A except Q9 B: two public keys, decision 152)
+- ARCHITECTURE_DECISION_MATRIX.md 2.18.0 (ADM-042)
+
+## Changed
+
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.0: Phase 16 In Progress, decisions, the 6 subjects, objectives and validation
+- ROADMAP.md 2.4.0 (Phase 14, Production Release): the 6 subjects, Release Candidate 1.0.0-rc.1, Stable 1.0.0
+- KNOWN ISSUES: KI-015, KI-023, KI-025, KI-026, KI-027, KI-028 and KI-032 planned in the subjects of Phase 16 (KI-027 and KI-028 no longer block 1.0, Q6 A); KI-036 added (two new alerts of npm audit of 2026-12-07, fixed in subject 1)
+- PASSATION.md: decision 152, lots 144 and 145
+- docs/lots/LOT145.md (lot 144, questions only: docs/lots/LOT144.md and LOT144-QUESTIONS.md, no entry)
+
+## Tests
+
+- No code changed: tests unchanged (927 + 1 skipped, 103 e2e)
+
+## Validation Result
+
+- Linux (2026-12-07): see LOT145.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -5896,7 +5930,7 @@ Issue: These components are not used by the interface of Phase 3, and some of th
 
 Resolve Before: the phase that displays each component (Phases 7 to 10 for the panels); Renderer.ts can be removed at any time. ViewportToolbar and ViewportStatus removed in 0.1.56 (replaced by the mode buttons over the viewport and the status bar); PrinterPanel removed in 0.1.62 (replaced by the Printer section of the Properties Panel); MaterialPanel and FilamentPanel removed in 0.1.72 (replaced by the Material and Filament sections); AnalysisPanel removed in 0.1.81 (replaced by the Analysis section)
 
-Planned Resolution: When a component is used, read its texts from the dictionaries (useTranslation) and its colors from the theme variables, or remove it if the Properties Panel section replaces it. PresetPanel and RecommendationPanel: removed in 0.1.89 (lot 88), replaced by the Print Preset and Recommendation sections (ADR-035 D13); only src/renderer/Renderer.ts remains.
+Planned Resolution: When a component is used, read its texts from the dictionaries (useTranslation) and its colors from the theme variables, or remove it if the Properties Panel section replaces it. PresetPanel and RecommendationPanel: removed in 0.1.89 (lot 88), replaced by the Print Preset and Recommendation sections (ADR-035 D13); only src/renderer/Renderer.ts remains. Since 0.1.145 (ADR-046, Q32 A): src/renderer/Renderer.ts is deleted in subject 6 of Phase 16.
 
 
 ---
@@ -5916,6 +5950,8 @@ Planned Resolution: Legal review of the printer profiles, materials and filament
 
 Also covered (0.1.116, ADR-040, answers of Noam to lot 115, Q5 A and Q8 A): the names of the slicer profiles kept as references in data/templates/ (names only, never a value, sources in data/templates/SOURCES.md); and the mark "Application" of the 3MF files exported for OrcaSlicer and Bambu Studio ("OrcaSlicer-<version>" or "BambuStudio-<version>"), written for compatibility only, because without it these slicers ignore the settings of each object; SlicyWeb is named in the metadata Designer and in the export report (request of Noam, 2026-11-28).
 
+Since 0.1.145 (ADR-046, Q12 and Q13 A): in subject 6 of Phase 16, Claude writes a one-page summary for a lawyer (what is published, where it comes from, under which licence; no legal advice); Noam decides, and the public version 1.0 waits for his decision. The reading of the profiles of a slicer (ADR-043) comes after the legal review, after 1.0.
+
 
 ---
 
@@ -5930,7 +5966,7 @@ Issue: The SHA-256 of index.json checks the integrity of the profile files, not 
 
 Resolve Before: Phase 16 - Production Release
 
-Planned Resolution: Signature of index.json: a private key kept by Noam signs index.json when the profiles are published; the public key is in the application, which refuses an index without a valid signature (SYNC_004). Algorithm and file format to decide (ADR and DATA_SCHEMA.md).
+Planned Resolution: Signature of index.json: a private key kept by Noam signs index.json when the profiles are published; the public key is in the application, which refuses an index without a valid signature (SYNC_004). Decided in 0.1.145 (ADR-046, Q8 A, Q9 B, Q10 A): Ed25519; a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; two public keys in the application, a main one and a backup one kept apart (each pair created by npm run profiles:keygen); a signature valid with one of them is accepted; mandatory from the lot of subject 2 of Phase 16. File format in DATA_SCHEMA.md and SECURITY_SPEC.md in that lot.
 
 
 ---
@@ -5946,7 +5982,7 @@ Issue: npm audit reports GHSA-mrhx-c7xc-m3w5 (high): zod before 4.6.6 can exhaus
 
 Resolve Before: Phase 16 - Production Validation and Release
 
-Planned Resolution: Migrate the schemas to zod 4 in a dedicated lot (ADR-025 amendment, all tests), then check npm audit. Never run npm audit fix --force: it changes major versions without review.
+Planned Resolution: Migrate the schemas to zod 4 in a dedicated lot (ADR-025 amendment, all tests), then check npm audit. Never run npm audit fix --force: it changes major versions without review. Since 0.1.145 (ADR-046, Q4 A): subject 1 of Phase 16, in a lot of its own, behavior unchanged.
 
 
 ---
@@ -5960,9 +5996,9 @@ Affected Module: package.json, development dependencies only (deepmerge 4.3.1, t
 
 Issue: npm audit reports GHSA-gcqx-w48m-w2h4 (low): mergeObject() of deepmerge allows prototype poisoning of the returned objects. deepmerge is used only by the shadcn command line tool (adding interface components while developing); it is not in the application built and delivered (not imported by src/ or src-electron/). npm audit fix --force would install shadcn 1.0.0, a major downgrade with breaking changes.
 
-Resolve Before: Phase 16 - Production Validation and Release
+Resolve Before: Not blocking version 1.0 (ADR-046, Q6 A, 0.1.145): checked in subject 1 of Phase 16 and again before 1.0
 
-Planned Resolution: Update shadcn when a version without the vulnerable deepmerge is published, then check npm audit. Never run npm audit fix --force.
+Planned Resolution: Update shadcn when a version without the vulnerable deepmerge is published, then check npm audit. Never run npm audit fix --force. Since 0.1.145: npm audit fix without --force in subject 1 of Phase 16.
 
 
 ---
@@ -5976,9 +6012,9 @@ Affected Module: package.json, development dependencies only (minimatch 10.2.6, 
 
 Issue: npm audit reports GHSA-g3hv-75wg-m249 (moderate): minimatch before 11.0.1 can be slowed down (denial of service) by some glob patterns. minimatch is used only by the lint and the shadcn tool on the computer of the developer, with the patterns of the project; it is not in the application built and delivered (not imported by src/ or src-electron/). npm audit counts each package that depends on it (13 of the 17 reports). npm audit fix --force would install eslint 4.0.0, a major downgrade with breaking changes.
 
-Resolve Before: Phase 16 - Production Validation and Release
+Resolve Before: Not blocking version 1.0 (ADR-046, Q6 A, 0.1.145): checked in subject 1 of Phase 16 and again before 1.0
 
-Planned Resolution: Update eslint, typescript-eslint and shadcn when their versions use minimatch 11.0.1 or later, then check npm audit. Never run npm audit fix --force.
+Planned Resolution: Update eslint, typescript-eslint and shadcn when their versions use minimatch 11.0.1 or later, then check npm audit. Never run npm audit fix --force. Since 0.1.145: npm audit fix without --force in subject 1 of Phase 16.
 
 
 
@@ -6023,7 +6059,7 @@ Issue: The accuracy of the estimated print time is not measured. One try only (c
 
 Resolve Before: Phase 16 - Production Release (technical plan; moved from Phase 14 in 0.1.121, check 3 of lot 120 not done; moved from Phase 15 in 0.1.141, Q20 A of lot 138)
 
-Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134). Since 0.1.129: the closure of subjects 1 and 2 of Phase 15 (check 2 of lot 128, Cura before and after an optimization) was done without the numbers (decision 141). The method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it.
+Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134). Since 0.1.129: the closure of subjects 1 and 2 of Phase 15 (check 2 of lot 128, Cura before and after an optimization) was done without the numbers (decision 141). The method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it. Since 0.1.145 (ADR-046, Q14 and Q15 A): subject 3 of Phase 16; Claude gives 3 files exported for Cura (small, medium, large), Noam gives the time and the weight of each after slicing them in Cura, one lot adjusts the calculation; target: a mean deviation within ±20 % of Cura on the time and on the weight; the display "≈" stays.
 
 ---
 
@@ -6053,6 +6089,20 @@ Issue: API_SPEC.md describes an HTTP Print Preset API (GET /api/presets, GET /ap
 Resolve Before: Implementation of an HTTP API
 
 Planned Resolution: Documentation lot: align the Print Preset API of API_SPEC.md on the preset channels (preset:getAll, preset:add, preset:update, preset:remove; DATA_SCHEMA.md 3.23.0, User Preset Schema), with the decision on the API_SPEC.md version (KI-007).
+
+---
+
+Identifier: KI-036
+
+Since: 0.1.145
+
+Affected Module: package.json (fast-xml-parser 5.11.2, used by the application to read the 3MF files; cross-spawn, through eslint and shadcn, development tools only)
+
+Issue: npm audit of 2026-12-07 (lot 144) reports two new alerts: fast-xml-parser 5.11.2 (moderate: a crafted 3MF file can slow down its reading), fixed in 5.12.1; cross-spawn (critical), in the development tools only, not in the application delivered. Both are fixed without a major version.
+
+Resolve Before: Phase 16 - Production Validation and Release (subject 1)
+
+Planned Resolution: ADR-046 (Q5 A, Q6 A): fast-xml-parser to the latest 5.x version, npm audit fix without --force, then check npm audit. Never run npm audit fix --force.
 
 ---
 

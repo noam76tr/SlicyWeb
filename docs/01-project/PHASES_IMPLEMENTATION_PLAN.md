@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.14.1
+Version: 2.15.0
 
 Status: Approved
 
@@ -2335,6 +2335,54 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 # PHASE 16
 
 # PRODUCTION VALIDATION AND RELEASE
+
+Status: In Progress (2026-12-07, lot 145; questions lot 144, documentation lot 145; subjects 1 to 6 to come)
+
+Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
+
+- Scope: a version 1.0 for Windows 10 and 11 (64 bits), in 6 subjects, in this order; outside the phase: the web version (KI-024), the reading of the profiles of a slicer (after the legal review, after 1.0), the type of extruder of the 24 printers "unknown" (after 1.0) (Q1, Q2, Q12, Q16, Q34)
+- Delivery: the answers to lot 144 hold for the whole phase; each subject is one delivery (two if it is too big), without manual check; at its closure, at most 2 checks of 2 short steps, only for what the end-to-end tests cannot verify; a new question is asked alone, before its lot (Q3 A)
+- Subject 1, dependencies and security: every schema to zod 4 in a lot of its own, behavior unchanged, ADR-025 amended (KI-026); fast-xml-parser to the latest 5.x; npm audit fix without --force, the rest of the development tools noted (KI-027, KI-028) and not blocking 1.0; Electron to its latest version, checked again before 1.0 (Q4 to Q7 A)
+- Subject 2, downloaded data: Ed25519 signature, a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; two public keys in SlicyWeb, a main one and a backup one kept apart, each pair created by npm run profiles:keygen (Q9 B); an index without a valid signature refused (SYNC_004) from the lot of the subject; the mapping files of the slicers in a folder templates/ of slicyweb-profiles, with a format number, updated by Refresh Profiles (Q8, Q10, Q11 A); a password on the private keys asked to Noam before the lot (recommended: yes)
+- Subject 3, accuracy of the time (KI-032): 3 files exported for Cura, the time and the weight of each given by Noam after slicing in Cura, the calculation adjusted in one lot; target: mean deviation within ±20 % of Cura; "≈" stays (Q14, Q15 A)
+- Subject 4, installation and updates: electron-builder, Windows installer with an assistant in three languages, for the current user without administrator rights, Start menu and Desktop shortcuts; .wyproj opened by a double-click; installer not signed (new Known Issue); built on the PC of Noam by npm run dist; downloads from the Releases of noam76tr/slicyweb-releases; update check at the start (at most once per 24 hours) and by Help > Check For Updates, a message with a Download button, nothing installed automatically; the data of the user kept at the uninstall; icon drawn by Claude; package.json 1.0.0-rc.1, then 1.0.0 (Q17 to Q25 A)
+- Subject 5, Help menu: Documentation (short manual inside the application, without Internet, three languages, no images), Release Notes (new features of the installed version, three languages), About (name, version, copyright, licence, download link, no affiliation with a manufacturer or a slicer, open-source software and licences); licence all rights reserved, shown in the installer (Q26 to Q29 A)
+- Subject 6, cleaning, performance and release: the targets of PERFORMANCE_SPEC.md measured by the end-to-end tests on the PC of Noam, only a missed target optimized; no data sent outside the PC except to GitHub (profiles, updates); README.md rewritten for a user; the empty placeholder files and src/renderer/Renderer.ts (KI-015) deleted, the exact list in the lot; the Known Issues of the HTTP API stay open; a one-page summary for a lawyer (KI-023), the public 1.0 waits for the decision of Noam (Q13, Q30 to Q32 A)
+- Release of 1.0.0: the 6 subjects closed, no known critical bug; closure checks: install 1.0.0-rc and open it, then uninstall it; then Noam publishes 1.0.0 (Q33 A)
+- Lot 144 (2026-12-07): inventory and the 34 questions; answers all A except Q9 B (decision 152)
+- Lot 145 (2026-12-07): documentation of the phase (ADR-046, ADM-042, this section, ROADMAP.md 2.4.0); no code
+
+## Objectives
+
+Turn SlicyWeb into a version 1.0 that another person than Noam can install, update and use without help.
+
+Reference: ADR-046, ROADMAP.md 2.4.0 (Phase 14, Production Release), PERFORMANCE_SPEC.md, SECURITY_SPEC.md
+
+## Create (planned)
+
+The files of each subject are named in its lot (FILE_STRUCTURE.md and DIRECTORY_PURPOSES.md updated then). Already decided:
+
+```text
+electron-builder.json (FILE_STRUCTURE.md, subject 4)
+npm run profiles:keygen, npm run profiles:sign (subject 2)
+npm run dist (subject 4)
+index.json.sig in each folder of slicyweb-profiles; templates/ in slicyweb-profiles (subject 2)
+noam76tr/slicyweb-releases (public repository, subject 4)
+```
+
+## Validation
+
+No known critical bug.
+
+The profiles and the mapping files downloaded are accepted only with a valid signature.
+
+The estimated time and weight are within ±20 % of Cura on average (KI-032).
+
+SlicyWeb 1.0.0-rc installs, opens and uninstalls on the PC of Noam (Windows 11); a .wyproj file opens with a double-click.
+
+The Help menu opens the manual, the release notes and the About window in the three languages.
+
+The targets of PERFORMANCE_SPEC.md are met on the PC of Noam.
 
 ---
 

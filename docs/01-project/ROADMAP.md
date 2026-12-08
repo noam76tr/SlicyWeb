@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.3.5
+Version: 2.4.0
 
 Status: Approved
 
@@ -1638,6 +1638,10 @@ Installation Packages
 
 
 Update System
+
+
+
+2.4.0 (ADR-046, technical Phase 16, lots 144 and 145): version 1.0 for Windows 10 and 11, in 6 subjects, in this order: dependencies and security; downloaded data signed by Noam (two public keys) and the mapping files of the slicers updated with the profiles; accuracy of the time against Cura (target ±20 %, KI-032); a Windows installer and an update check (nothing installed automatically), downloads from the Releases of noam76tr/slicyweb-releases; Help menu (manual without Internet, release notes, About, three languages); cleaning, performance measured on the PC of Noam, release. Release Candidate: 1.0.0-rc.1 (package.json); Stable: 1.0.0. The reading of the profiles of a slicer waits for the legal review (KI-023), after 1.0; the web version (KI-024) stays outside.
 
 
 

@@ -3440,6 +3440,128 @@ Reason:
 
 ---
 
+# ADR-046
+
+Title: Production Release (Version 1.0 For Windows)
+
+Status: Accepted
+
+Date: 2026-12-07
+
+## Context
+
+Phase 16 of the technical plan (Phase 14 of ROADMAP.md, Production Release) had a title only. ROADMAP.md lists performance, memory, full documentation, full testing, a user manual, installation packages and an update system; nothing said how SlicyWeb is installed, updated, signed and published, nor what the Help menu contains (Documentation, Release Notes and About are greyed out). Known Issues to resolve before this phase: KI-023 (legal review), KI-025 (signature of index.json), KI-026 (zod 4), KI-027 and KI-028 (npm audit, development tools), KI-032 (accuracy of the time). ADR-043 postponed the reading of the profiles of a slicer to Phase 16, after the legal review. Decision 151 kept a question of Noam for this phase: publish the mapping files of the slicers in slicyweb-profiles. Inventory of lot 144 (main c1b0ae8 and lot 143): package.json 0.1.16 while CHANGELOG.md is at 0.1.143; licence all rights reserved, code repository public; no installer, no icon, no GitHub workflow; npm audit of 2026-12-07: 15 reports, two of them new (fast-xml-parser 5.11.2 in the application, moderate; cross-spawn in the development tools, critical), both fixed without a major version; Electron 44.9.3 installed, 45.6.1 published; Ed25519 works with Web Crypto in Node.js 22. Lot 144 asked 34 questions (LOT144-QUESTIONS.md). Answers of Noam on 2026-12-07: all A except Q9 B (decision 152).
+
+## Decision
+
+- Scope (Q1): a version 1.0 for Windows, in 6 subjects: 1) dependencies and security; 2) downloaded data (signature, mapping files); 3) accuracy of the time (KI-032); 4) installation and updates; 5) Help menu; 6) cleaning, performance and release of 1.0. Outside the phase: the web version (KI-024), the reading of the profiles of a slicer (Q12), the type of extruder of the 24 printers "unknown" (Q34, after 1.0, with a new version of slicyweb-profiles).
+- Order and delivery (Q2, Q3): the subjects in this order (zod 4 first, because it touches every schema; the installer when the code moves little). The answers to lot 144 hold for the whole phase. Each subject is one delivery (two if it is too big), without manual check; at its closure, at most 2 checks of 2 short steps, only for what the end-to-end tests cannot verify. A new question found on the way is asked alone, before its lot.
+- Subject 1, dependencies and security (Q4 to Q7):
+  - zod 4 (KI-026): every schema moves to zod 4 in a lot of its own; the behavior does not change; all the tests run again; ADR-025 is amended.
+  - fast-xml-parser (reading of the 3MF files): the latest 5.x version, without a change of the code.
+  - npm audit fix without --force; what remains in the development tools stays noted (KI-027, KI-028) and does not block 1.0: these tools are not in the installed application.
+  - Electron: the latest version in subject 1, checked again just before 1.0.
+  - Noam installs the packages himself and sends package.json and package-lock.json (rule of PASSATION.md).
+- Subject 2, downloaded data (Q8 to Q11):
+  - Signature (KI-025): Ed25519. A file index.json.sig next to each index.json of slicyweb-profiles. Noam signs on his PC with the command npm run profiles:sign. A private key stays in a file outside the project, never on GitHub. The verification uses Web Crypto, without a dependency on Electron (KI-024 B).
+  - Two public keys in SlicyWeb (Q9 B): a main key and a backup key. Each pair is created by the command npm run profiles:keygen. The main private key stays on the PC of Noam, outside the project folder, with a copy on a USB key; the backup private key stays only on another USB key, kept in another place. Noam signs with the main key; he uses the backup key only if the main key is lost or stolen, and the next version of SlicyWeb then replaces the lost public key with a new one. A signature valid with one of the two public keys is accepted.
+  - The signature is mandatory from the lot of subject 2 (Q10): an index without a valid signature is refused (SYNC_004) and SlicyWeb keeps the profiles in use. Noam then publishes a new version of slicyweb-profiles with the signatures (files and command given in the lot).
+  - Mapping files of the slicers (Q11, question of Noam, decision 151): a folder templates/ in slicyweb-profiles, with its index.json (same tag rule, SHA-256, signature, all or nothing, cache), updated by Refresh Profiles and by the check at the start. Each file carries a format number: SlicyWeb takes only the format it knows; otherwise it keeps the file shipped with it. A downloaded file is used from the next export. A change of the format of the exported files (as in lot 142) still needs a new version of SlicyWeb.
+  - Open point, asked to Noam on 2026-12-07 and settled before the lot of subject 2: a password on each private key, typed at each signature (recommended: yes).
+  - The format of index.json.sig, of the keys and of the index of templates/ is written in DATA_SCHEMA.md and SECURITY_SPEC.md in the lot of subject 2.
+- Profiles of a slicer and legal review (Q12, Q13): the reading of the profiles of a slicer is not in 1.0; it waits for the legal review, after 1.0. In subject 6, Claude writes a one-page summary for a lawyer: what is published, where it comes from, under which licence. Claude gives no legal advice. Noam decides; the public 1.0 waits for his decision (KI-023).
+- Subject 3, accuracy of the time (Q14, Q15; KI-032): Claude gives 3 files already exported for Cura (small, medium, large). Check: Noam slices them in Cura and gives the time and the weight of each (6 numbers). One lot adjusts the calculation with them. Target: a mean deviation within ±20 % of Cura, on the time and on the weight. The display "≈" stays.
+- Subject 4, installation and updates (Q16 to Q25):
+  - Systems: Windows 10 and 11, 64 bits only.
+  - Installer: electron-builder, a classic Windows installer: assistant in English, French or Hebrew, choice of the folder, for the current user without administrator rights, shortcuts in the Start menu and on the Desktop, uninstall from the Settings of Windows.
+  - A double-click on a .wyproj file opens SlicyWeb with this project. The .stl and .3mf files are not associated (they stay with the slicer).
+  - The installer is not signed for 1.0. The manual explains the message "Windows protected your PC". A new Known Issue is added with the lot of the installer.
+  - The installer is built on the PC of Noam with the command npm run dist in PowerShell; it is written in a folder ignored by git (never sent with the code).
+  - Downloads: the Releases of a new public repository noam76tr/slicyweb-releases, which holds only the installers and the notes. The code repository can become private at any time without breaking the updates.
+  - Updates of the application: at the start (at most once per 24 hours, as the profiles) and by Help > Check For Updates, SlicyWeb looks for a newer version. If there is one: a message "SlicyWeb 1.1.0 is available" with a Download button that opens the page of the version in the browser. Nothing is installed automatically.
+  - Uninstall: the settings, printers, filaments, presets and cache of the user stay; a new installation finds them.
+  - Icon: drawn by Claude (print layers and an "S"), shown in a capture in the lot; Noam can replace it at any time.
+  - Versions: the lots go on in 0.1.x in CHANGELOG.md. package.json becomes 1.0.0-rc.1 in the lot of the installer (test version for Noam), then 1.0.0 at the release. After it: 1.0.1 for a fix, 1.1.0 for a new feature.
+- Subject 5, Help menu (Q26 to Q29):
+  - Help > Documentation: a short manual inside the application, readable without Internet, in English, French and Hebrew, in a window of SlicyWeb. Content: install; choose the printer and the filament; import; read the analysis and the recommendations; export to each slicer; save a project; frequent questions (the message of Windows included). No images in 1.0.
+  - Help > Release Notes: a window with the new features of the installed version, in simple sentences, in the three languages. It is not the technical CHANGELOG.md.
+  - Help > About: a window with the name, the version, the copyright, the licence, the link to the download site, the sentence "SlicyWeb is not affiliated with any printer manufacturer or slicer publisher", and the list of the open-source software used with their licences.
+  - Licence: all rights reserved stays (free to download and use; copying or modifying is forbidden). The installer shows the licence to accept.
+- Subject 6, cleaning, performance and release (Q30 to Q33):
+  - Performance and memory: the end-to-end tests measure the targets of PERFORMANCE_SPEC.md on the PC of Noam (start, analysis of one million triangles, memory). Only a missed target is optimized.
+  - No data leaves the PC: no statistics, no crash report. SlicyWeb contacts only GitHub, for the profiles and the updates.
+  - Cleaning: README.md rewritten for a user (what SlicyWeb does, installation, links); the empty placeholder files (README.me, readme.me, readme) deleted, the exact list shown in the lot; src/renderer/Renderer.ts deleted (KI-015). The Known Issues of the HTTP API (KI-007, KI-030, KI-031, KI-033, KI-034) stay open and do not block 1.0: there is no HTTP API.
+  - Release: 1.0.0 is released when the 6 subjects are closed, with no known critical bug. Closure checks: 1) install 1.0.0-rc on the PC of Noam and open it; 2) uninstall it. Then Noam publishes 1.0.0 on GitHub (files and text given by Claude).
+
+## Consequences
+
+Advantages:
+
+- Another person than Noam can install, update and use SlicyWeb without help
+- The profiles and the mapping files downloaded are accepted only when Noam signed them; a lost key does not stop the updates of the profiles
+- The mapping files follow the slicers without a new version of SlicyWeb
+- The alerts of npm audit in the installed application are fixed before 1.0
+
+Disadvantages:
+
+- Windows shows a warning at the first start (installer not signed)
+- Noam keeps two private keys safe; losing both needs a new version of SlicyWeb
+- An update of the application is installed by hand (download, then the installer)
+- The public 1.0 depends on a legal review outside the project
+
+## Alternatives Considered
+
+One public key only (Q9 A)
+
+Rejected
+
+Reason:
+
+- A lost key would stop the updates of the profiles until a new version of SlicyWeb (answer of Noam: Q9 B)
+
+Update downloaded in the background and installed at the closing (electron-updater, Q22 B)
+
+Rejected
+
+Reason:
+
+- Nothing is installed without an action of the user (Q22 A)
+
+Installer built by a GitHub workflow (Q20 B)
+
+Rejected
+
+Reason:
+
+- Noam builds and tries the installer on the computer where it runs (Q20 A)
+
+Downloads from the Releases of the code repository (Q21 B)
+
+Rejected
+
+Reason:
+
+- The code repository would have to stay public (Q21 A)
+
+macOS and Linux (Q16 B)
+
+Rejected
+
+Reason:
+
+- Noam cannot test them (Q16 A)
+
+## Related Documents
+
+- LOT144-QUESTIONS.md (docs/lots/), decision 152 (PASSATION.md)
+- ROADMAP.md 2.4.0 (Phase 14, Production Release)
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.0 (Phase 16)
+- DATA_SCHEMA.md, SECURITY_SPEC.md, GUI_SPEC.md (Help menu), PERFORMANCE_SPEC.md, FILE_STRUCTURE.md: updated in the lot of each subject
+- ADR-025, ADR-032 (KI-024 B), ADR-033, ADR-040, ADR-043
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-042)
+
+---
+
 
 # Future Decision Template
 

@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.17.0
+Version: 2.18.0
 
 Status: Approved
 
@@ -193,6 +193,7 @@ Requires:
 | ADM-039 | Import And Export Of Profiles | Storage, Printers, Filaments, Presets, IPC | Medium | Approved |
 | ADM-040 | Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer | Import, Scene, Services | Medium | Approved |
 | ADM-041 | Sunk Objects | Scene, Services, Analysis, Viewport, Slicer Export | Medium | Approved |
+| ADM-042 | Production Release (Version 1.0 For Windows) | Synchronization, Security, Packaging, GUI | High | Approved |
 
 ---
 
@@ -1162,6 +1163,31 @@ Benefits:
 
 - The 4 slicers receive the printed part only, without a setting to change
 - No new dependency between domains
+
+---
+
+ADM-042
+
+Title:
+
+Production Release (Version 1.0 For Windows)
+
+Decision:
+
+Version 1.0 for Windows 10 and 11 (64 bits). Each index.json of slicyweb-profiles is signed with Ed25519 (index.json.sig) and checked with Web Crypto against two public keys shipped in SlicyWeb (main and backup), without a dependency on Electron (KI-024 B); an index without a valid signature is refused (SYNC_004). The mapping files of the slicers can be downloaded (templates/ of slicyweb-profiles, a format number, the shipped file kept otherwise). The installer is built by electron-builder on the PC of the developer; the application only looks for a newer version and opens its page (no update installed by itself); no data leaves the PC except the requests to GitHub. The modules are named in the lot of each subject.
+
+Rationale:
+
+A version 1.0 that another person can install and update, with downloaded data accepted only from its author.
+
+Reference:
+
+ADR-046 (DECISIONS.md), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.0
+
+Benefits:
+
+- Downloaded data authenticated; a lost private key does not stop the updates of the profiles
+- No update installed by itself and no telemetry
 
 ---
 
