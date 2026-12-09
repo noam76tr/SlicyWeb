@@ -2,7 +2,7 @@
 
 # TECHNOLOGY STACK
 
-Version: 2.1.2
+Version: 2.1.3
 
 Status: Approved
 
@@ -489,7 +489,7 @@ Version:
 
 
 
-44 (major version, ADR-025)
+45 (major version, 45.6.1 since CHANGELOG 0.1.147, ADR-025 amendment, ADR-046); 44 from Phase 1 to 0.1.146
 
 
 

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.1
+Version: 2.15.2
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-08, lot 146; questions lot 144, documentation lot 145; subject 1 in progress: zod 4 in lot 146)
+Status: In Progress (2026-12-08, lot 147; questions lot 144, documentation lot 145; subject 1: zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2352,6 +2352,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 144 (2026-12-07): inventory and the 34 questions; answers all A except Q9 B (decision 152)
 - Lot 145 (2026-12-07): documentation of the phase (ADR-046, ADM-042, this section, ROADMAP.md 2.4.0); no code
 - Lot 146 (2026-12-08, subject 1): every schema to zod 4 (4.6.x), behavior unchanged, ADR-025 amended, KI-026 resolved; next lot of the subject: fast-xml-parser, npm audit fix without --force, Electron (KI-036)
+- Lot 147 (2026-12-08, subject 1): fast-xml-parser 5.12.1, npm audit fix without --force (npm audit: 0 vulnerabilities; KI-027, KI-028 and KI-036 resolved), Electron 45.6.1 (ADR-025 amended); no code changed; subject 1 closes with the results of Noam for this lot (no manual check: the end-to-end tests run on Windows)
 
 ## Objectives
 

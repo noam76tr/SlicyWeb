@@ -5130,7 +5130,7 @@ Release Type:
 Dependencies (Phase 16, subject 1)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-08
@@ -5151,6 +5151,38 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-08): see LOT146.md
+- Noam (2026-12-08, main 2d1af6c, zod 4.6.7 installed): 806 keys, 43 channels, typecheck and lint 0 errors, 927 + 1 skipped, 103 e2e; npm audit: 14 vulnerabilities (13 moderate, 1 critical), none for zod; the new English wording of the Zod messages is kept (decision 154)
+
+---
+
+# VERSION 0.1.147
+
+Release Type:
+Dependencies (Phase 16, subject 1)
+
+Status:
+In Progress
+
+Date:
+2026-12-08
+
+## Changed
+
+- fast-xml-parser 5.11.2 -> 5.12.1 (^5.12.1, reading of the 3MF files; ADR-046 Q5 A): fixes GHSA-474x-hrwr-fgx4 and GHSA-7cfw-w2rf-f3jc; code unchanged
+- npm audit fix without --force (ADR-046 Q6 A): development tools updated inside their ranges (eslint 10.16.0, typescript-eslint 8.75.0, shadcn 4.24.1, cross-spawn 7.1.2, minimatch 11.0.12); npm audit: 0 vulnerabilities
+- Electron 44.9.3 -> 45.6.1 (^45.6.1; Node.js 24.23, Chromium 156, support until 2027-04-27; ADR-046 Q7 A): breaking changes of Electron 45 checked, none touches SlicyWeb; code unchanged
+- KNOWN ISSUES: KI-027 (deepmerge), KI-028 (minimatch) and KI-036 (fast-xml-parser, cross-spawn) resolved, removed
+- DECISIONS.md: ADR-025 amended (Electron 45); ARCHITECTURE_DECISION_MATRIX.md 2.18.2 (ADM-022); TECH_STACK.md 2.1.3 (Electron); PHASES_IMPLEMENTATION_PLAN.md 2.15.2 (lot 147)
+- PASSATION.md: decision 154, lot 147; docs/lots/LOT147.md
+- 0.1.146 Completed
+
+## Tests
+
+- No test changed: 928 tests (927 + 1 skipped on Windows), 103 e2e, all passed with Electron 45.6.1 and fast-xml-parser 5.12.1
+
+## Validation Result
+
+- Linux (2026-12-08): see LOT147.md
 
 ---
 
@@ -6003,39 +6035,6 @@ Planned Resolution: Signature of index.json: a private key kept by Noam signs in
 ---
 
 
-Identifier: KI-027
-
-Since: 0.1.80
-
-Affected Module: package.json, development dependencies only (deepmerge 4.3.1, through shadcn 4.23.0 and @shadcn/registry)
-
-Issue: npm audit reports GHSA-gcqx-w48m-w2h4 (low): mergeObject() of deepmerge allows prototype poisoning of the returned objects. deepmerge is used only by the shadcn command line tool (adding interface components while developing); it is not in the application built and delivered (not imported by src/ or src-electron/). npm audit fix --force would install shadcn 1.0.0, a major downgrade with breaking changes.
-
-Resolve Before: Not blocking version 1.0 (ADR-046, Q6 A, 0.1.145): checked in subject 1 of Phase 16 and again before 1.0
-
-Planned Resolution: Update shadcn when a version without the vulnerable deepmerge is published, then check npm audit. Never run npm audit fix --force. Since 0.1.145: npm audit fix without --force in subject 1 of Phase 16.
-
-
----
-
-
-Identifier: KI-028
-
-Since: 0.1.80
-
-Affected Module: package.json, development dependencies only (minimatch 10.2.6, through eslint 10.12.0, @eslint/config-array, typescript-eslint 8.71.2 and ts-morph 26.0.0 of shadcn)
-
-Issue: npm audit reports GHSA-g3hv-75wg-m249 (moderate): minimatch before 11.0.1 can be slowed down (denial of service) by some glob patterns. minimatch is used only by the lint and the shadcn tool on the computer of the developer, with the patterns of the project; it is not in the application built and delivered (not imported by src/ or src-electron/). npm audit counts each package that depends on it (13 of the 17 reports). npm audit fix --force would install eslint 4.0.0, a major downgrade with breaking changes.
-
-Resolve Before: Not blocking version 1.0 (ADR-046, Q6 A, 0.1.145): checked in subject 1 of Phase 16 and again before 1.0
-
-Planned Resolution: Update eslint, typescript-eslint and shadcn when their versions use minimatch 11.0.1 or later, then check npm audit. Never run npm audit fix --force. Since 0.1.145: npm audit fix without --force in subject 1 of Phase 16.
-
-
-
----
-
-
 Identifier: KI-030
 
 Since: 0.1.96
@@ -6104,20 +6103,6 @@ Issue: API_SPEC.md describes an HTTP Print Preset API (GET /api/presets, GET /ap
 Resolve Before: Implementation of an HTTP API
 
 Planned Resolution: Documentation lot: align the Print Preset API of API_SPEC.md on the preset channels (preset:getAll, preset:add, preset:update, preset:remove; DATA_SCHEMA.md 3.23.0, User Preset Schema), with the decision on the API_SPEC.md version (KI-007).
-
----
-
-Identifier: KI-036
-
-Since: 0.1.145
-
-Affected Module: package.json (fast-xml-parser 5.11.2, used by the application to read the 3MF files; cross-spawn, through eslint and shadcn, development tools only)
-
-Issue: npm audit of 2026-12-07 (lot 144) reports two new alerts: fast-xml-parser 5.11.2 (moderate: a crafted 3MF file can slow down its reading), fixed in 5.12.1; cross-spawn (critical), in the development tools only, not in the application delivered. Both are fixed without a major version.
-
-Resolve Before: Phase 16 - Production Validation and Release (subject 1)
-
-Planned Resolution: ADR-046 (Q5 A, Q6 A): fast-xml-parser to the latest 5.x version, npm audit fix without --force, then check npm audit. Never run npm audit fix --force.
 
 ---
 
