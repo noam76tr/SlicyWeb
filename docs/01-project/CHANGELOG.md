@@ -5263,7 +5263,7 @@ Release Type:
 Feature (Phase 16, subject 3: accuracy of the time, KI-032)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-10
@@ -5291,6 +5291,34 @@ Date:
 
 - Linux (2026-12-10): see LOT151.md
 - No manual check (Q7 A): subject 3 closes with the results of Noam
+- Noam (2026-12-10, main 314157d, identical to the lot): 806 keys, 43 channels, typecheck and lint 0 errors, 946 + 1 skipped, 103 e2e (decision 159); subject 3 of Phase 16 closed without manual check (Q7 A)
+
+---
+
+# VERSION 0.1.152
+
+Release Type:
+Documentation (Phase 16, closure of subject 3)
+
+Status:
+Completed
+
+Date:
+2026-12-10
+
+## Changed
+
+- 0.1.151 Completed with the results of Noam (decision 159); subject 3 of Phase 16 (accuracy of the time, KI-032) Completed
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.6 (subject 3 Completed, lot 152)
+- PASSATION.md: decision 159, lot 152, phase 16; docs/lots/LOT152.md
+
+## Tests
+
+- No code changed: the results of lot 151 stay (806 keys, 43 channels, 946 + 1, 103 e2e)
+
+## Validation Result
+
+- Nothing to run: documents only
 
 ---
 

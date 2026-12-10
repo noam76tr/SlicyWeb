@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.5
+Version: 2.15.6
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-10, lot 151; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; the whole subject in lot 151, closes with the results of Noam, without manual check)
+Status: In Progress (2026-12-10, lot 152; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; next: subject 4, installation and updates)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2357,6 +2357,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 149 (2026-12-10, closure of subject 2, documents only): lot 148 v2 validated by Noam (main d80f3eb; 806 keys, 43 channels, 942 + 1, 103 e2e), his key made, slicyweb-profiles v1.2.0 published with the signatures and templates/; closure check passed (the 3 mapping files of v1.2.0 in the cache after Refresh Profiles); decision 157; 0.1.148 Completed; subject 2 Completed
 - Lot 150 (2026-12-10, questions of subject 3, Q1 to Q7, with the 3 files for Cura): answers all A and the numbers of Cura (decision 158)
 - Lot 151 (2026-12-10, subject 3, the whole subject): line width x 1.0 and speed factor 1.88 from the measure against Cura 5.13.0 (time -23 %, -4 %, +18 %, mean 15 %; weight +7 %, 0 %, +1 %, mean 3 %); tests/fixtures/ki032/ and CuraMeasure.test.ts; KI-032 resolved; DATA_SCHEMA.md 3.26.1, ADR-037 and ADR-046 amended; no manual check (Q7 A)
+- Lot 152 (2026-12-10, closure of subject 3, documents only): lot 151 validated by Noam (main 314157d; 806 keys, 43 channels, 946 + 1, 103 e2e); decision 159; 0.1.151 Completed; subject 3 Completed
 
 ## Objectives
 
