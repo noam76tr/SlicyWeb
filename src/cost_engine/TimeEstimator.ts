@@ -9,8 +9,8 @@
  * - outer wall at the speed of the outer wall, inner walls at the speed of
  *   the inner wall, top, bottom and infill at the speed of the infill
  *   (speeds of the recommendation, already limited by the printer);
- * - time of the lines × speed factor 1.5 (real speed: accelerations,
- *   turns, travel);
+ * - time of the lines × speed factor 1.88 (real speed: accelerations,
+ *   turns, travel; measured against Cura, KI-032, lot 151);
  * - at least the minimum layer time of the recommendation for each layer;
  * - rounded to the second.
  *

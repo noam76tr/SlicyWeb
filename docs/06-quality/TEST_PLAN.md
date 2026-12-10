@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.10.1
+Version: 2.10.2
 
 Status: Approved
 
@@ -975,7 +975,8 @@ Cost engine (unit, tests/unit/cost_engine/CostEngine.test.ts):
     without a density; filament cost rounded to the currency (0 decimals
     for the yen), null without a price
   layers: 20 mm in layers of 0.2 mm give 100; time of the lines at their
-    speeds x 1.5; minimum layer time for each layer
+    speeds x the speed factor (1.88 since lot 151; 1.5 before); minimum
+    layer time for each layer
   electricity: power x time x price, null without power or price
   one object: time, filament, costs, total; the known cost alone in the
     total, null when both are missing; time without a filament; supports,
@@ -1009,6 +1010,18 @@ End to end (tests/e2e/estimation.spec.ts): a cube estimated by itself in
 Manual (Noam, lot 108): the estimation against a slicer with the same
   settings (Q4 C, lot 109: one try, no target in numbers; accuracy of the
   time not measured, KI-032, Phase 14)
+
+Measure against Cura (lot 151, KI-032; ADR-046 subject 3, decision 158):
+  unit (tests/unit/cost_engine/CuraMeasure.test.ts): the 3 models of
+    tests/fixtures/ki032/ (cube of 20 mm, full cylinder of 40 x 40 mm,
+    tube of 80 mm, walls of 5 mm, 100 mm high), with the settings written
+    for Cura by the export (BIQU B1, nozzle 0.4, PLA 1.24, Balanced),
+    against the numbers of Cura 5.13.0 (cura-5.13.0.json, sliced by
+    Noam: 24 min 4 g, 76 min 18 g, 349 min 83 g): mean gap at most 20 %
+    on the time and on the weight; the gaps of lot 151 (time -23 %,
+    -4 %, +18 %; weight +7 %, 0 %, +1 %)
+  no manual check at the closure (Q7 A): the numbers of Noam are the
+    measure
 
 Values with a unit in Hebrew (lot 109):
   unit (NumberFormatter.test.ts): formatMoney in Hebrew, number then

@@ -4,7 +4,7 @@
  *
  * Volume of plastic of one object, without slicing it (ADR-037, Q2 A;
  * DATA_SCHEMA.md 3.15.0, Cost Estimation Rules):
- * - width of a line w = diameter of the nozzle × 1.1;
+ * - width of a line w = diameter of the nozzle × 1.0 (1.1 before lot 151, KI-032);
  * - walls = area of the side faces × wall count × w;
  * - top and bottom = area of the faces turned up × top layers × layer
  *   height; the same turned down with the bottom layers;

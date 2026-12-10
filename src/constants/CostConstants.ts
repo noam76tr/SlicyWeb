@@ -21,8 +21,12 @@ import type { SupportedLanguage } from "../i18n/LanguageManager";
  * Print Estimation Rules)
  */
 export const ESTIMATION = {
-  /** Width of a line: diameter of the nozzle × 1.1 (0.44 mm for 0.4) */
-  LINE_WIDTH_FACTOR: 1.1,
+  /**
+   * Width of a line: diameter of the nozzle × 1.0 (0.4 mm for 0.4, the
+   * line width of Cura); 1.1 before the measure of KI-032 (lot 151,
+   * decision 158)
+   */
+  LINE_WIDTH_FACTOR: 1.0,
 
   /**
    * A face turned up or down: less than 45 degrees from the horizontal
@@ -30,8 +34,12 @@ export const ESTIMATION = {
    */
   FLAT_FACE_ANGLE_DEG: 45,
 
-  /** Real speed: the time of the lines is multiplied by this factor */
-  SPEED_FACTOR: 1.5,
+  /**
+   * Real speed: the time of the lines is multiplied by this factor; 1.88
+   * from the measure of KI-032 against Cura 5.13.0 (lot 151, decision
+   * 158: 3 models, the least squares of the relative gaps); 1.5 before
+   */
+  SPEED_FACTOR: 1.88,
 } as const;
 
 /** Currencies of the Cost Section (Q7 A), ISO 4217 codes */

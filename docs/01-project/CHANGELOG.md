@@ -5257,6 +5257,43 @@ Date:
 
 ---
 
+# VERSION 0.1.151
+
+Release Type:
+Feature (Phase 16, subject 3: accuracy of the time, KI-032)
+
+Status:
+In Progress
+
+Date:
+2026-12-10
+
+## Changed
+
+- Estimation measured against Cura (ADR-046 Q14 and Q15 A; answers of Noam to lot 150, Q1 to Q7 all A, decision 158): 3 models exported by SlicyWeb to Cura 5.13.0 (BIQU B1, PLA, Balanced) and sliced by Noam: 24 min 4 g, 76 min 18 g, 349 min 83 g
+- src/constants/CostConstants.ts: LINE_WIDTH_FACTOR 1.1 -> 1.0 (the line width of Cura), SPEED_FACTOR 1.5 -> 1.88 (least squares of the relative gaps); no new term (Q4 A: the two numbers reach the target)
+- Gaps against Cura: time -41 %, -27 %, -7 % -> -23 %, -4 %, +18 % (mean 25 % -> 15 %); weight +12 %, +4 %, +8 % -> +7 %, 0 %, +1 % (mean 8 % -> 3 %); target of ±20 % reached; the display "≈" stays
+- tests/unit/repositories/ProfileSignature.test.ts: the key of the application compared as a string (TypeScript refused the comparison with "" once the key of Noam was written: TS2367 on main d80f3eb)
+- DECISIONS.md (ADR-037 and ADR-046 amended), DATA_SCHEMA.md 3.26.1 (Print Estimation Rules), ARCHITECTURE_DECISION_MATRIX.md 2.18.4 (ADM-033), PHASES_IMPLEMENTATION_PLAN.md 2.15.5, TEST_PLAN.md 2.10.2, FILE_STRUCTURE.md 2.10.1, DIRECTORY_PURPOSES.md 2.10.3
+- KNOWN ISSUES: KI-032 resolved, removed
+- PASSATION.md: decision 158, lots 150 and 151; docs/lots/LOT151.md
+
+## Added
+
+- tests/fixtures/ki032/: the 3 STL models of the measure and the numbers of Cura (cura-5.13.0.json)
+- tests/unit/cost_engine/CuraMeasure.test.ts: the mean gap against Cura stays within ±20 % on the time and on the weight (Q6 A)
+
+## Tests
+
+- 4 new tests (947 here, 946 + 1 skipped on Windows); CostEngine.test.ts computed again by hand with the new numbers; e2e unchanged (103)
+
+## Validation Result
+
+- Linux (2026-12-10): see LOT151.md
+- No manual check (Q7 A): subject 3 closes with the results of Noam
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -6117,21 +6154,6 @@ Resolve Before: Implementation of an HTTP API
 Planned Resolution: Documentation lot: align the Cost API of API_SPEC.md on DATA_SCHEMA.md 3.15.0 (electricityCost, values null when not known), with the decision on the API_SPEC.md version (KI-007).
 
 ---
-
-Identifier: KI-032
-
-Since: 0.1.109
-
-Affected Module: src/cost_engine/TimeEstimator.ts (speed factor 1.5), DECISIONS.md (ADR-037, Q4)
-
-Issue: The accuracy of the estimated print time is not measured. One try only (cube of 20 mm, BIQU B1, Cura): time -42 %, mostly from the minimum layer time (10 s in Cura, 5 s in the recommendation); the weight was +12.5 %. The estimation is indicative ("≈"), without a target in numbers (Q4 C, Noam, 2026-11-24).
-
-Resolve Before: Phase 16 - Production Release (technical plan; moved from Phase 14 in 0.1.121, check 3 of lot 120 not done; moved from Phase 15 in 0.1.141, Q20 A of lot 138)
-
-Planned Resolution: When the export writes the settings for the slicer, compare the estimation with the slicer on the same settings, automatically if possible, and adjust the speed factor (and the line width) with the answer of Noam. Since 0.1.116 (answer Q34 of Noam): measured with Cura, his main slicer, on 3 models exported in lot 118 or 120. Since 0.1.121: not measured at the closure of Phase 14 (decision 134). Since 0.1.129: the closure of subjects 1 and 2 of Phase 15 (check 2 of lot 128, Cura before and after an optimization) was done without the numbers (decision 141). The method of check 3 of lot 120 (one plate exported to Cura, duration and weight against the estimation of SlicyWeb) stays the way to measure it. Since 0.1.145 (ADR-046, Q14 and Q15 A): subject 3 of Phase 16; Claude gives 3 files exported for Cura (small, medium, large), Noam gives the time and the weight of each after slicing them in Cura, one lot adjusts the calculation; target: a mean deviation within ±20 % of Cura on the time and on the weight; the display "≈" stays.
-
----
-
 
 Identifier: KI-033
 

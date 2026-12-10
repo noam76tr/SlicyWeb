@@ -1,0 +1,12 @@
+{
+  "slicer": "Cura 5.13.0",
+  "measuredBy": "Noam, 2026-12-10 (decision 158)",
+  "printer": "Biqu B1",
+  "material": "Generic PLA (1.24 g/cm3)",
+  "profile": "mesure - SlicyWeb (exported by SlicyWeb, lot 150)",
+  "models": [
+    { "file": "petit-cube-20.stl", "printTimeMinutes": 24, "weightGrams": 4 },
+    { "file": "moyen-cylindre-40.stl", "printTimeMinutes": 76, "weightGrams": 18 },
+    { "file": "grand-tube-80.stl", "printTimeMinutes": 349, "weightGrams": 83 }
+  ]
+}

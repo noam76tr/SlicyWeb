@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.26.0
+Version: 3.26.1
 
 Status: Approved
 
@@ -2505,7 +2505,8 @@ Place:
   up to date (status generated); kept in memory only
 
 Without slicing (an estimation, shown with "≈"):
-  w (width of a line) = diameter of the nozzle of the printer x 1.1
+  w (width of a line) = diameter of the nozzle of the printer x 1.0
+  (3.26.1, lot 151, KI-032: measured against Cura; 1.1 before)
   areas of the faces of the placed object (Web Worker of the analysis,
   not part of the Analysis Schema): up = faces turned up, down = faces
   turned down (less than 45 degrees from the horizontal), side = the
@@ -2528,7 +2529,8 @@ filamentWeight: g; volume of plastic (cm3) x density of the filament;
 printTime: seconds, whole number:
   length of the lines of a part = its volume / (w x layerHeight)
   outer wall / speed.outerWall + inner walls / speed.innerWall
-  + (top + bottom + infill) / speed.infill, times 1.5 (speed factor)
+  + (top + bottom + infill) / speed.infill, times 1.88 (speed factor;
+  3.26.1, lot 151, measured against Cura; 1.5 before)
   at least layerCount x cooling.minimumLayerTime
 layerCount: height of the placed object / layerHeight, rounded up (at
   least 1)

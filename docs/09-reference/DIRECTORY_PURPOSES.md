@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.10.2
+Version: 2.10.3
 
 Status: Approved  
 
@@ -951,7 +951,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 |------|------|
 | `CostCalculator.ts` | Estimation of one object (estimateObject) and sum of several objects (sum): total = the known costs, null when both are missing (Q10 A); supports, brim and raft named, not counted (Q5 A). getMaterialCostRatio, getElectricityCostRatio and calculateTotalCost removed in lot 108 (Q16 A) |
 | `EnergyEstimator.ts` | Electricity: power (W) ÷ 1000 × time (h) × price of a kWh, rounded to the decimals of the currency; null without power or price |
-| `MaterialEstimator.ts` | Volumes of plastic from the volume and the areas of the faces (line width = nozzle × 1.1; shell at most the volume), length and weight of the filament, cost of the filament; roundAmount |
+| `MaterialEstimator.ts` | Volumes of plastic from the volume and the areas of the faces (line width = nozzle × 1.0 since lot 151; shell at most the volume), length and weight of the filament, cost of the filament; roundAmount |
 | `TimeEstimator.ts` | Print time: length of the lines of each part at its speed × 1.5, at least the minimum layer time for each layer; layer count = height ÷ layer height, rounded up |
 
 ---
@@ -1255,7 +1255,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `AnalysisConstants.ts` | Analysis constants (score ranges, risk and confidence levels, object categories) |
-| `CostConstants.ts` | Numbers of the estimation (line width factor 1.1, 45 degrees, speed factor 1.5), the 8 currencies, the currency of each language, decimals of a currency, limits of a price and a power (Phase 12, ADR-037) |
+| `CostConstants.ts` | Numbers of the estimation (line width factor 1.0, 45 degrees, speed factor 1.88: measured against Cura, lot 151), the 8 currencies, the currency of each language, decimals of a currency, limits of a price and a power (Phase 12, ADR-037) |
 | `ApplicationConstants.ts` | Global application constants (name, version, language, theme, autosave) |
 | `MaterialConstants.ts` | Material constants (categories, warping risks, cooling ranges) |
 | `PresetConstants.ts` | Preset constants (categories, infill patterns, support types without organic, adhesion, layer heights) |
@@ -1926,6 +1926,16 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 - Feature Validation
 - System Reliability
 - Release Verification
+
+---
+
+## tests/fixtures/
+
+**Purpose:** Files read by the unit tests
+
+| Folder | Role |
+|------|------|
+| `ki032/` | The 3 models of the measure of the estimation against Cura (petit-cube-20.stl, moyen-cylindre-40.stl, grand-tube-80.stl) and the time and weight given by Cura 5.13.0 to Noam (cura-5.13.0.json) (lot 151, decision 158, Q6 A) |
 
 ---
 

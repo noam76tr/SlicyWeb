@@ -37,6 +37,13 @@ import {
   withSignatures,
 } from "../../helpers/profileSigning";
 
+/**
+ * The key of the application as a string: once profiles:keygen has
+ * written it, TypeScript knows its exact text and refuses a comparison
+ * with "" (TS2367; lot 151)
+ */
+const APPLICATION_KEY: string = PROFILE_SIGNING_KEY;
+
 const INDEX = fs.readFileSync(
   path.resolve(__dirname, "../../../data/printers/index.json"),
   "utf8",
@@ -147,8 +154,7 @@ describe("Signature of index.json", () => {
       `export const PROFILE_SIGNING_KEY = "${PROFILE_SIGNING_KEY}";`,
     );
     expect(
-      PROFILE_SIGNING_KEY === "" ||
-        /^[A-Za-z0-9+/]{43}=$/.test(PROFILE_SIGNING_KEY),
+      APPLICATION_KEY === "" || /^[A-Za-z0-9+/]{43}=$/.test(APPLICATION_KEY),
     ).toBe(true);
   });
 });
@@ -201,7 +207,7 @@ describe("Download with the signature", () => {
 
     // The key of Noam never accepts the key of the tests
     expect(result).toMatchObject({ ok: false, code: "SYNC_004" });
-    if (PROFILE_SIGNING_KEY === "") {
+    if (APPLICATION_KEY === "") {
       expect(result).toMatchObject({
         reason: "index.json.sig: no public key in the application",
       });

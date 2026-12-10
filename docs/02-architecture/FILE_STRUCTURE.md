@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.10.0
+Version: 2.10.1
 
 Status: Approved
 
@@ -1047,7 +1047,8 @@ tests/
 
 ├── unit/
 │   ├── cost_engine/
-│   │   └── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
+│   │   ├── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
+│   │   └── CuraMeasure.test.ts = the estimation of the 3 models of the measure against Cura, mean gap within ±20 % (lot 151, KI-032)
 │   ├── electron/
 │   │   ├── ExportIPC.test.ts = export:slicer, export:showInFolder, Save dialog replaced (Phase 14)
 │   │   ├── MaterialIPC.test.ts = material:getAll, filament:* channels (Phase 8)
@@ -1113,6 +1114,8 @@ tests/
 │       ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
 │       ├── TransformService.test.ts = transform changes, object on the plate, gesture state
 │       └── UndoRedo.test.ts = undo and redo of the transform changes
+├── fixtures/
+│   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
 ├── helpers/
 │   ├── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
 │   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)

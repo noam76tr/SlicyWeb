@@ -114,21 +114,21 @@ describe("Material estimator", () => {
   it("gives the volumes of a cube of 20 mm computed by hand", () => {
     const volumes = estimator.estimateVolumes({ ...CUBE, ...BALANCED });
 
-    // w = 0.4 × 1.1 = 0.44 mm
-    expect(volumes.lineWidth).toBeCloseTo(0.44, 10);
-    // Walls: 1600 × 3 × 0.44 = 2112, one third for the outer wall
-    expect(volumes.outerWall).toBeCloseTo(704, 6);
-    expect(volumes.innerWall).toBeCloseTo(1408, 6);
+    // w = 0.4 × 1.0 = 0.4 mm (lot 151, KI-032)
+    expect(volumes.lineWidth).toBeCloseTo(0.4, 10);
+    // Walls: 1600 × 3 × 0.4 = 1920, one third for the outer wall
+    expect(volumes.outerWall).toBeCloseTo(640, 6);
+    expect(volumes.innerWall).toBeCloseTo(1280, 6);
     // Top: 400 × 5 × 0.2 = 400; bottom: 400 × 4 × 0.2 = 320
     expect(volumes.top).toBeCloseTo(400, 6);
     expect(volumes.bottom).toBeCloseTo(320, 6);
-    // Infill: (8000 − 2832) × 15 % = 775.2
-    expect(volumes.infill).toBeCloseTo(775.2, 6);
-    expect(volumes.total).toBeCloseTo(3607.2, 6);
+    // Infill: (8000 − 2640) × 15 % = 804
+    expect(volumes.infill).toBeCloseTo(804, 6);
+    expect(volumes.total).toBeCloseTo(3444, 6);
   });
 
   it("makes a small object full: the shell is at most its volume", () => {
-    // Cube of 2 mm: 8 mm³, the shell would be 15.6 mm³
+    // Cube of 2 mm: 8 mm³, the shell would be 26.4 mm³
     const volumes = estimator.estimateVolumes({
       volume: 8,
       faceAreas: { up: 4, down: 4, side: 16 },
@@ -137,24 +137,21 @@ describe("Material estimator", () => {
 
     expect(volumes.total).toBeCloseTo(8, 10);
     expect(volumes.infill).toBeCloseTo(0, 10);
-    // The parts keep their shares: walls 21.12 of 28.32
+    // The parts keep their shares: walls 19.2 of 26.4
     expect(volumes.outerWall + volumes.innerWall).toBeCloseTo(
-      (8 * 21.12) / 28.32,
+      (8 * 19.2) / 26.4,
       10,
     );
   });
 
   it("gives the length and the weight of the filament", () => {
-    const amount = estimator.filamentAmount(3607.2, PLA);
+    const amount = estimator.filamentAmount(3444, PLA);
 
     // Section of 1.75 mm: 2.405 mm²
-    expect(amount.filamentLength).toBeCloseTo(
-      3607.2 / (Math.PI * 0.875 ** 2),
-      6,
-    );
-    expect(amount.filamentLength).toBeCloseTo(1499.7, 1);
-    // 3.6072 cm³ × 1.24 g/cm³
-    expect(amount.filamentWeight).toBeCloseTo(4.4729, 4);
+    expect(amount.filamentLength).toBeCloseTo(3444 / (Math.PI * 0.875 ** 2), 6);
+    expect(amount.filamentLength).toBeCloseTo(1431.85, 2);
+    // 3.444 cm³ × 1.24 g/cm³
+    expect(amount.filamentWeight).toBeCloseTo(4.2706, 4);
   });
 
   it("gives no length and no weight without a filament, no weight without a density", () => {
@@ -201,20 +198,20 @@ describe("Time estimator", () => {
   });
 
   it("gives the time of the lines at their speeds, times the speed factor", () => {
-    // Lines: 8000 mm at 100, 16000 mm at 150, 16990.9 mm at 200
-    const lines = 8000 / 100 + 16000 / 150 + 1495.2 / 0.088 / 200;
+    // Lines: 8000 mm at 100, 16000 mm at 150, 19050 mm at 200
+    const lines = 8000 / 100 + 16000 / 150 + 1524 / 0.08 / 200;
 
     expect(time.estimate(volumes, speeds).printTime).toBe(
       Math.round(lines * ESTIMATION.SPEED_FACTOR),
     );
-    expect(ESTIMATION.SPEED_FACTOR).toBe(1.5);
+    expect(ESTIMATION.SPEED_FACTOR).toBe(1.88);
   });
 
   it("gives each layer at least the minimum layer time", () => {
-    // 100 layers × 5 s = 500 s, more than the 407 s of the lines
+    // 100 layers × 6 s = 600 s, more than the 530 s of the lines
     expect(
-      time.estimate(volumes, { ...speeds, minimumLayerTime: 5 }).printTime,
-    ).toBe(500);
+      time.estimate(volumes, { ...speeds, minimumLayerTime: 6 }).printTime,
+    ).toBe(600);
   });
 });
 
@@ -236,11 +233,12 @@ describe("Cost calculator", () => {
   it("estimates one object: time, filament, costs and total", () => {
     const result = calculator.estimateObject(input());
 
-    expect(result.estimation).toEqual({ printTime: 500, layerCount: 100 });
-    expect(result.cost.filamentLength).toBeCloseTo(1499.7, 1);
-    expect(result.cost.filamentWeight).toBeCloseTo(4.4729, 4);
+    // The lines (530 s) are longer than 100 layers × 5 s
+    expect(result.estimation).toEqual({ printTime: 530, layerCount: 100 });
+    expect(result.cost.filamentLength).toBeCloseTo(1431.85, 2);
+    expect(result.cost.filamentWeight).toBeCloseTo(4.2706, 4);
     expect(result.cost.materialCost).toBe(0.11);
-    // 100 W × 500 s = 0.0139 kWh × 0.25 = 0.003: 0.00
+    // 100 W × 530 s = 0.0147 kWh × 0.25 = 0.003: 0.00
     expect(result.cost.electricityCost).toBe(0);
     expect(result.cost.totalCost).toBe(0.11);
     expect(result.notCounted).toEqual({ supports: false, adhesion: null });
@@ -250,10 +248,10 @@ describe("Cost calculator", () => {
     const noPrice = calculator.estimateObject(
       input({ pricePerKg: null, powerW: 1000 }),
     );
-    // 1000 W × 500 s = 0.139 kWh × 0.25 = 0.03
+    // 1000 W × 530 s = 0.147 kWh × 0.25 = 0.04
     expect(noPrice.cost.materialCost).toBeNull();
-    expect(noPrice.cost.electricityCost).toBe(0.03);
-    expect(noPrice.cost.totalCost).toBe(0.03);
+    expect(noPrice.cost.electricityCost).toBe(0.04);
+    expect(noPrice.cost.totalCost).toBe(0.04);
 
     const nothing = calculator.estimateObject(
       input({ pricePerKg: null, powerW: null }),
@@ -264,7 +262,7 @@ describe("Cost calculator", () => {
   it("gives the time without a filament, and no filament values (Q6 A)", () => {
     const result = calculator.estimateObject(input({ filament: null }));
 
-    expect(result.estimation.printTime).toBe(500);
+    expect(result.estimation.printTime).toBe(530);
     expect(result.cost.filamentLength).toBeNull();
     expect(result.cost.filamentWeight).toBeNull();
     expect(result.cost.materialCost).toBeNull();

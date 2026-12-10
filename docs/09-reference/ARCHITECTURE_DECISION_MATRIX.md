@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.18.3
+Version: 2.18.4
 
 Status: Approved
 
@@ -954,7 +954,7 @@ Cost Estimation
 
 Decision:
 
-Phase 12 estimates, without slicing, the print time, the layer count, the length and the weight of the filament and the costs of each object whose recommendation is up to date: volumes of plastic from the areas of the faces (found by the Web Worker of the analysis), a line width of 1.1 x the nozzle, the settings of the recommendation, a speed factor of 1.5 and the minimum layer time; currency, price of a kWh, power of each printer and price of the shipped filaments in the preferences (block cost); a section Costs (Printer tab), a section Estimation (Settings tab) and the plate in the status bar; computed by itself, never stored; supports, brim, skirt and raft not counted.
+Phase 12 estimates, without slicing, the print time, the layer count, the length and the weight of the filament and the costs of each object whose recommendation is up to date: volumes of plastic from the areas of the faces (found by the Web Worker of the analysis), a line width of 1.0 x the nozzle, the settings of the recommendation, a speed factor of 1.88 and the minimum layer time (1.1 and 1.5 until the measure against Cura of lot 151, KI-032); currency, price of a kWh, power of each printer and price of the shipped filaments in the preferences (block cost); a section Costs (Printer tab), a section Estimation (Settings tab) and the plate in the status bar; computed by itself, never stored; supports, brim, skirt and raft not counted.
 
 Rationale:
 
