@@ -42,7 +42,8 @@
  * ProfileSyncService: status and profiles stay those of the printers;
  * materials and filaments give the result of their lists. success is
  * false when one of the lists failed, with the errors of each failed
- * list.
+ * list. The mapping files of the slicers (templates, lot 148, ADR-046
+ * Q11 A) are checked the same way and give their result in templates.
  */
 
 import { ipcMain } from "electron";
@@ -99,6 +100,8 @@ type IPCResponse = z.infer<typeof IPCResponseSchema>;
 export interface OtherProfileSyncs {
   materials?: ProfileSyncService;
   filaments?: ProfileSyncService;
+  /** The mapping files of the slicers (lot 148) */
+  templates?: ProfileSyncService;
 }
 
 /** Logs the result of a check of one list */
@@ -380,17 +383,19 @@ export class PrinterIPC {
             );
           }
 
-          const [result, materials, filaments] = await Promise.all([
+          const [result, materials, filaments, templates] = await Promise.all([
             this.profileSync.check(force),
             this.otherSyncs.materials?.check(force),
             this.otherSyncs.filaments?.check(force),
+            this.otherSyncs.templates?.check(force),
           ]);
 
           logCheck("Printer", result);
           if (materials) logCheck("Material", materials);
           if (filaments) logCheck("Filament", filaments);
+          if (templates) logCheck("Mapping", templates);
 
-          const checks = [result, materials, filaments];
+          const checks = [result, materials, filaments, templates];
           const errors = [
             ...new Set(
               checks.flatMap((check) =>
@@ -412,6 +417,7 @@ export class PrinterIPC {
               profiles: result.profiles,
               ...(materials ? { materials: list(materials) } : {}),
               ...(filaments ? { filaments: list(filaments) } : {}),
+              ...(templates ? { templates: list(templates) } : {}),
             },
             errors,
           );

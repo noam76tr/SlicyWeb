@@ -11,7 +11,10 @@
  * Lists: printers (data/printers/index.json, type printer-index, root of
  * the repository), materials (data/materials/index.json, material-index,
  * folder materials/ of the repository), filaments
- * (data/filaments/index.json, filament-index, folder filaments/).
+ * (data/filaments/index.json, filament-index, folder filaments/), mapping
+ * files of the slicers (data/templates/index.json, template-index, folder
+ * templates/; lot 148, ADR-046 Q11 A): one file
+ * <family>_family/mapping.json per family, id <family>_family.
  *
  * Usage (any platform, including Windows PowerShell), with the tag of
  * the release to create on GitHub, then the list (printers when left
@@ -19,9 +22,11 @@
  *   npm run profiles:index -- v1.0.0
  *   npm run profiles:index -- v1.1.0 materials
  *   npm run profiles:index -- v1.1.0 filaments
+ *   npm run profiles:index -- v1.2.0 templates
  *
- * Then send the profile files and index.json to slicyweb-profiles (in
- * the folder of the list), and create the release with the same tag,
+ * Then sign index.json (npm run profiles:sign, lot 148), send the profile
+ * files, index.json and index.json.sig to slicyweb-profiles (in the
+ * folder of the list), and create the release with the same tag,
  * written exactly as in index.json: a lowercase "v" (v1.1.0, never
  * V1.1.0); the files are read at this tag, and another spelling gives
  * HTTP 404. Send the files exactly as they are: a change after this
@@ -30,7 +35,8 @@
  *
  * Checks each file: valid JSON, type of the list ("printer", "material"
  * or "filament"), source "Official", id of the file = id of its profile =
- * file name without .json, 1 MB at most;
+ * file name without .json, 1 MB at most; a mapping file: family of its
+ * folder, format a whole number;
  * 1 to 500 profiles, 20 MB at most in all; the tag is vX.Y.Z and never
  * older than the tag of the current index.json. Exit code 0
  * when index.json is written, 1 otherwise (nothing written).
@@ -41,7 +47,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -62,12 +68,14 @@ function compareTags(a, b) {
   return 0;
 }
 const FILE_NAME = /^[A-Za-z0-9_-]+\.json$/;
+const TEMPLATE_ID = /^[a-z0-9]+_family$/;
 
 /** Type of the profiles and of the index of each list */
 const LISTS = {
   printers: { type: "printer", index: "printer-index" },
   materials: { type: "material", index: "material-index" },
   filaments: { type: "filament", index: "filament-index" },
+  templates: { type: "mapping", index: "template-index" },
 };
 
 const tag = process.argv[2];
@@ -83,7 +91,7 @@ if (!tag || !TAG.test(tag)) {
 
 if (!Object.hasOwn(LISTS, listName)) {
   console.error(
-    `Unknown list ${listName}: printers, materials or filaments (npm run profiles:index -- v1.1.0 materials).`,
+    `Unknown list ${listName}: printers, materials, filaments or templates (npm run profiles:index -- v1.1.0 materials).`,
   );
   process.exit(1);
 }
@@ -113,15 +121,24 @@ let errors = 0;
 let total = 0;
 const profiles = [];
 
-const files = readdirSync(folder, { withFileTypes: true })
-  .filter(
-    (entry) =>
-      entry.isFile() &&
-      entry.name.toLowerCase().endsWith(".json") &&
-      entry.name.toLowerCase() !== "index.json",
-  )
-  .map((entry) => entry.name)
-  .sort();
+// The mapping files: <family>_family/mapping.json; the profiles: the
+// .json files of the folder
+const files =
+  listName === "templates"
+    ? readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => `${entry.name}/mapping.json`)
+        .filter((file) => existsSync(join(folder, file)))
+        .sort()
+    : readdirSync(folder, { withFileTypes: true })
+        .filter(
+          (entry) =>
+            entry.isFile() &&
+            entry.name.toLowerCase().endsWith(".json") &&
+            entry.name.toLowerCase() !== "index.json",
+        )
+        .map((entry) => entry.name)
+        .sort();
 
 for (const file of files) {
   const bytes = readFileSync(join(folder, file));
@@ -139,6 +156,28 @@ for (const file of files) {
   } catch (error) {
     console.error(`${file}: invalid JSON (${error.message})`);
     errors++;
+    continue;
+  }
+
+  if (listName === "templates") {
+    const id = file.slice(0, -"/mapping.json".length);
+
+    if (!TEMPLATE_ID.test(id)) {
+      console.error(`${file}: the folder must be <family>_family (letters and digits)`);
+      errors++;
+    } else if (`${profile?.family}_family` !== id) {
+      console.error(`${file}: the family must be "${id.slice(0, -"_family".length)}"`);
+      errors++;
+    } else if (!Number.isInteger(profile.format) || profile.format < 1) {
+      console.error(`${file}: "format" must be a whole number from 1`);
+      errors++;
+    } else {
+      profiles.push({
+        file,
+        id,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      });
+    }
     continue;
   }
 
@@ -185,6 +224,9 @@ writeFileSync(
 
 console.log(
   `data/${listName}/index.json written: tag ${tag}, ${profiles.length} profiles.`,
+);
+console.log(
+  `Then sign it: npm run profiles:sign (index.json.sig must be sent with it).`,
 );
 console.log(
   `Release tag: ${tag}, written exactly so (lowercase "v"); a new tag must be newer than every tag already in slicyweb-profiles.`,

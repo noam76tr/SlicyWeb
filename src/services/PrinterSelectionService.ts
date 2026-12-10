@@ -30,7 +30,9 @@
  *   shows nothing. The same check updates the materials and the
  *   filaments (ADR-033, D7; Phase 8 lot 72): when one of them was
  *   updated, they are read again (MaterialSelectionService.reload); the
- *   message is the one of the three lists together.
+ *   message is the one of the three lists together. The mapping files of
+ *   the slicers (templates, lot 148) are checked by the same call and
+ *   count in the same message; the window reads none of them.
  *
  * The window never reads a profile file: printers come only through the
  * printer:* channels (ADR-032, D4). Outside Electron (no window.slicyWeb),
@@ -96,6 +98,7 @@ const RefreshResponseSchema = z.object({
       profiles: ProfilesStatusSchema,
       materials: ListCheckSchema,
       filaments: ListCheckSchema,
+      templates: ListCheckSchema,
     })
     .partial()
     .default({}),
@@ -358,7 +361,8 @@ export const PrinterSelectionService = {
         return;
       }
 
-      const { status, profiles, materials, filaments } = result.data.data;
+      const { status, profiles, materials, filaments, templates } =
+        result.data.data;
 
       if (status === "updated") {
         await followSelection((await readPrinters(bridge)) ?? []);
@@ -376,13 +380,17 @@ export const PrinterSelectionService = {
         status,
         materials?.status,
         filaments?.status,
+        templates?.status,
       ]);
 
       if (force || combined === "updated") {
         // The tag of the first list updated, the printers first
-        const updated = [{ status, profiles }, materials, filaments].find(
-          (list) => list?.status === "updated",
-        );
+        const updated = [
+          { status, profiles },
+          materials,
+          filaments,
+          templates,
+        ].find((list) => list?.status === "updated");
 
         usePrinterStore
           .getState()

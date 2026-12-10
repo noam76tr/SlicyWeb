@@ -1,0 +1,22 @@
+{
+  "type": "template-index",
+  "version": "1.0.0",
+  "tag": "v1.2.0",
+  "profiles": [
+    {
+      "file": "bambu_family/mapping.json",
+      "id": "bambu_family",
+      "sha256": "3419dff24767432d73760805344f83b273587a292aa435f9a75195cb9e2bd67e"
+    },
+    {
+      "file": "cura_family/mapping.json",
+      "id": "cura_family",
+      "sha256": "efa62e989748921df9db632cafc9680ac652af6fbd14e06a9db8d571965b67b9"
+    },
+    {
+      "file": "prusa_family/mapping.json",
+      "id": "prusa_family",
+      "sha256": "e2d0d8207d7137709b1d2df880c829de8b18cdd5722a59492bd4c80001620d57"
+    }
+  ]
+}

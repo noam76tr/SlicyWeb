@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.25.0
+Version: 3.26.0
 
 Status: Approved
 
@@ -2651,6 +2651,8 @@ Printer profile cache (3.6.0, ADR-032 D5): cache.json of the cache of the SlicyW
 
 Material and filament profile caches (3.8.0, ADR-033 D7): the same cache.json, in cache/materials/ and cache/filaments/ of the user data folder, each for its own list; the index.json of a cache is valid only with the type of its list (material-index or filament-index).
 
+Mapping file cache (3.26.0, lot 148, ADR-046 Q11 A): the same cache.json, in cache/templates/ of the user data folder; the files keep their folder (cache/templates/profiles/<family>_family/mapping.json) and the index.json of the cache is valid only with the type template-index. index.json.sig is not kept in a cache: the signature is checked at the download.
+
 ---
 
 # Profile Repository Index Schema
@@ -2658,6 +2660,10 @@ Material and filament profile caches (3.8.0, ADR-033 D7): the same cache.json, i
 index.json of the SlicyWeb profile repository noam76tr/slicyweb-profiles (3.6.0, ADR-032 D5), on its main branch. It names the published tag of the printer profiles and the SHA-256 of each profile file. The application ships a copy in data/printers/index.json, written by npm run profiles:index.
 
 Materials and filaments (3.8.0, ADR-033 D7): the folders materials/ and filaments/ of the same repository each have their own index.json, of the same format, with the type "material-index" or "filament-index"; file is a file name of that folder, and the profile files are read at the tag in that folder. The application ships copies in data/materials/index.json and data/filaments/index.json (npm run profiles:index -- vX.Y.Z materials, or filaments). Each list has its own tag and is checked on its own: a list refused does not change the others. The printer index (root of the repository) does not change.
+
+Mapping files of the slicers (3.26.0, lot 148, ADR-046 Q11 A): the folder templates/ of the same repository has its own index.json, of the same format, with the type "template-index"; each entry is a mapping file (Slicer Mapping Schema) in a folder of its own, as in data/templates/: file is "<family>_family/mapping.json" and id is "<family>_family" (lowercase letters and digits, then "_family"). The application ships a copy in data/templates/index.json (npm run profiles:index -- vX.Y.Z templates). A mapping file is accepted when its family is the one of its id and, when its format is the format of the application, when it is valid with the Slicer Mapping Schema; a file of another format is kept in the cache and never used (Slicer Mapping Schema, format).
+
+Signature (3.26.0, lot 148, ADR-046 Q8 to Q10, KI-025): every index.json of the repository has its index.json.sig next to it, on main (Profile Repository Index Signature Schema). An index without a valid signature is refused.
 
 ```json
 {
@@ -2689,11 +2695,11 @@ profiles[].sha256
 Rules:
 
 ```text
-type is "printer-index" (root), "material-index" (materials/) or "filament-index" (filaments/), the type of the folder where it is read
+type is "printer-index" (root), "material-index" (materials/), "filament-index" (filaments/) or "template-index" (templates/), the type of the folder where it is read
 version is the version of the index format
 tag is the Git tag where the profile files are read: "v" and three numbers, vX.Y.Z (as v1.0.0); each number has 6 digits at most and no leading zero
 profiles has 1 to 500 entries; no other field is accepted
-file is a file name of the repository folder: letters, digits, "_" and "-", ending with .json; never index.json, never a folder
+file is a file name of the repository folder: letters, digits, "_" and "-", ending with .json; never index.json, never a folder; in templates/ only: "<id>/mapping.json", id being "<family>_family"
 id is the id of the profile in this file
 sha256 is the SHA-256 of the file, 64 lowercase hexadecimal characters
 A file or an id is listed once
@@ -2701,7 +2707,61 @@ A file or an id is listed once
 
 Version rule: tags are ordered by their three numbers (v1.0.10 is more recent than v1.0.9). The application uses the profiles of the repository only when their tag is the same as, or more recent than, the tag of its own copy (data/printers/index.json, data/materials/index.json or data/filaments/index.json): a list shipped with a new version of the application is never replaced by an older one.
 
-The index is refused, and no profile is used, when one of these rules fails, when index.json and the profiles exceed 20 MB in all, when a file of the index cannot be read at the tag, or when a file differs from its sha256, fails the Repository Data Schema and the schema of its list (Printer Schema, Complete Material Schema or Filament Schema), is not of the type of the list or of source Official, or has another id.
+The index is refused, and no profile is used, when its index.json.sig is missing or not valid (3.26.0), when one of these rules fails, when index.json and the profiles exceed 20 MB in all, when a file of the index cannot be read at the tag, or when a file differs from its sha256, fails the Repository Data Schema and the schema of its list (Printer Schema, Complete Material Schema or Filament Schema), is not of the type of the list or of source Official, or has another id (a mapping file: of another family than its id).
+
+---
+
+# Profile Repository Index Signature Schema
+
+index.json.sig (3.26.0, lot 148; ADR-046, Q8 A, Q9 A since decision 156, Q10 A; KI-025): next to each index.json of the profile repository, on main (index.json.sig, materials/index.json.sig, filaments/index.json.sig, templates/index.json.sig). Written by npm run profiles:sign on the PC of the owner of the repository, in the copies of the project (data/printers/, data/materials/, data/filaments/, data/templates/).
+
+```json
+{
+  "format": 1,
+  "algorithm": "Ed25519",
+  "signature": ""
+}
+```
+
+Required fields: every field shown; no other field is accepted.
+
+Rules:
+
+```text
+format is 1
+algorithm is "Ed25519"
+signature is the Ed25519 signature (64 bytes, in base64: 88 characters ending with "==") of the exact bytes of the index.json next to it, as it is read on main (no change of the end of lines, no other encoding)
+the file is 1 KB at most
+the signature is valid when the public key of the application accepts it (src/constants/ProfileSigningKey.ts: 32 bytes in base64; an empty key is not set; one key since decision 156)
+```
+
+The index is refused (SYNC_004), and the list in use is kept, when index.json.sig is missing (HTTP 404 included: never "not published"), larger than 1 KB, not valid with this schema, or not valid with the key of the application, or when the application has no key.
+
+## Profile Signing Key File
+
+The private key, written by npm run profiles:keygen (3.26.0, lot 148; password: answer of Noam, 2026-12-07; one key since decision 156). It stays outside the project folder and is never sent to GitHub; the application never reads it. Name: slicyweb-profiles.key, in <user folder>/slicyweb-keys; its backup copy goes into a cloud folder or a password manager (DEVELOPER_MANUAL.md, Profile Signing Key).
+
+```json
+{
+  "format": 1,
+  "type": "slicyweb-profiles-signing-key",
+  "algorithm": "Ed25519",
+  "publicKey": "",
+  "kdf": { "name": "scrypt", "N": 131072, "r": 8, "p": 1, "salt": "" },
+  "cipher": { "name": "aes-256-gcm", "iv": "", "tag": "" },
+  "privateKey": ""
+}
+```
+
+Rules:
+
+```text
+publicKey is the public key of the pair, 32 bytes in base64 (the one written in the application)
+privateKey is the private key (PKCS #8, DER), encrypted with AES-256-GCM (iv: 12 bytes, tag: 16 bytes, in base64)
+the key of AES-256-GCM is derived from the password (Unicode NFC) by scrypt with N, r, p and salt (16 random bytes, in base64); 32 bytes
+the password has 12 characters at least; it is typed at each signature, never stored
+a wrong password fails the check of AES-256-GCM: nothing is signed
+```
 
 ---
 
@@ -2712,6 +2772,7 @@ A mapping file of a family of target slicers (3.19.0, lot 117, ADR-040; SLICER_E
 ```json
 {
   "family": "bambu",
+  "format": 1,
   "version": "1.0.0",
   "settings": {
     "object": {
@@ -2772,6 +2833,7 @@ Rules:
 
 ```text
 family is "bambu" (the files of the Cura and Prusa families: Cura Mapping File and Prusa Mapping File below)
+format is the format of the file (3.26.0, lot 148, ADR-046 Q11 A): a whole number; this version of the application reads only the format 1, in the three families
 version is the version of the file format: three numbers
 settings.object: the names of the settings of each object (Settings Of Each Object)
 settings.process: the names of the common settings of the process profile
@@ -2791,6 +2853,8 @@ filaments: by material family (PLA, PETG, ABS, ASA, TPU: the category of the mat
 
 Where each name was read, and when: data/templates/SOURCES.md.
 
+Downloaded mapping files (3.26.0, lot 148, ADR-046 Q11 A): the same files are published in templates/ of the profile repository (Profile Repository Index Schema) and kept in cache/templates/ (Cache Schema). For each family, an export reads the downloaded file when the cache is valid, not older than data/templates/index.json, and the file is valid with this schema (format 1 included); otherwise the file of data/templates/. A file downloaded is used from the next export. A change of the files exported (the format of a 3MF, as in lot 142) still needs a new version of the application, and a new format number when the schema changes.
+
 ## Cura Mapping File
 
 3.20.0 (lot 118, PASSATION.md decisions 129 and 130; SLICER_EXPORT_SPEC.md 2.2.0, Cura Family): data/templates/cura_family/mapping.json, validated by CuraMappingSchema (EXP_005 when it is invalid). Same rules as above, except:
@@ -2798,6 +2862,7 @@ Where each name was read, and when: data/templates/SOURCES.md.
 ```json
 {
   "family": "cura",
+  "format": 1,
   "version": "1.0.0",
   "settings": {
     "object": {
@@ -2884,6 +2949,7 @@ No size and no value of Cura is kept (decision 47, decision 130 of Noam): plateS
 ```json
 {
   "family": "prusa",
+  "format": 1,
   "version": "1.0.0",
   "settings": {
     "object": {

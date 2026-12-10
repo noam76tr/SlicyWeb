@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.4.1
+Version: 2.5.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -43,6 +43,8 @@ Version 2.3.0 (lot 119, PASSATION.md decision 131): the Prusa Family is implemen
 Version 2.4.0 (lot 139, ADR-045, PASSATION.md decision 148): an object sunk under the plate is cut at Z = 0 and its cut closed before the export (Placement Of The Objects, Sunk Objects); the report gives the depth cut; EXP_018 when the cut cannot be closed.
 
 Version 2.4.1 (lot 142, KI-035, PASSATION.md decision 150): the 3MF for OrcaSlicer carries the metadata "OrcaSlicer" with its version, so that OrcaSlicer 2.5.2 does not load it as a file of Bambu Studio, geometry only (Export Files, Bambu Family).
+
+Version 2.5.0 (lot 148, ADR-046 Q11 A, question of Noam, decision 151): the mapping files carry a format number and are also published in templates/ of the profile repository; an export reads the downloaded file of the format of the application first (Template And Mapping Data, Downloaded Mapping Files).
 
 ---
 
@@ -309,11 +311,36 @@ The list of the report: nozzle temperature, bed temperature, fan, minimum layer 
 data/templates/bambu_family/mapping.json
 data/templates/cura_family/mapping.json
 data/templates/prusa_family/mapping.json
+data/templates/index.json          tag and SHA-256 of the three files
+                                   (lot 148, template-index)
 data/templates/SOURCES.md          where each slicer profile name was read,
                                    and when
 ```
 
-Format of a mapping file: DATA_SCHEMA.md 3.21.0, Slicer Mapping Schema. Lot 117 creates bambu_family/mapping.json and SOURCES.md; lot 118 creates cura_family/mapping.json; lot 119 creates prusa_family/mapping.json.
+Format of a mapping file: DATA_SCHEMA.md 3.21.0, Slicer Mapping Schema; field format since 3.26.0 (lot 148). Lot 117 creates bambu_family/mapping.json and SOURCES.md; lot 118 creates cura_family/mapping.json; lot 119 creates prusa_family/mapping.json; lot 148 creates index.json.
+
+### Downloaded Mapping Files
+
+2.5.0 (lot 148; ADR-046, Q11 A; question of Noam kept by decision 151). The three mapping files are also published in the folder templates/ of the profile repository noam76tr/slicyweb-profiles, with their index.json and its signature (DATA_SCHEMA.md 3.26.0, Profile Repository Index Schema; SECURITY_SPEC.md 2.5.0, Mapping File Download). They are updated by Printer > Refresh Profiles and by the check at the start, as the profiles, and kept in cache/templates/ of the user data folder.
+
+```text
+format     each file carries its format; this version reads the format 1
+           (MAPPING_FORMAT); a downloaded file of another format is kept
+           in the cache but not read
+order      for each family, an export reads the downloaded file when the
+           cache is valid and not older than data/templates/index.json and
+           the file is valid with the schema of this version; otherwise
+           the file of data/templates/ (EXP_005 only for that file)
+when       a file downloaded is used from the next export; an export in
+           progress keeps the file it read
+limits     a downloaded file changes names only (names of settings,
+           values and profiles of the slicer, versions covered, the
+           Application mark); a change of the files written (as the
+           metadata of lot 142) still needs a new version of SlicyWeb,
+           and a new format number when the schema changes
+```
+
+How to publish a new mapping file: change it in data/templates/ of the project, npm run profiles:index -- vX.Y.Z templates, npm run profiles:sign, which prepares the folder to publish (templates/index.json, its .sig and the mapping files), then drag that folder to the root of slicyweb-profiles and create the release vX.Y.Z (DEVELOPER_MANUAL.md, Profile Signing Key).
 
 data/templates/readme (empty placeholder) is removed when these folders are created (Q32 A, lot 117).
 

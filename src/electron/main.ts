@@ -29,9 +29,12 @@ import { UserPresetManager } from "../preset_engine/UserPresetManager";
 import { PrinterService } from "../services/PrinterService";
 import { FilamentRepositorySync } from "../repositories/FilamentRepositorySync";
 import { MaterialRepositorySync } from "../repositories/MaterialRepositorySync";
+import { TemplateRepositorySync } from "../repositories/TemplateRepositorySync";
 import {
   FilamentIndexSchema,
   MaterialIndexSchema,
+  TEMPLATE_FILE_NAME,
+  TemplateIndexSchema,
   compareTags,
 } from "../schemas/ProfileRepositorySchema";
 import { ProfileSyncService } from "../services/ProfileSyncService";
@@ -82,7 +85,7 @@ function officialFolder(
   cache: PrinterProfileCache,
   bundled: string,
   applicationTag: string | null,
-  kind: "printer" | "material" | "filament",
+  kind: "printer" | "material" | "filament" | "mapping",
 ): { folder: string; loaded: LoadedProfiles } {
   const cached = cache.readValid();
   const valid =
@@ -231,8 +234,30 @@ function loadUserPresets(manager: UserPresetManager): void {
 /**
  * Mapping files of the export to the target slicer (SLICER_EXPORT_SPEC.md
  * 2.1.0, Template And Mapping Data): data/templates/, read only.
+ * Lot 148 (ADR-046 Q11 A): the mapping files of the profile repository
+ * (templates/) are kept in <user data folder>/cache/templates/profiles/;
+ * when that cache is valid and not older than data/templates/index.json,
+ * an export reads its files first, then data/templates/ (a file of
+ * another format, or not valid, is not used: SlicerExportManager).
  */
 const BUNDLED_TEMPLATES = path.join(__dirname, "../../data/templates");
+
+/** Folders of the mapping files of an export, the downloaded ones first */
+function templateFolders(
+  cache: PrinterProfileCache,
+  applicationTag: string | null,
+): string[] {
+  const official = officialFolder(
+    cache,
+    BUNDLED_TEMPLATES,
+    applicationTag,
+    "mapping",
+  );
+
+  return official.folder === BUNDLED_TEMPLATES
+    ? [BUNDLED_TEMPLATES]
+    : [official.folder, BUNDLED_TEMPLATES];
+}
 
 async function registerIPCHandlers(): Promise<void> {
   const importIPC = new ImportIPC();
@@ -276,10 +301,28 @@ async function registerIPCHandlers(): Promise<void> {
   );
   await filamentSync.start();
 
-  // Printer > Refresh Profiles checks the three lists (ADR-033, D7)
+  // Lot 148 (ADR-046 Q11 A): the mapping files of the slicers
+  const templateCache = new PrinterProfileCache(
+    path.join(app.getPath("userData"), "cache", "templates"),
+    TemplateIndexSchema,
+    TEMPLATE_FILE_NAME,
+  );
+  const templateTag = readIndexTag(BUNDLED_TEMPLATES, TemplateIndexSchema);
+  const templateSync = new ProfileSyncService(
+    templateCache,
+    () =>
+      officialFolder(templateCache, BUNDLED_TEMPLATES, templateTag, "mapping")
+        .loaded,
+    { applicationTag: templateTag, sync: new TemplateRepositorySync() },
+  );
+  await templateSync.start();
+
+  // Printer > Refresh Profiles checks the three lists (ADR-033, D7) and
+  // the mapping files (lot 148)
   const printerIPC = new PrinterIPC(printerService, profileSync, {
     materials: materialSync,
     filaments: filamentSync,
+    templates: templateSync,
   });
   printerIPC.register();
 
@@ -332,12 +375,12 @@ async function registerIPCHandlers(): Promise<void> {
   });
   projectIPC.register();
 
-  // Export to the target slicer (Phase 14, ADR-040): the mapping files of
-  // data/templates/ (read only); the Save dialog proposes the folder of
-  // the project
+  // Export to the target slicer (Phase 14, ADR-040): the mapping files
+  // downloaded (lot 148), then those of data/templates/ (read only); the
+  // Save dialog proposes the folder of the project
   const openedProjects = projectIPC;
   const exportIPC = new ExportIPC({
-    templatesFolder: BUNDLED_TEMPLATES,
+    templatesFolder: () => templateFolders(templateCache, templateTag),
     projectPath: (token) => openedProjects.pathOf(token),
   });
   exportIPC.register();

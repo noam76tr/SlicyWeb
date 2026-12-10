@@ -31,6 +31,7 @@ import {
   sha256Hex,
 } from "../../../src/repositories/PrinterRepositorySync";
 import { compareTags } from "../../../src/schemas/ProfileRepositorySchema";
+import { SIGNED, withSignatures } from "../../helpers/profileSigning";
 
 const FOLDER = path.resolve(__dirname, "../../../data/printers");
 
@@ -63,7 +64,7 @@ function fakeFetch(files: Map<string, string>, calls: Call[] = []) {
     const url = String(input);
     calls.push({ url, init });
     const content = url.startsWith(PROFILE_REPOSITORY_URL)
-      ? files.get(url.slice(PROFILE_REPOSITORY_URL.length))
+      ? withSignatures(files, url.slice(PROFILE_REPOSITORY_URL.length))
       : undefined;
 
     return Promise.resolve(
@@ -78,6 +79,7 @@ describe("Printer repository sync", () => {
   it("reads index.json on main, then each profile at its tag", async () => {
     const calls: Call[] = [];
     const sync = new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(repositoryFiles(), calls),
     });
 
@@ -89,7 +91,8 @@ describe("Printer repository sync", () => {
     expect(result.profiles).toHaveLength(79);
     expect(result.profiles[0]?.profile.source).toBe("Official");
     expect(calls[0]?.url).toBe(`${PROFILE_REPOSITORY_URL}main/index.json`);
-    expect(calls[1]?.url).toBe(
+    expect(calls[1]?.url).toBe(`${PROFILE_REPOSITORY_URL}main/index.json.sig`);
+    expect(calls[2]?.url).toBe(
       `${PROFILE_REPOSITORY_URL}v1.0.0/anycubic_kobra2_max.json`,
     );
     for (const { url, init } of calls) {
@@ -106,6 +109,7 @@ describe("Printer repository sync", () => {
     );
 
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(files),
     }).download();
 
@@ -139,6 +143,7 @@ describe("Printer repository sync", () => {
       }),
     ]) {
       const result = await new PrinterRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(new Map([["main/index.json", index]])),
       }).download();
 
@@ -153,6 +158,7 @@ describe("Printer repository sync", () => {
     };
     index.tag = "1.0";
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(new Map([["main/index.json", JSON.stringify(index)]])),
     }).download();
     expect(result).toMatchObject({ ok: false, code: "SYNC_004" });
@@ -179,6 +185,7 @@ describe("Printer repository sync", () => {
     files.set("main/index.json", JSON.stringify(index));
 
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(files),
     }).download();
 
@@ -187,6 +194,7 @@ describe("Printer repository sync", () => {
 
   it("refuses a file too large (SYNC_004)", async () => {
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(repositoryFiles()),
       maxFileSize: 100,
     }).download();
@@ -200,6 +208,7 @@ describe("Printer repository sync", () => {
 
   it("refuses a download larger than the total limit (SYNC_004)", async () => {
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(repositoryFiles()),
       maxDownloadSize: 8000,
     }).download();
@@ -215,6 +224,7 @@ describe("Printer repository sync", () => {
 
     expect(
       await new PrinterRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(missingTag),
       }).download(),
     ).toEqual({
@@ -226,12 +236,14 @@ describe("Printer repository sync", () => {
 
     expect(
       await new PrinterRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(new Map()),
       }).download(),
     ).toMatchObject({ code: "SYNC_002", notPublished: true });
 
     expect(
       await new PrinterRepositorySync({
+        ...SIGNED,
         fetch: () => Promise.resolve(new Response("", { status: 503 })),
       }).download(),
     ).toEqual({
@@ -242,6 +254,7 @@ describe("Printer repository sync", () => {
 
     expect(
       await new PrinterRepositorySync({
+        ...SIGNED,
         fetch: () => Promise.reject(new TypeError("fetch failed")),
       }).download(),
     ).toEqual({
@@ -260,6 +273,7 @@ describe("Printer repository sync", () => {
       });
 
     const result = await new PrinterRepositorySync({
+      ...SIGNED,
       fetch: neverAnswers,
       timeoutMs: 20,
     }).download();

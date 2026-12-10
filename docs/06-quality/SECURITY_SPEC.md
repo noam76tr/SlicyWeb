@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.4.0
+Version: 2.5.0
 
 Status: Approved
 
@@ -279,6 +279,7 @@ Download by the main process only; the renderer makes no network request (connec
 Only HTTPS addresses under https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/
 No redirection followed, no cookie or credential sent, no GitHub token in the application
 index.json read on the main branch; the profile files read at the tag named by the index
+index.json.sig read on main next to index.json and checked before anything else (Profile Repository Signature)
 Tag vX.Y.Z and file names checked before use: no "/", no "..", file names ending with .json
 At most 1 MB per file (index.json included), 20 MB for the whole download, 500 profiles,
 15 seconds per file (SYNC_003)
@@ -305,7 +306,7 @@ and the next check rebuilds the cache
 The profile files of the cache are then validated as the other profile files (PrinterSchema)
 ```
 
-The SHA-256 of index.json checks the integrity of the files, not their author: anyone who can write to the repository can publish profiles. The owner of the repository uses two-factor authentication on GitHub. A signature of index.json (private key kept by the owner, public key in the application) is planned before the public release (KI-025).
+The SHA-256 of index.json checks the integrity of the files; since lot 148, the signature of index.json checks their author (Profile Repository Signature; KI-025 resolved): someone who can write to the repository without the private key of the owner cannot publish profiles that the application accepts. The owner of the repository also uses two-factor authentication on GitHub.
 
 The logic of the download and of the check (src/repositories/PrinterRepositorySync.ts, src/services/ProfileSyncService.ts) uses no Electron and no Node.js module (KI-024, option B): fetch and Web Crypto only, and the cache through the ProfileCacheStore contract, so that a future web version keeps the same rules.
 
@@ -330,6 +331,61 @@ Filaments entered by the user are never changed
 ```
 
 The generic logic (src/repositories/ProfileRepositorySync.ts, with MaterialRepositorySync.ts and FilamentRepositorySync.ts) uses no Electron and no Node.js module (KI-024, option B).
+
+# Profile Repository Signature
+
+Every index.json of the profile repository is signed by its owner (lot 148; DECISIONS.md, ADR-046, Q8 A, Q9 A since decision 156 (one key), Q10 A; KI-025; DATA_SCHEMA.md, Profile Repository Index Signature Schema):
+
+```text
+Ed25519; index.json.sig next to each index.json, on main: the signature of the exact bytes of index.json
+One public key in the application (src/constants/ProfileSigningKey.ts); a signature valid with it is
+accepted; an empty key accepts nothing
+Checked by the download of each list, before the index is read and before any profile file is requested
+Refused (SYNC_004, the list in use is kept): index.json.sig missing (HTTP 404 included), more than 1 KB,
+not valid with its schema, not valid with the key of the application; no key in the application
+Verification with Web Crypto (Ed25519) and atob only (src/repositories/ProfileSignature.ts): no Electron,
+no Node.js module (KI-024, option B)
+The copies shipped with the application (data/) and the caches are not checked again: they are the
+application itself, or were checked at their download
+```
+
+The key (one key since decision 156; DEVELOPER_MANUAL.md, Profile Signing Key):
+
+```text
+The pair is made once by npm run profiles:keygen, on the PC of the owner
+Public key: written by the command in src/constants/ProfileSigningKey.ts, sent to GitHub with the code
+Private key: a key file (DATA_SCHEMA.md, Profile Signing Key File), encrypted with a password of
+12 characters at least (scrypt, then AES-256-GCM), in <user folder>/slicyweb-keys, outside the project
+folder; the command never replaces an existing key file
+Backup copy: the key file (encrypted) copied by the owner into a cloud folder or a password manager;
+the password is kept apart from that copy (never in the same place)
+Lost key file or password: a new pair is made (npm run profiles:keygen -- --replace) and the next
+version of the application carries the new public key; the users do nothing, the check stays on
+The password is typed at each signature and never stored by the commands
+npm run profiles:sign refuses a key whose public key is not in the application, and writes nothing
+when one index cannot be signed
+A key file and its password are never sent to GitHub, never written in the project, never given to Claude
+```
+
+# Mapping File Download
+
+The mapping files of the slicers (data/templates/) are updated from the folder templates/ of the same profile repository (lot 148; DECISIONS.md, ADR-046, Q11 A):
+
+```text
+templates/index.json (type template-index) and templates/index.json.sig read on main, each file read at
+the tag of the index, in its folder (vX.Y.Z/templates/<family>_family/mapping.json)
+Same addresses, limits, timeout, SHA-256, signature and all-or-nothing rules as Printer Profile Download
+A file name is "<family>_family/mapping.json" exactly, the folder being the id of its entry: no other folder, no ".."
+Each file: family equal to its id; a file of the format of the application must be valid with the
+Slicer Mapping Schema (otherwise the whole list is refused); a file of another format is kept, never read
+Cache in cache/templates/ of the user data folder, written and validated again as the printer cache,
+with the folders of the files; a cache that fails is not used and data/templates/ is read instead
+Version rule: the tag of the copy of the application is data/templates/index.json
+At each export, the main process reads the downloaded file when it is valid, otherwise the one of
+data/templates/: a downloaded file never gives EXP_005
+The same setting printer.autoCheckProfiles and Printer > Refresh Profiles check the mapping files
+A mapping file holds names only (setting names, profile names): never code, never a path
+```
 
 ---
 

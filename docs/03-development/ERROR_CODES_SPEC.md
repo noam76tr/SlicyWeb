@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -1308,6 +1308,10 @@ Printer profiles: a file of the profile repository does not arrive within 15 sec
 Remote Data Validation Failed
 
 Printer profiles: index.json or a profile file is refused (address, size of a file or of the whole download, tag, SHA-256, UTF-8, JSON, Profile Repository Index Schema, Printer Schema, source or id); the whole download is refused and the profiles in use are kept.
+
+Signature (2.17.0, lot 148, ADR-046 Q10 A): index.json.sig missing (HTTP 404 included), more than 1 KB, not valid with the Profile Repository Index Signature Schema, not valid with the key of the application (one key, decision 156), or no key in the application; for every list (printers, materials, filaments, mapping files). The reason names the file (for example "index.json.sig: signature not valid"); Refresh Profiles shows the message of a refused update.
+
+Mapping files (2.17.0, lot 148): templates/index.json or a mapping file refused (the same rules, a family other than its id, or a file of the format of the application not valid with the Slicer Mapping Schema); the mapping files in use are kept.
 
 ## SYNC_005
 Remote Data Conflict

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.2
+Version: 2.15.3
 
 Status: Approved
 
@@ -2336,14 +2336,14 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-08, lot 147; questions lot 144, documentation lot 145; subject 1: zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147)
+Status: In Progress (2026-12-09, lot 148; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: lot 148, the whole subject)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
 - Scope: a version 1.0 for Windows 10 and 11 (64 bits), in 6 subjects, in this order; outside the phase: the web version (KI-024), the reading of the profiles of a slicer (after the legal review, after 1.0), the type of extruder of the 24 printers "unknown" (after 1.0) (Q1, Q2, Q12, Q16, Q34)
 - Delivery: the answers to lot 144 hold for the whole phase; each subject is one delivery (two if it is too big), without manual check; at its closure, at most 2 checks of 2 short steps, only for what the end-to-end tests cannot verify; a new question is asked alone, before its lot (Q3 A)
 - Subject 1, dependencies and security: every schema to zod 4 in a lot of its own, behavior unchanged, ADR-025 amended (KI-026); fast-xml-parser to the latest 5.x; npm audit fix without --force, the rest of the development tools noted (KI-027, KI-028) and not blocking 1.0; Electron to its latest version, checked again before 1.0 (Q4 to Q7 A)
-- Subject 2, downloaded data: Ed25519 signature, a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; two public keys in SlicyWeb, a main one and a backup one kept apart, each pair created by npm run profiles:keygen (Q9 B); an index without a valid signature refused (SYNC_004) from the lot of the subject; the mapping files of the slicers in a folder templates/ of slicyweb-profiles, with a format number, updated by Refresh Profiles (Q8, Q10, Q11 A); each private key protected by a password typed at each signature, the same for both keys allowed (answer of Noam, 2026-12-07); the lot explains how to choose it and where to write it down
+- Subject 2, downloaded data: Ed25519 signature, a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; one public key in SlicyWeb, the pair created by npm run profiles:keygen (Q9 A since decision 156; Q9 B, two keys, before); an index without a valid signature refused (SYNC_004) from the lot of the subject; the mapping files of the slicers in a folder templates/ of slicyweb-profiles, with a format number, updated by Refresh Profiles (Q8, Q10, Q11 A); the private key protected by a password typed at each signature (answer of Noam, 2026-12-07), its backup copy in the cloud or the password manager of Noam (decision 156, DEVELOPER_MANUAL.md); the lot explains how to choose it and where to write it down
 - Subject 3, accuracy of the time (KI-032): 3 files exported for Cura, the time and the weight of each given by Noam after slicing in Cura, the calculation adjusted in one lot; target: mean deviation within ±20 % of Cura; "≈" stays (Q14, Q15 A)
 - Subject 4, installation and updates: electron-builder, Windows installer with an assistant in three languages, for the current user without administrator rights, Start menu and Desktop shortcuts; .wyproj opened by a double-click; installer not signed (new Known Issue); built on the PC of Noam by npm run dist; downloads from the Releases of noam76tr/slicyweb-releases; update check at the start (at most once per 24 hours) and by Help > Check For Updates, a message with a Download button, nothing installed automatically; the data of the user kept at the uninstall; icon drawn by Claude; package.json 1.0.0-rc.1, then 1.0.0 (Q17 to Q25 A)
 - Subject 5, Help menu: Documentation (short manual inside the application, without Internet, three languages, no images), Release Notes (new features of the installed version, three languages), About (name, version, copyright, licence, download link, no affiliation with a manufacturer or a slicer, open-source software and licences); licence all rights reserved, shown in the installer (Q26 to Q29 A)
@@ -2353,6 +2353,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 145 (2026-12-07): documentation of the phase (ADR-046, ADM-042, this section, ROADMAP.md 2.4.0); no code
 - Lot 146 (2026-12-08, subject 1): every schema to zod 4 (4.6.x), behavior unchanged, ADR-025 amended, KI-026 resolved; next lot of the subject: fast-xml-parser, npm audit fix without --force, Electron (KI-036)
 - Lot 147 (2026-12-08, subject 1): fast-xml-parser 5.12.1, npm audit fix without --force (npm audit: 0 vulnerabilities; KI-027, KI-028 and KI-036 resolved), Electron 45.6.1 (ADR-025 amended); no code changed; subject 1 closes with the results of Noam for this lot (no manual check: the end-to-end tests run on Windows)
+- Lot 148 (2026-12-09, subject 2, the whole subject; decision 155: lot 147 validated, Electron 45.6.2 installed by npm): signature of every index.json (index.json.sig, Ed25519, checked with Web Crypto against the key of src/constants/ProfileSigningKey.ts (one key, decision 156); SYNC_004 without a valid signature), npm run profiles:keygen and npm run profiles:sign (private key encrypted with a password; the files to publish prepared in one folder), the mapping files of the slicers in templates/ of slicyweb-profiles (data/templates/index.json, tag v1.2.0, "format": 1 in each file, cache cache/templates/, read first by the export); DATA_SCHEMA.md 3.26.0, SECURITY_SPEC.md 2.5.0, SLICER_EXPORT_SPEC.md 2.5.0, DEVELOPER_MANUAL.md 1.0.0 (new), ADR-046 amended; KI-025 resolved; closure of the subject after Noam has made his keys, signed and published slicyweb-profiles v1.2.0 (1 check in LOT148.md)
 
 ## Objectives
 

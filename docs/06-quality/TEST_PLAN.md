@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.9.3
+Version: 2.10.0
 
 Status: Approved
 
@@ -2759,6 +2759,34 @@ Corrupted Remote Data
 Untrusted Remote Source
 Remote Data Integrity Failure
 ```
+
+Signature and mapping files (2.10.0, lot 148, ADR-046 Q8 to Q11): unit tests with keys made for the tests (tests/helpers/profileSigning.ts), never the keys of Noam:
+
+```text
+ProfileSignature.test.ts         the key accepted; another key, a
+                                 changed index.json, a damaged or
+                                 extended index.json.sig refused; no key:
+                                 nothing accepted; the line of
+                                 ProfileSigningKey.ts written by
+                                 profiles:keygen (one key, decision 156); a download reads
+                                 index.json.sig before any profile; missing
+                                 (HTTP 404) or not valid: SYNC_004, never
+                                 notPublished, no profile read
+TemplateRepositorySync.test.ts   data/templates/index.json lists the 3 files
+                                 with their SHA-256 and format 1; download
+                                 of templates/ at the tag; a file of another
+                                 format kept, an invalid file of format 1
+                                 or of another family refused; entries
+                                 outside <id>/mapping.json refused; cache
+                                 with folders, valid again, invalid with a
+                                 file added; the next export reads the
+                                 downloaded file, the file of the
+                                 application for another format
+PrinterRepositorySync.test.ts,   the fake repositories are signed; the
+MaterialRepositorySync.test.ts   second request is index.json.sig
+```
+
+The commands profiles:keygen and profiles:sign were run by hand on Linux (key file, wrong password, too short, second keygen refused, key already set, the 4 signatures and the folder to publish checked by the application). Closure check of subject 2 (one check, LOT148.md): after Noam has published slicyweb-profiles v1.2.0 with the signatures, Printer > Refresh Profiles says "Profiles updated (v1.2.0)".
 
 ---
 

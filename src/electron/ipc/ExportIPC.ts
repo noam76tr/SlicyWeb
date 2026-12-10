@@ -78,6 +78,7 @@ import { asExportError } from "../../slicer_export/ExportError";
 import {
   MODEL_EXTENSION,
   SlicerExportManager,
+  type TemplatesFolders,
 } from "../../slicer_export/SlicerExportManager";
 import type { ExportRequest } from "../../types/SlicerExport";
 
@@ -202,8 +203,12 @@ const electronShell: ExportShell = {
 };
 
 export interface ExportIPCOptions {
-  /** Folder of the mapping files (data/templates/) */
-  templatesFolder: string;
+  /**
+   * Folders of the mapping files: data/templates/, or a function that
+   * gives the downloaded files first (cache/templates/, lot 148), then
+   * data/templates/
+   */
+  templatesFolder: TemplatesFolders;
   /** Path of the project of a token (ProjectIPC), or null */
   projectPath?: (token: string) => string | null;
   shell?: ExportShell;

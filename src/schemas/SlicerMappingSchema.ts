@@ -11,6 +11,11 @@
  * cura_family/mapping.json (lot 118): Cura.
  * prusa_family/mapping.json (lot 119): PrusaSlicer.
  *
+ * Each file carries its format (lot 148, ADR-046 Q11 A): this version
+ * reads only MAPPING_FORMAT. The same files are published in the folder
+ * templates/ of the profile repository; MappingEnvelopeSchema reads the
+ * family and the format of a downloaded file whatever its format.
+ *
  * Based on:
  * - SLICER_EXPORT_SPEC.md 2.3.0
  * - DATA_SCHEMA.md 3.21.0 (Slicer Mapping Schema, Target Slicer Values)
@@ -21,6 +26,8 @@ import { z } from "zod";
 
 import {
   EXPORT_MATERIAL_FAMILIES,
+  MAPPING_FAMILIES,
+  MAPPING_FORMAT,
   TARGET_SLICERS,
 } from "../constants/SlicerExportConstants";
 
@@ -66,6 +73,8 @@ export const SlicerTargetSchema = z
 export const BambuMappingSchema = z
   .object({
     family: z.literal("bambu"),
+    /** Format of the file (lot 148): only MAPPING_FORMAT is read */
+    format: z.literal(MAPPING_FORMAT),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
     settings: z
       .object({
@@ -153,6 +162,8 @@ export const CuraPrinterSchema = z
 export const CuraMappingSchema = z
   .object({
     family: z.literal("cura"),
+    /** Format of the file (lot 148): only MAPPING_FORMAT is read */
+    format: z.literal(MAPPING_FORMAT),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
     settings: z
       .object({
@@ -226,6 +237,8 @@ export type CuraPrinter = z.infer<typeof CuraPrinterSchema>;
 export const PrusaMappingSchema = z
   .object({
     family: z.literal("prusa"),
+    /** Format of the file (lot 148): only MAPPING_FORMAT is read */
+    format: z.literal(MAPPING_FORMAT),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
     settings: z
       .object({
@@ -276,3 +289,45 @@ export const PrusaMappingSchema = z
 export type PrusaMapping = z.infer<typeof PrusaMappingSchema>;
 
 export type PrusaTarget = PrusaMapping["slicers"]["prusaslicer"];
+
+/**
+ * Family and format of a mapping file, whatever its format (lot 148):
+ * a downloaded file of another format is kept but not read.
+ */
+export const MappingEnvelopeSchema = z.looseObject({
+  family: z.enum(MAPPING_FAMILIES),
+  format: z.number().int().min(1).max(1000),
+});
+
+/** The full schema of the mapping file of each family */
+export const MAPPING_SCHEMAS = {
+  bambu: BambuMappingSchema,
+  cura: CuraMappingSchema,
+  prusa: PrusaMappingSchema,
+} as const;
+
+/**
+ * A mapping file downloaded from templates/ of the profile repository
+ * (lot 148): its family and its format; a file of the format of this
+ * version must also be valid with the full schema of its family (all or
+ * nothing). A file of another format is accepted as it is (kept, not
+ * read).
+ */
+export const DownloadedMappingSchema = MappingEnvelopeSchema.superRefine(
+  (file, context) => {
+    if (file.format !== MAPPING_FORMAT) return;
+
+    const result = MAPPING_SCHEMAS[file.family].safeParse(file);
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        context.addIssue({
+          code: "custom",
+          message: issue.message,
+          path: issue.path,
+        });
+      }
+    }
+  },
+);
+
+export type DownloadedMapping = z.infer<typeof DownloadedMappingSchema>;

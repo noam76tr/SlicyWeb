@@ -17,6 +17,15 @@
  * plate. A cut that cannot be closed stops the export (EXP_018). The
  * Validation Rules see the whole object, as the Plate Check does (Q14 A).
  *
+ * Mapping files (lot 148, ADR-046 Q11 A): the folders are given at each
+ * export, the mapping files downloaded from the profile repository first
+ * (cache/templates/, when the cache is valid), then data/templates/ of
+ * the application. A file of a folder that is not the last one is used
+ * only when it is valid with the schema of this version (format
+ * MAPPING_FORMAT included); otherwise the next folder is read (a
+ * downloaded file of another format is never used). A file downloaded is
+ * used from the next export: the files are read again at each export.
+ *
  * Writing (EXP_006): every file is first written as a temporary file of
  * the same folder, then renamed; a failure removes the temporary files
  * and no file is left half written.
@@ -132,37 +141,90 @@ export function exportBaseName(filePath: string): string {
     : base;
 }
 
+/** Folders of the mapping files, the first one read first */
+export type TemplatesFolders = string | (() => readonly string[]);
+
 export class SlicerExportManager {
   private mapping: BambuMapping | null = null;
   private curaMapping: CuraMapping | null = null;
   private prusaMapping: PrusaMapping | null = null;
+  /** The folders the mappings above were read from */
+  private readFrom = "";
 
-  public constructor(private readonly templatesFolder: string) {}
+  public constructor(private readonly templatesFolders: TemplatesFolders) {}
 
-  /** The mapping file of the Bambu family, read once (EXP_005) */
+  /**
+   * The folders of this export. A fixed folder is read once; folders
+   * given by a function (the cache may change between two exports) are
+   * read at each call, so a downloaded file is used from the next export.
+   */
+  private folders(): readonly string[] {
+    const folders =
+      typeof this.templatesFolders === "string"
+        ? [this.templatesFolders]
+        : this.templatesFolders();
+    const key = folders.join("\n");
+
+    if (typeof this.templatesFolders !== "string" || key !== this.readFrom) {
+      this.readFrom = key;
+      this.mapping = null;
+      this.curaMapping = null;
+      this.prusaMapping = null;
+    }
+
+    return folders;
+  }
+
+  /** The mapping file of the Bambu family (EXP_005) */
   public loadMapping(): BambuMapping {
+    this.folders();
     this.mapping ??= this.read(BAMBU_MAPPING_FILE, BambuMappingSchema);
 
     return this.mapping;
   }
 
-  /** The mapping file of the Cura family, read once (EXP_005) */
+  /** The mapping file of the Cura family (EXP_005) */
   public loadCuraMapping(): CuraMapping {
+    this.folders();
     this.curaMapping ??= this.read(CURA_MAPPING_FILE, CuraMappingSchema);
 
     return this.curaMapping;
   }
 
-  /** The mapping file of the Prusa family, read once (EXP_005) */
+  /** The mapping file of the Prusa family (EXP_005) */
   public loadPrusaMapping(): PrusaMapping {
+    this.folders();
     this.prusaMapping ??= this.read(PRUSA_MAPPING_FILE, PrusaMappingSchema);
 
     return this.prusaMapping;
   }
 
-  /** Reads and validates one mapping file (EXP_005) */
+  /**
+   * Reads one mapping file: the first folder where it is valid; the last
+   * folder (data/templates/) gives EXP_005 when its file fails
+   */
   private read<T>(file: string, schema: z.ZodType<T>): T {
-    const filePath = path.join(this.templatesFolder, file);
+    const folders = this.folders();
+
+    for (const folder of folders.slice(0, -1)) {
+      try {
+        const result = schema.safeParse(
+          JSON.parse(readFileSync(path.join(folder, file), "utf8")),
+        );
+        if (result.success) return result.data;
+        console.warn(
+          `Downloaded mapping file not used (${file}): ${result.error.issues[0]?.message ?? "invalid"}`,
+        );
+      } catch {
+        // Not in this folder: the next one
+      }
+    }
+
+    return this.readFile(path.join(folders.at(-1) ?? "", file), schema);
+  }
+
+  /** Reads and validates one mapping file (EXP_005) */
+  private readFile<T>(filePath: string, schema: z.ZodType<T>): T {
     let parsed: unknown;
 
     try {

@@ -21,6 +21,15 @@
  * .json (never a folder, never ".."); index.json is not a profile.
  * File names and ids are unique.
  *
+ * TemplateIndexSchema: templates/index.json (lot 148, ADR-046 Q11 A): the
+ * mapping files of the slicers, one per family; a file is
+ * "<family>_family/mapping.json", as in data/templates/, and its id is
+ * "<family>_family".
+ *
+ * IndexSignatureSchema: index.json.sig next to each index.json (lot 148,
+ * ADR-046 Q8 to Q10; DATA_SCHEMA.md, Profile Repository Index Signature
+ * Schema): the Ed25519 signature of the exact bytes of index.json.
+ *
  * CacheFileSchema: cache.json of the cache, { "cache": CacheMetadata }
  * (DATA_SCHEMA.md, Cache Schema). RepositorySyncResultSchema: the last
  * check (DATA_SCHEMA.md, RepositorySync Result Schema).
@@ -82,18 +91,37 @@ export const ProfileIndexEntrySchema = z
   })
   .strict();
 
+/** Name of a mapping file in templates/: "<family>_family/mapping.json" */
+export const TEMPLATE_FILE_NAME = /^[a-z0-9]+_family\/mapping\.json$/;
+
+/** An entry of templates/index.json (lot 148) */
+export const TemplateIndexEntrySchema = z
+  .object({
+    file: z.string().regex(TEMPLATE_FILE_NAME),
+    id: z.string().regex(/^[a-z0-9]+_family$/),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  })
+  .strict()
+  .refine((entry) => entry.file === `${entry.id}/mapping.json`, {
+    message: "The file must be <id>/mapping.json",
+    path: ["file"],
+  });
+
 /** Type of an index.json of the repository, one per list of profiles */
 export type ProfileIndexType =
-  "printer-index" | "material-index" | "filament-index";
+  "printer-index" | "material-index" | "filament-index" | "template-index";
 
 /** Schema of an index.json of the given type */
-export function createProfileIndexSchema<T extends ProfileIndexType>(type: T) {
+export function createProfileIndexSchema<T extends ProfileIndexType>(
+  type: T,
+  entrySchema: z.ZodType<ProfileIndexEntry, unknown> = ProfileIndexEntrySchema,
+) {
   return z
     .object({
       type: z.literal(type),
       version: z.string().trim().min(1),
       tag: z.string().regex(TAG, "The tag must be vX.Y.Z"),
-      profiles: z.array(ProfileIndexEntrySchema).min(1).max(MAX_INDEX_PROFILES),
+      profiles: z.array(entrySchema).min(1).max(MAX_INDEX_PROFILES),
     })
     .strict()
     .refine(
@@ -118,6 +146,30 @@ export const MaterialIndexSchema = createProfileIndexSchema("material-index");
 
 /** filaments/index.json (ADR-033, D7) */
 export const FilamentIndexSchema = createProfileIndexSchema("filament-index");
+
+/** templates/index.json: the mapping files of the slicers (lot 148) */
+export const TemplateIndexSchema = createProfileIndexSchema(
+  "template-index",
+  TemplateIndexEntrySchema,
+);
+
+/** Most bytes of an index.json.sig */
+export const MAX_SIGNATURE_FILE_SIZE = 1024;
+
+/**
+ * index.json.sig (lot 148; DATA_SCHEMA.md, Profile Repository Index
+ * Signature Schema): format 1, algorithm Ed25519, the 64 bytes of the
+ * signature of the exact bytes of index.json in base64 (88 characters).
+ */
+export const IndexSignatureSchema = z
+  .object({
+    format: z.literal(1),
+    algorithm: z.literal("Ed25519"),
+    signature: z.string().regex(/^[A-Za-z0-9+/]{86}==$/),
+  })
+  .strict();
+
+export type IndexSignature = z.infer<typeof IndexSignatureSchema>;
 
 /** An index.json of any type */
 export interface ProfileIndex {

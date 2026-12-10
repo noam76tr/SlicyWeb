@@ -39,6 +39,7 @@ import {
 import { ProfileSyncService } from "../../../src/services/ProfileSyncService";
 import { PrinterProfileCache } from "../../../src/storage/PrinterProfileCache";
 import type { LoadedProfiles } from "../../../src/types/ProfileSync";
+import { SIGNED, withSignatures } from "../../helpers/profileSigning";
 
 const DATA = path.resolve(__dirname, "../../../data");
 
@@ -67,7 +68,7 @@ function fakeFetch(files: Map<string, string>, urls: string[] = []) {
     const url = String(input);
     urls.push(url);
     const content = url.startsWith(PROFILE_REPOSITORY_URL)
-      ? files.get(url.slice(PROFILE_REPOSITORY_URL.length))
+      ? withSignatures(files, url.slice(PROFILE_REPOSITORY_URL.length))
       : undefined;
 
     return Promise.resolve(
@@ -92,6 +93,7 @@ describe("Material and filament repository sync", () => {
   it("reads materials/index.json on main, then each material at its tag", async () => {
     const urls: string[] = [];
     const result = await new MaterialRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(listFiles("materials"), urls),
     }).download();
 
@@ -113,11 +115,15 @@ describe("Material and filament repository sync", () => {
       source: "Official",
     });
     expect(urls[0]).toBe(`${PROFILE_REPOSITORY_URL}main/materials/index.json`);
-    expect(urls[1]).toBe(`${PROFILE_REPOSITORY_URL}v1.1.0/materials/abs.json`);
+    expect(urls[1]).toBe(
+      `${PROFILE_REPOSITORY_URL}main/materials/index.json.sig`,
+    );
+    expect(urls[2]).toBe(`${PROFILE_REPOSITORY_URL}v1.1.0/materials/abs.json`);
   });
 
   it("reads the filaments in the filaments/ folder", async () => {
     const result = await new FilamentRepositorySync({
+      ...SIGNED,
       fetch: fakeFetch(listFiles("filaments")),
     }).download();
 
@@ -137,6 +143,7 @@ describe("Material and filament repository sync", () => {
     );
     expect(
       await new MaterialRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(printerIndex),
       }).download(),
     ).toMatchObject({
@@ -157,6 +164,7 @@ describe("Material and filament repository sync", () => {
     );
     expect(
       await new FilamentRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(asFilaments),
       }).download(),
     ).toMatchObject({
@@ -173,6 +181,7 @@ describe("Material and filament repository sync", () => {
     );
     expect(
       await new FilamentRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(changed),
       }).download(),
     ).toEqual({
@@ -185,6 +194,7 @@ describe("Material and filament repository sync", () => {
   it("reports a list not published yet (HTTP 404)", async () => {
     expect(
       await new MaterialRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(new Map()),
       }).download(),
     ).toEqual({
@@ -209,6 +219,7 @@ describe("Material and filament repository sync", () => {
     const service = new ProfileSyncService(cache, reload, {
       applicationTag: "v1.1.0",
       sync: new MaterialRepositorySync({
+        ...SIGNED,
         fetch: fakeFetch(listFiles("materials", "v1.1.1")),
       }),
     });

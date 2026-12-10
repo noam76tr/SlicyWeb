@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -86,7 +86,7 @@ data/
 │   ├── materials/                      = profils de matériaux Official (un fichier JSON par famille, SOURCES.md, index.json)
 │   ├── presets/                        = presets Official (un fichier JSON par catégorie, 11 presets, phase 10)
 │   ├── printers/                       = profils d'imprimantes Official (un fichier JSON par imprimante, SOURCES.md, index.json)
-│   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117), cura_family/mapping.json (Cura, lot 118), prusa_family/mapping.json (PrusaSlicer, lot 119)
+│   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117), cura_family/mapping.json (Cura, lot 118), prusa_family/mapping.json (PrusaSlicer, lot 119), index.json (lot 148 : fichiers publiés dans templates/ de slicyweb-profiles)
 
 docs/
 │
@@ -120,6 +120,7 @@ docs/
 │   ├── DEVELOPMENT_WORKFLOW.md          = Workflow officiel de développement
 │   ├── DEVELOPMENT_RULES.md             = Règles de codage, refactoring et maintenance
 │   ├── USER_SETTINGS_SPEC.md            = Paramètres utilisateur et préférences
+│   ├── DEVELOPER_MANUAL.md              = Tâches du développeur sur son PC (clé de signature, lot 148)
 │   ├── ERROR_CODES_SPEC.md              = Liste normalisée des erreurs et avertissements
 │   ├── DOMAIN_BOUNDARIES.md             = Limites et responsabilités des domaines
 │   ├── DOMAINS_DEPENDENCY_MATRIX.md     = Dépendances autorisées entre domaines
@@ -524,6 +525,8 @@ src/repositories/
 ├── PrinterRepositorySync.ts   = the printers, root of the repository (Phase 7)
 ├── MaterialRepositorySync.ts  = the materials, folder materials/ (Phase 8)
 ├── FilamentRepositorySync.ts  = the filaments, folder filaments/ (Phase 8)
+├── TemplateRepositorySync.ts  = the mapping files of the slicers, folder templates/ (lot 148)
+├── ProfileSignature.ts        = check of index.json.sig, Ed25519, Web Crypto (lot 148)
 └── PresetRepositorySync.ts
 ```
 
@@ -1017,6 +1020,7 @@ src/constants
 ├── HistoryConstants.ts        = MAX_HISTORY_SIZE (undo and redo)
 ├── LayoutConstants.ts         = space between the objects: 10 mm by default, 0 to 50 mm; minutes of the automatic save (lot 114)
 ├── ProfileFileConstants.ts    = profile files: extension, format, limits; 100 printers and filaments of the user (Phase 15)
+├── ProfileSigningKey.ts       = the public key of the signature of slicyweb-profiles, written by npm run profiles:keygen (lot 148; one key, decision 156)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```
@@ -1074,7 +1078,9 @@ tests/
 │   │   └── RecommendationEngine.test.ts = limits, temperatures, retraction, supports, warnings, confidence (Phase 10)
 │   ├── repositories/
 │   │   ├── MaterialRepositorySync.test.ts = download of the materials and filaments of the profile repository (Phase 8)
-│   │   └── PrinterRepositorySync.test.ts = download of the profile repository (Phase 7)
+│   │   ├── PrinterRepositorySync.test.ts = download of the profile repository (Phase 7)
+│   │   ├── ProfileSignature.test.ts = signature of index.json with the key of the tests (lot 148)
+│   │   └── TemplateRepositorySync.test.ts = mapping files of templates/, their cache, read by the export (lot 148)
 │   ├── renderer/
 │   │   ├── NavigationCube.test.ts = navigation cube: faces, axes, face looked at (lot 74)
 │   │   └── ObjectRenderer.test.ts = selection rectangle (Phase 6)
@@ -1108,7 +1114,8 @@ tests/
 │       ├── TransformService.test.ts = transform changes, object on the plate, gesture state
 │       └── UndoRedo.test.ts = undo and redo of the transform changes
 ├── helpers/
-│   └── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
+│   ├── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
+│   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)
 ├── integration/
 └── e2e/
     ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window
@@ -1175,7 +1182,10 @@ scripts/
 ├── build/
 │   ├── check-locales.mjs      = checks that en, fr and he dictionaries share the same keys
 │   ├── check-ipc-channels.mjs = checks the IPC allow list against the registered handlers
-│   └── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/ or data/filaments/index.json (-- vX.Y.Z materials, filaments)
+│   ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
+│   ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
+│   ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)
+│   └── profiles-sign.mjs      = npm run profiles:sign: writes index.json.sig next to the four index.json (lot 148)
 ├── migration/
 ├── release/
 └── setup/

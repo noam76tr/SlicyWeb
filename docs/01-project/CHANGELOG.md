@@ -5161,7 +5161,7 @@ Release Type:
 Dependencies (Phase 16, subject 1)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-08
@@ -5183,6 +5183,49 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-08): see LOT147.md
+- Noam (2026-12-09, main e69348b, identical to the lot): Electron installed by npm in version 45.6.2 (^45.6.2 in package.json; the documentation of the lot said 45.6.1), 806 keys, 43 channels, typecheck and lint 0 errors, 927 + 1 skipped, 103 e2e, npm audit: found 0 vulnerabilities (decision 155); subject 1 of Phase 16 closed without manual check
+
+---
+
+# VERSION 0.1.148
+
+Release Type:
+Feature (Phase 16, subject 2: downloaded data)
+
+Status:
+In Progress
+
+Date:
+2026-12-09
+
+## Added
+
+- Signature of the profile repository (ADR-046 Q8 A, Q9 A since decision 156: one key, Q10 A; KI-025): src/repositories/ProfileSignature.ts checks index.json.sig (Ed25519, Web Crypto, no Electron) against the key of src/constants/ProfileSigningKey.ts; every list (printers, materials, filaments, mapping files) reads index.json.sig on main before its index; missing, not valid, or no key in the application: SYNC_004, the list in use is kept
+- npm run profiles:keygen (scripts/build/profiles-keygen.mjs): one Ed25519 pair, the private key encrypted with a password of 12 characters at least (scrypt, AES-256-GCM) in <user folder>/slicyweb-keys/slicyweb-profiles.key, the public key written in ProfileSigningKey.ts; npm run profiles:sign (scripts/build/profiles-sign.mjs): signs data/printers/, data/materials/, data/filaments/ and data/templates/index.json, only with the key of the application; both commands prepare <user folder>/slicyweb-publish/slicyweb-profiles (the .sig files and the lists that differ from main) and name the release to create; scripts/build/profile-signing.mjs (shared)
+- Mapping files of the slicers downloaded (ADR-046 Q11 A, question of Noam, decision 151): src/repositories/TemplateRepositorySync.ts (folder templates/ of slicyweb-profiles, type template-index), cache cache/templates/ (PrinterProfileCache with the folders of the files), checked by Printer > Refresh Profiles and at the start (PrinterIPC, PrinterSelectionService: templates); data/templates/index.json (tag v1.2.0); npm run profiles:index -- vX.Y.Z templates
+- "format": 1 in the three mapping files (MAPPING_FORMAT, SlicerMappingSchema); MappingEnvelopeSchema, DownloadedMappingSchema
+- docs/03-development/DEVELOPER_MANUAL.md 1.0.0 (new): Profile Signing Key (one key, backup copy of the key file in the cloud or the password manager, password kept apart, lost key)
+- tests/helpers/profileSigning.ts; tests ProfileSignature.test.ts, TemplateRepositorySync.test.ts
+
+## Changed
+
+- ProfileRepositorySync: index.json.sig checked, check of a file given by its list (accepts), folder templates/
+- ProfileRepositorySchema: TemplateIndexSchema, IndexSignatureSchema, "template-index"
+- SlicerExportManager: the folders of the mapping files given at each export, the downloaded file first, data/templates/ otherwise (ExportIPC, main.ts)
+- package.json: scripts profiles:keygen and profiles:sign (package.json in the zip; no dependency changed)
+- DATA_SCHEMA.md 3.26.0 (Profile Repository Index Signature Schema, Profile Signing Key File, template-index, format of the Slicer Mapping Schema, cache/templates/), SECURITY_SPEC.md 2.5.0 (Profile Repository Signature, Mapping File Download), SLICER_EXPORT_SPEC.md 2.5.0 (Downloaded Mapping Files), API_SPEC.md 2.8.0 (printer:refresh: templates), ERROR_CODES_SPEC.md 2.17.0 (SYNC_004), DECISIONS.md (ADR-046 amended twice: lot 148, then decision 156, one key), ARCHITECTURE_DECISION_MATRIX.md 2.18.3 (ADM-042), PHASES_IMPLEMENTATION_PLAN.md 2.15.3, TECH_STACK.md 2.1.4 (Electron 45.6.2), TEST_PLAN.md 2.10.0, FILE_STRUCTURE.md 2.10.0, DIRECTORY_PURPOSES.md 2.10.2
+- KNOWN ISSUES: KI-025 resolved (signature of index.json), removed
+- PASSATION.md: decisions 155 and 156, lot 148, Downloaded Data; docs/lots/LOT148.md
+- Decision 156 (Noam, 2026-12-09, before applying lot 148 v1): Q9 B → A, one signing key, no backup key and no USB key; lot 148 delivered again as v2
+- 0.1.147 Completed
+
+## Tests
+
+- 15 new tests (943 here, 942 + 1 skipped on Windows); the tests of the download sign their fake repository with keys made for the tests; e2e unchanged (103)
+
+## Validation Result
+
+- Linux (2026-12-09): see LOT148.md
 
 ---
 
@@ -6014,22 +6057,6 @@ Planned Resolution: Legal review of the printer profiles, materials and filament
 Also covered (0.1.116, ADR-040, answers of Noam to lot 115, Q5 A and Q8 A): the names of the slicer profiles kept as references in data/templates/ (names only, never a value, sources in data/templates/SOURCES.md); and the mark "Application" of the 3MF files exported for OrcaSlicer and Bambu Studio ("OrcaSlicer-<version>" or "BambuStudio-<version>"), written for compatibility only, because without it these slicers ignore the settings of each object; SlicyWeb is named in the metadata Designer and in the export report (request of Noam, 2026-11-28).
 
 Since 0.1.145 (ADR-046, Q12 and Q13 A): in subject 6 of Phase 16, Claude writes a one-page summary for a lawyer (what is published, where it comes from, under which licence; no legal advice); Noam decides, and the public version 1.0 waits for his decision. The reading of the profiles of a slicer (ADR-043) comes after the legal review, after 1.0.
-
-
----
-
-
-Identifier: KI-025
-
-Since: 0.1.64
-
-Affected Module: Printer profile synchronization (src/repositories/PrinterRepositorySync.ts, noam76tr/slicyweb-profiles; ADR-032)
-
-Issue: The SHA-256 of index.json checks the integrity of the profile files, not their author. Anyone who can write to the profile repository (a stolen GitHub account, for example) can publish profiles that the application accepts. The GitHub account of the owner uses two-factor authentication.
-
-Resolve Before: Phase 16 - Production Release
-
-Planned Resolution: Signature of index.json: a private key kept by Noam signs index.json when the profiles are published; the public key is in the application, which refuses an index without a valid signature (SYNC_004). Decided in 0.1.145 (ADR-046, Q8 A, Q9 B, Q10 A): Ed25519; a file index.json.sig next to each index.json of slicyweb-profiles, signed by Noam with npm run profiles:sign; two public keys in the application, a main one and a backup one kept apart (each pair created by npm run profiles:keygen); a signature valid with one of them is accepted; mandatory from the lot of subject 2 of Phase 16. File format in DATA_SCHEMA.md and SECURITY_SPEC.md in that lot.
 
 
 ---

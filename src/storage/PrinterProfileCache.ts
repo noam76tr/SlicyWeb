@@ -26,6 +26,12 @@
  * (MaterialIndexSchema, FilamentIndexSchema); the files are validated
  * when they are loaded (MaterialSchema, FilamentSchema).
  *
+ * The mapping files of the slicers (lot 148, ADR-046 Q11 A) are kept in
+ * cache/templates/ with TemplateIndexSchema: each file is
+ * "<family>_family/mapping.json", in a folder of its own, as in
+ * data/templates/ (TEMPLATE_FILE_NAME); they are validated when an
+ * export reads them (SlicerExportManager).
+ *
  * Writing: the new profiles are written in a temporary folder, then the
  * folder replaces the old one; files are written to a temporary file,
  * then renamed. Main process only (Node.js file system). It implements
@@ -69,6 +75,27 @@ export interface ValidCache {
 
 /** Name of a profile file: no folder, no ".." */
 const PROFILE_FILE_NAME = /^[A-Za-z0-9_-]+\.json$/;
+
+/**
+ * The .json files of a folder and of its folders, as names relative to
+ * it with "/" (index.json included), two levels at most
+ */
+function listJsonFiles(folder: string, prefix = "", depth = 0): string[] {
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      return depth < 1
+        ? listJsonFiles(
+            path.join(folder, entry.name),
+            `${prefix}${entry.name}/`,
+            depth + 1,
+          )
+        : [];
+    }
+    return entry.name.toLowerCase().endsWith(".json")
+      ? [`${prefix}${entry.name}`]
+      : [];
+  });
+}
 
 function sha256(data: Buffer | string): string {
   return createHash("sha256").update(data).digest("hex");
@@ -116,6 +143,11 @@ export class PrinterProfileCache implements ProfileCacheStore {
     private readonly folder: string,
     /** Schema of the index.json of the list kept */
     private readonly indexSchema: ProfileIndexParser = ProfileIndexSchema,
+    /**
+     * Allowed name of a file of the list: a profile file by default,
+     * TEMPLATE_FILE_NAME for the mapping files
+     */
+    private readonly fileName: RegExp = PROFILE_FILE_NAME,
   ) {
     this.profilesFolder = path.join(folder, "profiles");
     this.metadataFile = path.join(folder, "cache.json");
@@ -150,14 +182,9 @@ export class PrinterProfileCache implements ProfileCacheStore {
       }
 
       const listed = new Set(index.profiles.map(({ file }) => file));
-      const others = fs
-        .readdirSync(this.profilesFolder)
-        .filter(
-          (name) =>
-            name.toLowerCase().endsWith(".json") &&
-            name !== "index.json" &&
-            !listed.has(name),
-        );
+      const others = listJsonFiles(this.profilesFolder).filter(
+        (name) => name !== "index.json" && !listed.has(name),
+      );
       if (others.length > 0) {
         return null;
       }
@@ -218,10 +245,12 @@ export class PrinterProfileCache implements ProfileCacheStore {
 
     try {
       for (const { fileName, text } of files) {
-        if (!PROFILE_FILE_NAME.test(fileName) || fileName === "index.json") {
+        if (!this.fileName.test(fileName) || fileName === "index.json") {
           throw new Error("Invalid profile file name");
         }
-        fs.writeFileSync(path.join(temporary, fileName), text, "utf8");
+        const file = path.join(temporary, fileName);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text, "utf8");
       }
       fs.writeFileSync(path.join(temporary, "index.json"), indexText, "utf8");
 

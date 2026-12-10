@@ -21,7 +21,9 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" vite.config.mts",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" vite.config.mts",
     "test": "vitest run",
-    "test:e2e": "vite build && playwright test"
+    "test:e2e": "vite build && playwright test",
+    "profiles:keygen": "node scripts/build/profiles-keygen.mjs",
+    "profiles:sign": "node scripts/build/profiles-sign.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

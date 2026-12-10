@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.10.1
+Version: 2.10.2
 
 Status: Approved  
 
@@ -217,6 +217,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 - ERROR_CODES_SPEC.md
 - UNDO_REDO_SPEC.md
 - USER_SETTINGS_SPEC.md
+- DEVELOPER_MANUAL.md (lot 148: tasks of the developer on his PC, the signing key of slicyweb-profiles and its backup copy)
 
 ---
 
@@ -1004,6 +1005,8 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `PresetRepositorySync.ts` | Synchronizes preset profiles with a remote repository |
 | `ProfileRepositorySync.ts` | Download of one list of profiles of the SlicyWeb profile repository (folder, index type and profile schema given by the list; Phase 8 lot 72): the rules below, the reasons of a refusal named with the folder. No Electron or Node.js module (KI-024, option B) |
 | `PrinterRepositorySync.ts` | Downloads the printer profiles of the SlicyWeb profile repository (with ProfileRepositorySync since Phase 8 lot 72) (noam76tr/slicyweb-profiles): index.json on main, then each file at the tag of the index; HTTPS under the allowed address only, no redirection, 15 s and 1 MB per file, 20 MB in all; SHA-256, Repository Data Schema envelope, PrinterSchema, source Official, id of the index; all or nothing (SYNC_002, SYNC_003, SYNC_004); HTTP 404 is reported as notPublished (no version published yet). No Electron or Node.js module (fetch and Web Crypto; KI-024, option B) |
+| `ProfileSignature.ts` | Checks index.json.sig of an index of the profile repository (lot 148, ADR-046 Q8 to Q10): Ed25519 signature of the exact bytes of index.json, accepted with the key of ProfileSigningKey.ts (one key, decision 156); Web Crypto only, no Electron (KI-024 B) |
+| `TemplateRepositorySync.ts` | Downloads the mapping files of the slicers with ProfileRepositorySync (lot 148, ADR-046 Q11 A): templates/index.json (template-index) and its signature on main, then each <family>_family/mapping.json at its tag; a file of the format of the application must be valid, a file of another format is kept but not read |
 
 ---
 
@@ -1266,6 +1269,7 @@ No other store keeps a copy of a selection.
 | `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
+| `ProfileSigningKey.ts` | The public key (32 bytes in base64; one key, decision 156) that checks the signature of slicyweb-profiles (lot 148); written by npm run profiles:keygen only; an empty key accepts nothing |
 
 ---
 
@@ -1748,7 +1752,10 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 |------|------|
 | `check-locales.mjs` | Checks that the dictionaries of public/locales/ have the same keys as en.json and no empty value (`npm run check:locales`) |
 | `check-ipc-channels.mjs` | Checks that the IPC allow list (src/electron/ipc/IpcChannels.ts) matches the ipcMain.handle registrations (`npm run check:ipc`) |
-| `generate-profile-index.mjs` | Checks each profile of data/printers/, data/materials/ or data/filaments/ (envelope, type of the list, source Official, file name = id, 1 MB, 20 MB in all) and refuses a tag older than the current one, and writes the index.json of the list with the tag given (`npm run profiles:index -- vX.Y.Z`, `-- vX.Y.Z materials`, `-- vX.Y.Z filaments`) |
+| `generate-profile-index.mjs` | Checks each profile of data/printers/, data/materials/ or data/filaments/ (envelope, type of the list, source Official, file name = id, 1 MB, 20 MB in all) and refuses a tag older than the current one, and writes the index.json of the list with the tag given (`npm run profiles:index -- vX.Y.Z`, `-- vX.Y.Z materials`, `-- vX.Y.Z filaments`); since lot 148 also the mapping files of data/templates/ (`-- vX.Y.Z templates`: <family>_family/mapping.json, family of its folder, format a whole number) |
+| `profile-signing.mjs` | Shared by the two commands below (lot 148): key file (scrypt, AES-256-GCM), password typed without being shown, public key of src/constants/ProfileSigningKey.ts, signature of the four index.json and the folder to publish (<user folder>/slicyweb-publish/slicyweb-profiles) |
+| `profiles-keygen.mjs` | npm run profiles:keygen [-- --replace]: makes the Ed25519 pair; the private key in <user folder>/slicyweb-keys/slicyweb-profiles.key, protected by a password; the public key in ProfileSigningKey.ts; then signs and prepares the folder to publish (lot 148) |
+| `profiles-sign.mjs` | npm run profiles:sign [key file]: signs data/printers/, data/materials/, data/filaments/ and data/templates/index.json (index.json.sig), only with the key of the application; prepares the folder to publish with the lists that differ from main (lot 148) |
 
 ---
 
@@ -1879,6 +1886,8 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `printer_database/PrinterProfiles.test.ts` | The 79 profiles of data/printers/ (v1.0.1, with the 10 first printers): schema, file name = id, source Official, listed in SOURCES.md, all loaded; index.json lists each profile with its SHA-256 |
 | `repositories/MaterialRepositorySync.test.ts` | Download of the materials and filaments with a fake network: index.json of the folder on main, files at the tag in the folder; index of another list or profile of another type refused, SHA-256 differs (SYNC_004); HTTP 404 notPublished; cache of the materials valid again, never as filaments |
 | `repositories/PrinterRepositorySync.test.ts` | Download of the profile repository with a fake network: index.json on main then files at the tag, allowed address, no redirection; SHA-256 differs, invalid index or tag, profile not Official, file or download too large, tag not vX.Y.Z (SYNC_004), order of the tags; missing tag (HTTP 404: notPublished), HTTP 503 and network error (SYNC_002); no answer (SYNC_003) |
+| `repositories/ProfileSignature.test.ts` | Signature of index.json with the key of the tests: accepted, another key or a changed index refused, no key, index.json.sig missing or not valid: SYNC_004 before any profile (lot 148) |
+| `repositories/TemplateRepositorySync.test.ts` | Mapping files of templates/: index of data/templates/, download, other format kept, invalid file refused, cache with folders, the next export reads the downloaded file (lot 148) |
 | `printer_database/PrinterLoading.test.ts` | PrinterSchema (null kept, unknown field refused, no crash); profile files of both folders; missing folder; other files and subfolders ignored; damaged, invalid, too large, wrong source and duplicate files refused with PRN_002; links not followed; no path in the results |
 | `printer_database/UserPrinters.test.ts` | Printers of the user: file written in the user folder (envelope Local Custom), id chosen by the main process, loaded again at the next start; update and remove of the file; Official printer never changed (PRN_005), unknown id (PRN_001), same brand and model (PRN_006), file not written (PRN_007, no path); only a file name accepted, size limit |
 | `renderer/NavigationCube.test.ts` | Navigation cube: each view preset looks at its face, shown upright, opposite face hidden; isometric view shows Top, Front, Right; axes X to the right and Z up in the front view, Y behind the faces in the isometric view, Z not drawn in the top view; letters beyond the axes; the cube turns with the camera |
@@ -1927,6 +1936,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | File | Role |
 |------|------|
 | `plates3mf.ts` | Builds a 3MF file as Bambu Studio and OrcaSlicer write it, with its plates in Metadata/model_settings.config (lot 135, ADR-044, Q17 A): cubes with their names, objects on no plate, a config written as is |
+| `profileSigning.ts` | Keys made for the tests and signed fake repositories (index.json.sig served next to each index.json) (lot 148) |
 
 ---
 

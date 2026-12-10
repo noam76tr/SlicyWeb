@@ -57,3 +57,16 @@ export const MAX_EXPORT_OBJECTS = 500;
 
 /** Largest number of triangles of one export (all objects) */
 export const MAX_EXPORT_TRIANGLES = 20_000_000;
+
+/**
+ * Format of the mapping files that this version reads (field "format" of
+ * the Slicer Mapping Schema; ADR-046, Q11 A; lot 148). A mapping file
+ * downloaded with another format is kept in the cache but not used: the
+ * file shipped with the application is used instead.
+ */
+export const MAPPING_FORMAT = 1;
+
+/** The mapping families, one file each (folder <family>_family/) */
+export const MAPPING_FAMILIES = ["bambu", "cura", "prusa"] as const;
+
+export type MappingFamily = (typeof MAPPING_FAMILIES)[number];

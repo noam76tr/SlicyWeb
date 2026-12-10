@@ -1,5 +1,6 @@
 {
   "family": "bambu",
+  "format": 1,
   "version": "1.0.0",
   "settings": {
     "object": {

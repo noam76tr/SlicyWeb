@@ -5,14 +5,22 @@
  * Download of one list of profiles of the SlicyWeb profile repository
  * noam76tr/slicyweb-profiles (ADR-032, D5; ADR-033, D7): the printers
  * (index.json at the root), the materials (materials/index.json) or the
- * filaments (filaments/index.json). PrinterRepositorySync,
- * MaterialRepositorySync and FilamentRepositorySync give the list:
+ * filaments (filaments/index.json), or the mapping files of the slicers
+ * (templates/index.json, lot 148, ADR-046 Q11 A). PrinterRepositorySync,
+ * MaterialRepositorySync, FilamentRepositorySync and
+ * TemplateRepositorySync give the list:
  * 1. the index.json of the list is read on the default branch (main): it
  *    gives the tag of the published profiles and the SHA-256 of each
  *    file (Profile Repository Index Schema, type of the list);
- * 2. each profile file is read at that tag, in the folder of the list,
+ * 2. index.json.sig is read next to it, on main, and must hold a valid
+ *    Ed25519 signature of the exact bytes of index.json, made with the
+ *    key of the application (lot 148, ADR-046 Q8 to Q10, Q9 A since
+ *    decision 156; ProfileSignature): otherwise SYNC_004, even when the file
+ *    is missing (HTTP 404);
+ * 3. each profile file is read at that tag, in the folder of the list,
  *    checked with its SHA-256, then validated (Repository Data Schema
- *    envelope, schema of the list, source Official, id of the index).
+ *    envelope, schema of the list, source Official, id of the index; for
+ *    a mapping file, the check of the list).
  *
  * All or nothing: when one file fails, the whole download of the list is
  * refused and nothing is returned, so the list in use is kept.
@@ -24,13 +32,14 @@
  * - each request stops after timeoutMs (SYNC_003);
  * - index.json and each profile: maxFileSize at most (1 MB), and
  *   maxDownloadSize (20 MB) for the whole download of the list;
+ *   index.json.sig: 1 KB at most;
  * - no authentication, no token.
  *
  * Errors: SYNC_002 Remote Source Unavailable (network, HTTP status;
  * notPublished when the answer is HTTP 404: index.json or the tag does
  * not exist yet, the repository itself is reachable),
  * SYNC_003 Remote Source Timeout, SYNC_004 Remote Data Validation Failed
- * (schema, size, SHA-256). The reason names a file of the repository,
+ * (schema, size, SHA-256, signature). The reason names a file of the repository,
  * never a local path.
  *
  * No dependency on Electron or Node.js (KI-024, option B): it uses fetch,
@@ -40,9 +49,9 @@
  *
  * Based on:
  * - ARCHITECTURE.md
- * - DECISIONS.md (ADR-032, D5; ADR-033, D7)
- * - DATA_SCHEMA.md (Profile Repository Index Schema, Repository Data
- *   Schema)
+ * - DECISIONS.md (ADR-032, D5; ADR-033, D7; ADR-046, Q8 to Q11)
+ * - DATA_SCHEMA.md (Profile Repository Index Schema, Profile Repository
+ *   Index Signature Schema, Repository Data Schema)
  * - SECURITY_SPEC.md (RepositorySync Security Rules, Printer Profile
  *   Download)
  * - ERROR_CODES_SPEC.md (SYNC_002, SYNC_003, SYNC_004)
@@ -52,9 +61,13 @@ import type { z } from "zod";
 
 import {
   MAX_DOWNLOAD_SIZE,
+  MAX_SIGNATURE_FILE_SIZE,
   type ProfileIndex,
+  type ProfileIndexEntry,
   type ProfileIndexParser,
 } from "../schemas/ProfileRepositorySchema";
+
+import { verifyIndexSignature } from "./ProfileSignature";
 
 /** The only address the profiles are read from */
 export const PROFILE_REPOSITORY_URL =
@@ -104,17 +117,41 @@ interface ProfileFile {
   source: string;
 }
 
+/**
+ * Check of a profile file against its entry of the index: an Official
+ * profile with the id of the index
+ */
+function isOfficialProfile(
+  profile: unknown,
+  entry: ProfileIndexEntry,
+): boolean {
+  const { id, source } = profile as Partial<ProfileFile>;
+  return source === "Official" && id === entry.id;
+}
+
 /** One list of profiles of the repository */
-export interface ProfileList<P extends ProfileFile> {
+export interface ProfileList<P> {
   /** Folder of the list in the repository: "" (root) or "materials/" */
-  folder: "" | "materials/" | "filaments/";
+  folder: "" | "materials/" | "filaments/" | "templates/";
   /** Schema of its index.json */
   indexSchema: ProfileIndexParser;
   /** Schema of a profile file (Repository Data Schema envelope) */
   fileSchema: z.ZodType<P, unknown>;
+  /**
+   * True when a valid file is the one of its entry of the index; by
+   * default, an Official profile with the id of the entry
+   */
+  accepts?: (profile: P, entry: ProfileIndexEntry) => boolean;
+  /** Name of the file, in the reason of a refusal */
+  describe?: string;
 }
 
 export interface ProfileRepositorySyncOptions {
+  /**
+   * Public key that checks index.json.sig; the key of the application
+   * (PROFILE_SIGNING_KEY) by default
+   */
+  publicKey?: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
   maxFileSize?: number;
@@ -143,7 +180,8 @@ export async function sha256Hex(
   ).join("");
 }
 
-export class ProfileRepositorySync<P extends ProfileFile> {
+export class ProfileRepositorySync<P> {
+  private readonly publicKey: string | undefined;
   private readonly fetch: typeof fetch;
   private readonly timeoutMs: number;
   private readonly maxFileSize: number;
@@ -155,6 +193,7 @@ export class ProfileRepositorySync<P extends ProfileFile> {
     private readonly list: ProfileList<P>,
     options: ProfileRepositorySyncOptions = {},
   ) {
+    this.publicKey = options.publicKey;
     this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.maxFileSize = options.maxFileSize ?? MAX_REMOTE_FILE_SIZE;
@@ -167,12 +206,14 @@ export class ProfileRepositorySync<P extends ProfileFile> {
   public async download(): Promise<ProfileDownload<P>> {
     this.downloaded = 0;
     const { folder, indexSchema, fileSchema } = this.list;
+    const accepts = this.list.accepts ?? isOfficialProfile;
     const indexName = `${folder}index.json`;
 
     try {
       const indexBytes = await this.read(
         `${PROFILE_INDEX_BRANCH}/${indexName}`,
       );
+      await this.checkSignature(indexBytes, `${indexName}.sig`);
       const indexText = decode(indexBytes, indexName);
       const index = parseIndex(indexText, indexName, indexSchema);
 
@@ -197,10 +238,10 @@ export class ProfileRepositorySync<P extends ProfileFile> {
           );
         }
 
-        if (result.data.source !== "Official" || result.data.id !== entry.id) {
+        if (!accepts(result.data, entry)) {
           throw new SyncError(
             "SYNC_004",
-            `${name}: not the Official profile ${entry.id}`,
+            `${name}: not the ${this.list.describe ?? "Official profile"} ${entry.id}`,
           );
         }
 
@@ -229,10 +270,47 @@ export class ProfileRepositorySync<P extends ProfileFile> {
   }
 
   /**
+   * Reads index.json.sig on main and checks it against the exact bytes
+   * of index.json (lot 148): missing, unreadable or not valid with a key
+   * of the application, the whole download is refused (SYNC_004).
+   */
+  private async checkSignature(
+    indexBytes: Uint8Array<ArrayBuffer>,
+    name: string,
+  ): Promise<void> {
+    let bytes: Uint8Array<ArrayBuffer>;
+
+    try {
+      bytes = await this.read(
+        `${PROFILE_INDEX_BRANCH}/${name}`,
+        MAX_SIGNATURE_FILE_SIZE,
+      );
+    } catch (error) {
+      if (error instanceof SyncError && error.notPublished) {
+        throw new SyncError("SYNC_004", `${name}: missing`);
+      }
+      throw error;
+    }
+
+    const check = await verifyIndexSignature(
+      indexBytes,
+      decode(bytes, name),
+      this.publicKey,
+    );
+
+    if (!check.ok) {
+      throw new SyncError("SYNC_004", `${name}: ${check.reason}`);
+    }
+  }
+
+  /**
    * Reads one file of the repository: HTTPS, allowed address, no
    * redirection, size and time limits.
    */
-  private async read(path: string): Promise<Uint8Array<ArrayBuffer>> {
+  private async read(
+    path: string,
+    maxFileSize = this.maxFileSize,
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const url = new URL(path, PROFILE_REPOSITORY_URL);
 
     if (
@@ -273,7 +351,7 @@ export class ProfileRepositorySync<P extends ProfileFile> {
       }
 
       const length = Number(response.headers.get("content-length"));
-      if (Number.isFinite(length) && length > this.maxFileSize) {
+      if (Number.isFinite(length) && length > maxFileSize) {
         throw new SyncError("SYNC_004", `${path}: file too large`);
       }
       if (
@@ -292,7 +370,7 @@ export class ProfileRepositorySync<P extends ProfileFile> {
           : new SyncError("SYNC_002", `${path}: not read`);
       }
 
-      if (bytes.byteLength > this.maxFileSize) {
+      if (bytes.byteLength > maxFileSize) {
         throw new SyncError("SYNC_004", `${path}: file too large`);
       }
 

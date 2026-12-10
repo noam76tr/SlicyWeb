@@ -2,7 +2,7 @@
 
 # TECHNOLOGY STACK
 
-Version: 2.1.3
+Version: 2.1.4
 
 Status: Approved
 
@@ -489,7 +489,7 @@ Version:
 
 
 
-45 (major version, 45.6.1 since CHANGELOG 0.1.147, ADR-025 amendment, ADR-046); 44 from Phase 1 to 0.1.146
+45 (major version, 45.6.1 since CHANGELOG 0.1.147, ADR-025 amendment, ADR-046; npm installed 45.6.2 at Noam, ^45.6.2 in package.json, checked in 0.1.148); 44 from Phase 1 to 0.1.146
 
 
 

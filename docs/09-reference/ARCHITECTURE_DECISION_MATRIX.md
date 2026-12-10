@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.18.2
+Version: 2.18.3
 
 Status: Approved
 
@@ -1174,7 +1174,9 @@ Production Release (Version 1.0 For Windows)
 
 Decision:
 
-Version 1.0 for Windows 10 and 11 (64 bits). Each index.json of slicyweb-profiles is signed with Ed25519 (index.json.sig) and checked with Web Crypto against two public keys shipped in SlicyWeb (main and backup), without a dependency on Electron (KI-024 B); an index without a valid signature is refused (SYNC_004). The mapping files of the slicers can be downloaded (templates/ of slicyweb-profiles, a format number, the shipped file kept otherwise). The installer is built by electron-builder on the PC of the developer; the application only looks for a newer version and opens its page (no update installed by itself); no data leaves the PC except the requests to GitHub. The modules are named in the lot of each subject.
+Version 1.0 for Windows 10 and 11 (64 bits). Each index.json of slicyweb-profiles is signed with Ed25519 (index.json.sig) and checked with Web Crypto against one public key shipped in SlicyWeb (Q9 A since decision 156; two keys before), without a dependency on Electron (KI-024 B); an index without a valid signature is refused (SYNC_004). The mapping files of the slicers can be downloaded (templates/ of slicyweb-profiles, a format number, the shipped file kept otherwise). The installer is built by electron-builder on the PC of the developer; the application only looks for a newer version and opens its page (no update installed by itself); no data leaves the PC except the requests to GitHub. The modules are named in the lot of each subject.
+
+Subject 2 (lot 148): src/repositories/ProfileSignature.ts (check of index.json.sig, Web Crypto), src/constants/ProfileSigningKey.ts (the public key, written by npm run profiles:keygen), src/repositories/TemplateRepositorySync.ts (templates/, cache cache/templates/), SlicerExportManager reading the downloaded mapping files first; scripts/build/profiles-keygen.mjs and profiles-sign.mjs (Node.js, PC of the developer only).
 
 Rationale:
 
@@ -1182,7 +1184,7 @@ A version 1.0 that another person can install and update, with downloaded data a
 
 Reference:
 
-ADR-046 (DECISIONS.md), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.0
+ADR-046 (DECISIONS.md, amended by lot 148), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.3
 
 Benefits:
 
