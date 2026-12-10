@@ -5193,7 +5193,7 @@ Release Type:
 Feature (Phase 16, subject 2: downloaded data)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-09
@@ -5226,6 +5226,34 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-09): see LOT148.md
+- Noam (2026-12-10, main d80f3eb: the files of lot 148 v2, his public key in src/constants/ProfileSigningKey.ts and the four index.json.sig): 806 keys, 43 channels, typecheck and lint 0 errors, 942 + 1 skipped, 103 e2e; the key made and its copy kept outside the project; slicyweb-profiles: the signatures and templates/ published, release v1.2.0 (decision 157). Closure check passed: after Printer > Refresh Profiles, cache/templates/ of the user data folder holds index.json (tag v1.2.0) and the 3 mapping files, with the SHA-256 of the published index, so the signatures were accepted. The line under the printer selector stays at the tag of the printers (v1.0.1): expected, the text of the check of LOT148.md ("Profiles updated (v1.2.0)") was wrong, the message names the tag of the printers. Checked by Claude too: the four signatures of main of slicyweb-profiles are valid with the key of main of SlicyWeb; subject 2 of Phase 16 closed
+
+---
+
+# VERSION 0.1.149
+
+Release Type:
+Documentation (Phase 16, closure of subject 2)
+
+Status:
+Completed
+
+Date:
+2026-12-10
+
+## Changed
+
+- 0.1.148 Completed with the results of Noam (decision 157); subject 2 of Phase 16 (downloaded data) Completed
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.4 (subject 2 Completed, lot 149), TEST_PLAN.md 2.10.1 (result of the closure check, text of the message corrected)
+- PASSATION.md: decision 157, lot 149, phase 16; docs/lots/LOT149.md
+
+## Tests
+
+- No code changed: the results of lot 148 v2 stay (806 keys, 43 channels, 942 + 1, 103 e2e)
+
+## Validation Result
+
+- Nothing to run: documents only
 
 ---
 

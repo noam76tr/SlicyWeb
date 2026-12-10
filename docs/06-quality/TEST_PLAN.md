@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.10.0
+Version: 2.10.1
 
 Status: Approved
 
@@ -2786,7 +2786,7 @@ PrinterRepositorySync.test.ts,   the fake repositories are signed; the
 MaterialRepositorySync.test.ts   second request is index.json.sig
 ```
 
-The commands profiles:keygen and profiles:sign were run by hand on Linux (key file, wrong password, too short, second keygen refused, key already set, the 4 signatures and the folder to publish checked by the application). Closure check of subject 2 (one check, LOT148.md): after Noam has published slicyweb-profiles v1.2.0 with the signatures, Printer > Refresh Profiles says "Profiles updated (v1.2.0)".
+The commands profiles:keygen and profiles:sign were run by hand on Linux (key file, wrong password, too short, second keygen refused, key already set, the 4 signatures and the folder to publish checked by the application). Closure check of subject 2 (one check, LOT148.md): after Noam has published slicyweb-profiles v1.2.0 with the signatures, Printer > Refresh Profiles downloads the mapping files of v1.2.0. Result (Noam, 2026-12-10, decision 157): passed; cache/templates/ of the user data folder holds index.json (tag v1.2.0) and the 3 mapping files, with the SHA-256 of the published index. The message under the printer selector names the tag of the printers (v1.0.1), not v1.2.0: the text first written for this check was wrong, the application is right.
 
 ---
 

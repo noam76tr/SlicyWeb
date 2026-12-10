@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.3
+Version: 2.15.4
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-09, lot 148; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: lot 148, the whole subject)
+Status: In Progress (2026-12-10, lot 149; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; next: subject 3, accuracy of the time, KI-032)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2354,6 +2354,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 146 (2026-12-08, subject 1): every schema to zod 4 (4.6.x), behavior unchanged, ADR-025 amended, KI-026 resolved; next lot of the subject: fast-xml-parser, npm audit fix without --force, Electron (KI-036)
 - Lot 147 (2026-12-08, subject 1): fast-xml-parser 5.12.1, npm audit fix without --force (npm audit: 0 vulnerabilities; KI-027, KI-028 and KI-036 resolved), Electron 45.6.1 (ADR-025 amended); no code changed; subject 1 closes with the results of Noam for this lot (no manual check: the end-to-end tests run on Windows)
 - Lot 148 (2026-12-09, subject 2, the whole subject; decision 155: lot 147 validated, Electron 45.6.2 installed by npm): signature of every index.json (index.json.sig, Ed25519, checked with Web Crypto against the key of src/constants/ProfileSigningKey.ts (one key, decision 156); SYNC_004 without a valid signature), npm run profiles:keygen and npm run profiles:sign (private key encrypted with a password; the files to publish prepared in one folder), the mapping files of the slicers in templates/ of slicyweb-profiles (data/templates/index.json, tag v1.2.0, "format": 1 in each file, cache cache/templates/, read first by the export); DATA_SCHEMA.md 3.26.0, SECURITY_SPEC.md 2.5.0, SLICER_EXPORT_SPEC.md 2.5.0, DEVELOPER_MANUAL.md 1.0.0 (new), ADR-046 amended; KI-025 resolved; closure of the subject after Noam has made his keys, signed and published slicyweb-profiles v1.2.0 (1 check in LOT148.md)
+- Lot 149 (2026-12-10, closure of subject 2, documents only): lot 148 v2 validated by Noam (main d80f3eb; 806 keys, 43 channels, 942 + 1, 103 e2e), his key made, slicyweb-profiles v1.2.0 published with the signatures and templates/; closure check passed (the 3 mapping files of v1.2.0 in the cache after Refresh Profiles); decision 157; 0.1.148 Completed; subject 2 Completed
 
 ## Objectives
 
