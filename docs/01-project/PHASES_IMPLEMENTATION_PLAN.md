@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.6
+Version: 2.15.7
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-10, lot 152; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; next: subject 4, installation and updates)
+Status: In Progress (2026-12-10, lot 154; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; the whole subject in lot 154, In Progress until the results and the 2 checks of Noam)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2358,6 +2358,8 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 150 (2026-12-10, questions of subject 3, Q1 to Q7, with the 3 files for Cura): answers all A and the numbers of Cura (decision 158)
 - Lot 151 (2026-12-10, subject 3, the whole subject): line width x 1.0 and speed factor 1.88 from the measure against Cura 5.13.0 (time -23 %, -4 %, +18 %, mean 15 %; weight +7 %, 0 %, +1 %, mean 3 %); tests/fixtures/ki032/ and CuraMeasure.test.ts; KI-032 resolved; DATA_SCHEMA.md 3.26.1, ADR-037 and ADR-046 amended; no manual check (Q7 A)
 - Lot 152 (2026-12-10, closure of subject 3, documents only): lot 151 validated by Noam (main 314157d; 806 keys, 43 channels, 946 + 1, 103 e2e); decision 159; 0.1.151 Completed; subject 3 Completed
+- Lot 153 (2026-12-10, questions of subject 4, Q1 to Q8): answers all A (decision 160): one SlicyWeb at a time, a bar at the top of the window, a check box in Preferences > General, no "Ignore this version", the GitHub API of slicyweb-releases, pre-releases never proposed, the installer in the language of Windows, slicyweb-releases created with 1.0
+- Lot 154 (2026-12-10, subject 4, the whole subject): electron-builder 26.18 and npm run dist (NSIS installer for the current user, x64, release/), icon, .wyproj associated and opened in the window open (one SlicyWeb at a time), search for a new version (AppUpdateCheck, AppIPC, UpdateService, Update Bar, Help > Check For Updates, Preferences > General), package.json 1.0.0-rc.1; DATA_SCHEMA.md 3.27.0, API_SPEC.md 2.9.0 (46 channels), SECURITY_SPEC.md 2.6.0, GUI_SPEC.md 2.10.0, USER_SETTINGS_SPEC.md 2.7.0, TECH_STACK.md 2.2.0, DEVELOPER_MANUAL.md 1.1.0; KI-037 and KI-038 added; closure with 2 checks (TEST_PLAN.md 2.11.0); v4 (decision 162): the lock as in v1, the end-to-end tests kill the real main process of SlicyWeb (on Windows, Playwright starts it through cmd.exe)
 
 ## Objectives
 
@@ -2370,11 +2372,11 @@ Reference: ADR-046, ROADMAP.md 2.4.0 (Phase 14, Production Release), PERFORMANCE
 The files of each subject are named in its lot (FILE_STRUCTURE.md and DIRECTORY_PURPOSES.md updated then). Already decided:
 
 ```text
-electron-builder.json (FILE_STRUCTURE.md, subject 4)
+electron-builder.json (FILE_STRUCTURE.md, subject 4; done in lot 154)
 npm run profiles:keygen, npm run profiles:sign (subject 2)
-npm run dist (subject 4)
+npm run dist (subject 4; done in lot 154)
 index.json.sig in each folder of slicyweb-profiles; templates/ in slicyweb-profiles (subject 2)
-noam76tr/slicyweb-releases (public repository, subject 4)
+noam76tr/slicyweb-releases (public repository, created by Noam with 1.0, subject 6; decision 160 Q8 A)
 ```
 
 ## Validation

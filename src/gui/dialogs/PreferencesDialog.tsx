@@ -11,7 +11,8 @@
  * - General: Language (as the Language menu); Choose the last printer
  *   again at start; Choose the last material and filament again at
  *   start (Q10 A); Check for profile updates automatically (moved from
- *   the Printer tab, Q8 A).
+ *   the Printer tab, Q8 A); Check for new versions of SlicyWeb
+ *   automatically (lot 154, decision 160 Q3 A, UpdateService).
  * - Plate: Space between objects, 0 to 50 mm (Q4 to Q6 A).
  * - Costs: the Costs section of Phase 12, moved from the Printer tab
  *   (CostPage, Q7 A).
@@ -40,8 +41,10 @@ import {
   parseObjectGap,
 } from "../../services/PreferencesService";
 import { PrinterSelectionService } from "../../services/PrinterSelectionService";
+import { UpdateService } from "../../services/UpdateService";
 import { usePreferencesStore } from "../../state/preferencesStore";
 import { usePrinterStore } from "../../state/printerStore";
+import { useUpdateStore } from "../../state/updateStore";
 import { Button } from "../components/ui/button";
 import {
   Dialog,
@@ -123,6 +126,7 @@ function GeneralPage(): JSX.Element {
     (state) => state.autoloadLastMaterial,
   );
   const autoCheckProfiles = usePrinterStore((state) => state.autoCheckProfiles);
+  const autoCheckUpdates = useUpdateStore((state) => state.autoCheck);
 
   return (
     <div className="space-y-3">
@@ -170,6 +174,13 @@ function GeneralPage(): JSX.Element {
         }
       >
         {t("printer.profiles.autoCheck")}
+      </Checkbox>
+
+      <Checkbox
+        checked={autoCheckUpdates}
+        onChange={(checked) => void UpdateService.setAutoCheck(checked)}
+      >
+        {t("preferences.autoCheckUpdates")}
       </Checkbox>
     </div>
   );

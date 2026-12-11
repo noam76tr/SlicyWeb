@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.10.2
+Version: 2.11.0
 
 Status: Approved
 
@@ -2800,6 +2800,56 @@ MaterialRepositorySync.test.ts   second request is index.json.sig
 ```
 
 The commands profiles:keygen and profiles:sign were run by hand on Linux (key file, wrong password, too short, second keygen refused, key already set, the 4 signatures and the folder to publish checked by the application). Closure check of subject 2 (one check, LOT148.md): after Noam has published slicyweb-profiles v1.2.0 with the signatures, Printer > Refresh Profiles downloads the mapping files of v1.2.0. Result (Noam, 2026-12-10, decision 157): passed; cache/templates/ of the user data folder holds index.json (tag v1.2.0) and the 3 mapping files, with the SHA-256 of the published index. The message under the printer selector names the tag of the printers (v1.0.1), not v1.2.0: the text first written for this check was wrong, the application is right.
+
+Installer and updates (2.11.0, lot 154, ADR-046 subject 4, decision 160): the GitHub API is replaced by a fake fetch; nothing goes to the network:
+
+```text
+AppUpdateCheck.test.ts           versions read and ordered (1.0.0-rc.1 before
+                                 1.0.0); the address of slicyweb-releases,
+                                 no redirect; newer: available with its
+                                 page; not newer, draft, pre-release, tag
+                                 "-rc": upToDate; 404: notPublished; network
+                                 error, 403, 500, 15 s: unreachable; not
+                                 JSON, over 1 MB, fields missing, a page
+                                 outside slicyweb-releases: refused
+AppIPC.test.ts                   the .wyproj of the command line (last one,
+                                 existing file), given once; the search at
+                                 start at most once in 24 hours, the Help
+                                 menu always; a failure or a time in the
+                                 future does not count; payloads refused;
+                                 Download opens only the page found
+UpdateService.test.ts            at start only a new version shown, nothing
+                                 asked when the setting is off; the Help
+                                 menu shows every result; ×, Download, the
+                                 setting saved
+SettingsStorage.test.ts          updates.autoCheck true by default, kept,
+                                 an invalid value read as true
+updates.spec.ts (e2e)            .wyproj on the command line opened at
+                                 start; a second start (event of Electron)
+                                 asks "Save the changes?" then opens it in
+                                 the same window; a real second start
+                                 (started without Playwright) gives its
+                                 .wyproj to the SlicyWeb open, which opens
+                                 it once, and quits at once (lot 154 v4);
+                                 Help > Check For Updates
+                                 with a fake GitHub: new version, Download
+                                 opens its page (shell replaced), × hides
+                                 the bar; 404: "No version of SlicyWeb
+                                 published"; the check box of Preferences
+                                 kept after a restart
+```
+
+Closure checks of subject 4 (lot 154; at most 2 checks of 2 short steps each), on the PC of Noam, what the end-to-end tests cannot check (the installer, Windows, the real GitHub):
+
+```text
+1. Run release\SlicyWeb-Setup-1.0.0-rc.1.exe and install with the proposed choices;
+   double-click a .wyproj file in the Explorer: SlicyWeb opens with this project,
+   the icon of SlicyWeb is on the file, the window and the taskbar.
+   Failure: the file opens in another program, or SlicyWeb opens empty.
+2. In SlicyWeb: Help > Check For Updates: the bar under the toolbar says
+   "No version of SlicyWeb published."
+   Failure: another message, or nothing.
+```
 
 ---
 

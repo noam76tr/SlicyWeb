@@ -80,6 +80,7 @@ describe("Settings storage", () => {
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
       export: { lastSlicer: null },
+      updates: { autoCheck: true },
     });
   });
 
@@ -157,6 +158,7 @@ describe("Settings storage", () => {
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
       export: { lastSlicer: null },
+      updates: { autoCheck: true },
     };
 
     expect(new SettingsStorage(filePath).load()).toEqual(defaults);
@@ -235,6 +237,7 @@ describe("Settings storage", () => {
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
       export: { lastSlicer: null },
+      updates: { autoCheck: true },
     };
     const storage = new SettingsStorage(filePath);
 
@@ -404,5 +407,32 @@ describe("Settings storage", () => {
 
     expect(loaded.export).toEqual({ lastSlicer: null });
     expect(loaded.language).toBe("fr");
+  });
+
+  it("searches for a new version by default, keeps the choice, ignores an invalid value (lot 154)", () => {
+    writeSettings({
+      preferences: { theme: "dark", language: "fr", units: "metric" },
+    });
+    const storage = new SettingsStorage(filePath);
+
+    // A settings.json written before 3.27.0: the search stays on
+    expect(storage.load().updates).toEqual({ autoCheck: true });
+
+    storage.save({ ...storage.load(), updates: { autoCheck: false } });
+    expect(new SettingsStorage(filePath).load().updates).toEqual({
+      autoCheck: false,
+    });
+
+    writeSettings({
+      preferences: {
+        theme: "dark",
+        language: "fr",
+        units: "metric",
+        updates: { autoCheck: "yes" },
+      },
+    });
+    expect(new SettingsStorage(filePath).load().updates).toEqual({
+      autoCheck: true,
+    });
   });
 });

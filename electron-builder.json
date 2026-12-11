@@ -1,0 +1,51 @@
+{
+  "appId": "com.noam76tr.slicyweb",
+  "productName": "SlicyWeb",
+  "copyright": "Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.",
+  "directories": {
+    "output": "release",
+    "buildResources": "assets/icons"
+  },
+  "files": [
+    "dist/**/*",
+    "data/**/*",
+    "package.json",
+    "!data/**/SOURCES.md",
+    "!data/**/README.me",
+    "!data/**/index.json.sig",
+    "!data/cache/**/*",
+    "!node_modules/**/*"
+  ],
+  "asar": true,
+  "publish": null,
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "icon": "assets/icons/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "SlicyWeb",
+    "deleteAppDataOnUninstall": false,
+    "multiLanguageInstaller": true,
+    "displayLanguageSelector": false,
+    "installerLanguages": ["en_US", "fr_FR", "he_IL"],
+    "artifactName": "SlicyWeb-Setup-${version}.${ext}"
+  },
+  "fileAssociations": [
+    {
+      "ext": "wyproj",
+      "name": "SlicyWeb.Project",
+      "description": "SlicyWeb Project",
+      "role": "Editor"
+    }
+  ],
+  "linux": {
+    "target": ["dir"],
+    "icon": "assets/icons/icon.png"
+  }
+}

@@ -88,6 +88,11 @@ import { withHeightInLimits } from "./TransformService";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
+/** app:launchFile and app:openFile (lot 154) */
+const LaunchFileSchema = z.object({
+  filePath: z.string().min(1).nullable(),
+});
+
 /** Texts of the Windows dialogs, translated by the GUI */
 export interface DialogTexts {
   openTitle: string;
@@ -922,8 +927,20 @@ export const ProjectService = {
     globalThis.window?.addEventListener("beforeunload", beforeUnload);
 
     void ProjectService.loadRecent();
-    void ProjectService.checkRecovery();
+    void ProjectService.checkRecovery().then(() =>
+      ProjectService.openLaunchFile(),
+    );
     void ProjectService.startAutoSave();
+
+    // A .wyproj file double-clicked while SlicyWeb is open (lot 154, Q1 A)
+    const offOpenFile =
+      globalThis.window?.slicyWeb?.on?.("app:openFile", (data) => {
+        const file = LaunchFileSchema.safeParse(data);
+
+        if (file.success && file.data.filePath) {
+          void request({ type: "openPath", filePath: file.data.filePath });
+        }
+      }) ?? null;
 
     return () => {
       for (const unsubscribe of unsubscribes) {
@@ -931,6 +948,7 @@ export const ProjectService = {
       }
 
       globalThis.window?.removeEventListener("beforeunload", beforeUnload);
+      offOpenFile?.();
 
       if (autoSaveTimer) {
         clearInterval(autoSaveTimer);
@@ -1067,6 +1085,35 @@ export const ProjectService = {
   },
 
   /** A copy left by a forced close is offered at start (Q19 A) */
+  /**
+   * The .wyproj file double-clicked in Windows that started SlicyWeb (lot
+   * 154, Q1 A), opened as a dropped project. When the copy of the automatic
+   * save is offered first, the file waits for the answer.
+   */
+  async openLaunchFile(): Promise<void> {
+    const file = LaunchFileSchema.safeParse(
+      await callQuiet("app:launchFile", {}),
+    );
+
+    if (!file.success || !file.data.filePath) {
+      return;
+    }
+
+    const filePath = file.data.filePath;
+
+    if (!useProjectStore.getState().recovery) {
+      await request({ type: "openPath", filePath });
+      return;
+    }
+
+    const unsubscribe = useProjectStore.subscribe((state) => {
+      if (!state.recovery) {
+        unsubscribe();
+        void request({ type: "openPath", filePath });
+      }
+    });
+  },
+
   async checkRecovery(): Promise<void> {
     const data = await callQuiet("project:recovery", { action: "check" });
     const check = RecoveryCheckSchema.safeParse(data);

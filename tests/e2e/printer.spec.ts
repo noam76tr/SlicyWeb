@@ -169,6 +169,7 @@ test("keeps the language of a settings.json without printer", async ({
     files: { recentProjects: [] },
     layout: { objectGap: 10 },
     export: { lastSlicer: null },
+    updates: { autoCheck: true },
   });
   expect(errors).toEqual([]);
 });

@@ -36,6 +36,7 @@ import {
   expect,
   expectObjectCount,
   importFiles,
+  killApp,
   objectRows,
   openTab,
   test,
@@ -45,14 +46,20 @@ import {
 const UNTITLED = en["project.untitled"];
 
 /** The next Save As dialog answers this file */
-async function answerSave(app: ElectronApplication, file: string): Promise<void> {
+async function answerSave(
+  app: ElectronApplication,
+  file: string,
+): Promise<void> {
   await app.evaluate(({ dialog }, filePath) => {
     dialog.showSaveDialog = async () => ({ canceled: false, filePath });
   }, file);
 }
 
 /** The next Open dialog answers this file */
-async function answerOpen(app: ElectronApplication, file: string): Promise<void> {
+async function answerOpen(
+  app: ElectronApplication,
+  file: string,
+): Promise<void> {
   await app.evaluate(({ dialog }, filePath) => {
     dialog.showOpenDialog = async () => ({
       canceled: false,
@@ -64,7 +71,9 @@ async function answerOpen(app: ElectronApplication, file: string): Promise<void>
 /** Clicks an item of the File menu */
 async function fileMenu(window: Page, key: string): Promise<void> {
   await window.getByRole("menuitem", { name: en["menu.file"] }).click();
-  await window.getByRole("menuitem", { name: en[key as keyof typeof en] }).click();
+  await window
+    .getByRole("menuitem", { name: en[key as keyof typeof en] })
+    .click();
   // The menu is closed (a shortcut is not read inside an open menu)
   await expect(window.getByRole("menu")).toHaveCount(0);
 }
@@ -110,9 +119,7 @@ test("saves a project, starts a new one, then opens it again", async ({
   await expect(window.locator("[data-properties-project]")).toContainText(
     "Mon cube",
   );
-  await expect(projectStatus(window)).toContainText(
-    /Project saved|Saved at/,
-  );
+  await expect(projectStatus(window)).toContainText(/Project saved|Saved at/);
   expect(fs.existsSync(projectFile)).toBe(true);
 
   // New: not modified, no question
@@ -265,8 +272,7 @@ test("recovers the project after a forced close; the copy is removed at a normal
     .toBe(true);
 
   // Forced close (as "End task" in the Windows Task Manager)
-  first.app.process().kill("SIGKILL");
-  await first.app.waitForEvent("close").catch(() => undefined);
+  await killApp(first.app);
 
   const second = await launch();
   const dialog = second.window.locator("[data-recovery]");
@@ -282,9 +288,7 @@ test("recovers the project after a forced close; the copy is removed at a normal
   await expect(second.window).toHaveTitle(`• ${UNTITLED} — SlicyWeb`);
   await objectRows(second.window).first().click();
   await openTab(second.window, "object");
-  await expect(transformField(second.window, "position", "x")).toHaveValue(
-    "7",
-  );
+  await expect(transformField(second.window, "position", "x")).toHaveValue("7");
 
   // Exit, Don't Save: the copy is removed
   const closed = second.app.waitForEvent("close");

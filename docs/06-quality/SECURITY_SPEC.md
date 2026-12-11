@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved
 
@@ -386,6 +386,30 @@ data/templates/: a downloaded file never gives EXP_005
 The same setting printer.autoCheckProfiles and Printer > Refresh Profiles check the mapping files
 A mapping file holds names only (setting names, profile names): never code, never a path
 ```
+
+---
+
+# Application Update Check
+
+The search for a new version of SlicyWeb (2.6.0, lot 154; DECISIONS.md, ADR-046 subject 4, decision 160, Q5 and Q6 A; DATA_SCHEMA.md 3.27.0, Application Update Schema):
+
+```text
+Main process only (src/repositories/AppUpdateCheck.ts, without Electron: KI-024 B); the window
+only asks update:check and update:download (API_SPEC.md, AppIPC Channels)
+One address: https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest (GET)
+No redirect followed; 15 seconds at most; an answer of 1 MB at most (Content-Length and read size)
+The answer is JSON valid with the Latest Release Schema, otherwise refused
+The page opened by Download is html_url of the answer, only when it starts with
+https://github.com/noam76tr/slicyweb-releases/releases/ and holds only letters, digits, . _ / -
+The window never gives an address to open; the page is the one of the last search of the main process
+Nothing is downloaded or installed by SlicyWeb: the browser opens the page, the user downloads
+No data is sent: the request carries no identifier of the user or of the PC (Q31 A)
+A draft or a pre-release is never proposed
+```
+
+# Project File Given By Windows
+
+A double-click on a .wyproj starts SlicyWeb with the path on its command line (lot 154, Q1 A). The main process takes only an argument that does not start with "-", ends with .wyproj and is an existing file; the window opens it with project:openPath, as a recent project: the same Project Validation applies. One SlicyWeb at a time: a second start gives its command line to the first one (Electron single instance lock) and stops.
 
 ---
 

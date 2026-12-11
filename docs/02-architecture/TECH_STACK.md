@@ -2,7 +2,7 @@
 
 # TECHNOLOGY STACK
 
-Version: 2.1.4
+Version: 2.2.0
 
 Status: Approved
 
@@ -1705,6 +1705,14 @@ Renderer Entry:
 
 
 index.html and src/gui/main.tsx
+
+The version of package.json is written into the main process at the build (__SLICYWEB_VERSION__, vite.config.mts; 2.2.0, lot 154): it is the version shown and compared by the search for a new version.
+
+
+
+## electron-builder
+
+Installed since CHANGELOG 0.1.154 (lot 154, ADR-046 subject 4): electron-builder 26.18 (^26.18.0, development dependency). npm run dist builds the application (vite build), then the Windows installer: an NSIS assistant for the current user, x64, SlicyWeb-Setup-<version>.exe in release/ (ignored by git). Settings in electron-builder.json; icon assets/icons/icon.png (512 x 512). The application is packed in an asar file with dist/ and data/ only: the main process is bundled by Vite, so no node_modules is packed. Nothing is published by electron-builder (publish null): the installers are published by hand (DEVELOPER_MANUAL.md, Windows Installer). npm audit reports alerts in the build tools of electron-builder (development only, never packed): KI-038.
 
 
 

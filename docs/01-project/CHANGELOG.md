@@ -5322,6 +5322,47 @@ Date:
 
 ---
 
+# VERSION 0.1.154
+
+Release Type:
+Feature (Phase 16, subject 4: installation and updates)
+
+Status:
+In Progress
+
+Date:
+2026-12-10
+
+## Added
+
+- electron-builder 26.18 (^26.18.0, development dependency) and npm run dist: vite build, then the Windows installer release/SlicyWeb-Setup-<version>.exe (NSIS assistant, x64, for the current user without administrator rights, choice of the folder, Start menu and Desktop shortcuts, in the language of Windows: French, Hebrew, otherwise English; uninstall keeps the data of the user); electron-builder.json; release/ ignored by git (ADR-046 Q17 to Q25 A, decision 152; Q7 A, decision 160)
+- assets/icons/icon.png: icon of SlicyWeb drawn by Claude, 512 x 512 (print layers forming an "S" on a plate)
+- .wyproj associated with SlicyWeb: a double-click opens SlicyWeb with the project; one SlicyWeb at a time: a double-click while SlicyWeb is open opens the project in the window open, after "Save the changes?" (Q1 A). src/electron/LaunchFile.ts; app.requestSingleInstanceLock and the receive channel app:openFile in src/electron/main.ts; ProjectService opens the file of the start after the recovery question
+- Search for a new version: src/repositories/AppUpdateCheck.ts (GitHub API releases/latest of noam76tr/slicyweb-releases, without Electron), src/schemas/AppUpdateSchema.ts, src/constants/UpdateConstants.ts, src/electron/ipc/AppIPC.ts (app:launchFile, update:check, update:download; 46 channels), src/services/UpdateService.ts, src/state/updateStore.ts, src/gui/update/UpdateBar.tsx; at start at most once in 24 hours when the setting is on, and Help > Check For Updates; Download opens the page of the version in the browser, nothing is installed (Q2 to Q6, Q8 A)
+- Setting updates.autoCheck (DATA_SCHEMA.md 3.27.0), check box "Check for new versions of SlicyWeb automatically" in Preferences > General, on by default (Q3 A)
+- 10 keys in the three languages (816 keys): help.checkUpdates, preferences.autoCheckUpdates, update.available, update.upToDate, update.notPublished, update.unreachable, update.refused, update.checking, update.download, update.close
+
+## Changed
+
+- package.json: version 1.0.0-rc.1 (Q25 A), author (the publisher shown by Windows); script dist; the version of package.json written into the main process at the build (vite.config.mts)
+- DECISIONS.md (ADR-046 amended: decision 160 and lot 154), ARCHITECTURE_DECISION_MATRIX.md 2.19.0 (ADM-042), DATA_SCHEMA.md 3.27.0 (Application Update Schema, updates), API_SPEC.md 2.9.0 (AppIPC Channels), SECURITY_SPEC.md 2.6.0 (Application Update Check, Project File Given By Windows), GUI_SPEC.md 2.10.0 (Update Bar, Help Menu, Preferences Window), USER_SETTINGS_SPEC.md 2.7.0 (Update Settings), TECH_STACK.md 2.2.0 (electron-builder), DEVELOPER_MANUAL.md 1.1.0 (Windows Installer), TEST_PLAN.md 2.11.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.7, FILE_STRUCTURE.md 2.11.0, DIRECTORY_PURPOSES.md 2.11.0
+- KNOWN ISSUES: KI-037 (installer not signed) and KI-038 (npm audit alerts of the build tools of electron-builder) added
+- PASSATION.md: decisions 160 to 162, lots 153 and 154; docs/lots/LOT154.md
+
+## Tests
+
+- 26 new unit tests (973 here; 972 + 1 skipped on Windows): AppUpdateCheck.test.ts, AppIPC.test.ts, UpdateService.test.ts, SettingsStorage.test.ts (updates)
+- 6 new end-to-end tests (109): updates.spec.ts (a real second start, without Playwright, gives its .wyproj to the SlicyWeb open, once, and quits at once; v4); printer.spec.ts expects the block updates in settings.json
+- End-to-end tests (v4, decision 162): killApp() in tests/e2e/fixtures.ts kills the main process of SlicyWeb by its id, read inside Electron, and waits for its end; on Windows, Playwright starts Electron through cmd.exe, and app.process().kill() killed only cmd.exe (project.spec.ts, recovery after a forced close)
+
+## Validation Result
+
+- Linux (2026-12-10): see LOT154.md
+- Noam (2026-12-10, v1 on Windows): 816 keys, 46 channels, 0 errors, 972 + 1; e2e 107 of 108: the recovery after a forced close failed (decision 161); v2 (lock asked again for 20 s) failed too; the diagnostic of 2026-12-11 found the cause in the test (decision 162), corrected in v4
+- Closure: 2 checks of Noam (TEST_PLAN.md 2.11.0): the installer and a .wyproj opened by a double-click; Help > Check For Updates says "No version of SlicyWeb published"
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -6208,6 +6249,34 @@ Issue: API_SPEC.md describes an HTTP Print Preset API (GET /api/presets, GET /ap
 Resolve Before: Implementation of an HTTP API
 
 Planned Resolution: Documentation lot: align the Print Preset API of API_SPEC.md on the preset channels (preset:getAll, preset:add, preset:update, preset:remove; DATA_SCHEMA.md 3.23.0, User Preset Schema), with the decision on the API_SPEC.md version (KI-007).
+
+---
+
+Identifier: KI-037
+
+Since: 0.1.154
+
+Affected Module: electron-builder.json (Windows installer)
+
+Issue: The installer of SlicyWeb is not signed with a code signing certificate (ADR-046 Q19 A). Windows SmartScreen may show "Windows protected your PC" at the first start of the installer; the user clicks "More info", then "Run anyway" (DEVELOPER_MANUAL.md, Windows Installer; the manual of the users, subject 5).
+
+Resolve Before: A version distributed widely, after 1.0
+
+Planned Resolution: Buy a code signing certificate and sign the installer in npm run dist (electron-builder win.signtoolOptions), then remove the explanation from the manual.
+
+---
+
+Identifier: KI-038
+
+Since: 0.1.154
+
+Affected Module: package.json (devDependencies: electron-builder)
+
+Issue: After npm install --save-dev electron-builder@^26.18.0, npm audit reports 12 vulnerabilities (11 moderate, 1 high) in the build tools of electron-builder 26.18.1 (app-builder-lib, @electron/asar, @electron/universal, dmg-builder, electron-builder-squirrel-windows, electron-winstaller, glob, minimatch, rimraf, tar, temp). They run only on the PC of the developer during npm run dist and are never packed in the installer: npm audit --omit=dev reports 0 vulnerabilities. npm audit fix without --force changes nothing; npm audit fix --force would install electron-builder 24.13.3 (an old major version) and must not be used.
+
+Resolve Before: Each new version of electron-builder (checked before 1.0, subject 6)
+
+Planned Resolution: Update electron-builder when a version with fixed dependencies is published (npm install --save-dev electron-builder@latest), then npm audit again.
 
 ---
 

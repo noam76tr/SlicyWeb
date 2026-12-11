@@ -34,6 +34,8 @@
  *   3.16.0 takes the automatic save every 300 s and no recent project;
  *   each field is read on its own, and each path of recentProjects on its
  *   own (an invalid one, or a repeat, is left out; 10 at most).
+ * - updates (3.27.0, lot 154): a settings.json written before 3.27.0 (no
+ *   updates), or with an invalid autoCheck, searches at the start.
  * - export (3.18.0, lot 117): a settings.json written before 3.18.0 (no
  *   export), or with an invalid lastSlicer, loads with null.
  * - layout (3.17.0, lot 114, Q4 A): a settings.json written before 3.17.0
@@ -67,6 +69,7 @@ import {
   defaultCostPreferences,
   DEFAULT_USER_PREFERENCES,
   ExportPreferencesSchema,
+  UpdatePreferencesSchema,
   LayoutPreferencesSchema,
   MaterialPreferencesSchema,
   PrinterPowerSchema,
@@ -103,6 +106,7 @@ export class SettingsStorage {
         files: readFiles(undefined),
         layout: readLayout(undefined),
         export: readExport(undefined),
+        updates: readUpdates(undefined),
       };
     }
 
@@ -133,6 +137,7 @@ export class SettingsStorage {
       files: readFiles(entries.files),
       layout: readLayout(entries.layout),
       export: readExport(entries.export),
+      updates: readUpdates(entries.updates),
     };
   }
 
@@ -174,6 +179,7 @@ export class SettingsStorage {
       files: { recentProjects: [] },
       layout: { ...DEFAULT_USER_PREFERENCES.layout },
       export: { ...DEFAULT_USER_PREFERENCES.export },
+      updates: { ...DEFAULT_USER_PREFERENCES.updates },
     });
   }
 
@@ -340,6 +346,26 @@ function readExport(value: unknown): UserPreferences["export"] {
       ExportPreferencesSchema.shape.lastSlicer,
       (value as Record<string, unknown>).lastSlicer,
       fallback.lastSlicer,
+    ),
+  };
+}
+
+/**
+ * The search for a new version at the start (3.27.0, lot 154): on for a
+ * settings.json written before 3.27.0 or with an invalid value
+ */
+function readUpdates(value: unknown): UserPreferences["updates"] {
+  const fallback = DEFAULT_USER_PREFERENCES.updates;
+
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { ...fallback };
+  }
+
+  return {
+    autoCheck: readField(
+      UpdatePreferencesSchema.shape.autoCheck,
+      (value as Record<string, unknown>).autoCheck,
+      fallback.autoCheck,
     ),
   };
 }

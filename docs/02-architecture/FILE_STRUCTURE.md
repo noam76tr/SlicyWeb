@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.10.1
+Version: 2.11.0
 
 Status: Approved
 
@@ -45,6 +45,7 @@ SlicyWeb/
 ├── public/
 │   └── locales/
 ├── releases/
+├── release/                   = installers built by npm run dist, ignored by git (lot 154)
 ├── .github/
 │
 ├── CLAUDE.md
@@ -68,7 +69,7 @@ SlicyWeb/
 ├── vite.config.mts
 ├── vitest.config.mts          = unit tests (tests/unit/), separate from vite.config.mts
 ├── playwright.config.mts      = end-to-end tests (tests/e2e/) on the built application
-├── electron-builder.json
+├── electron-builder.json      = settings of the Windows installer, npm run dist (lot 154, ADR-046)
 ├── eslint.config.js
 ├── prettier.config.js
 ├── .gitignore
@@ -337,10 +338,12 @@ Structure:
 ```text
 src/electron/
 
-├── main.ts
+├── main.ts                    = one SlicyWeb at a time; a second .wyproj sent to the window (lot 154)
 ├── preload.ts
+├── LaunchFile.ts              = the .wyproj of the command line (double-click in Windows, lot 154)
 
 └── ipc/
+    ├── AppIPC.ts              = app:launchFile, update:check, update:download (lot 154, ADR-046)
     ├── ExportIPC.ts           = export:slicer, export:showInFolder; Save dialog and files of the export (Phase 14)
     ├── FilamentIPC.ts         = filament:getAll, filament:add, filament:update, filament:remove (Phase 8)
     ├── ImportIPC.ts
@@ -423,6 +426,8 @@ src/gui/
 │   └── PrintSettingsMessages.tsx = messages of the print settings over the viewport (Phase 15)
 ├── plate/
 │   └── PlateMessage.tsx       = message SCN_001 over the viewport, objects out of the build volume (lot 101)
+├── update/
+│   └── UpdateBar.tsx          = bar under the Toolbar: new version, Download, ×, result of Help > Check For Updates (lot 154)
 ├── statusbar/
 │   └── StatusBar.tsx
 ├── layouts/
@@ -527,6 +532,7 @@ src/repositories/
 ├── FilamentRepositorySync.ts  = the filaments, folder filaments/ (Phase 8)
 ├── TemplateRepositorySync.ts  = the mapping files of the slicers, folder templates/ (lot 148)
 ├── ProfileSignature.ts        = check of index.json.sig, Ed25519, Web Crypto (lot 148)
+├── AppUpdateCheck.ts          = search for a new version on the GitHub API of slicyweb-releases, without Electron (lot 154)
 └── PresetRepositorySync.ts
 ```
 
@@ -575,6 +581,7 @@ They are external systems accessed only through RepositorySync.
 src/schemas/
 
 ├── AnalysisSchema.ts
+├── AppUpdateSchema.ts         = answer releases/latest of the GitHub API, version pattern (lot 154)
 ├── ErrorSchema.ts
 ├── FilamentSchema.ts
 ├── MaterialSchema.ts
@@ -882,6 +889,7 @@ src/services/
 ├── OptimizationService.ts     = orientation search of the objects at the request of the user, one history action (Phase 11)
 ├── PropertiesTabService.ts    = tab chosen in the Properties Panel, not saved (lots 93 and 95)
 ├── ProfileSyncService.ts      = check of the profile repository, once a day or forced (Phase 7)
+├── UpdateService.ts           = search for a new version at start and by the Help menu, Download, setting (lot 154)
 └── StorageService.ts
 ```
 
@@ -913,6 +921,7 @@ src/state/
 ├── estimationStore.ts         = estimations of the objects (Phase 12), not saved
 ├── exportStore.ts             = Export window: open, step, check, report, slicer of the project, last slicer (Phase 14), the report not saved
 ├── propertiesPanelStore.ts    = open tab of the Properties Panel (lot 93)
+├── updateStore.ts             = message of the Update Bar, setting updates.autoCheck (lot 154), not saved
 ├── projectStore.ts            = project of the window: token, name, place of the history saved, modified, messages, recent projects (Phase 13)
 └── viewportStore.ts           = projection and view presets of the viewport, Overhang Display on or off (lot 82)
 ```
@@ -1022,6 +1031,7 @@ src/constants
 ├── ProfileFileConstants.ts    = profile files: extension, format, limits; 100 printers and filaments of the user (Phase 15)
 ├── ProfileSigningKey.ts       = the public key of the signature of slicyweb-profiles, written by npm run profiles:keygen (lot 148; one key, decision 156)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
+├── UpdateConstants.ts         = address of the search for a new version, 24 hours, 15 s, 1 MB (lot 154)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```
 ---
@@ -1050,6 +1060,7 @@ tests/
 │   │   ├── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
 │   │   └── CuraMeasure.test.ts = the estimation of the 3 models of the measure against Cura, mean gap within ±20 % (lot 151, KI-032)
 │   ├── electron/
+│   │   ├── AppIPC.test.ts = .wyproj of the command line, app:launchFile, update:check (24 hours), update:download (lot 154)
 │   │   ├── ExportIPC.test.ts = export:slicer, export:showInFolder, Save dialog replaced (Phase 14)
 │   │   ├── MaterialIPC.test.ts = material:getAll, filament:* channels (Phase 8)
 │   │   └── PrinterIPC.test.ts = printer:* channels (Phase 7)
@@ -1079,6 +1090,7 @@ tests/
 │   │   └── RecommendationEngine.test.ts = limits, temperatures, retraction, supports, warnings, confidence (Phase 10)
 │   ├── repositories/
 │   │   ├── MaterialRepositorySync.test.ts = download of the materials and filaments of the profile repository (Phase 8)
+│   │   ├── AppUpdateCheck.test.ts = versions, answers of the GitHub API, page refused (lot 154)
 │   │   ├── PrinterRepositorySync.test.ts = download of the profile repository (Phase 7)
 │   │   ├── ProfileSignature.test.ts = signature of index.json with the key of the tests (lot 148)
 │   │   └── TemplateRepositorySync.test.ts = mapping files of templates/, their cache, read by the export (lot 148)
@@ -1099,7 +1111,7 @@ tests/
 │   ├── schemas/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
 │   ├── storage/
-│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117)
+│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117), updates (lot 154)
 │   └── services/
 │       ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
 │       ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
@@ -1113,6 +1125,7 @@ tests/
 │       ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
 │       ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
 │       ├── TransformService.test.ts = transform changes, object on the plate, gesture state
+│       ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
 │       └── UndoRedo.test.ts = undo and redo of the transform changes
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
@@ -1121,7 +1134,7 @@ tests/
 │   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)
 ├── integration/
 └── e2e/
-    ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window
+    ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window, kills the main process by its id (killApp), starts without Playwright (startDirect) (lot 154 v4)
     ├── analysis.spec.ts = analysis shown after the import and a change of scale, ANA_002, Tools menu (Phase 9)
     ├── app.spec.ts = main window, languages, numbers in the format of the language
     ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
@@ -1139,6 +1152,7 @@ tests/
     ├── printer.spec.ts = printers served by the main process, Printer section, Printer Manager, profiles (Phase 7)
     ├── tabs.spec.ts = tabs of the Properties Panel, Printer at start, red dot (lots 93 and 95)
     ├── transform.spec.ts = transforms, undo and redo, several objects (Phase 6)
+    ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake GitHub, setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
 ```
 
@@ -1150,6 +1164,7 @@ tests/
 assets/
 
 ├── icons/
+│   └── icon.png               = icon of the application and of the installer, 512 x 512 (lot 154)
 ├── images/
 ├── logos/
 └── themes/

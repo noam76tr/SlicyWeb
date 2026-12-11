@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.10.3
+Version: 2.11.0
 
 Status: Approved  
 
@@ -495,6 +495,18 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | File | Role |
 |------|------|
 | `PlateMessage.tsx` | Message SCN_001 over the viewport (GUI_SPEC.md, Plate Check, lot 101): "cube is outside the build volume" or "3 objects are outside the build volume", warning color, no Close button, goes away by itself; usePlateWarningText() gives the same text to the icon of the Object Panel; the clicks in the viewport go through it |
+
+---
+
+## src/gui/update/
+
+**Purpose:** Update Bar (Phase 16, lot 154)
+
+**Files:**
+
+| File | Role |
+|------|------|
+| `UpdateBar.tsx` | Bar under the Toolbar (GUI_SPEC.md 2.10.0, Update Bar; decision 160 Q2 and Q4 A): "SlicyWeb 1.0.1 is available." with Download and ×, and the result of Help > Check For Updates; hidden while it has no message |
 
 ---
 
@@ -1006,6 +1018,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `ProfileRepositorySync.ts` | Download of one list of profiles of the SlicyWeb profile repository (folder, index type and profile schema given by the list; Phase 8 lot 72): the rules below, the reasons of a refusal named with the folder. No Electron or Node.js module (KI-024, option B) |
 | `PrinterRepositorySync.ts` | Downloads the printer profiles of the SlicyWeb profile repository (with ProfileRepositorySync since Phase 8 lot 72) (noam76tr/slicyweb-profiles): index.json on main, then each file at the tag of the index; HTTPS under the allowed address only, no redirection, 15 s and 1 MB per file, 20 MB in all; SHA-256, Repository Data Schema envelope, PrinterSchema, source Official, id of the index; all or nothing (SYNC_002, SYNC_003, SYNC_004); HTTP 404 is reported as notPublished (no version published yet). No Electron or Node.js module (fetch and Web Crypto; KI-024, option B) |
 | `ProfileSignature.ts` | Checks index.json.sig of an index of the profile repository (lot 148, ADR-046 Q8 to Q10): Ed25519 signature of the exact bytes of index.json, accepted with the key of ProfileSigningKey.ts (one key, decision 156); Web Crypto only, no Electron (KI-024 B) |
+| `AppUpdateCheck.ts` | Search for a new version of SlicyWeb (Phase 16 lot 154, ADR-046; SECURITY_SPEC.md, Application Update Check): GET of the GitHub API releases/latest of noam76tr/slicyweb-releases, no redirect, 15 s, 1 MB, Latest Release Schema; versions compared as in Semantic Versioning; result available, upToDate, notPublished, unreachable or refused; without Electron (KI-024 B) |
 | `TemplateRepositorySync.ts` | Downloads the mapping files of the slicers with ProfileRepositorySync (lot 148, ADR-046 Q11 A): templates/index.json (template-index) and its signature on main, then each <family>_family/mapping.json at its tag; a file of the format of the application must be valid, a file of another format is kept but not read |
 
 ---
@@ -1129,6 +1142,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `PropertiesTabService.ts` | Open tab of the Properties Panel (lot 93): choose() opens the tab chosen by the user; nothing is saved (lot 95, Q3 B: Printer at every start) |
 | `PrinterSelectionService.ts` | Printers of the window: reads printer:getAll (checked with PrinterSchema), sorted by brand and model, in the printer store; chooses the last printer again (settings, printer.defaultPrinter, when autoloadLastPrinter is true and the printer is still loaded); select() saves the choice (settings:update); add(), update(), remove(): printers of the user (printer:add, printer:update, printer:remove), then the printers are read again and the selected printer follows; refresh(): checks the profile repository (printer:refresh) in the background at start and with Printer > Refresh Profiles, origin and tag of the profiles and message in the printer store, printers read again after an update. Outside Electron: nothing |
 | `ProfileSyncService.ts` | Check of the SlicyWeb profile repository: at most once every 24 hours unless forced, one check at a time; new index.json kept in the cache, then the printers loaded again; failure keeps the profiles in use; each check saved; a cache lost after a successful check is rebuilt at once; profiles older than those of the application (tag vX.Y.Z) are never kept. No Electron or Node.js module: the cache is a ProfileCacheStore |
+| `UpdateService.ts` | Search for a new version of SlicyWeb in the window (Phase 16 lot 154, decision 160): at start when updates.autoCheck is on (only a new version shown), Help > Check For Updates (every result shown), Download through update:download, × hides the bar, the setting of Preferences > General saved |
 | `ImportService.ts` | Imports the chosen files one after the other; progress and errors in the import store; cancel of an import waiting or in progress (ADR-029); the window of the plates of a 3MF file (the queue waits), Cancel of the window, warning MF_005 kept until closed (lot 135) |
 
 ---
@@ -1198,6 +1212,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `preferencesStore.ts` | Zustand store of the Preferences window (lot 114): space between the objects (read by Arrange, Duplicate, Optimize and the import), last printer and last material at start, automatic save and its interval, as read from the preferences |
 | `historyStore.ts` | Zustand store of undo and redo: two stacks of actions (UNDO_REDO_SPEC.md, History Entry Schema), 50 actions at most; types MOVE, ROTATE, SCALE and OPTIMIZATION (Phase 11 lot 98), DELETE and DUPLICATE (lot 100: the objects taken out or put back, ObjectSnapshot) |
 | `propertiesPanelStore.ts` | Zustand store of the open tab of the Properties Panel (lot 93): tab, Printer at start, chooseTab (lot 95) |
+| `updateStore.ts` | Zustand store of the Update Bar (lot 154): message shown, search of the Help menu running, setting updates.autoCheck; not saved |
 | `projectStore.ts` | Zustand store of the project of the window (Phase 13 lot 111): token of its file, projectId and createdAt, name, place of the history at the save, change outside the history, last save, saving, messages, recent projects, copy to recover, action waiting for "Save the changes?"; isModified |
 
 **Selection Reference:** each selection is stored once, in the store of its domain, next to its list (KI-014 resolved, CHANGELOG 0.1.41):
@@ -1268,6 +1283,7 @@ No other store keeps a copy of a selection.
 | `ObjectConstants.ts` | Name of an object: MAX_NAME_LENGTH (100) and the name kept for a text (lot 106; also the project file and the names of a 3MF, Phase 13) |
 | `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
+| `UpdateConstants.ts` | Search for a new version (lot 154): address of the GitHub API and prefix of the release pages of slicyweb-releases, 24 hours between two searches at start, 15 s, 1 MB, update-check.json |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
 | `ProfileSigningKey.ts` | The public key (32 bytes in base64; one key, decision 156) that checks the signature of slicyweb-profiles (lot 148); written by npm run profiles:keygen only; an empty key accepts nothing |
 
@@ -1327,6 +1343,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `AnalysisSchema.ts` | Zod schema for runtime validation of 3D model analysis data |
+| `AppUpdateSchema.ts` | Zod schema of the answer releases/latest of the GitHub API (tag_name, html_url of a release page of slicyweb-releases, draft, prerelease) and the version pattern (DATA_SCHEMA.md 3.27.0, Application Update Schema; lot 154) |
 | `FilamentSchema.ts` | Zod schema of a filament (DATA_SCHEMA.md 3.7.0: null = not published, the five manufacturerSettings, recommendedProfile {}, unknown fields refused) and of a filament profile file (shipped filament: four temperatures, color and pricePerKg null) |
 | `MaterialSchema.ts` | Zod schema of a material (DATA_SCHEMA.md 3.7.0: null = not published, min not above max, unknown fields refused) and of a material profile file (shipped material: four temperatures); reference list of the families (MATERIAL_PROFILE_SPEC.md, Material Families) |
 | `PrintPresetSchema.ts` | Zod schema for runtime validation of print preset data |
@@ -1421,7 +1438,8 @@ No other store keeps a copy of a selection.
 
 | File | Role |
 |------|------|
-| `main.ts` | Electron entry point: window creation and IPC handler registration |
+| `main.ts` | Electron entry point: window creation and IPC handler registration; one SlicyWeb at a time (requestSingleInstanceLock): a second start gives its .wyproj to the window open (receive channel app:openFile) and stops (lot 154) |
+| `LaunchFile.ts` | The .wyproj of a command line: the last argument that is an existing .wyproj file, or null (double-click in Windows, lot 154) |
 | `preload.ts` | Exposes the IPC API to the renderer with context isolation and requestId generation; accepts only the channels of the allow list (ipc/IpcChannels.ts); on() returns a function that removes its listener |
 
 ---
@@ -1445,6 +1463,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `FilamentIPC.ts` | IPC communication for the filaments: filament:getAll (with userFilamentIds; Phase 8 lot 68); filament:add, filament:update, filament:remove (filaments of the user, lot 71) |
+| `AppIPC.ts` | Channels of the application (Phase 16 lot 154, API_SPEC.md 2.9.0, AppIPC Channels): app:launchFile (the .wyproj of the start, once), update:check (search, skipped within 24 hours at start; update-check.json), update:download (opens only the page found by the last search) |
 | `ImportIPC.ts`  | IPC communication for file import (STL, 3MF) and validation |
 | `ExportIPC.ts` | Export channels (Phase 14 lot 117, API_SPEC.md, ExportIPC Channels): export:slicer (check, or Save dialog then files written), export:showInFolder (by export id); the window never sends a path; every payload validated with Zod |
 | `IpcChannels.ts` | Allow list of the IPC channels the renderer may use (invoke, send, receive), read by preload.ts (API_SPEC.md, Allowed IPC Channels) |
@@ -1583,6 +1602,12 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 
 **Purpose:** Application Icon Resources
 
+**Files:**
+
+| File | Role |
+|------|------|
+| `icon.png` | Icon of SlicyWeb, 512 x 512, drawn by Claude (print layers and an "S"; decision 152 Q24 A): the window, the installer, the shortcuts and the .wyproj files (electron-builder.json, lot 154) |
+
 **Contains:**
 
 - UI Icons
@@ -1656,6 +1681,12 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 | `en.json` | English translation dictionary |
 | `fr.json` | French translation dictionary |
 | `he.json` | Hebrew translation dictionary (right-to-left language) |
+
+---
+
+## release/
+
+**Purpose:** Output of npm run dist (lot 154): SlicyWeb-Setup-<version>.exe and win-unpacked/. Ignored by git (.gitignore); the installers are published in the Releases of noam76tr/slicyweb-releases (DEVELOPER_MANUAL.md, Windows Installer).
 
 ---
 
@@ -1978,7 +2009,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 
 | File | Tests |
 |------|-------|
-| `fixtures.ts` | Starts the built application (dist/electron/main.js) in a new user data folder; writes the test files (STL cube); imports with the Import button; openTab() opens a tab of the Properties Panel (lot 93) |
+| `fixtures.ts` | Starts the built application (dist/electron/main.js) in a new user data folder; writes the test files (STL cube); imports with the Import button; openTab() opens a tab of the Properties Panel (lot 93); killApp() kills the main process of SlicyWeb by its id read inside Electron and waits for its end (on Windows, Playwright starts Electron through cmd.exe, so app.process() is cmd.exe), startDirect() starts SlicyWeb without Playwright for a start that quits at once (lot 154 v4) |
 | `sink.spec.ts` | Sunk object (lot 139, ADR-045): Position Z typed, limits, line "Sunk by N mm", undo, greyed out for several objects; the project reopened; the export to OrcaSlicer: the line of the report and the 3MF read back (only the part above the plate) |
 | `import-plates.spec.ts` | Plates of a 3MF file (lot 135, ADR-044): the window "This file has 2 plates" (plates, names, objects, all checked), Uncheck all, plate 2 alone, both plates; Cancel imports nothing from the file and the next file goes on; plates not read: all the objects and the warning MF_005 |
 | `analysis.spec.ts` | Analysis (Phase 9 lot 80): cube of 20 mm analyzed after the import (Up to date, 20 × 20 × 20 mm, 8 cm³, 24 cm², no overhang, no bridge, contact 4 cm², risk 0 Very low, status bar); analyzed again after a scale of 50 %; mesh not closed: ANA_002 over the viewport and in the section, closed; Tools menu and Analyze button disabled without object, Recompute Analysis; "Select a single object" for two objects |

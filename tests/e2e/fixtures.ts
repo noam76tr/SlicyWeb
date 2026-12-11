@@ -8,7 +8,9 @@
  *
  * Fixtures:
  * - userDataDir: user data folder of the test (kept for a restart);
- * - launch(): starts the application, returns it with its window;
+ * - launch(): starts the application, returns it with its window; extra
+ *   arguments are added to its command line (a .wyproj file opened by
+ *   Windows, lot 154);
  * - app, window: the application started once for the test;
  * - files: writes test files (STL cube, text file) in a folder of the
  *   test;
@@ -17,7 +19,10 @@
  * - openTab(): opens a tab of the Properties Panel (lot 93); the Printer
  *   tab is open at start;
  * - openPreferences(), closePreferences(): the Preferences window, on a
- *   page (lot 114).
+ *   page (lot 114);
+ * - killApp(): kills the main process of SlicyWeb, as "End task" (lot 154
+ *   v4); startDirect(): starts SlicyWeb without Playwright, for a start
+ *   that quits at once (lot 154 v4).
  *
  * On Linux, the application is started without the Chromium sandbox and
  * with the software renderer (SwiftShader), for machines without a
@@ -28,6 +33,7 @@
  * - TECH_STACK.md (Playwright)
  */
 
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -153,9 +159,74 @@ export async function closeApp(app: ElectronApplication): Promise<void> {
   await app.close();
 }
 
+/** Whether a process is still running (signal 0 only checks) */
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/**
+ * Kills the main process of SlicyWeb, as "End task" in the Windows Task
+ * Manager, and waits for its end (lot 154 v4). On Windows, Playwright
+ * starts Electron through cmd.exe: app.process() is cmd.exe, and killing
+ * it leaves SlicyWeb running. The id of the main process is read inside
+ * Electron.
+ */
+export async function killApp(app: ElectronApplication): Promise<void> {
+  const pid = await app.evaluate(() => process.pid);
+  const closed = app
+    .waitForEvent("close", { timeout: 15_000 })
+    .catch(() => undefined);
+
+  process.kill(pid, "SIGKILL");
+  await expect.poll(() => isRunning(pid), { timeout: 15_000 }).toBe(false);
+  await closed;
+}
+
+/** The Electron program of node_modules (as electron/index.js) */
+function electronProgram(): string {
+  const folder = path.resolve(__dirname, "../../node_modules/electron");
+
+  return path.join(
+    folder,
+    "dist",
+    fs.readFileSync(path.join(folder, "path.txt"), "utf8").trim(),
+  );
+}
+
+/**
+ * Starts SlicyWeb without Playwright (lot 154 v4), as Windows does for a
+ * double click, and resolves with its exit code once it has ended. Used
+ * for a start that quits at once (a SlicyWeb is already open): Playwright
+ * cannot connect to a program that has already quit.
+ */
+export function startDirect(
+  userDataDir: string,
+  extraArgs: string[] = [],
+): Promise<number | null> {
+  const env = { ...process.env };
+
+  delete env.ELECTRON_RUN_AS_NODE;
+
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      electronProgram(),
+      [MAIN, `--user-data-dir=${userDataDir}`, ...LINUX_ARGS, ...extraArgs],
+      { env, stdio: "ignore" },
+    );
+
+    child.on("error", reject);
+    child.on("exit", (code) => resolve(code));
+  });
+}
+
 export const test = base.extend<{
   userDataDir: string;
-  launch: () => Promise<Started>;
+  launch: (extraArgs?: string[]) => Promise<Started>;
   started: Started;
   window: Page;
   files: (name: string, content: string | Uint8Array) => string;
@@ -171,9 +242,14 @@ export const test = base.extend<{
   launch: async ({ userDataDir }, use) => {
     const running: ElectronApplication[] = [];
 
-    await use(async () => {
+    await use(async (extraArgs = []) => {
       const app = await electron.launch({
-        args: [MAIN, `--user-data-dir=${userDataDir}`, ...LINUX_ARGS],
+        args: [
+          MAIN,
+          `--user-data-dir=${userDataDir}`,
+          ...LINUX_ARGS,
+          ...extraArgs,
+        ],
       });
       running.push(app);
 

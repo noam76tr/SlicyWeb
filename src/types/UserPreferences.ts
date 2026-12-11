@@ -116,6 +116,14 @@ export interface ExportPreferences {
   lastSlicer: TargetSlicer | null;
 }
 
+export interface UpdatePreferences {
+  /**
+   * Search for a new version of SlicyWeb at the start, at most once a day
+   * (DATA_SCHEMA.md 3.27.0, lot 154); Help > Check For Updates works anyway.
+   */
+  autoCheck: boolean;
+}
+
 export type PropertiesTab =
   | "printer"
   | "object"
@@ -136,4 +144,5 @@ export interface UserPreferences {
   files: FilePreferences;
   layout: LayoutPreferences;
   export: ExportPreferences;
+  updates: UpdatePreferences;
 }

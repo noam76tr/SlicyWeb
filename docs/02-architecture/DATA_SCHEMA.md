@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.26.1
+Version: 3.27.0
 
 Status: Approved
 
@@ -3006,6 +3006,65 @@ No printer table: no profile of PrusaSlicer is named, the user chooses them in P
 
 ---
 
+# Application Update Schema
+
+The search for a new version of SlicyWeb (3.27.0, lot 154, ADR-046 subject 4; decision 160 of Noam, Q5, Q6, Q8 A). Read in the main process (src/schemas/AppUpdateSchema.ts, src/repositories/AppUpdateCheck.ts); SECURITY_SPEC.md, Application Update Check.
+
+## Latest Release Schema
+
+The answer of https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest (GitHub REST API). Only these fields are read; the others are allowed and ignored.
+
+```json
+
+{
+
+ "tag_name": "v1.0.1",
+
+ "html_url": "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1.0.1",
+
+ "draft": false,
+
+ "prerelease": false
+
+}
+
+```
+
+tag_name: a version X.Y.Z, with an optional "v" first and an optional pre-release part ("-rc.1": letters, digits and dots); each number has 1 to 6 digits, without a leading zero. html_url: 300 characters at most, starting with https://github.com/noam76tr/slicyweb-releases/releases/, followed only by letters, digits, ".", "_", "/" and "-". draft and prerelease: booleans. An answer that fails one rule is refused.
+
+Versions are compared as in Semantic Versioning 2.0.0 (section 11): 1.0.0-rc.1 is older than 1.0.0. A release that is a draft or a pre-release, or whose tag has a pre-release part, is never proposed (Q6 A).
+
+## Update Check Result
+
+The result of a search (channel update:check, API_SPEC.md): status is one of:
+
+- available: a newer version; version (X.Y.Z, without "v") and url (html_url) are given;
+- upToDate: no newer version;
+- notPublished: slicyweb-releases has no release (HTTP 404; Q8 A);
+- unreachable: no answer, an HTTP status other than 200 and 404, or 15 seconds passed;
+- refused: an answer over 1 MB, not JSON, or not valid with the Latest Release Schema;
+- skipped: the search at start was not made, the last one is less than 24 hours old.
+
+current is always the version of the application (from package.json, written at the build).
+
+## Update Check State File
+
+update-check.json, in the user data folder: the time of the last search, written by the main process after each search except an unreachable one. A missing or invalid file, or a time in the future, means no search yet.
+
+```json
+
+{
+
+ "checkedAt": "2026-12-10T10:00:00.000Z"
+
+}
+
+```
+
+
+---
+
+
 # User Preferences Schema
 
 
@@ -3077,6 +3136,12 @@ No printer table: no profile of PrusaSlicer is named, the user chooses them in P
 
      "lastSlicer": null
 
+   },
+
+   "updates": {
+
+     "autoCheck": true
+
    }
 
  }
@@ -3090,6 +3155,8 @@ project (3.16.0, lot 111, ADR-038, Q18 A; USER_SETTINGS_SPEC.md Project Settings
 layout (3.17.0, lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q4 to Q6 A; USER_SETTINGS_SPEC.md Layout Settings): objectGap is the space kept between two objects placed by SlicyWeb (Arrange, Duplicate, the move to a free place after Optimize, the import), in millimeters, a number from 0 to 50 (decimals allowed), 10 by default; no space is kept from the edge of the plate. It is a setting of the user, for every project: it is not stored in the project file (WYPROJ 3.0.0 unchanged). A settings.json without layout (written before 3.17.0), or with an invalid objectGap, loads with 10. The objects already placed never move when it changes.
 
 export (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, Q27 A): lastSlicer is the last target slicer chosen in the Export window (Target Slicer Values of the Project Schema), or null when none was chosen; a new project starts with it. A settings.json without export (written before 3.18.0), or with an invalid lastSlicer, loads with null. The last folder of an export is kept for the session only, as the folder of Save As (not stored).
+
+updates (3.27.0, lot 154, ADR-046; decision 160 of Noam, Q3 A; USER_SETTINGS_SPEC.md Update Settings): autoCheck is a boolean, true by default: SlicyWeb searches for a new version of itself at start, at most once in 24 hours (Application Update Schema). Help > Check For Updates searches whatever its value. A settings.json without updates (written before 3.27.0), or with an invalid autoCheck, loads with true. settings:update replaces updates as a whole.
 
 files (3.16.0, lot 111, Q17 A; USER_SETTINGS_SPEC.md File Settings): recentProjects is the list of the paths of the last projects opened or saved, the most recent first, 10 at most, without repeats (texts of 1 to 4096 characters; an invalid entry is left out). Written by the main process only: settings:update refuses files.
 

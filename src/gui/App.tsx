@@ -73,6 +73,12 @@
  * Duplicate, Optimize and the import use the space between the objects
  * chosen.
  *
+ * The search for a new version of SlicyWeb (Phase 16 lot 154, ADR-046):
+ * at start when the setting is on (UpdateService), and Help > Check For
+ * Updates; its result is shown in the bar under the Toolbar (UpdateBar).
+ * A project file opened by Windows (double click on a .wyproj) is opened
+ * by ProjectService.
+ *
  * Based on:
  * - ARCHITECTURE.md
  * - GUI_SPEC.md
@@ -95,6 +101,7 @@ import { ProjectService } from "../services/ProjectService";
 import { RecommendationService } from "../services/RecommendationService";
 import { SlicerExportService } from "../services/SlicerExportService";
 import { TransformService } from "../services/TransformService";
+import { UpdateService } from "../services/UpdateService";
 import { usePrinterStore } from "../state/printerStore";
 import { useIsModified, useProjectStore } from "../state/projectStore";
 
@@ -128,6 +135,7 @@ import StatusBar from "./statusbar/StatusBar";
 import Toolbar from "./toolbars/Toolbar";
 import TransformModeBar from "./toolbars/TransformModeBar";
 import ImportDropZone from "./import/ImportDropZone";
+import UpdateBar from "./update/UpdateBar";
 import Viewport from "./viewport/Viewport";
 import { projectDisplayName } from "./project/projectFormat";
 
@@ -192,6 +200,10 @@ export default function App(): JSX.Element {
 
   useEffect(() => ProjectService.start(), []);
 
+  useEffect(() => {
+    void UpdateService.start();
+  }, []);
+
   const header = (
     <header className="shrink-0">
       <div className="flex h-9 items-center gap-3 border-b border-border bg-card px-3">
@@ -200,6 +212,7 @@ export default function App(): JSX.Element {
       </div>
 
       <Toolbar />
+      <UpdateBar />
     </header>
   );
 

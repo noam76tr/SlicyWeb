@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -188,6 +188,7 @@ SettingsIPC
 PrinterIPC
 MaterialIPC
 FilamentIPC
+AppIPC
 ```
 
 Communication flow:
@@ -364,15 +365,31 @@ Errors: `success: false`, `errors: [message]`, `data: { code, params }` with cod
 
 ---
 
+## AppIPC Channels
+
+The application itself (2.9.0, Phase 16 subject 4, lot 154, ADR-046; decision 160 of Noam; src/electron/ipc/AppIPC.ts): the project file given by Windows, and the search for a new version of SlicyWeb (DATA_SCHEMA.md 3.27.0, Application Update Schema; SECURITY_SPEC.md, Application Update Check).
+
+| Channel | Payload | Response data |
+|---|---|---|
+| `app:launchFile` | `{}` | `{ filePath }`: the .wyproj of the command line at the start (double-click in Windows), an existing file, given once; then `null` |
+| `update:check` | `{ force }` | `{ result }`: the Update Check Result. force false (the start): skipped within 24 hours of the last search; force true (Help > Check For Updates): a search now |
+| `update:download` | `{}` | `{}`: the page of the version found by the last search (available) opens in the browser; no version found: an error. The window never gives an address |
+
+Receive channel (main process to the window, `on`): `app:openFile` with `{ filePath }`, the .wyproj of a second start of SlicyWeb (one SlicyWeb at a time, Q1 A); the window opens it like a recent project, after "Save the changes?" when the project is modified.
+
+Errors: `success: false`, `errors: [message]` (an invalid payload, no version found). The search itself never fails: a network error is the result unreachable.
+
+---
+
 ## Allowed IPC Channels
 
 The preload bridge (src/electron/preload.ts, window.slicyWeb) accepts only the channels of the allow list src/electron/ipc/IpcChannels.ts:
 
 | Bridge method | Allow list | Channels |
 |---|---|---|
-| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (43): `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `profile:export`, `profile:import`, `profile:read`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save` |
+| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (46): `app:launchFile`, `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `profile:export`, `profile:import`, `profile:read`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save`, `update:check`, `update:download` |
 | `send(channel, data)` | SEND_CHANNELS | none yet |
-| `on(channel, callback)` | RECEIVE_CHANNELS | none yet |
+| `on(channel, callback)` | RECEIVE_CHANNELS | `app:openFile` (2.9.0, lot 154) |
 
 Rules:
 
@@ -385,7 +402,7 @@ the callback of on receives the data only, never the Electron event
 
 The model import does not use the channels import:stl, import:3mf and import:validate: the files chosen by the user are read and parsed in the renderer (DECISIONS.md, ADR-029). These channels stay registered for a later use.
 
-A new IPC handler is added to the allow list in the same change. `npm run check:ipc` (scripts/build/check-ipc-channels.mjs) compares INVOKE_CHANNELS with the ipcMain.handle and this.handle registrations of src/electron/ipc/ (this.handle: helper of ProjectIPC and ExportIPC that calls ipcMain.handle).
+A new IPC handler is added to the allow list in the same change. `npm run check:ipc` (scripts/build/check-ipc-channels.mjs) compares INVOKE_CHANNELS with the ipcMain.handle and this.handle registrations of src/electron/ipc/ (this.handle: helper of ProjectIPC, ExportIPC and AppIPC that calls ipcMain.handle).
 
 ---
 

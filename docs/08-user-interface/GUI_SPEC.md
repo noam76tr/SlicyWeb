@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -257,6 +257,10 @@ Layout:
 +--------------------------------------------------------+
 
 | Toolbar                                                 |
+
++--------------------------------------------------------+
+
+| Update Bar (only while it has a message)                |
 
 +--------------------------------------------------------+
 
@@ -678,9 +682,30 @@ Documentation
 
 Release Notes
 
+Check For Updates
+
 About
 
 ```
+
+Check For Updates (2.10.0, lot 154, ADR-046; decision 160 of Noam, Q2 A): searches now for a new version of SlicyWeb, whatever the setting of the Preferences window, and shows the result in the Update Bar. Documentation, Release Notes and About come with subject 5 of Phase 16.
+
+## Update Bar
+
+A small bar at the top of the window, under the Toolbar (2.10.0, lot 154; Q2 and Q4 A). Hidden while it has no message.
+
+```text
+A new version (at start or by the Help menu)   "SlicyWeb 1.0.1 is available."  [Download]  [×]
+Help > Check For Updates, while it searches    "Searching for a new version…"
+No newer version                               "SlicyWeb 1.0.0-rc.1 is the latest version."  [×]
+slicyweb-releases has no release               "No version of SlicyWeb published."  [×]
+No answer                                      "The search for a new version failed. Check the Internet connection."  [×]
+Answer refused                                 "The answer of the search for a new version was refused."  [×]
+```
+
+- At start, only a new version is shown; the other results stay silent.
+- Download opens the page of the version in the browser; SlicyWeb installs nothing.
+- × hides the bar until the next search (at the next start after 24 hours, or Help > Check For Updates). No "Ignore this version" (Q4 A).
 
 
 
@@ -1712,7 +1737,7 @@ Bottom: Close (and the cross at the top)
 ```
 
 - The window opens on the last page seen during the session; General at start (Q1 A). In right-to-left (Hebrew), the pages are on the right.
-- General: Language (the same list as the Language menu, which stays); "Choose the last printer again at start" (printer.autoloadLastPrinter) and "Choose the last material and filament again at start" (material.autoloadLastMaterial), checked by default (Q10 A); "Check for profile updates automatically" (printer.autoCheckProfiles; moved from the Printer section, Q8 A).
+- General: Language (the same list as the Language menu, which stays); "Choose the last printer again at start" (printer.autoloadLastPrinter) and "Choose the last material and filament again at start" (material.autoloadLastMaterial), checked by default (Q10 A); "Check for profile updates automatically" (printer.autoCheckProfiles; moved from the Printer section, Q8 A); "Check for new versions of SlicyWeb automatically" (updates.autoCheck, checked by default; 2.10.0, lot 154, decision 160 Q3 A).
 - Plate: "Space between objects", in mm, 0 to 50, decimals allowed, 10 by default (layout.objectGap, Q4 and Q5 A), with the line "Used by Arrange, Duplicate, Optimize and the import. The objects already placed do not move." (Q6 A). The field cannot be empty.
 - Costs: the fields of the Cost Section, with the same rules (Q7 A): currency, electricity price, power of the selected printer, price per kg of the selected filament.
 - Project: "Automatic save of the project" (project.autoSave) and "Interval of the automatic save", in whole minutes, 1 to 60, 5 by default (stored in seconds), greyed while the automatic save is off, with a line saying that the copy is kept in the folder of SlicyWeb, never in the file of the user, and offered again after a forced close (Q8 and Q9 A).

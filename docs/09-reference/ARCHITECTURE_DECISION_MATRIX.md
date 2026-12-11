@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.18.4
+Version: 2.19.0
 
 Status: Approved
 
@@ -1178,13 +1178,15 @@ Version 1.0 for Windows 10 and 11 (64 bits). Each index.json of slicyweb-profile
 
 Subject 2 (lot 148): src/repositories/ProfileSignature.ts (check of index.json.sig, Web Crypto), src/constants/ProfileSigningKey.ts (the public key, written by npm run profiles:keygen), src/repositories/TemplateRepositorySync.ts (templates/, cache cache/templates/), SlicerExportManager reading the downloaded mapping files first; scripts/build/profiles-keygen.mjs and profiles-sign.mjs (Node.js, PC of the developer only).
 
+Subject 4 (lot 154, decision 160): electron-builder.json and npm run dist (NSIS installer in release/, ignored by git; icon assets/icons/icon.png); one instance at a time (requestSingleInstanceLock in src/electron/main.ts, a second .wyproj sent to the window open on the receive channel app:openFile); src/electron/LaunchFile.ts (the .wyproj of the command line); src/electron/ipc/AppIPC.ts (app:launchFile, update:check, update:download); src/repositories/AppUpdateCheck.ts (search on the GitHub API of slicyweb-releases, without Electron, KI-024 B) with src/schemas/AppUpdateSchema.ts and src/constants/UpdateConstants.ts; in the window, src/services/UpdateService.ts, src/state/updateStore.ts and src/gui/update/UpdateBar.tsx; settings block updates (DATA_SCHEMA.md 3.27.0).
+
 Rationale:
 
 A version 1.0 that another person can install and update, with downloaded data accepted only from its author.
 
 Reference:
 
-ADR-046 (DECISIONS.md, amended by lot 148), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.3
+ADR-046 (DECISIONS.md, amended by lots 148 and 154), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.7
 
 Benefits:
 

@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.0.0
+Version: 1.1.0
 
 Status: Approved
 
@@ -20,7 +20,8 @@ Related documents:
 
 - SECURITY_SPEC.md (Profile Repository Signature)
 - DATA_SCHEMA.md (Profile Repository Index Signature Schema, Profile Signing Key File)
-- DECISIONS.md (ADR-046, decision 156 of PASSATION.md)
+- DECISIONS.md (ADR-046, decisions 156 and 160 of PASSATION.md)
+- TECH_STACK.md (electron-builder)
 
 ---
 
@@ -108,3 +109,56 @@ Until the users install that next version, their SlicyWeb refuses the profiles s
 ## Stolen Key File
 
 The key file alone is useless without the password. If the password may be known too, do as for a lost password (--replace).
+
+---
+
+# Windows Installer
+
+The installer of SlicyWeb is built on the PC of the developer, in PowerShell, in the project folder (1.1.0, lot 154, ADR-046 subject 4; decision 152 Q19 and Q20 A).
+
+## Build The Installer
+
+```text
+npm run dist
+```
+
+```text
+Result: release\SlicyWeb-Setup-<version>.exe (the version of package.json, 1.0.0-rc.1 for the tests)
+release\ is ignored by git: the installer is never sent with the code
+release\win-unpacked\SlicyWeb.exe: the same application without installation, to try it quickly
+The first build downloads the tools of electron-builder (Electron for Windows, NSIS) into its cache
+```
+
+## Install And Uninstall
+
+```text
+Double-click SlicyWeb-Setup-<version>.exe: the assistant is in the language of Windows (French,
+Hebrew, otherwise English), installs for the current user without administrator rights, lets
+choose the folder, adds SlicyWeb to the Start menu and to the Desktop, and associates .wyproj
+Uninstall: Settings of Windows > Apps > SlicyWeb > Uninstall; the settings, printers, filaments,
+presets and cache of %APPDATA%\SlicyWeb stay
+```
+
+## "Windows Protected Your PC"
+
+The installer is not signed (KI-037). At the first start of the installer, Windows SmartScreen may show "Windows protected your PC". Click "More info", then "Run anyway". The manual of the users (Help > Documentation, subject 5) explains the same.
+
+## Publish A Version
+
+From 1.0 (subject 6), the installers are published in the Releases of the public repository noam76tr/slicyweb-releases (decision 152 Q21 A):
+
+```text
+1. package.json: "version" of the new version (1.0.0, then 1.0.1 for a fix, 1.1.0 for a new feature)
+2. npm run dist
+3. On GitHub, slicyweb-releases > Releases > Draft a new release:
+   tag v<version> (for example v1.0.0), title "SlicyWeb <version>",
+   attach release\SlicyWeb-Setup-<version>.exe, notes in simple sentences
+   "Set as a pre-release" NOT checked; "Set as the latest release" checked
+4. Publish release
+```
+
+SlicyWeb searches https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest: a draft or a pre-release is never proposed, and a tag with "-rc" neither (decision 160 Q6 A). Until the first release, the search says "No version of SlicyWeb published".
+
+## npm audit
+
+npm audit counts the alerts of the build tools of electron-builder (KI-038): they are development tools, never packed in the installer. npm audit --omit=dev must report 0 vulnerabilities. Never run npm audit fix --force: it would install an old major version of electron-builder.

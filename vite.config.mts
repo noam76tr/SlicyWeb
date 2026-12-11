@@ -38,6 +38,7 @@
  * - TECH_STACK.md
  */
 
+import { readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -112,6 +113,15 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/** Version of package.json, given to the main process (lot 154) */
+const VERSION = (
+  JSON.parse(
+    readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+  ) as {
+    version: string;
+  }
+).version;
+
 const electronBuild = {
   outDir: "dist/electron",
   emptyOutDir: false,
@@ -138,6 +148,7 @@ export default defineConfig({
         entry: "src/electron/main.ts",
         vite: {
           build: electronBuild,
+          define: { __SLICYWEB_VERSION__: JSON.stringify(VERSION) },
         },
       },
       {

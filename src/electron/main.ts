@@ -14,7 +14,9 @@
  *   process; D7: synchronized with the same repository;
  *   ADR-035, D4: print presets loaded by the main process;
  *   ADR-038: projects read and written by the main process, copy of the
- *   automatic save removed at a normal close)
+ *   automatic save removed at a normal close;
+ *   ADR-046, subject 4, lot 154, decision 160: one SlicyWeb at a time, a
+ *   .wyproj file given by Windows opened in it; search for a new version)
  */
 
 import { app, BrowserWindow } from "electron";
@@ -58,10 +60,43 @@ import { ProfileFileIPC } from "./ipc/ProfileFileIPC";
 import { PrinterIPC } from "./ipc/PrinterIPC";
 import { SettingsIPC } from "./ipc/SettingsIPC";
 import { StorageIPC } from "./ipc/StorageIPC";
+import { AppIPC } from "./ipc/AppIPC";
+import { projectFileFromArgs } from "./LaunchFile";
+import { UPDATE_STATE_FILE } from "../constants/UpdateConstants";
+
+/** Version of package.json, written by the build (vite.config.mts) */
+declare const __SLICYWEB_VERSION__: string;
 
 let mainWindow: BrowserWindow | null = null;
 
 let projectIPC: ProjectIPC | null = null;
+
+/**
+ * One SlicyWeb at a time (lot 154, Q1 A): a second start gives its .wyproj
+ * file to the SlicyWeb already open, which comes to the front, and quits.
+ */
+const firstInstance = app.requestSingleInstanceLock();
+
+if (!firstInstance) {
+  app.quit();
+}
+
+app.on("second-instance", (_event, args) => {
+  if (!mainWindow) {
+    return;
+  }
+
+  if (mainWindow.isMinimized()) {
+    mainWindow.restore();
+  }
+  mainWindow.focus();
+
+  const filePath = projectFileFromArgs(args);
+
+  if (filePath) {
+    mainWindow.webContents.send("app:openFile", { filePath });
+  }
+});
 
 /**
  * Printer profiles: the Official list, then the printers of the user
@@ -384,6 +419,15 @@ async function registerIPCHandlers(): Promise<void> {
     projectPath: (token) => openedProjects.pathOf(token),
   });
   exportIPC.register();
+
+  // The .wyproj file of the command line (double-click in Windows), and
+  // the search for a new version (lot 154, decision 160)
+  const appIPC = new AppIPC({
+    version: __SLICYWEB_VERSION__,
+    stateFile: path.join(app.getPath("userData"), UPDATE_STATE_FILE),
+    launchFile: projectFileFromArgs(process.argv.slice(1)),
+  });
+  appIPC.register();
 }
 
 function createWindow(): void {
@@ -427,6 +471,10 @@ function createWindow(): void {
 }
 
 app.whenReady().then(async () => {
+  if (!firstInstance) {
+    return;
+  }
+
   // Register all IPC handlers
   await registerIPCHandlers();
 

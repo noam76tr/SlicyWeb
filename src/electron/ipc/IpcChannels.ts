@@ -11,7 +11,8 @@
  * here; npm run check:ipc compares this list with the handlers.
  *
  * SEND_CHANNELS and RECEIVE_CHANNELS: one-way messages from and to
- * the renderer. None is used yet.
+ * the renderer. RECEIVE_CHANNELS: app:openFile (lot 154), a .wyproj file
+ * given to the SlicyWeb already open.
  *
  * Based on:
  * - API_SPEC.md (IPC API, Allowed IPC Channels)
@@ -20,6 +21,7 @@
  */
 
 export const INVOKE_CHANNELS = [
+  "app:launchFile",
   "export:showInFolder",
   "export:slicer",
   "filament:add",
@@ -63,11 +65,13 @@ export const INVOKE_CHANNELS = [
   "storage:delete",
   "storage:load",
   "storage:save",
+  "update:check",
+  "update:download",
 ] as const;
 
 export const SEND_CHANNELS = [] as const;
 
-export const RECEIVE_CHANNELS = [] as const;
+export const RECEIVE_CHANNELS = ["app:openFile"] as const;
 
 export type InvokeChannel = (typeof INVOKE_CHANNELS)[number];
 

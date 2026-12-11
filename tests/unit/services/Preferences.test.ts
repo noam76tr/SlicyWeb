@@ -64,6 +64,7 @@ beforeEach(() => {
     project: { autoSave: true, autoSaveInterval: 90 },
     layout: { objectGap: 7.5 },
     export: { lastSlicer: null },
+    updates: { autoCheck: true },
   };
   invoke = vi.fn((channel: string, payload?: unknown) => {
     if (channel === "settings:get") {

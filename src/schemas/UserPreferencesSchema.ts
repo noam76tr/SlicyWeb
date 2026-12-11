@@ -152,6 +152,17 @@ export const ExportPreferencesSchema = z
   .strict();
 
 /**
+ * Search for a new version of SlicyWeb at the start (DATA_SCHEMA.md
+ * 3.27.0, User Preferences Schema: updates; lot 154, decision 160, Q3 A);
+ * Help > Check For Updates works anyway
+ */
+export const UpdatePreferencesSchema = z
+  .object({
+    autoCheck: z.boolean(),
+  })
+  .strict();
+
+/**
  * Tabs of the Properties Panel (GUI_SPEC.md, Properties Tabs). Not stored
  * in settings.json since lot 95 (DATA_SCHEMA.md 3.12.0): the Printer tab
  * is open at every start.
@@ -173,13 +184,14 @@ export const UserPreferencesSchema = z
     files: FilePreferencesSchema,
     layout: LayoutPreferencesSchema,
     export: ExportPreferencesSchema,
+    updates: UpdatePreferencesSchema,
   })
   .strict();
 
 /**
  * Partial update of the preferences (settings:update).
  * Unknown fields are refused (gui too, since lot 95). printer, material,
- * cost, project, layout and export are replaced as a whole: an update of one of them gives all of
+ * cost, project, layout, export and updates are replaced as a whole: an update of one of them gives all of
  * its fields.
  */
 export const UserPreferencesUpdateSchema = UserPreferencesSchema.omit({
@@ -220,6 +232,9 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   },
   export: {
     lastSlicer: null,
+  },
+  updates: {
+    autoCheck: true,
   },
 };
 

@@ -66,6 +66,9 @@
  *   the scene has no object or while a search runs;
  * - Tools > Manage Presets… (Phase 15 lot 126, ADR-042): opens the window
  *   Manage Presets (PresetManagerDialog);
+ * - Help > Check For Updates (Phase 16 lot 154, ADR-046): searches for a
+ *   new version of SlicyWeb now (UpdateService); the result is shown in
+ *   the bar under the Toolbar;
  * - the other items are visible and disabled until the phase that
  *   provides their action.
  *
@@ -100,6 +103,7 @@ import { generateRecommendations } from "../../services/RecommendationService";
 import { useMaterialStore } from "../../state/materialStore";
 import { usePrinterStore } from "../../state/printerStore";
 import { TransformService } from "../../services/TransformService";
+import { UpdateService } from "../../services/UpdateService";
 import { useHistoryStore } from "../../state/historyStore";
 import { useObjectStore } from "../../state/objectStore";
 import { useOptimizationTaskStore } from "../../state/optimizationTaskStore";
@@ -473,6 +477,12 @@ const HELP_MENU: MenuDefinition = {
   key: "menu.help",
   groups: [
     [{ key: "help.documentation" }, { key: "help.releaseNotes" }],
+    [
+      {
+        key: "help.checkUpdates",
+        action: () => void UpdateService.check(),
+      },
+    ],
     [{ key: "help.about" }],
   ],
 };
@@ -504,9 +514,8 @@ export default function MenuBar(): JSX.Element {
   const canTimeMaterial = useCanOptimizePrintSettings();
   const focusTarget = useRef<string | null>(null);
   const recentProjects = useProjectStore((state) => state.recentProjects);
-  const hasProject = useProjectStore(
-    (state) => state.token !== null,
-  ) || hasObjects;
+  const hasProject =
+    useProjectStore((state) => state.token !== null) || hasObjects;
 
   /**
    * Element of focusId of the item chosen, otherwise the menu title; when
@@ -581,24 +590,28 @@ export default function MenuBar(): JSX.Element {
           <Fragment key={group[0].key}>
             {(index > 0 || header) && <MenubarSeparator />}
 
-            {group.map((item) => item.recent ? renderRecent(item) : (
-              <MenubarItem
-                key={item.key}
-                disabled={isDisabled(item)}
-                onClick={() => {
-                  focusTarget.current = item.focusId ?? null;
-                  if (item.focusTab) {
-                    PropertiesTabService.choose(item.focusTab);
-                  }
-                  item.action?.();
-                }}
-              >
-                {t(item.key)}
-                {item.shortcut && (
-                  <MenubarShortcut dir="ltr">{item.shortcut}</MenubarShortcut>
-                )}
-              </MenubarItem>
-            ))}
+            {group.map((item) =>
+              item.recent ? (
+                renderRecent(item)
+              ) : (
+                <MenubarItem
+                  key={item.key}
+                  disabled={isDisabled(item)}
+                  onClick={() => {
+                    focusTarget.current = item.focusId ?? null;
+                    if (item.focusTab) {
+                      PropertiesTabService.choose(item.focusTab);
+                    }
+                    item.action?.();
+                  }}
+                >
+                  {t(item.key)}
+                  {item.shortcut && (
+                    <MenubarShortcut dir="ltr">{item.shortcut}</MenubarShortcut>
+                  )}
+                </MenubarItem>
+              ),
+            )}
           </Fragment>
         ))}
 
