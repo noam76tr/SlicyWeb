@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.11.0
+Version: 2.11.1
 
 Status: Approved
 
@@ -2873,6 +2873,8 @@ Closure checks of subject 4 (lot 154; at most 2 checks of 2 short steps each), o
    "No version of SlicyWeb published."
    Failure: another message, or nothing.
 ```
+
+Results (Noam, 2026-12-12, lot 154 v5, decision 164): check 1 passed (installed again over v4; the double-click opens SlicyWeb with the project; the icon on the file and in the taskbar; with v4, the double-click had failed: command without quotes, corrected in v5); check 2 passed ("No version of SlicyWeb published."; with v4, the limit of the GitHub API had been shown as a failure, corrected in v5 with latest.json); subject 4 Completed (2.11.1, lot 155).
 
 ---
 

@@ -5328,7 +5328,7 @@ Release Type:
 Feature (Phase 16, subject 4: installation and updates)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-10
@@ -5362,8 +5362,36 @@ Date:
 - Linux (2026-12-10): see LOT154.md
 - Noam (2026-12-10, v1 on Windows): 816 keys, 46 channels, 0 errors, 972 + 1; e2e 107 of 108: the recovery after a forced close failed (decision 161); v2 (lock asked again for 20 s) failed too; the diagnostic of 2026-12-11 found the cause in the test (decision 162), corrected in v4
 - Noam (2026-12-11, v4): 816 keys, 46 channels, 0 errors, 972 + 1, 109 e2e; check 1: installation OK, the double-click on a .wyproj failed (command without quotes); check 2: 403 of the limit of the GitHub API shown as a failure; corrected in v5
-- Closure: 2 checks of Noam (TEST_PLAN.md 2.11.0): the installer and a .wyproj opened by a double-click; Help > Check For Updates says "No version of SlicyWeb published"
+- Noam (2026-12-12, v5, decision 164): 818 keys, 46 channels, 0 errors, 982 + 1, 110 e2e; npm audit as expected (12 alerts of the build tools, KI-038; --omit=dev: 0); npm run dist: "Installer check passed"
+- Closure (decision 164): check 1 passed (installed again over v4; a double-click on a .wyproj opens SlicyWeb with the project; the icon on the file and in the taskbar); check 2 passed (Help > Check For Updates: "No version of SlicyWeb published."); subject 4 of Phase 16 Completed
 
+
+---
+
+# VERSION 0.1.155
+
+Release Type:
+Documentation (Phase 16, closure of subject 4)
+
+Status:
+Completed
+
+Date:
+2026-12-12
+
+## Changed
+
+- 0.1.154 Completed with the results and the 2 checks of Noam (decision 164); subject 4 of Phase 16 (installation and updates) Completed
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.8 (subject 4 Completed, lot 155); TEST_PLAN.md 2.11.1 (results of the 2 closure checks)
+- PASSATION.md: decision 164, lot 155, phase 16; docs/lots/LOT155.md
+
+## Tests
+
+- No code changed: the results of lot 154 v5 stay (818 keys, 46 channels, 982 + 1, 110 e2e)
+
+## Validation Result
+
+- Nothing to run: documents only
 ---
 
 # VERSION 0.2.0

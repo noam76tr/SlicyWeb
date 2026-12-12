@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.7
+Version: 2.15.8
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-10, lot 154; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; the whole subject in lot 154, In Progress until the results and the 2 checks of Noam)
+Status: In Progress (2026-12-12, lot 155; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2360,6 +2360,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 152 (2026-12-10, closure of subject 3, documents only): lot 151 validated by Noam (main 314157d; 806 keys, 43 channels, 946 + 1, 103 e2e); decision 159; 0.1.151 Completed; subject 3 Completed
 - Lot 153 (2026-12-10, questions of subject 4, Q1 to Q8): answers all A (decision 160): one SlicyWeb at a time, a bar at the top of the window, a check box in Preferences > General, no "Ignore this version", the GitHub API of slicyweb-releases, pre-releases never proposed, the installer in the language of Windows, slicyweb-releases created with 1.0
 - Lot 154 (2026-12-10, subject 4, the whole subject): electron-builder 26.18 and npm run dist (NSIS installer for the current user, x64, release/), icon, .wyproj associated and opened in the window open (one SlicyWeb at a time), search for a new version (AppUpdateCheck, AppIPC, UpdateService, Update Bar, Help > Check For Updates, Preferences > General), package.json 1.0.0-rc.1; DATA_SCHEMA.md 3.27.0, API_SPEC.md 2.9.0 (46 channels), SECURITY_SPEC.md 2.6.0, GUI_SPEC.md 2.10.0, USER_SETTINGS_SPEC.md 2.7.0, TECH_STACK.md 2.2.0, DEVELOPER_MANUAL.md 1.1.0; KI-037 and KI-038 added; closure with 2 checks (TEST_PLAN.md 2.11.0); v4 (decision 162): the lock as in v1, the end-to-end tests kill the real main process of SlicyWeb (on Windows, Playwright starts it through cmd.exe); v5 (decision 163): the .wyproj command with the program in quotes (installer.nsh, check of the installer), the search in latest.json of slicyweb-releases (Q5 B), the error and the limit of the server with their own messages
+- Lot 155 (2026-12-12, closure of subject 4): lot 154 v5 validated by Noam (818 keys, 46 channels, 982 + 1, 110 e2e, npm audit as expected, "Installer check passed"), both closure checks passed (decision 164); subject 4 Completed
 
 ## Objectives
 
