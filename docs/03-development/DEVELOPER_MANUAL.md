@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.1.0
+Version: 1.2.0
 
 Status: Approved
 
@@ -134,6 +134,25 @@ command of the .wyproj files must be "<folder>\SlicyWeb.exe" "%1", with quotes; 
 
 electron-builder 26.18 writes the command of the .wyproj files without quotes around the program; with a space in the folder (C:\Users\My pc\...), a double-click fails with "This app can't run on this PC" (lot 154 v5, check 1 of Noam). assets/installer/installer.nsh (nsis.include in electron-builder.json) writes it again with quotes, just after electron-builder. The shortcuts (Start menu, Desktop) and the icon of the .wyproj files (DefaultIcon, "<folder>\SlicyWeb.exe,0") are not commands: a space in their path is allowed.
 
+## Licence Page
+
+The installer shows the user licence before the installation (1.2.0, lot 157, ADR-046 subject 5, decision 165 Q1 and Q2 A), in its language (French, Hebrew, otherwise English), with the check box "I accept the terms of the License Agreement": Next stays disabled until it is checked.
+
+```text
+assets/installer/license_en_US.txt   English (the text that prevails)
+assets/installer/license_fr_FR.txt   French
+assets/installer/license_he_IL.txt   Hebrew
+```
+
+- The three files are in UTF-8 with a byte order mark (electron-builder writes one into the file when it is missing). Keep the names with the region: electron-builder 26.18 refuses "license_he.txt" (unknown language).
+- assets/installer/ is the folder of the installer resources (directories.buildResources of electron-builder.json); MUI_LICENSEPAGE_CHECKBOX in installer.nsh gives the check box.
+- Help > About shows the same files: a change of the licence is a change of the three files, then a new version of SlicyWeb. The first line of each file is its title: npm run dist checks that the three titles and the check box are in the installer.
+- LICENSE.md, at the root of the repository, is the licence of the source code: it does not change with the user licence.
+
+## Open-Source Components
+
+npm run build writes dist/renderer/licenses/third-party.json, the list of the open-source components shown in Help > About (lot 157, decision 165 Q13 A): the production dependencies of package.json, the packages they need, and Electron, with their licence texts (scripts/build/third-party-licenses.mjs). A new package with a licence outside MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD and Unlicense, or without licence text, stops the build with its name: read its licence before adding it to KNOWN_LICENSES (a licence such as GPL or AGPL is not allowed in SlicyWeb).
+
 ## Install And Uninstall
 
 ```text
@@ -153,11 +172,14 @@ The installer is not signed (KI-037). At the first start of the installer, Windo
 From 1.0 (subject 6), the installers are published in the Releases of the public repository noam76tr/slicyweb-releases (decision 152 Q21 A):
 
 ```text
-1. package.json: "version" of the new version (1.0.0, then 1.0.1 for a fix, 1.1.0 for a new feature)
+1. package.json: "version" of the new version (1.0.0, then 1.0.1 for a fix, 1.1.0 for a new feature);
+   public/help/en, fr and he/release-notes.md: the section "## SlicyWeb <version> {#v<version>}"
+   at the top, the same in the three languages (lot 157, decision 165 Q10 A)
 2. npm run dist
 3. On GitHub, slicyweb-releases > Releases > Draft a new release:
    tag v<version> (for example v1.0.0), title "SlicyWeb <version>",
-   attach release\SlicyWeb-Setup-<version>.exe, notes in simple sentences
+   attach release\SlicyWeb-Setup-<version>.exe, notes: the English text of the
+   section of the version in public/help/en/release-notes.md (Q12 A)
    "Set as a pre-release" NOT checked; "Set as the latest release" checked
 4. Publish release; copy the address of its page (https://github.com/noam76tr/slicyweb-releases/releases/tag/v<version>)
 5. Last, in slicyweb-releases, branch main: create or edit latest.json at the root

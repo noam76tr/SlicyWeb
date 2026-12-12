@@ -7,4 +7,13 @@ export const PROG_ID: string;
 
 export function installerStrings(installer: Buffer): string[];
 
-export function installerProblems(strings: string[]): string[];
+export const LICENSE_FILES: string[];
+
+export const LICENSE_CHECKBOX_TEXT: string;
+
+export function licenseTitles(root: string): string[];
+
+export function installerProblems(
+  strings: string[],
+  titles?: string[],
+): string[];

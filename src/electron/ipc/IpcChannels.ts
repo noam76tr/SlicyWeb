@@ -21,7 +21,9 @@
  */
 
 export const INVOKE_CHANNELS = [
+  "app:info",
   "app:launchFile",
+  "app:open",
   "export:showInFolder",
   "export:slicer",
   "filament:add",

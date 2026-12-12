@@ -76,6 +76,11 @@
  * The search for a new version of SlicyWeb (Phase 16 lot 154, ADR-046):
  * at start when the setting is on (UpdateService), and Help > Check For
  * Updates; its result is shown in the bar under the Toolbar (UpdateBar).
+ * The Help menu (Phase 16 lot 157, decision 165): F1 (useHelpShortcut)
+ * and the menu open Documentation, Release Notes and About
+ * (HelpDocumentDialog, AboutDialog); at start, HelpService reads the
+ * versions and, at the first start of a newer version, shows "SlicyWeb X
+ * is installed." in the same bar.
  * A project file opened by Windows (double click on a .wyproj) is opened
  * by ProjectService.
  *
@@ -94,6 +99,7 @@ import { CostEstimationService } from "../services/CostEstimationService";
 import { CostSettingsService } from "../services/CostSettingsService";
 import { MaterialSelectionService } from "../services/MaterialSelectionService";
 import { PlateCheckService } from "../services/PlateCheckService";
+import { HelpService } from "../services/HelpService";
 import { PreferencesService } from "../services/PreferencesService";
 import { PrinterSelectionService } from "../services/PrinterSelectionService";
 import { ProfileFileService } from "../services/ProfileFileService";
@@ -115,11 +121,14 @@ import ProfileExportDialog from "./dialogs/ProfileExportDialog";
 import ProfileImportDialog from "./dialogs/ProfileImportDialog";
 import SavePresetDialog from "./dialogs/SavePresetDialog";
 import PreferencesDialog from "./dialogs/PreferencesDialog";
+import AboutDialog from "./help/AboutDialog";
+import HelpDocumentDialog from "./help/HelpDocumentDialog";
 import PrinterManagerDialog from "./dialogs/PrinterManagerDialog";
 import PlateChoiceDialog from "./dialogs/PlateChoiceDialog";
 import RecoveryDialog from "./dialogs/RecoveryDialog";
 import UnsavedChangesDialog from "./dialogs/UnsavedChangesDialog";
 import { useEditShortcuts } from "./hooks/useEditShortcuts";
+import { useHelpShortcut } from "./hooks/useHelpShortcut";
 import { useObjectStateShortcuts } from "./hooks/useObjectStateShortcuts";
 import { usePreferencesShortcut } from "./hooks/usePreferencesShortcut";
 import { useProjectShortcuts } from "./hooks/useProjectShortcuts";
@@ -151,6 +160,7 @@ export default function App(): JSX.Element {
   useObjectStateShortcuts();
   useProjectShortcuts();
   usePreferencesShortcut();
+  useHelpShortcut();
   const projectName = useProjectStore((state) => state.projectName);
   const modified = useIsModified();
   const renameRequest = useRenameStore((state) => state.request);
@@ -201,6 +211,9 @@ export default function App(): JSX.Element {
   useEffect(() => ProjectService.start(), []);
 
   useEffect(() => {
+    // Both at once: a new version found replaces "SlicyWeb X is
+    // installed.", which never replaces another notice (HelpService)
+    void HelpService.start();
     void UpdateService.start();
   }, []);
 
@@ -268,6 +281,8 @@ export default function App(): JSX.Element {
         statusBar={<StatusBar />}
       />
       <PreferencesDialog />
+      <HelpDocumentDialog />
+      <AboutDialog />
       <PrinterManagerDialog />
       <FilamentManagerDialog />
       <PresetManagerDialog />

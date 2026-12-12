@@ -4,7 +4,7 @@
   "copyright": "Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.",
   "directories": {
     "output": "release",
-    "buildResources": "assets/icons"
+    "buildResources": "assets/installer"
   },
   "files": [
     "dist/**/*",

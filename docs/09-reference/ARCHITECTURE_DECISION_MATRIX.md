@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved
 
@@ -1180,13 +1180,15 @@ Subject 2 (lot 148): src/repositories/ProfileSignature.ts (check of index.json.s
 
 Subject 4 (lot 154, decision 160): electron-builder.json and npm run dist (NSIS installer in release/, ignored by git; icon assets/icons/icon.png); one instance at a time (requestSingleInstanceLock in src/electron/main.ts, a second .wyproj sent to the window open on the receive channel app:openFile); src/electron/LaunchFile.ts (the .wyproj of the command line); src/electron/ipc/AppIPC.ts (app:launchFile, update:check, update:download); src/repositories/AppUpdateCheck.ts (search in latest.json of slicyweb-releases on raw.githubusercontent.com since lot 154 v5, without Electron, KI-024 B) with src/schemas/AppUpdateSchema.ts and src/constants/UpdateConstants.ts; in the window, src/services/UpdateService.ts, src/state/updateStore.ts and src/gui/update/UpdateBar.tsx; settings block updates (DATA_SCHEMA.md 3.27.0).
 
+Subject 5 (lot 157, decision 165): the user licence in three languages (assets/installer/license_*.txt, the folder of the installer resources), shown by the installer with a check box and by Help > About; the Help windows in the GUI domain (src/gui/help/: HelpDocumentDialog, AboutDialog, HelpMarkdownView; src/gui/hooks/useHelpShortcut.ts, F1), src/services/HelpService.ts and src/state/helpStore.ts; the help files in public/help/<language>/ (manual.md, release-notes.md) read by src/utils/HelpMarkdown.ts (no HTML); src/electron/ipc/AppIPC.ts adds app:info (versions, last-version.json) and app:open (two fixed targets); the list of the open-source components made by the build (scripts/build/third-party-licenses.mjs, a Vite plugin, licenses/third-party.json). No new package, no new dependency between domains.
+
 Rationale:
 
 A version 1.0 that another person can install and update, with downloaded data accepted only from its author.
 
 Reference:
 
-ADR-046 (DECISIONS.md, amended by lots 148 and 154), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.7
+ADR-046 (DECISIONS.md, amended by lots 148, 154 and 157), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.9
 
 Benefits:
 

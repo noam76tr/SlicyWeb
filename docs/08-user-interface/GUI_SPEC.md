@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.10.0
+Version: 2.11.0
 
 Status: Approved
 
@@ -688,7 +688,55 @@ About
 
 ```
 
-Check For Updates (2.10.0, lot 154, ADR-046; decision 160 of Noam, Q2 A): searches now for a new version of SlicyWeb, whatever the setting of the Preferences window, and shows the result in the Update Bar. Documentation, Release Notes and About come with subject 5 of Phase 16.
+Check For Updates (2.10.0, lot 154, ADR-046; decision 160 of Noam, Q2 A): searches now for a new version of SlicyWeb, whatever the setting of the Preferences window, and shows the result in the Update Bar.
+
+Documentation (F1, shown in the menu), Release Notes and About (2.11.0, lot 157, ADR-046 subject 5; decision 165 of Noam, Q4 to Q14 A) open their window (Help Windows). F1 works in a text field too and when the focus is on a title of the menu bar; not while a window or a menu is open, as Ctrl+,.
+
+## Help Windows
+
+Windows of SlicyWeb, like Preferences (Q4 A): Escape, × or Close closes them; one at a time. Readable without Internet.
+
+Documentation and Release Notes:
+
+```text
++------------------------------------------------------------+
+| Documentation                                          [×] |
+| SlicyWeb Manual                                            |
+|                                                            |
+| Install SlicyWeb        | Install SlicyWeb                 |
+| Choose the printer ...  | Download SlicyWeb-Setup ...      |
+| Import models           | 1. Click More info.              |
+| ...                     | ...                              |
+| Frequently asked ...    |                                  |
+|                                                   [Close]  |
++------------------------------------------------------------+
+```
+
+- The table of contents is on the start side: on the left, on the right in Hebrew (Q5 A). One line per section; the section chosen is shown alone, with its title; the window opens on the first section. No search.
+- The text is the help file of the language shown (DATA_SCHEMA.md 3.28.0, Help File): it follows a change of language. A link of the text opens its section. A file that cannot be read: "The help file could not be read. Reinstall SlicyWeb."
+- Documentation: the manual, 9 sections (Q7 A): Install SlicyWeb (with "Windows protected your PC", new versions, uninstall), Choose the printer and the filament, Import models (and several plates, place the objects), Read the analysis and the recommendations, Export to the slicer (Cura, OrcaSlicer, PrusaSlicer, Bambu Studio), Save and reopen a project (and recovery after a crash), Profiles and preferences, Keyboard shortcuts, Frequently asked questions.
+- Release Notes: one section per version, the newest first (Q10 A): for 1.0, "What SlicyWeb 1.0 does" and "Known limits".
+- A key or a word in bold is isolated (bdi): "Ctrl+," keeps its order in a Hebrew sentence.
+
+About:
+
+```text
+About SlicyWeb                                              [×]
+Prepares your 3D prints: analysis of the models, recommended settings and export to your slicer.
+SlicyWeb version 1.0.0
+Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.
+Downloads and new versions: https://github.com/noam76tr/slicyweb-releases/releases
+Electron 45.6.2   Chromium 156...   Node.js 24...   [Copy Information]
+[Licence] [Open-Source Components]
+(the part chosen: the licence, or the list of the components, or the text of one component)
+                                                           [Close]
+```
+
+- The link of the releases page is always shown and opens it in the browser (Q3, Q14 A); a failure: "The page could not be opened in the browser."
+- Copy Information copies the versions of SlicyWeb, Electron, Chromium, Node.js and the platform, one per line; "Information copied." (Q14 A).
+- Licence: the full user licence in the language shown, the text of the installer (Q1, Q2 A).
+- Open-Source Components (Q13 A): "SlicyWeb uses these open-source components. Click a line to read its licence."; first line "Electron and Chromium: their full licences (LICENSES.chromium.html)", which opens this file of the installation folder ("LICENSES.chromium.html was not found in the installation folder." when it is missing); then one line per package, name, version and licence; a click shows its full text, with Back. Outside the built application (npm run dev), the list cannot be read and says so.
+- The versions are read at start (app:info, API_SPEC.md 2.10.0).
 
 ## Update Bar
 
@@ -703,11 +751,13 @@ A limit of the server (lot 154 v5)             "GitHub limits the number of sear
 An error of the server (lot 154 v5)            "The server of the versions answered with an error (HTTP 503). Try again later."  [×]
 No answer                                      "The search for a new version failed. Check the Internet connection."  [×]
 Answer refused                                 "The answer of the search for a new version was refused."  [×]
+First start of a newer version (lot 157)       "SlicyWeb 1.0.1 is installed."  [What's New]  [×]
 ```
 
 - At start, only a new version is shown; the other results stay silent.
 - Download opens the page of the version in the browser; SlicyWeb installs nothing.
 - × hides the bar until the next search (at the next start after 24 hours, or Help > Check For Updates). No "Ignore this version" (Q4 A).
+- "SlicyWeb X is installed." (2.11.0, lot 157, decision 165 Q11 A): at the first start of a version newer than the last one started (DATA_SCHEMA.md 3.28.0, Last Version File); not at a first installation. What's New opens the Release Notes and hides the bar; nothing opens by itself. A new version found by the search at start replaces it.
 
 
 
@@ -2609,6 +2659,13 @@ H            Hide the selected objects (Unhide when they are all hidden:
 
 ALT + H      Unhide All (View Menu)
 
+```
+
+Help (2.11.0, lot 157, decision 165 Q8 A):
+
+```text
+F1           Documentation (Help Menu); also in a text field, not while a
+             window or a menu is open
 ```
 
 Lot 106 (PASSATION.md decision 112, Q2 A, Q9 A, Q16 A): not in a text field, nor in an open window or menu. H is read from the key typed, or from the key position when the layout has no Latin letters (Hebrew). Alt+H is taken by the application: no menu of the Menu Bar opens with Alt and a letter, so Alt+H never opens the Help Menu, in English, French and Hebrew (request of Noam, checked by an end-to-end test); the default window menu of Electron (File, Edit, View, Window, in English) has no Help menu and no letter H. Lock and Unlock have no key (Q16 A).

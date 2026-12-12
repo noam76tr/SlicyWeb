@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved  
 
@@ -372,6 +372,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `components/I18nProvider.tsx` | Loads the dictionary of the current language and provides it to the GUI; sets `lang` and `dir` (right-to-left for Hebrew) on the document |
 | `hooks/useTranslation.ts` | Hook giving GUI components the translated texts, the current language and the language change |
 | `hooks/useEditShortcuts.ts` | Keyboard shortcuts Delete and Ctrl+D (lot 100): delete (confirmation for several objects) and duplicate the selected objects; not in a text field, nor in an open window or menu |
+| `hooks/useHelpShortcut.ts` | Keyboard shortcut F1 (lot 157, decision 165 Q8 A): opens Help > Documentation; also in a text field; not while a window or a menu is open |
 | `hooks/useObjectStateShortcuts.ts` | Keyboard shortcuts F2, H and Alt+H (lot 106): rename the selected object in its row, hide the selected objects (Show when they are all hidden), show all; not in a text field, nor in an open window or menu; H also read by its key position (Hebrew) |
 | `hooks/usePreferencesShortcut.ts` | Keyboard shortcut Ctrl+, (lot 114, Q2 A): opens the Preferences window; the comma key read from its position (Hebrew); also in a text field; not while a window or a menu is open |
 | `hooks/useProjectShortcuts.ts` | Keyboard shortcuts Ctrl+N, Ctrl+O, Ctrl+S and Ctrl+Shift+S (Phase 13 lot 111): New Project, Open Project, Save, Save As through ProjectService; Ctrl+E (lot 117): File > Export To Slicer…; also in a text field; not in an open window or menu; the letter also read by its key position (Hebrew) |
@@ -507,6 +508,20 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | File | Role |
 |------|------|
 | `UpdateBar.tsx` | Bar under the Toolbar (GUI_SPEC.md 2.10.0, Update Bar; decision 160 Q2 and Q4 A): "SlicyWeb 1.0.1 is available." with Download and ×, and the result of Help > Check For Updates; hidden while it has no message |
+
+---
+
+## src/gui/help/
+
+**Purpose:** Windows Of The Help Menu (Phase 16, lot 157)
+
+**Files:**
+
+| File | Role |
+|------|------|
+| `HelpDocumentDialog.tsx` | Help > Documentation (F1) and Help > Release Notes (GUI_SPEC.md 2.11.0, Help Windows; decision 165 Q4 to Q10 A): table of contents on the start side (on the right in Hebrew), one section shown, links between sections, the file of the language shown; no business logic |
+| `AboutDialog.tsx` | Help > About (Q13, Q14 A): name, version, copyright, the releases page (browser), the versions of Electron, Chromium and Node.js with Copy Information, the user licence, the open-source components and their texts, LICENSES.chromium.html; no business logic |
+| `HelpMarkdownView.tsx` | Draws a section of a help file read by HelpMarkdown with React elements (never HTML); a bold text isolated (bdi) |
 
 ---
 
@@ -1143,6 +1158,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `PrinterSelectionService.ts` | Printers of the window: reads printer:getAll (checked with PrinterSchema), sorted by brand and model, in the printer store; chooses the last printer again (settings, printer.defaultPrinter, when autoloadLastPrinter is true and the printer is still loaded); select() saves the choice (settings:update); add(), update(), remove(): printers of the user (printer:add, printer:update, printer:remove), then the printers are read again and the selected printer follows; refresh(): checks the profile repository (printer:refresh) in the background at start and with Printer > Refresh Profiles, origin and tag of the profiles and message in the printer store, printers read again after an update. Outside Electron: nothing |
 | `ProfileSyncService.ts` | Check of the SlicyWeb profile repository: at most once every 24 hours unless forced, one check at a time; new index.json kept in the cache, then the printers loaded again; failure keeps the profiles in use; each check saved; a cache lost after a successful check is rebuilt at once; profiles older than those of the application (tag vX.Y.Z) are never kept. No Electron or Node.js module: the cache is a ProfileCacheStore |
 | `UpdateService.ts` | Search for a new version of SlicyWeb in the window (Phase 16 lot 154, decision 160): at start when updates.autoCheck is on (only a new version shown), Help > Check For Updates (every result shown), Download through update:download, × hides the bar, the setting of Preferences > General saved |
+| `HelpService.ts` | The Help menu in the window (Phase 16 lot 157, decision 165): versions at start (app:info) and the bar "SlicyWeb X is installed." at the first start of a newer version, never over another message; the windows opened; the help files of the language (public/help/), the list of the open-source components (licenses/third-party.json), the user licence of the language (assets/installer); the releases page and LICENSES.chromium.html (app:open); Copy Information |
 | `ImportService.ts` | Imports the chosen files one after the other; progress and errors in the import store; cancel of an import waiting or in progress (ADR-029); the window of the plates of a 3MF file (the queue waits), Cancel of the window, warning MF_005 kept until closed (lot 135) |
 
 ---
@@ -1213,6 +1229,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `historyStore.ts` | Zustand store of undo and redo: two stacks of actions (UNDO_REDO_SPEC.md, History Entry Schema), 50 actions at most; types MOVE, ROTATE, SCALE and OPTIMIZATION (Phase 11 lot 98), DELETE and DUPLICATE (lot 100: the objects taken out or put back, ObjectSnapshot) |
 | `propertiesPanelStore.ts` | Zustand store of the open tab of the Properties Panel (lot 93): tab, Printer at start, chooseTab (lot 95) |
 | `updateStore.ts` | Zustand store of the Update Bar (lot 154): message shown, search of the Help menu running, setting updates.autoCheck; not saved |
+| `helpStore.ts` | Zustand store of the Help menu (lot 157): window open (Documentation, Release Notes, About), versions of app:info; not saved |
 | `projectStore.ts` | Zustand store of the project of the window (Phase 13 lot 111): token of its file, projectId and createdAt, name, place of the history at the save, change outside the history, last save, saving, messages, recent projects, copy to recover, action waiting for "Save the changes?"; isModified |
 
 **Selection Reference:** each selection is stored once, in the store of its domain, next to its list (KI-014 resolved, CHANGELOG 0.1.41):
@@ -1284,6 +1301,7 @@ No other store keeps a copy of a selection.
 | `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
 | `UpdateConstants.ts` | Search for a new version (lot 154): address of latest.json on raw.githubusercontent.com (v5) and prefix of the release pages of slicyweb-releases, 24 hours between two searches at start, 15 s, 64 KB, update-check.json |
+| `HelpConstants.ts` | Help menu (lot 157): the releases page of slicyweb-releases, last-version.json, LICENSES.chromium.html, the help files, licenses/third-party.json, 256 KB per help file |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
 | `ProfileSigningKey.ts` | The public key (32 bytes in base64; one key, decision 156) that checks the signature of slicyweb-profiles (lot 148); written by npm run profiles:keygen only; an empty key accepts nothing |
 
@@ -1313,6 +1331,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `FileUtils.ts` | File helpers: get extension, get name without extension, validate extension, detect 3D model and JSON files, sanitize file names |
+| `HelpMarkdown.ts` | Reads the small Markdown of the help files (lot 157, DATA_SCHEMA.md 3.28.0, Help File): title, sections with their id, headings, paragraphs, lists, bold, links to a section; HTML kept as text, no link to an address |
 | `JsonUtils.ts` | JSON helpers: parse, stringify, validate, deep clone, merge objects |
 | `MathUtils.ts` | Math helpers: clamp, round, degree/radian conversion, distance, range check, linear interpolation |
 | `ValidationUtils.ts` | Validation helpers: empty check, number, string, email, URL, enum value, required keys |
@@ -1463,7 +1482,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `FilamentIPC.ts` | IPC communication for the filaments: filament:getAll (with userFilamentIds; Phase 8 lot 68); filament:add, filament:update, filament:remove (filaments of the user, lot 71) |
-| `AppIPC.ts` | Channels of the application (Phase 16 lot 154, API_SPEC.md 2.9.0, AppIPC Channels): app:launchFile (the .wyproj of the start, once), update:check (search, skipped within 24 hours at start; update-check.json), update:download (opens only the page found by the last search) |
+| `AppIPC.ts` | Channels of the application (Phase 16 lot 154, API_SPEC.md 2.9.0, AppIPC Channels): app:launchFile (the .wyproj of the start, once), update:check (search, skipped within 24 hours at start; update-check.json), update:download (opens only the page found by the last search); app:info (versions, first start of a newer version, last-version.json) and app:open (the releases page or LICENSES.chromium.html only) (lot 157) |
 | `ImportIPC.ts`  | IPC communication for file import (STL, 3MF) and validation |
 | `ExportIPC.ts` | Export channels (Phase 14 lot 117, API_SPEC.md, ExportIPC Channels): export:slicer (check, or Save dialog then files written), export:showInFolder (by export id); the window never sends a path; every payload validated with Zod |
 | `IpcChannels.ts` | Allow list of the IPC channels the renderer may use (invoke, send, receive), read by preload.ts (API_SPEC.md, Allowed IPC Channels) |
@@ -1626,6 +1645,7 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 | File | Role |
 |------|------|
 | `installer.nsh` | Included by electron-builder (nsis.include of electron-builder.json): macro customInstall, run just after the .wyproj association of electron-builder, writes again the command of SlicyWeb.Project with the program in quotes ("<folder>\SlicyWeb.exe" "%1"); electron-builder 26.18 writes it without quotes, which fails with a space in the folder (check 1 of Noam) |
+| `license_en_US.txt`, `license_fr_FR.txt`, `license_he_IL.txt` | The user licence of the program (lot 157, decision 165 Q1 and Q2 A) in English (the text that prevails), French and Hebrew, UTF-8 with a byte order mark: the licence page of the installer in its language (assets/installer is directories.buildResources) and Help > About |
 
 ---
 
@@ -1693,6 +1713,21 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 | `en.json` | English translation dictionary |
 | `fr.json` | French translation dictionary |
 | `he.json` | Hebrew translation dictionary (right-to-left language) |
+
+---
+
+## public/help/
+
+**Purpose:** Help Files (Phase 16, lot 157)
+
+**Role:** The texts of Help > Documentation and Help > Release Notes, one folder per language (en, fr, he), copied into the built window and read without Internet (DATA_SCHEMA.md 3.28.0, Help File; decision 165 Q6, Q9, Q10 A).
+
+**Files:**
+
+| File | Role |
+|------|------|
+| `<language>/manual.md` | The manual: 9 sections with the same ids in the three languages |
+| `<language>/release-notes.md` | The notes of every version, the newest first; the English text is the text of the GitHub release |
 
 ---
 
@@ -1796,6 +1831,7 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 | `check-locales.mjs` | Checks that the dictionaries of public/locales/ have the same keys as en.json and no empty value (`npm run check:locales`) |
 | `check-ipc-channels.mjs` | Checks that the IPC allow list (src/electron/ipc/IpcChannels.ts) matches the ipcMain.handle registrations (`npm run check:ipc`) |
 | `check-installer.mjs` | Reads the built installer (release/SlicyWeb-Setup-<version>.exe: the texts of its NSIS header) and checks the .wyproj command with the program in quotes and the icon (`npm run check:installer`, run at the end of `npm run dist`; lot 154 v5); `check-installer.d.mts`: its types for the unit tests |
+| `third-party-licenses.mjs` | The open-source components shipped (lot 157, decision 165 Q13 A): production dependencies, the packages they need and Electron, with their licence texts; used by vite.config.mts at each npm run build (licenses/third-party.json); an unknown licence or no text stops the build |
 | `generate-profile-index.mjs` | Checks each profile of data/printers/, data/materials/ or data/filaments/ (envelope, type of the list, source Official, file name = id, 1 MB, 20 MB in all) and refuses a tag older than the current one, and writes the index.json of the list with the tag given (`npm run profiles:index -- vX.Y.Z`, `-- vX.Y.Z materials`, `-- vX.Y.Z filaments`); since lot 148 also the mapping files of data/templates/ (`-- vX.Y.Z templates`: <family>_family/mapping.json, family of its folder, format a whole number) |
 | `profile-signing.mjs` | Shared by the two commands below (lot 148): key file (scrypt, AES-256-GCM), password typed without being shown, public key of src/constants/ProfileSigningKey.ts, signature of the four index.json and the folder to publish (<user folder>/slicyweb-publish/slicyweb-profiles) |
 | `profiles-keygen.mjs` | npm run profiles:keygen [-- --replace]: makes the Ed25519 pair; the private key in <user folder>/slicyweb-keys/slicyweb-profiles.key, protected by a password; the public key in ProfileSigningKey.ts; then signs and prepares the folder to publish (lot 148) |
@@ -1914,6 +1950,10 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 |------|-------|
 | `electron/PrinterIPC.test.ts` | printer:getAll (with userPrinterIds and profiles), printer:get (PRN_001), printer:count; invalid payload refused; printer:add, update and remove of a printer of the user; Official printer never changed (PRN_005); default nozzle not in the list, unknown field, same brand and model (PRN_006) refused; printer:refresh (force, failure SYNC_002, invalid payload, SYNC_001 without synchronization; materials and filaments checked with the printers, failed list) |
 | `build/Installer.test.ts` | The .wyproj command of the installer with the program in quotes (lot 154 v5): installer.nsh included for the ProgID of electron-builder.json, run after the association of electron-builder, the check of the installer refuses the command without quotes (small installer made by the test) |
+| `build/HelpFiles.test.ts` | The help files and the licence (lot 157): the 9 sections of the manual in three languages, links to sections, no HTML; the release notes newest first, the same versions; the licence files (byte order mark, English prevails, contact, no e-mail address) |
+| `build/ThirdPartyLicenses.test.ts` | The open-source components (lot 157): every production dependency, the fonts and Electron listed with a known licence and a text; unknown licence and missing text reported |
+| `utils/HelpMarkdown.test.ts` | The small Markdown of the help files (lot 157): sections, paragraphs, lists, bold, links; HTML as text, no address |
+| `services/HelpService.test.ts` | The Help menu in the window (lot 157): bar "is installed", What's New, help files, components, licence, app:open, Copy Information |
 | `electron/MaterialIPC.test.ts` | material:getAll serves the loaded materials; filament:getAll serves the loaded filaments with the ids of the filaments of the user; filament:add, update and remove of a filament of the user; Official filament never changed (FIL_003), unknown id (FIL_001); other diameter, unknown field, inverted range, path, same brand, name and color (FIL_004) refused |
 | `gui/dialogs/filamentForm.test.ts` | Form of the Filament Manager: empty value and empty color = null (never 0), comma as decimal separator, required and invalid fields, fan over 100 %, maximum below its minimum, filament unchanged through the form (also in French and Hebrew, numbers with the separator of the language) |
 | `gui/dialogs/printerForm.test.ts` | Form of the Printer Manager: empty limit = null (never 0), comma as decimal separator, lists of nozzles and materials, required and invalid fields, default nozzle in the list, printer unchanged through the form; numbers shown with the separator of the language and read back unchanged in English, French and Hebrew |
@@ -2033,6 +2073,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 | `plate.spec.ts` | Plate Check and Arrange (lot 101): no warning without a printer; cube out of the plate: orange count, message and icon of the Object Panel; inside against the right edge; key A and button Arrange, Ctrl+Z; Ctrl+D against the right edge puts the copy inside the plate; message for two objects |
 | `import.spec.ts` | STL import centered and standing on the plate; several files, same names numbered; 3MF import; unsupported and corrupted files refused with their message, error closed with its Close button |
 | `preferences.spec.ts` | Preferences window (lot 114): Edit > Preferences (Ctrl+, shown) and Ctrl+, , four pages, last page seen, Close and Escape, no Costs section in the Printer tab, pages on the right in Hebrew; space between objects refused and kept, Ctrl+D at the space chosen, kept after a restart; last printer and last material at start, automatic save and its interval, language |
+| `help.spec.ts` | Help menu (lot 157): F1 shown and F1 opens the manual (9 sections, contents, links, Escape), French and Hebrew (contents on the right), Release Notes (1.0.0 first), About (versions, Copy Information, releases page, licence, components, LICENSES.chromium.html), "is installed" at the first start of a newer version only, What's New |
 | `preset.spec.ts` | The 11 presets of data/presets/ served by preset:getAll (Phase 10 lot 86), without error in the window |
 | `material.spec.ts` | The 5 materials and the 11 filaments of data/ served; the filament of the user served by filament:getAll with its id in userFilamentIds; damaged filament file refused without error in the window |
 | `printer.spec.ts` | The 79 printers of data/printers/ and the printer of the user served by printer:getAll; printer:get, damaged file refused without error in the window, PRN_001; settings.json without printer keeps the language; Printer section: Bambu Lab X1 Carbon chosen, limits ("Not published"), plate "256 × 256 mm" in the viewport, status bar, Printer > Select Printer gives the focus to the selector, printer chosen again at the next start, "No printer" saved; Printer Manager: required fields, printer entered and saved in printers/, listed in "My printers", plate, kept at the next start, deleted after a confirmation; profiles: line "Profiles v1.0.1", Printer > Refresh Profiles shows the result, printers still available, setting "Check for profile updates automatically" checked by default and saved |

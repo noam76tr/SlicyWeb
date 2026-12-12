@@ -62,6 +62,7 @@ import { SettingsIPC } from "./ipc/SettingsIPC";
 import { StorageIPC } from "./ipc/StorageIPC";
 import { AppIPC } from "./ipc/AppIPC";
 import { projectFileFromArgs } from "./LaunchFile";
+import { LAST_VERSION_FILE } from "../constants/HelpConstants";
 import { UPDATE_STATE_FILE } from "../constants/UpdateConstants";
 
 /** Version of package.json, written by the build (vite.config.mts) */
@@ -426,6 +427,8 @@ async function registerIPCHandlers(): Promise<void> {
     version: __SLICYWEB_VERSION__,
     stateFile: path.join(app.getPath("userData"), UPDATE_STATE_FILE),
     launchFile: projectFileFromArgs(process.argv.slice(1)),
+    // The bar "SlicyWeb X is installed." (lot 157, decision 165 Q11 A)
+    lastVersionFile: path.join(app.getPath("userData"), LAST_VERSION_FILE),
   });
   appIPC.register();
 }

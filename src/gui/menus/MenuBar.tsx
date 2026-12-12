@@ -69,6 +69,8 @@
  * - Help > Check For Updates (Phase 16 lot 154, ADR-046): searches for a
  *   new version of SlicyWeb now (UpdateService); the result is shown in
  *   the bar under the Toolbar;
+ * - Help > Documentation (F1), Release Notes, About (Phase 16 lot 157,
+ *   decision 165): open their window (HelpService);
  * - the other items are visible and disabled until the phase that
  *   provides their action.
  *
@@ -103,6 +105,7 @@ import { generateRecommendations } from "../../services/RecommendationService";
 import { useMaterialStore } from "../../state/materialStore";
 import { usePrinterStore } from "../../state/printerStore";
 import { TransformService } from "../../services/TransformService";
+import { HelpService } from "../../services/HelpService";
 import { UpdateService } from "../../services/UpdateService";
 import { useHistoryStore } from "../../state/historyStore";
 import { useObjectStore } from "../../state/objectStore";
@@ -476,14 +479,24 @@ const PROJECTIONS: { value: ViewportProjection; key: string }[] = [
 const HELP_MENU: MenuDefinition = {
   key: "menu.help",
   groups: [
-    [{ key: "help.documentation" }, { key: "help.releaseNotes" }],
+    [
+      {
+        key: "help.documentation",
+        shortcut: "F1",
+        action: () => HelpService.open("manual"),
+      },
+      {
+        key: "help.releaseNotes",
+        action: () => HelpService.open("releaseNotes"),
+      },
+    ],
     [
       {
         key: "help.checkUpdates",
         action: () => void UpdateService.check(),
       },
     ],
-    [{ key: "help.about" }],
+    [{ key: "help.about", action: () => HelpService.open("about") }],
   ],
 };
 

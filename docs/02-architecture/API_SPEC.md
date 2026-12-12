@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -367,13 +367,15 @@ Errors: `success: false`, `errors: [message]`, `data: { code, params }` with cod
 
 ## AppIPC Channels
 
-The application itself (2.9.0, Phase 16 subject 4, lot 154, ADR-046; decision 160 of Noam; src/electron/ipc/AppIPC.ts): the project file given by Windows, and the search for a new version of SlicyWeb (DATA_SCHEMA.md 3.27.0, Application Update Schema; SECURITY_SPEC.md, Application Update Check).
+The application itself (2.9.0, Phase 16 subject 4, lot 154, ADR-046; decision 160 of Noam; src/electron/ipc/AppIPC.ts): the project file given by Windows, and the search for a new version of SlicyWeb (DATA_SCHEMA.md 3.27.0, Application Update Schema; SECURITY_SPEC.md, Application Update Check). The Help menu (2.10.0, subject 5, lot 157; decision 165 of Noam, Q11, Q13, Q14 A): the versions and the bar "SlicyWeb X is installed.", and two places opened outside SlicyWeb (DATA_SCHEMA.md 3.28.0, Last Version File; SECURITY_SPEC.md, Help Menu).
 
 | Channel | Payload | Response data |
 |---|---|---|
 | `app:launchFile` | `{}` | `{ filePath }`: the .wyproj of the command line at the start (double-click in Windows), an existing file, given once; then `null` |
 | `update:check` | `{ force }` | `{ result }`: the Update Check Result. force false (the start): skipped within 24 hours of the last search; force true (Help > Check For Updates): a search now |
 | `update:download` | `{}` | `{}`: the page of the version found by the last search (available) opens in the browser; no version found: an error. The window never gives an address |
+| `app:info` | `{}` | `{ version, electron, chrome, node, newlyInstalled }` (2.10.0, lot 157): the version of SlicyWeb and of Electron, Chromium and Node.js; newlyInstalled true at the first start of a version newer than the one written in last-version.json (read once at start, the same answer until the next start; no file or an unreadable file: false) |
+| `app:open` | `{ target }` | `{}` (2.10.0, lot 157): target `releases` opens https://github.com/noam76tr/slicyweb-releases/releases in the browser; `chromiumLicenses` opens LICENSES.chromium.html of the installation folder with its program (missing: an error). Only these two targets: the window never gives an address or a path |
 
 Receive channel (main process to the window, `on`): `app:openFile` with `{ filePath }`, the .wyproj of a second start of SlicyWeb (one SlicyWeb at a time, Q1 A); the window opens it like a recent project, after "Save the changes?" when the project is modified.
 
@@ -387,7 +389,7 @@ The preload bridge (src/electron/preload.ts, window.slicyWeb) accepts only the c
 
 | Bridge method | Allow list | Channels |
 |---|---|---|
-| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (46): `app:launchFile`, `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `profile:export`, `profile:import`, `profile:read`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save`, `update:check`, `update:download` |
+| `invoke(channel, payload)` | INVOKE_CHANNELS | the channels registered with ipcMain.handle (48): `app:info`, `app:launchFile`, `app:open`, `export:showInFolder`, `export:slicer`, `filament:add`, `filament:getAll`, `filament:remove`, `filament:update`, `import:3mf`, `import:stl`, `import:validate`, `material:getAll`, `preset:add`, `preset:getAll`, `preset:remove`, `preset:update`, `printer:add`, `printer:count`, `printer:get`, `printer:getAll`, `printer:refresh`, `printer:remove`, `printer:update`, `profile:export`, `profile:import`, `profile:read`, `project:autosave`, `project:clearRecent`, `project:discardRecovery`, `project:open`, `project:openPath`, `project:openRecent`, `project:recent`, `project:recovery`, `project:save`, `project:saveAs`, `settings:get`, `settings:language`, `settings:reset`, `settings:theme`, `settings:update`, `storage:clear`, `storage:delete`, `storage:load`, `storage:save`, `update:check`, `update:download` |
 | `send(channel, data)` | SEND_CHANNELS | none yet |
 | `on(channel, callback)` | RECEIVE_CHANNELS | `app:openFile` (2.9.0, lot 154) |
 

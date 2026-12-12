@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.27.0
+Version: 3.28.0
 
 Status: Approved
 
@@ -3061,6 +3061,64 @@ update-check.json, in the user data folder: the time of the last search, written
 
 ```
 
+
+---
+
+
+# Help Files
+
+The texts of the Help menu (3.28.0, Phase 16 subject 5, lot 157, ADR-046; decision 165 of Noam, Q6, Q10, Q11, Q13 A). Shipped with the application, read without Internet.
+
+## Help File
+
+public/help/<language>/manual.md and public/help/<language>/release-notes.md, for en, fr and he; UTF-8, 256 KB at most, read by src/utils/HelpMarkdown.ts. A small part of Markdown only:
+
+```text
+# Title                the title of the file (the first one)
+## Title {#id}         a section: one line of the table of contents, shown alone;
+                       id: letters, digits, . _ - (section-<n> without {#id})
+### Title              a heading inside a section
+text lines             a paragraph (the lines that follow each other are joined)
+- item, * item         a list; 1. item: a numbered list; a line indented by two
+                       spaces or more continues the item
+**bold**               bold
+[text](#id)            a link to the section id; [text](another address): the
+                       text alone, never a link
+```
+
+Nothing else: an HTML tag is shown as typed, no image, no table. The manual has the same 9 sections, with the same ids, in the three languages: install, printer, import, analysis, export, project, profiles, shortcuts, faq. The release notes have one section per version, the newest first, titled "SlicyWeb X.Y.Z" with the id vX.Y.Z, the same in the three languages; the English text of a version is the text of its GitHub release.
+
+## Open-Source Components File
+
+licenses/third-party.json in the built window (dist/renderer/), written by npm run build (scripts/build/third-party-licenses.mjs): the production dependencies of package.json, the packages they need, and Electron.
+
+```json
+{
+  "format": 1,
+  "packages": [
+    {
+      "name": "three",
+      "version": "0.186.1",
+      "license": "MIT",
+      "text": "The MIT License ..."
+    }
+  ]
+}
+```
+
+name, version: those of the package.json of the package; license: its SPDX expression, only MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD, Unlicense (with OR and AND); text: its licence file (LICENSE, LICENCE, COPYING, with or without extension), or, for a package that declares MIT without a file, the MIT text with its author. An unknown licence or no text stops the build. Sorted by name. The window refuses a file with another format or a field out of these rules.
+
+## Last Version File
+
+last-version.json, in the user data folder: the version of the last start, written by the main process at each start of another version.
+
+```json
+{
+  "version": "1.0.0"
+}
+```
+
+A version older than the one started means a first start of a newer version: the bar "SlicyWeb X is installed." (Q11 A). No file (a first installation), an invalid file or a version that cannot be read: no bar. Versions are compared as the Latest Version File.
 
 ---
 

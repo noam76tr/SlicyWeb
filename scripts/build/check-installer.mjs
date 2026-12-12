@@ -12,6 +12,12 @@
  * (DefaultIcon: "<folder>\SlicyWeb.exe,0", the form that Windows reads,
  * spaces allowed).
  *
+ * Lot 157 (decision 165 of Noam, Q1 and Q2 A): also checks the licence
+ * page, the texts of assets/installer/license_en_US.txt, license_fr_FR.txt
+ * and license_he_IL.txt (found by their first line), and the check box
+ * "I accept the terms of the License Agreement" (MUI_LICENSEPAGE_CHECKBOX
+ * of installer.nsh: Next stays disabled until it is checked).
+ *
  * The NSIS installer keeps its instructions and their texts in a header
  * compressed with Deflate, after the signature "NullsoftInst"; the texts
  * are UTF-16, a variable ($appExe) is a code 3 and its number. Nothing is
@@ -45,6 +51,26 @@ const SIGNATURE = Buffer.from([
 /** The ProgID of the .wyproj files (electron-builder.json, fileAssociations) */
 export const PROG_ID = "SlicyWeb.Project";
 
+/** The licence files of the installer, one per language (lot 157) */
+export const LICENSE_FILES = [
+  "license_en_US.txt",
+  "license_fr_FR.txt",
+  "license_he_IL.txt",
+];
+
+/** Text of the licence page with a check box (English text of NSIS) */
+export const LICENSE_CHECKBOX_TEXT = "click the check box below";
+
+/** The first line of each licence file of assets/installer/ */
+export function licenseTitles(root) {
+  return LICENSE_FILES.map((file) =>
+    readFileSync(join(root, "assets", "installer", file), "utf8")
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)[0]
+      .trim(),
+  );
+}
+
 /**
  * The texts of an NSIS installer (Unicode). A variable is written "$var",
  * a shell folder "$shell", a language text "$lang".
@@ -76,9 +102,26 @@ export function installerStrings(installer) {
     .filter((value) => value !== "");
 }
 
-/** The problems of the installer; none when it is right */
-export function installerProblems(strings) {
+/**
+ * The problems of the installer; none when it is right. titles: the first
+ * line of each licence (licenseTitles).
+ */
+export function installerProblems(strings, titles = []) {
   const problems = [];
+
+  for (const title of titles) {
+    if (!strings.some((value) => value.includes(title))) {
+      problems.push(`no licence page with the text "${title}"`);
+    }
+  }
+  if (
+    titles.length > 0 &&
+    !strings.some((value) => value.includes(LICENSE_CHECKBOX_TEXT))
+  ) {
+    problems.push(
+      "the licence page has no check box (MUI_LICENSEPAGE_CHECKBOX of installer.nsh)",
+    );
+  }
 
   if (
     !strings.includes(`Software\\Classes\\${PROG_ID}\\shell\\open\\command`)
@@ -114,7 +157,10 @@ function main() {
   let problems;
 
   try {
-    problems = installerProblems(installerStrings(readFileSync(file)));
+    problems = installerProblems(
+      installerStrings(readFileSync(file)),
+      licenseTitles(root),
+    );
   } catch (error) {
     problems = [`cannot read ${file}: ${error.message}`];
   }
@@ -128,7 +174,7 @@ function main() {
   }
 
   console.log(
-    `Installer check passed: ${file}\n- .wyproj command: "<folder>\\SlicyWeb.exe" "%1"\n- .wyproj icon: <folder>\\SlicyWeb.exe,0`,
+    `Installer check passed: ${file}\n- .wyproj command: "<folder>\\SlicyWeb.exe" "%1"\n- .wyproj icon: <folder>\\SlicyWeb.exe,0\n- licence page: English, French, Hebrew, with the check box "I accept"`,
   );
 }
 

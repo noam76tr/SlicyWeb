@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved
 
@@ -409,6 +409,27 @@ A pre-release is never proposed
 No token; a limit of the server (429, or 403 with X-RateLimit-Remaining 0 or Retry-After) gives
 its own message with the wait; another HTTP status gives its status; only no answer speaks of the
 Internet connection; none of them is counted for the 24 hours (lot 154 v5)
+```
+
+# Help Menu
+
+The windows of the Help menu (2.7.0, lot 157; DECISIONS.md, ADR-046 subject 5, decision 165, Q3, Q6, Q13, Q14 A):
+
+```text
+The help files are files of the application (public/help/), read with fetch as the dictionaries;
+never a file of the user, never downloaded
+The reader of Markdown gives plain data; the window draws it with React elements: a text is never
+read as HTML (no dangerouslySetInnerHTML), a tag is shown as typed; a link goes only to a
+section of the same file, never to an address
+The window opens nothing by an address or a path: app:open takes one of two fixed targets, the
+page https://github.com/noam76tr/slicyweb-releases/releases (browser) and LICENSES.chromium.html
+next to SlicyWeb.exe (its program)
+Copy Information copies the versions of SlicyWeb, Electron, Chromium and Node.js and the
+platform: no name, no path, no file of the user
+No e-mail address in the application or in the licence; the only contact is the page of the
+releases (Q3 A)
+The list of the open-source components is written at the build; a package with an unknown licence
+stops the build
 ```
 
 # Project File Given By Windows

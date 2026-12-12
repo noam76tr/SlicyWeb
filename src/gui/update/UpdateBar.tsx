@@ -9,7 +9,10 @@
  *   next search);
  * - the result of Help > Check For Updates: latest version, no version
  *   published, failure, answer refused, with ×;
- * - "Searching for a new version…" while that search runs.
+ * - "Searching for a new version…" while that search runs;
+ * - at the first start of a newer version: "SlicyWeb 1.0.1 is
+ *   installed.", What's New (the release notes) and × (lot 157, decision
+ *   165 Q11 A; nothing opens by itself).
  *
  * No business logic: UpdateService searches, opens and hides.
  *
@@ -20,6 +23,7 @@
 import { X } from "lucide-react";
 
 import { formatDuration } from "../../i18n/NumberFormatter";
+import { HelpService } from "../../services/HelpService";
 import { UpdateService } from "../../services/UpdateService";
 import { useUpdateStore } from "../../state/updateStore";
 import { Button } from "../components/ui/button";
@@ -35,7 +39,9 @@ export default function UpdateBar(): JSX.Element | null {
   }
 
   const text = notice
-    ? notice.status === "available" || notice.status === "upToDate"
+    ? notice.status === "available" ||
+      notice.status === "upToDate" ||
+      notice.status === "installed"
       ? t(`update.${notice.status}`, { version: notice.version })
       : notice.status === "limited"
         ? t("update.limited", {
@@ -52,7 +58,7 @@ export default function UpdateBar(): JSX.Element | null {
       aria-live="polite"
       data-update-bar={notice?.status ?? "checking"}
       className={`flex min-h-8 items-center gap-3 border-b px-3 py-1 text-sm ${
-        notice?.status === "available"
+        notice?.status === "available" || notice?.status === "installed"
           ? "border-primary/40 bg-primary/10"
           : "border-border bg-card"
       }`}
@@ -62,6 +68,12 @@ export default function UpdateBar(): JSX.Element | null {
       {notice?.status === "available" && (
         <Button size="sm" onClick={() => void UpdateService.download()}>
           {t("update.download")}
+        </Button>
+      )}
+
+      {notice?.status === "installed" && (
+        <Button size="sm" onClick={() => HelpService.showWhatsNew()}>
+          {t("update.whatsNew")}
         </Button>
       )}
 

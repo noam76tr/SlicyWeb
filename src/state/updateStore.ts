@@ -8,7 +8,9 @@
  * - checking: a search asked by Help > Check For Updates is running;
  * - notice: the message of the bar at the top of the window (Q2 A), or
  *   null when the bar is hidden. The close button hides it until the
- *   next search (Q4 A). Nothing is saved.
+ *   next search (Q4 A); "installed": the first start of a newer version,
+ *   "SlicyWeb X is installed." with What's New (lot 157, decision 165
+ *   Q11 A). Nothing is saved.
  *
  * Based on:
  * - GUI_SPEC.md (Update Bar)
@@ -21,6 +23,7 @@ import { create } from "zustand";
 export type UpdateNotice =
   | { status: "available"; version: string }
   | { status: "upToDate"; version: string }
+  | { status: "installed"; version: string }
   | { status: "limited"; minutes: number }
   | { status: "serverError"; code: number }
   | { status: "notPublished" | "unreachable" | "refused" };

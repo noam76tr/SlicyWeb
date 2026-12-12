@@ -5394,6 +5394,46 @@ Date:
 - Nothing to run: documents only
 ---
 
+# VERSION 0.1.157
+
+Release Type:
+Feature (Phase 16, subject 5: Help menu and user licence)
+
+Status:
+In Progress
+
+Date:
+2026-12-12
+
+## Added
+
+- User licence of the program (decision 165 Q1 to Q3 A): assets/installer/license_en_US.txt, license_fr_FR.txt, license_he_IL.txt (12 articles: what it covers, free use personal or professional, no copy to redistribute, no modification, no decompilation, no sale, open-source components, profiles and results indicative, no affiliation, Internet connection, no warranty, limitation of liability, termination, language: the English text prevails, contact: the page of slicyweb-releases; no e-mail address); written by Claude, read by Noam, a review by a lawyer advised. LICENSE.md (source code) unchanged
+- Licence page of the installer in its language, with the check box "I accept the terms of the License Agreement" (Next disabled until it is checked): directories.buildResources assets/installer, MUI_LICENSEPAGE_CHECKBOX in assets/installer/installer.nsh; npm run check:installer also checks the three texts and the check box (Q1, Q2 A)
+- Help > Documentation (F1, shown in the menu) and Help > Release Notes: a window with the table of contents on the start side (on the right in Hebrew) and one section shown, links between sections (Q4 to Q8 A); src/gui/help/HelpDocumentDialog.tsx, HelpMarkdownView.tsx, src/gui/hooks/useHelpShortcut.ts, src/utils/HelpMarkdown.ts (small Markdown, no HTML)
+- public/help/en, fr, he: manual.md (9 sections: install with "Windows protected your PC", printer and filament, import, analysis and recommendations, export to the 4 slicers, projects and recovery, profiles and preferences, keyboard shortcuts, frequently asked questions) and release-notes.md (SlicyWeb 1.0.0: what it does, known limits), written by Claude (Q7, Q9, Q10 A)
+- Help > About: version, copyright, the releases page (always shown, opened in the browser), the versions of Electron, Chromium and Node.js with Copy Information, the user licence, the open-source components and their full texts, LICENSES.chromium.html of the installation folder (Q13, Q14 A); src/gui/help/AboutDialog.tsx
+- The open-source components made at each npm run build: scripts/build/third-party-licenses.mjs (production dependencies, the packages they need, Electron; known licences only, a text for each; an unknown licence stops the build) and a plugin of vite.config.mts writing dist/renderer/licenses/third-party.json (Q13 A)
+- At the first start of a newer version: "SlicyWeb X is installed." in the Update Bar, with What's New (the release notes) and ×; nothing opens by itself; last-version.json in the user data folder (Q11 A)
+- src/services/HelpService.ts, src/state/helpStore.ts, src/constants/HelpConstants.ts; src/electron/ipc/AppIPC.ts: app:info and app:open (48 channels)
+- 21 keys in the three languages (839 keys): update.installed, update.whatsNew, help.contents, help.loading, help.loadFailed, about.title, about.description, about.version, about.copyright, about.releases, about.openFailed, about.copyInfo, about.copied, about.copyFailed, about.license, about.components, about.componentsIntro, about.componentsFailed, about.chromium, about.chromiumFailed, about.back
+
+## Changed
+
+- Help menu: Documentation, Release Notes and About enabled (src/gui/menus/MenuBar.tsx); src/gui/App.tsx (F1, the windows, the versions read at start beside the search for a new version); src/gui/update/UpdateBar.tsx and src/state/updateStore.ts (message installed)
+- electron-builder.json: buildResources assets/installer (the icon keeps assets/icons/icon.png)
+- DECISIONS.md (ADR-046 amended: decision 165 and lot 157), ARCHITECTURE_DECISION_MATRIX.md 2.20.0 (ADM-042), DATA_SCHEMA.md 3.28.0 (Help Files: Help File, Open-Source Components File, Last Version File), API_SPEC.md 2.10.0 (app:info, app:open, 48 channels), SECURITY_SPEC.md 2.7.0 (Help Menu), GUI_SPEC.md 2.11.0 (Help Menu, Help Windows, Update Bar, F1), DEVELOPER_MANUAL.md 1.2.0 (Licence Page, Open-Source Components, release notes of a version), TEST_PLAN.md 2.12.0 (tests and 2 closure checks), PHASES_IMPLEMENTATION_PLAN.md 2.15.9, FILE_STRUCTURE.md 2.12.0, DIRECTORY_PURPOSES.md 2.12.0
+- PASSATION.md: decision 165, lots 156 and 157; docs/lots/LOT157.md (the French licence first, for the review of Noam)
+
+## Tests
+
+- 35 new unit tests (1018 here; 1017 + 1 skipped on Windows): HelpMarkdown.test.ts, HelpFiles.test.ts, ThirdPartyLicenses.test.ts, HelpService.test.ts, AppIPC.test.ts (app:info, app:open), Installer.test.ts (licence page)
+- 5 new end-to-end tests (115): help.spec.ts
+
+## Validation Result
+
+- Linux (2026-12-12): see LOT157.md
+---
+
 # VERSION 0.2.0
 
 Release Type:

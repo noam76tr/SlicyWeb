@@ -30,6 +30,12 @@
  *   React Fast Refresh, the <style> tags inserted by Vite and the
  *   WebSocket of hot reload. Never used by the built application.
  *
+ * Open-source components (lot 157, decision 165 Q13 A): at each build of
+ * the renderer, the list of the packages shipped, with their licence
+ * texts, is written to dist/renderer/licenses/third-party.json (read by
+ * Help > About). A package with an unknown licence or without licence
+ * text stops the build (scripts/build/third-party-licenses.mjs).
+ *
  * The output paths match src/electron/main.ts, which loads
  * preload.js next to itself and ../renderer/index.html.
  *
@@ -46,6 +52,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import electron from "vite-plugin-electron";
+
+import { collectThirdPartyLicenses } from "./scripts/build/third-party-licenses.mjs";
 
 const electronExternals = [
   "electron",
@@ -113,6 +121,34 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Writes licenses/third-party.json in the built renderer (lot 157,
+ * Q13 A); stops the build on an unknown licence or a missing text.
+ */
+function thirdPartyLicenses(): Plugin {
+  return {
+    name: "slicyweb-third-party-licenses",
+    apply: "build",
+    generateBundle() {
+      const { packages, problems } = collectThirdPartyLicenses(
+        fileURLToPath(new URL(".", import.meta.url)),
+      );
+
+      if (problems.length > 0) {
+        this.error(
+          `Open-source licences to check (scripts/build/third-party-licenses.mjs):\n${problems.join("\n")}`,
+        );
+      }
+
+      this.emitFile({
+        type: "asset",
+        fileName: "licenses/third-party.json",
+        source: `${JSON.stringify({ format: 1, packages }, null, 2)}\n`,
+      });
+    },
+  };
+}
+
 /** Version of package.json, given to the main process (lot 154) */
 const VERSION = (
   JSON.parse(
@@ -141,6 +177,7 @@ export default defineConfig({
   },
   plugins: [
     contentSecurityPolicy(),
+    thirdPartyLicenses(),
     react(),
     tailwindcss(),
     electron([

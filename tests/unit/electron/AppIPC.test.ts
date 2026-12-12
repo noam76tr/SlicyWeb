@@ -9,7 +9,11 @@
  * - the search at start is made at most once in 24 hours; Help > Check
  *   For Updates searches whatever the time; a failure does not count;
  * - Download opens only the page of the version found by the last search
- *   (never a page given by the window).
+ *   (never a page given by the window);
+ * - app:info (lot 157, decision 165 Q11 and Q14 A): the versions, and
+ *   newlyInstalled at the first start of a newer version only;
+ * - app:open (Q13, Q14 A): the page of the versions, and
+ *   LICENSES.chromium.html of the installation folder; no other target.
  *
  * fetch is replaced by a fake one: nothing goes to the network.
  *
@@ -287,5 +291,130 @@ describe("Update search", () => {
       success: false,
     });
     expect(opened).toEqual([PAGE]);
+  });
+});
+
+describe("app:info and app:open (lot 157)", () => {
+  let versionFile: string;
+  let paths: string[];
+
+  function registerHelp(version: string, programFolder = dir): void {
+    handlers.clear();
+    new AppIPC({
+      version,
+      stateFile,
+      launchFile: null,
+      openExternal: async (url) => {
+        opened.push(url);
+      },
+      lastVersionFile: versionFile,
+      programFolder,
+      runtimeVersions: {
+        electron: "45.6.2",
+        chrome: "156.0.1",
+        node: "24.23.0",
+      },
+      openPath: async (filePath) => {
+        paths.push(filePath);
+        return "";
+      },
+    }).register();
+  }
+
+  beforeEach(() => {
+    versionFile = path.join(dir, "last-version.json");
+    paths = [];
+  });
+
+  it("gives the versions; no bar at a first installation, the version written", async () => {
+    registerHelp("1.0.0");
+
+    const response = await call("app:info", {});
+
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({
+      version: "1.0.0",
+      electron: "45.6.2",
+      chrome: "156.0.1",
+      node: "24.23.0",
+      newlyInstalled: false,
+    });
+    expect(JSON.parse(fs.readFileSync(versionFile, "utf8"))).toEqual({
+      version: "1.0.0",
+    });
+  });
+
+  it("is newly installed at the first start of a newer version only", async () => {
+    fs.writeFileSync(versionFile, JSON.stringify({ version: "1.0.0-rc.1" }));
+    registerHelp("1.0.0");
+
+    expect((await call("app:info", {})).data.newlyInstalled).toBe(true);
+    // A reload of the window: the same answer during the session
+    expect((await call("app:info", {})).data.newlyInstalled).toBe(true);
+    expect(JSON.parse(fs.readFileSync(versionFile, "utf8")).version).toBe(
+      "1.0.0",
+    );
+
+    // The next start
+    registerHelp("1.0.0");
+    expect((await call("app:info", {})).data.newlyInstalled).toBe(false);
+  });
+
+  it("is not newly installed for the same, an older or an unreadable version", async () => {
+    for (const content of [
+      JSON.stringify({ version: "1.0.0" }),
+      JSON.stringify({ version: "1.2.0" }),
+      JSON.stringify({ version: "not a version" }),
+      "{",
+    ]) {
+      fs.writeFileSync(versionFile, content);
+      registerHelp("1.0.0");
+      expect((await call("app:info", {})).data.newlyInstalled).toBe(false);
+    }
+  });
+
+  it("refuses a payload with fields", async () => {
+    registerHelp("1.0.0");
+
+    expect((await call("app:info", { x: 1 })).success).toBe(false);
+  });
+
+  it("opens the page of the versions in the browser", async () => {
+    registerHelp("1.0.0");
+
+    expect((await call("app:open", { target: "releases" })).success).toBe(true);
+    expect(opened).toEqual([
+      "https://github.com/noam76tr/slicyweb-releases/releases",
+    ]);
+  });
+
+  it("opens LICENSES.chromium.html of the installation folder, an error when missing", async () => {
+    registerHelp("1.0.0");
+
+    const missing = await call("app:open", { target: "chromiumLicenses" });
+    expect(missing.success).toBe(false);
+    expect(missing.errors[0]).toContain("LICENSES.chromium.html");
+    expect(paths).toEqual([]);
+
+    fs.writeFileSync(path.join(dir, "LICENSES.chromium.html"), "<html>");
+    expect(
+      (await call("app:open", { target: "chromiumLicenses" })).success,
+    ).toBe(true);
+    expect(paths).toEqual([path.join(dir, "LICENSES.chromium.html")]);
+  });
+
+  it("opens no address and no path given by the window", async () => {
+    registerHelp("1.0.0");
+
+    for (const payload of [
+      { target: "https://example.com" },
+      { target: "releases", url: "https://example.com" },
+      { path: "C:\\Windows\\notepad.exe" },
+      undefined,
+    ]) {
+      expect((await call("app:open", payload)).success).toBe(false);
+    }
+    expect(opened).toEqual([]);
+    expect(paths).toEqual([]);
   });
 });

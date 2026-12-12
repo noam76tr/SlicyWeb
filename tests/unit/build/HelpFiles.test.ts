@@ -1,0 +1,152 @@
+/**
+ * SlicyWeb
+ * Help Files Tests
+ *
+ * The texts of the Help menu and of the installer (Phase 16, subject 5,
+ * lot 157, ADR-046; decision 165 of Noam, Q1 to Q3, Q7, Q9, Q10 A):
+ * - the manual has the same 9 sections, in the same order, in English,
+ *   French and Hebrew (Q7, Q9 A); each link goes to a section;
+ * - the release notes have the same versions in the three languages, the
+ *   newest first, and the known limits of 1.0 (Q10 A);
+ * - the user licence exists in the three languages, says that the English
+ *   text prevails, gives the page of slicyweb-releases as contact and no
+ *   e-mail address (Q1 to Q3 A); its files start with a byte order mark
+ *   (electron-builder writes one into the file otherwise);
+ * - no help file holds HTML.
+ *
+ * Based on:
+ * - DATA_SCHEMA.md (Help File)
+ * - TEST_PLAN.md
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  compareVersions,
+  parseVersion,
+} from "../../../src/repositories/AppUpdateCheck";
+import { parseHelpMarkdown } from "../../../src/utils/HelpMarkdown";
+
+const ROOT = path.resolve(__dirname, "../../..");
+
+const LANGUAGES = ["en", "fr", "he"] as const;
+
+const SECTIONS = [
+  "install",
+  "printer",
+  "import",
+  "analysis",
+  "export",
+  "project",
+  "profiles",
+  "shortcuts",
+  "faq",
+];
+
+function helpFile(language: string, name: string): string {
+  return fs.readFileSync(
+    path.join(ROOT, "public", "help", language, name),
+    "utf8",
+  );
+}
+
+function licenseFile(file: string): Buffer {
+  return fs.readFileSync(path.join(ROOT, "assets", "installer", file));
+}
+
+const LICENSE_FILES = {
+  en: "license_en_US.txt",
+  fr: "license_fr_FR.txt",
+  he: "license_he_IL.txt",
+};
+
+describe("Help files", () => {
+  it.each(LANGUAGES)(
+    "manual (%s): the 9 sections, links to sections",
+    (language) => {
+      const text = helpFile(language, "manual.md");
+      const document = parseHelpMarkdown(text);
+      const ids = document.sections.map((section) => section.id);
+
+      expect(document.title).not.toBe("");
+      expect(ids).toEqual(SECTIONS);
+      expect(text).not.toMatch(/<[a-z/!]/i);
+
+      for (const match of text.matchAll(/\]\(([^)]*)\)/g)) {
+        expect(match[1].startsWith("#")).toBe(true);
+        expect(ids).toContain(match[1].slice(1));
+      }
+    },
+  );
+
+  it.each(LANGUAGES)(
+    "release notes (%s): newest first, 1.0 and its limits",
+    (language) => {
+      const text = helpFile(language, "release-notes.md");
+      const document = parseHelpMarkdown(text);
+      const versions = document.sections.map((section) =>
+        parseVersion(section.title.replace(/^SlicyWeb\s+/, "")),
+      );
+
+      expect(text).not.toMatch(/<[a-z/!]/i);
+      expect(versions.length).toBeGreaterThan(0);
+      expect(versions.every((version) => version !== null)).toBe(true);
+      for (let i = 1; i < versions.length; i++) {
+        expect(compareVersions(versions[i - 1]!, versions[i]!)).toBeGreaterThan(
+          0,
+        );
+      }
+      expect(document.sections.at(-1)?.id).toBe("v1.0.0");
+      // What 1.0 does, and the known limits (two headings, a list)
+      const blocks = document.sections.at(-1)!.blocks;
+      expect(blocks.filter((block) => block.type === "heading")).toHaveLength(
+        2,
+      );
+      expect(blocks.some((block) => block.type === "list")).toBe(true);
+    },
+  );
+
+  it("release notes: the same versions in the three languages", () => {
+    const ids = LANGUAGES.map((language) =>
+      parseHelpMarkdown(helpFile(language, "release-notes.md")).sections.map(
+        (section) => section.id,
+      ),
+    );
+
+    expect(ids[1]).toEqual(ids[0]);
+    expect(ids[2]).toEqual(ids[0]);
+  });
+});
+
+describe("User licence", () => {
+  it.each(LANGUAGES)(
+    "licence (%s): byte order mark, English prevails, contact",
+    (language) => {
+      const bytes = licenseFile(LICENSE_FILES[language]);
+      const text = bytes.toString("utf8");
+
+      expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+      expect(text).toContain("https://github.com/noam76tr/slicyweb-releases");
+      expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+      expect(text).toContain("LICENSE.md");
+      expect(text).toContain("Electron");
+      // 12 articles
+      expect(text).toMatch(/^12\. /m);
+    },
+  );
+
+  it("each text says that the English text prevails", () => {
+    expect(licenseFile(LICENSE_FILES.en).toString("utf8")).toContain(
+      "the English text prevails",
+    );
+    expect(licenseFile(LICENSE_FILES.fr).toString("utf8")).toContain(
+      "le texte anglais prévaut",
+    );
+    expect(licenseFile(LICENSE_FILES.he).toString("utf8")).toContain(
+      "הנוסח האנגלי גובר",
+    );
+  });
+});

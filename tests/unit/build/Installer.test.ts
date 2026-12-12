@@ -13,7 +13,11 @@
  *   electron-builder that changes this order fails here);
  * - the check of the built installer (scripts/build/check-installer.mjs,
  *   run by npm run dist) refuses the command without quotes and accepts
- *   it with quotes; it reads a small installer made by the test.
+ *   it with quotes; it reads a small installer made by the test;
+ * - the licence page (lot 157, decision 165 Q1 and Q2 A): the licence
+ *   files of the three languages in the folder of the installer
+ *   resources, the check box "I accept" (MUI_LICENSEPAGE_CHECKBOX), and
+ *   the check of the built installer that finds their texts.
  *
  * Based on:
  * - DECISIONS.md (ADR-046, subject 4)
@@ -28,9 +32,12 @@ import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 import {
+  LICENSE_CHECKBOX_TEXT,
+  LICENSE_FILES,
   PROG_ID,
   installerProblems,
   installerStrings,
+  licenseTitles,
 } from "../../../scripts/build/check-installer.mjs";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -38,7 +45,8 @@ const ROOT = path.resolve(__dirname, "../../..");
 const config = JSON.parse(
   fs.readFileSync(path.join(ROOT, "electron-builder.json"), "utf8"),
 ) as {
-  nsis: { include?: string };
+  nsis: { include?: string; license?: string };
+  directories: { buildResources: string };
   fileAssociations: { ext: string; name: string }[];
 };
 
@@ -121,5 +129,57 @@ describe("Installer: command of the .wyproj files", () => {
     expect(installerProblems(installerStrings(installer(["x"])))).toHaveLength(
       4,
     );
+  });
+});
+
+describe("Installer: licence page (lot 157)", () => {
+  it("takes the licence files of the three languages, with a check box", () => {
+    const folder = path.join(ROOT, config.directories.buildResources);
+    const script = fs.readFileSync(
+      path.join(ROOT, config.nsis.include ?? ""),
+      "utf8",
+    );
+
+    expect(config.directories.buildResources).toBe("assets/installer");
+    // No single licence file: the files per language are used
+    expect(config.nsis.license).toBeUndefined();
+    expect(
+      fs.readdirSync(folder).filter((file) => /^(license|eula)/i.test(file)),
+    ).toEqual(LICENSE_FILES);
+    // Before the macros: the define applies to the licence page
+    expect(script).toMatch(/^!define MUI_LICENSEPAGE_CHECKBOX$/m);
+    expect(script.indexOf("!define MUI_LICENSEPAGE_CHECKBOX")).toBeLessThan(
+      script.indexOf("!macro customInstall"),
+    );
+  });
+
+  it("finds the licences and the check box in the built installer", () => {
+    const titles = licenseTitles(ROOT);
+    const good = [
+      ...KEYS,
+      `"${APP_EXE}" "%1"`,
+      ...titles.map((title) => `\u0011${title}\r\n\r\nText`),
+      `If you accept the terms of the agreement, ${LICENSE_CHECKBOX_TEXT}. You must accept`,
+    ];
+
+    expect(titles).toEqual([
+      "SLICYWEB END-USER LICENCE",
+      "LICENCE D'UTILISATION DE SLICYWEB",
+      "רישיון שימוש למשתמש קצה ב-SlicyWeb",
+    ]);
+    expect(
+      installerProblems(installerStrings(installer(good)), titles),
+    ).toEqual([]);
+    expect(
+      installerProblems(installerStrings(installer(good.slice(0, -1))), titles),
+    ).toEqual([
+      "the licence page has no check box (MUI_LICENSEPAGE_CHECKBOX of installer.nsh)",
+    ]);
+    expect(
+      installerProblems(
+        installerStrings(installer([...KEYS, `"${APP_EXE}" "%1"`])),
+        titles,
+      ),
+    ).toHaveLength(4);
   });
 });

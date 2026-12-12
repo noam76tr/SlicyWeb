@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.11.1
+Version: 2.12.0
 
 Status: Approved
 
@@ -2875,6 +2875,69 @@ Closure checks of subject 4 (lot 154; at most 2 checks of 2 short steps each), o
 ```
 
 Results (Noam, 2026-12-12, lot 154 v5, decision 164): check 1 passed (installed again over v4; the double-click opens SlicyWeb with the project; the icon on the file and in the taskbar; with v4, the double-click had failed: command without quotes, corrected in v5); check 2 passed ("No version of SlicyWeb published."; with v4, the limit of the GitHub API had been shown as a failure, corrected in v5 with latest.json); subject 4 Completed (2.11.1, lot 155).
+
+Help menu (2.12.0, lot 157, ADR-046 subject 5, decision 165): the browser and the program of LICENSES.chromium.html are replaced by test functions; nothing is opened:
+
+```text
+HelpMarkdown.test.ts             title, sections and their ids, paragraphs,
+                                 headings, lists, bold, links to a section;
+                                 HTML kept as text, no link to an address
+HelpFiles.test.ts                the manual: the same 9 sections in English,
+                                 French and Hebrew, each link to a section,
+                                 no HTML; the release notes: the newest
+                                 first, the same versions in the three
+                                 languages, 1.0 with its two parts; the
+                                 licence: byte order mark, the English text
+                                 prevails, the page of slicyweb-releases,
+                                 no e-mail address
+ThirdPartyLicenses.test.ts       every production dependency, the fonts and
+                                 Electron in the list, known licences, full
+                                 texts; an unknown licence and a package
+                                 without text reported; MIT without a file
+AppIPC.test.ts                   app:info: the versions, no bar at a first
+                                 installation, the bar at the first start of
+                                 a newer version only, the same answer until
+                                 the next start; app:open: the releases page,
+                                 LICENSES.chromium.html (missing: an error),
+                                 no other address or path
+HelpService.test.ts              the bar "is installed", never over another
+                                 message; What's New; a help file read or
+                                 null; the list of the components checked;
+                                 the licence of the language; Copy
+                                 Information
+Installer.test.ts                the licence files of the three languages in
+                                 the folder of the installer resources, the
+                                 check box (MUI_LICENSEPAGE_CHECKBOX); the
+                                 check of the built installer finds the
+                                 three texts and the check box
+help.spec.ts (e2e)               F1 shown in the menu; F1 opens the manual:
+                                 9 sections, a line of the contents, a link
+                                 of the text, Escape; French; Hebrew with
+                                 the contents on the right; Release Notes:
+                                 1.0.0 first; About: versions, Copy
+                                 Information (clipboard), the releases page,
+                                 the licence, the components, a text,
+                                 LICENSES.chromium.html; "is installed" at
+                                 the first start of a newer version only,
+                                 What's New
+check:installer (npm run dist)   also the licence page: the three texts and
+                                 the check box
+```
+
+The installer of lot 157 was built on Linux (NSIS of electron-builder; the uninstaller copied in place of its run by Wine, which does not start in the sandbox) and read by check:installer: the three licences (English 1033, French 1036, Hebrew 1037) and the check box are in it.
+
+Closure checks of subject 5 (lot 157; at most 2 checks of 2 short steps each), on the PC of Noam, what the end-to-end tests cannot check (the installer, the browser of Windows):
+
+```text
+1. Run release\SlicyWeb-Setup-1.0.0-rc.1.exe (Windows in French): the page
+   "Licence utilisateur" shows "LICENCE D'UTILISATION DE SLICYWEB"; "Suivant"
+   is greyed until the box "J'accepte les termes de la licence" is checked.
+   Failure: no licence page, an English text, or Suivant active without the box.
+2. In SlicyWeb: Aide > À propos, click the link
+   https://github.com/noam76tr/slicyweb-releases/releases: the browser opens
+   this page (GitHub may say 404 until 1.0 is published).
+   Failure: nothing opens, or an error message in the window.
+```
 
 ---
 

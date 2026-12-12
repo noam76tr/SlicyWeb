@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -43,6 +43,7 @@ SlicyWeb/
 ├── scripts/
 ├── plugins/
 ├── public/
+│   ├── help/                  = manual and release notes, en, fr, he (lot 157)
 │   └── locales/
 ├── releases/
 ├── release/                   = installers built by npm run dist, ignored by git (lot 154)
@@ -343,7 +344,7 @@ src/electron/
 ├── LaunchFile.ts              = the .wyproj of the command line (double-click in Windows, lot 154)
 
 └── ipc/
-    ├── AppIPC.ts              = app:launchFile, update:check, update:download (lot 154, ADR-046)
+    ├── AppIPC.ts              = app:launchFile, update:check, update:download (lot 154, ADR-046); app:info, app:open (lot 157)
     ├── ExportIPC.ts           = export:slicer, export:showInFolder; Save dialog and files of the export (Phase 14)
     ├── FilamentIPC.ts         = filament:getAll, filament:add, filament:update, filament:remove (Phase 8)
     ├── ImportIPC.ts
@@ -426,6 +427,10 @@ src/gui/
 │   └── PrintSettingsMessages.tsx = messages of the print settings over the viewport (Phase 15)
 ├── plate/
 │   └── PlateMessage.tsx       = message SCN_001 over the viewport, objects out of the build volume (lot 101)
+├── help/
+│   ├── AboutDialog.tsx        = Help > About: version, releases page, versions, Copy Information, licence, open-source components (lot 157)
+│   ├── HelpDocumentDialog.tsx = Help > Documentation (F1) and Release Notes: contents and one section (lot 157)
+│   └── HelpMarkdownView.tsx   = draws a section of a help file with React elements (lot 157)
 ├── update/
 │   └── UpdateBar.tsx          = bar under the Toolbar: new version, Download, ×, result of Help > Check For Updates (lot 154)
 ├── statusbar/
@@ -466,6 +471,7 @@ src/gui/
 ├── themes/
 ├── hooks/
 │   ├── useEditShortcuts.ts    = Delete, Ctrl+D (lot 100)
+│   ├── useHelpShortcut.ts     = F1 (lot 157)
 │   ├── useObjectStateShortcuts.ts = F2, H, Alt+H (lot 106)
 │   ├── usePreferencesShortcut.ts = Ctrl+, (lot 114)
 │   ├── useProjectShortcuts.ts = Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S (Phase 13), Ctrl+E (lot 117)
@@ -890,6 +896,7 @@ src/services/
 ├── PropertiesTabService.ts    = tab chosen in the Properties Panel, not saved (lots 93 and 95)
 ├── ProfileSyncService.ts      = check of the profile repository, once a day or forced (Phase 7)
 ├── UpdateService.ts           = search for a new version at start and by the Help menu, Download, setting (lot 154)
+├── HelpService.ts             = Help menu: versions, bar "is installed", help files, components, licence, app:open (lot 157)
 └── StorageService.ts
 ```
 
@@ -922,6 +929,7 @@ src/state/
 ├── exportStore.ts             = Export window: open, step, check, report, slicer of the project, last slicer (Phase 14), the report not saved
 ├── propertiesPanelStore.ts    = open tab of the Properties Panel (lot 93)
 ├── updateStore.ts             = message of the Update Bar, setting updates.autoCheck (lot 154), not saved
+├── helpStore.ts               = Help window open, versions of app:info (lot 157), not saved
 ├── projectStore.ts            = project of the window: token, name, place of the history saved, modified, messages, recent projects (Phase 13)
 └── viewportStore.ts           = projection and view presets of the viewport, Overhang Display on or off (lot 82)
 ```
@@ -1032,6 +1040,7 @@ src/constants
 ├── ProfileSigningKey.ts       = the public key of the signature of slicyweb-profiles, written by npm run profiles:keygen (lot 148; one key, decision 156)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
 ├── UpdateConstants.ts         = address of latest.json, 24 hours, 15 s, 64 KB (lot 154, v5)
+├── HelpConstants.ts           = releases page, last-version.json, LICENSES.chromium.html, help files (lot 157)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```
 ---
@@ -1042,6 +1051,7 @@ src/constants
 src/utils/
 
 ├── FileUtils.ts
+├── HelpMarkdown.ts            = reads the small Markdown of the help files, no HTML (lot 157)
 ├── JsonUtils.ts
 ├── MathUtils.ts
 ├── ValidationUtils.ts
@@ -1057,12 +1067,14 @@ tests/
 
 ├── unit/
 │   ├── build/
-│   │   └── Installer.test.ts = .wyproj command with quotes: installer.nsh included and run after electron-builder, check of the installer (lot 154 v5)
+│   │   ├── HelpFiles.test.ts = manual (9 sections) and release notes in 3 languages, user licence (lot 157)
+│   │   ├── Installer.test.ts = .wyproj command with quotes: installer.nsh included and run after electron-builder, check of the installer (lot 154 v5); licence page (lot 157)
+│   │   └── ThirdPartyLicenses.test.ts = open-source components shipped, known licences, texts (lot 157)
 │   ├── cost_engine/
 │   │   ├── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
 │   │   └── CuraMeasure.test.ts = the estimation of the 3 models of the measure against Cura, mean gap within ±20 % (lot 151, KI-032)
 │   ├── electron/
-│   │   ├── AppIPC.test.ts = .wyproj of the command line, app:launchFile, update:check (24 hours, the limit of GitHub not counted), update:download (lot 154)
+│   │   ├── AppIPC.test.ts = .wyproj of the command line, app:launchFile, update:check (24 hours, the limit of GitHub not counted), update:download (lot 154); app:info, app:open (lot 157)
 │   │   ├── ExportIPC.test.ts = export:slicer, export:showInFolder, Save dialog replaced (Phase 14)
 │   │   ├── MaterialIPC.test.ts = material:getAll, filament:* channels (Phase 8)
 │   │   └── PrinterIPC.test.ts = printer:* channels (Phase 7)
@@ -1114,21 +1126,24 @@ tests/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
 │   ├── storage/
 │   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117), updates (lot 154)
-│   └── services/
-│       ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
-│       ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
-│       ├── AnalysisService.test.ts = automatic analysis, gesture, dropped computation, ANA_001, ANA_002, Tools menu (Phase 9)
-│       ├── GroupTransform.test.ts = several objects selected (Phase 6)
-│       ├── ObjectEdit.test.ts = Delete and Duplicate, undo and redo (lot 100)
-│       ├── ObjectState.test.ts = Rename, Hide, Lock, Arrange around a locked object, undo and redo (lot 106)
-│       ├── MaterialSelection.test.ts = materials and filaments of the window, last choice, families of a printer (Phase 8)
-│       ├── Preferences.test.ts = values typed in the Preferences window, settings saved, settings:update with layout (lot 114)
-│       ├── PrinterSelection.test.ts = printers of the window, last printer, profiles (Phase 7)
-│       ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
-│       ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
-│       ├── TransformService.test.ts = transform changes, object on the plate, gesture state
-│       ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
-│       └── UndoRedo.test.ts = undo and redo of the transform changes
+│   ├── services/
+│   │   ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
+│   │   ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
+│   │   ├── AnalysisService.test.ts = automatic analysis, gesture, dropped computation, ANA_001, ANA_002, Tools menu (Phase 9)
+│   │   ├── GroupTransform.test.ts = several objects selected (Phase 6)
+│   │   ├── ObjectEdit.test.ts = Delete and Duplicate, undo and redo (lot 100)
+│   │   ├── ObjectState.test.ts = Rename, Hide, Lock, Arrange around a locked object, undo and redo (lot 106)
+│   │   ├── MaterialSelection.test.ts = materials and filaments of the window, last choice, families of a printer (Phase 8)
+│   │   ├── Preferences.test.ts = values typed in the Preferences window, settings saved, settings:update with layout (lot 114)
+│   │   ├── PrinterSelection.test.ts = printers of the window, last printer, profiles (Phase 7)
+│   │   ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
+│   │   ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
+│   │   ├── TransformService.test.ts = transform changes, object on the plate, gesture state
+│   │   ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
+│   │   ├── HelpService.test.ts = bar "is installed", help files, components, licence, app:open (lot 157)
+│   │   └── UndoRedo.test.ts = undo and redo of the transform changes
+│   └── utils/
+│       └── HelpMarkdown.test.ts = small Markdown of the help files: sections, lists, bold, links; no HTML (lot 157)
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
 ├── helpers/
@@ -1154,6 +1169,7 @@ tests/
     ├── printer.spec.ts = printers served by the main process, Printer section, Printer Manager, profiles (Phase 7)
     ├── tabs.spec.ts = tabs of the Properties Panel, Printer at start, red dot (lots 93 and 95)
     ├── transform.spec.ts = transforms, undo and redo, several objects (Phase 6)
+    ├── help.spec.ts = F1 and the manual, French and Hebrew, Release Notes, About, bar "is installed" (lot 157)
     ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake server (error and limit of the server, v5), setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
 ```
@@ -1168,7 +1184,10 @@ assets/
 ├── icons/
 │   └── icon.png               = icon of the application and of the installer, 512 x 512 (lot 154)
 ├── installer/
-│   └── installer.nsh          = additions to the NSIS installer: the .wyproj command with the program in quotes (lot 154 v5)
+│   ├── installer.nsh          = additions to the NSIS installer: the .wyproj command with the program in quotes (lot 154 v5); check box of the licence page (lot 157)
+│   ├── license_en_US.txt      = user licence, English, the text that prevails (lot 157)
+│   ├── license_fr_FR.txt      = user licence, French (lot 157)
+│   └── license_he_IL.txt      = user licence, Hebrew (lot 157)
 ├── images/
 ├── logos/
 └── themes/
@@ -1206,6 +1225,8 @@ scripts/
 │   ├── check-ipc-channels.mjs = checks the IPC allow list against the registered handlers
 │   ├── check-installer.mjs    = checks the .wyproj command and icon in the built installer, run by npm run dist (lot 154 v5)
 │   ├── check-installer.d.mts  = types of check-installer.mjs, for the unit tests (lot 154 v5)
+│   ├── third-party-licenses.mjs = open-source components shipped and their licence texts, for npm run build (lot 157)
+│   ├── third-party-licenses.d.mts = types of third-party-licenses.mjs (lot 157)
 │   ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
 │   ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
 │   ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)
@@ -1229,6 +1250,12 @@ plugins/
 
 ```text
 public/
+├── help/                      = read by Help > Documentation and Release Notes (lot 157)
+│   ├── en/
+│   │   ├── manual.md
+│   │   └── release-notes.md
+│   ├── fr/
+│   └── he/
 ├── locales/
 │   ├── en.json
 │   ├── fr.json

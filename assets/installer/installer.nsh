@@ -13,9 +13,20 @@
 ; SlicyWeb.Project is the name of the association in electron-builder.json
 ; (fileAssociations); tests/unit/build/Installer.test.ts checks both.
 ;
+;
+; Lot 157 (decision 165 of Noam, Q1 and Q2 A): the licence page of the
+; installer shows license_en_US.txt, license_fr_FR.txt or license_he_IL.txt of this
+; folder (directories.buildResources), in the language of the installer
+; (English otherwise). With MUI_LICENSEPAGE_CHECKBOX, the page has a check
+; box "I accept the terms of the License Agreement": Next stays disabled
+; until it is checked. This file is included before the pages are
+; declared, so the define applies to the licence page.
+;
 ; Based on:
-; - DECISIONS.md (ADR-046, subject 4)
+; - DECISIONS.md (ADR-046, subjects 4 and 5)
 ; - DEVELOPER_MANUAL.md (Windows Installer)
+
+!define MUI_LICENSEPAGE_CHECKBOX
 
 !macro customInstall
   WriteRegStr SHELL_CONTEXT "Software\Classes\SlicyWeb.Project\shell\open\command" "" '"$appExe" "%1"'

@@ -1,0 +1,62 @@
+﻿SLICYWEB END-USER LICENCE
+
+Text version: 1 (December 2026)
+Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.
+
+Read this licence before you install SlicyWeb. By installing or using SlicyWeb, you accept its terms. If you do not accept them, do not install or use SlicyWeb.
+
+1. What this licence covers
+
+This licence applies to the SlicyWeb program as it is distributed: the installer, the installed program, its help and the printer, material and filament profiles it contains or downloads (the "Software"). It does not apply to the source code of SlicyWeb, which remains governed by the LICENSE.md file of its repository (all rights reserved).
+
+2. What you may do
+
+Free of charge, you may:
+- download the Software from its official page and install it on the computers you use;
+- use the Software, for personal or professional purposes, including to prepare objects that you sell.
+The files you create with the Software (.wyproj projects, files exported to slicers) belong to you.
+
+3. What you may not do
+
+Without the prior written consent of the rights holder, you may not:
+- copy the Software to redistribute it, publish it, offer it for download or give it to other people (sharing the link to the official page is allowed);
+- modify, adapt or translate the Software, or create a derivative work of the Software;
+- decompile, disassemble or reverse engineer the Software, except to the extent that the applicable law allows it despite this prohibition;
+- sell, rent, lend or sublicense the Software, or offer it as a paid service;
+- remove or change the copyright notices and this licence.
+
+4. Open-source components
+
+The Software contains open-source components, including Electron and Chromium. Each remains subject to its own licence; their list and texts are in Help > About. This licence does not reduce the rights that those licences give you on those components.
+
+5. Profiles and results are indicative
+
+The printer, material and filament profiles, the recommended settings, the analyses and the estimates of time, material and cost are given as an indication only. They may be incomplete or inaccurate. Check them against the data of the manufacturer of your printer and of your filament before printing.
+
+6. No affiliation
+
+SlicyWeb is not affiliated with any printer or filament manufacturer, nor with the publishers of slicers (for example Cura, OrcaSlicer, PrusaSlicer, Bambu Studio), and is not endorsed or supported by them. The names and trademarks mentioned belong to their owners; they are used only to name the products SlicyWeb works with.
+
+7. Internet connection
+
+The Software may read on the Internet whether a new version of SlicyWeb and updated profiles exist. It sends neither your files nor data about your use, and never installs anything by itself. These automatic searches can be turned off in Edit > Preferences.
+
+8. No warranty
+
+The Software is provided "as is", without warranty of any kind, express or implied, including of proper operation, of absence of errors, of uninterrupted operation or of fitness for a particular purpose. You use it at your own risk.
+
+9. Limitation of liability
+
+To the fullest extent permitted by the applicable law, the rights holder shall not be liable for any damage, direct or indirect, caused by the use of the Software or by the inability to use it, including: a failed print, lost filament, damage to a printer or to property, loss of data, of time or of income. If the applicable law does not allow some warranties or liabilities to be excluded, these exclusions apply only to the extent permitted.
+
+10. Termination
+
+This licence ends automatically if you do not comply with its terms. You must then stop using the Software and uninstall it.
+
+11. Language
+
+This licence exists in English, French and Hebrew. If these versions differ, the English text prevails.
+
+12. Contact
+
+For a question or a request for permission: the official page of SlicyWeb, https://github.com/noam76tr/slicyweb-releases
