@@ -1018,7 +1018,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `ProfileRepositorySync.ts` | Download of one list of profiles of the SlicyWeb profile repository (folder, index type and profile schema given by the list; Phase 8 lot 72): the rules below, the reasons of a refusal named with the folder. No Electron or Node.js module (KI-024, option B) |
 | `PrinterRepositorySync.ts` | Downloads the printer profiles of the SlicyWeb profile repository (with ProfileRepositorySync since Phase 8 lot 72) (noam76tr/slicyweb-profiles): index.json on main, then each file at the tag of the index; HTTPS under the allowed address only, no redirection, 15 s and 1 MB per file, 20 MB in all; SHA-256, Repository Data Schema envelope, PrinterSchema, source Official, id of the index; all or nothing (SYNC_002, SYNC_003, SYNC_004); HTTP 404 is reported as notPublished (no version published yet). No Electron or Node.js module (fetch and Web Crypto; KI-024, option B) |
 | `ProfileSignature.ts` | Checks index.json.sig of an index of the profile repository (lot 148, ADR-046 Q8 to Q10): Ed25519 signature of the exact bytes of index.json, accepted with the key of ProfileSigningKey.ts (one key, decision 156); Web Crypto only, no Electron (KI-024 B) |
-| `AppUpdateCheck.ts` | Search for a new version of SlicyWeb (Phase 16 lot 154, ADR-046; SECURITY_SPEC.md, Application Update Check): GET of the GitHub API releases/latest of noam76tr/slicyweb-releases, no redirect, 15 s, 1 MB, Latest Release Schema; versions compared as in Semantic Versioning; result available, upToDate, notPublished, unreachable or refused; without Electron (KI-024 B) |
+| `AppUpdateCheck.ts` | Search for a new version of SlicyWeb (Phase 16 lot 154, ADR-046; SECURITY_SPEC.md, Application Update Check): GET of latest.json of noam76tr/slicyweb-releases on raw.githubusercontent.com (lot 154 v5, Q5 B), no redirect, 15 s, 64 KB, Latest Version File; versions compared as in Semantic Versioning; result available, upToDate, notPublished, limited (minutes to wait), serverError (HTTP status), unreachable (no answer) or refused; without Electron (KI-024 B) |
 | `TemplateRepositorySync.ts` | Downloads the mapping files of the slicers with ProfileRepositorySync (lot 148, ADR-046 Q11 A): templates/index.json (template-index) and its signature on main, then each <family>_family/mapping.json at its tag; a file of the format of the application must be valid, a file of another format is kept but not read |
 
 ---
@@ -1283,7 +1283,7 @@ No other store keeps a copy of a selection.
 | `ObjectConstants.ts` | Name of an object: MAX_NAME_LENGTH (100) and the name kept for a text (lot 106; also the project file and the names of a 3MF, Phase 13) |
 | `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
-| `UpdateConstants.ts` | Search for a new version (lot 154): address of the GitHub API and prefix of the release pages of slicyweb-releases, 24 hours between two searches at start, 15 s, 1 MB, update-check.json |
+| `UpdateConstants.ts` | Search for a new version (lot 154): address of latest.json on raw.githubusercontent.com (v5) and prefix of the release pages of slicyweb-releases, 24 hours between two searches at start, 15 s, 64 KB, update-check.json |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
 | `ProfileSigningKey.ts` | The public key (32 bytes in base64; one key, decision 156) that checks the signature of slicyweb-profiles (lot 148); written by npm run profiles:keygen only; an empty key accepts nothing |
 
@@ -1343,7 +1343,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `AnalysisSchema.ts` | Zod schema for runtime validation of 3D model analysis data |
-| `AppUpdateSchema.ts` | Zod schema of the answer releases/latest of the GitHub API (tag_name, html_url of a release page of slicyweb-releases, draft, prerelease) and the version pattern (DATA_SCHEMA.md 3.27.0, Application Update Schema; lot 154) |
+| `AppUpdateSchema.ts` | Zod schema of latest.json (format 1, version, url of a release page of slicyweb-releases; lot 154 v5) and the version pattern (DATA_SCHEMA.md 3.27.0, Latest Version File; lot 154) |
 | `FilamentSchema.ts` | Zod schema of a filament (DATA_SCHEMA.md 3.7.0: null = not published, the five manufacturerSettings, recommendedProfile {}, unknown fields refused) and of a filament profile file (shipped filament: four temperatures, color and pricePerKg null) |
 | `MaterialSchema.ts` | Zod schema of a material (DATA_SCHEMA.md 3.7.0: null = not published, min not above max, unknown fields refused) and of a material profile file (shipped material: four temperatures); reference list of the families (MATERIAL_PROFILE_SPEC.md, Material Families) |
 | `PrintPresetSchema.ts` | Zod schema for runtime validation of print preset data |
@@ -1617,6 +1617,18 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 
 ---
 
+## assets/installer/
+
+**Purpose:** Additions To The Windows Installer (lot 154 v5)
+
+**Files:**
+
+| File | Role |
+|------|------|
+| `installer.nsh` | Included by electron-builder (nsis.include of electron-builder.json): macro customInstall, run just after the .wyproj association of electron-builder, writes again the command of SlicyWeb.Project with the program in quotes ("<folder>\SlicyWeb.exe" "%1"); electron-builder 26.18 writes it without quotes, which fails with a space in the folder (check 1 of Noam) |
+
+---
+
 ## assets/images/
 
 **Purpose:** Image Assets
@@ -1783,6 +1795,7 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 |------|------|
 | `check-locales.mjs` | Checks that the dictionaries of public/locales/ have the same keys as en.json and no empty value (`npm run check:locales`) |
 | `check-ipc-channels.mjs` | Checks that the IPC allow list (src/electron/ipc/IpcChannels.ts) matches the ipcMain.handle registrations (`npm run check:ipc`) |
+| `check-installer.mjs` | Reads the built installer (release/SlicyWeb-Setup-<version>.exe: the texts of its NSIS header) and checks the .wyproj command with the program in quotes and the icon (`npm run check:installer`, run at the end of `npm run dist`; lot 154 v5); `check-installer.d.mts`: its types for the unit tests |
 | `generate-profile-index.mjs` | Checks each profile of data/printers/, data/materials/ or data/filaments/ (envelope, type of the list, source Official, file name = id, 1 MB, 20 MB in all) and refuses a tag older than the current one, and writes the index.json of the list with the tag given (`npm run profiles:index -- vX.Y.Z`, `-- vX.Y.Z materials`, `-- vX.Y.Z filaments`); since lot 148 also the mapping files of data/templates/ (`-- vX.Y.Z templates`: <family>_family/mapping.json, family of its folder, format a whole number) |
 | `profile-signing.mjs` | Shared by the two commands below (lot 148): key file (scrypt, AES-256-GCM), password typed without being shown, public key of src/constants/ProfileSigningKey.ts, signature of the four index.json and the folder to publish (<user folder>/slicyweb-publish/slicyweb-profiles) |
 | `profiles-keygen.mjs` | npm run profiles:keygen [-- --replace]: makes the Ed25519 pair; the private key in <user folder>/slicyweb-keys/slicyweb-profiles.key, protected by a password; the public key in ProfileSigningKey.ts; then signs and prepares the folder to publish (lot 148) |
@@ -1900,6 +1913,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | File | Tests |
 |------|-------|
 | `electron/PrinterIPC.test.ts` | printer:getAll (with userPrinterIds and profiles), printer:get (PRN_001), printer:count; invalid payload refused; printer:add, update and remove of a printer of the user; Official printer never changed (PRN_005); default nozzle not in the list, unknown field, same brand and model (PRN_006) refused; printer:refresh (force, failure SYNC_002, invalid payload, SYNC_001 without synchronization; materials and filaments checked with the printers, failed list) |
+| `build/Installer.test.ts` | The .wyproj command of the installer with the program in quotes (lot 154 v5): installer.nsh included for the ProgID of electron-builder.json, run after the association of electron-builder, the check of the installer refuses the command without quotes (small installer made by the test) |
 | `electron/MaterialIPC.test.ts` | material:getAll serves the loaded materials; filament:getAll serves the loaded filaments with the ids of the filaments of the user; filament:add, update and remove of a filament of the user; Official filament never changed (FIL_003), unknown id (FIL_001); other diameter, unknown field, inverted range, path, same brand, name and color (FIL_004) refused |
 | `gui/dialogs/filamentForm.test.ts` | Form of the Filament Manager: empty value and empty color = null (never 0), comma as decimal separator, required and invalid fields, fan over 100 %, maximum below its minimum, filament unchanged through the form (also in French and Hebrew, numbers with the separator of the language) |
 | `gui/dialogs/printerForm.test.ts` | Form of the Printer Manager: empty limit = null (never 0), comma as decimal separator, lists of nozzles and materials, required and invalid fields, default nozzle in the list, printer unchanged through the form; numbers shown with the separator of the language and read back unchanged in English, French and Hebrew |

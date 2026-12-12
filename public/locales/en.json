@@ -654,6 +654,8 @@
   "update.upToDate": "SlicyWeb {version} is the latest version.",
   "update.notPublished": "No version of SlicyWeb published.",
   "update.unreachable": "The search for a new version failed. Check the Internet connection.",
+  "update.limited": "GitHub limits the number of searches. Try again in {duration}.",
+  "update.serverError": "The server of the versions answered with an error (HTTP {code}). Try again later.",
   "update.refused": "The answer of the search for a new version was refused.",
   "update.checking": "Searching for a new version…",
   "update.download": "Download",

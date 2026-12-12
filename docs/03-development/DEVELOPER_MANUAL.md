@@ -127,7 +127,12 @@ Result: release\SlicyWeb-Setup-<version>.exe (the version of package.json, 1.0.0
 release\ is ignored by git: the installer is never sent with the code
 release\win-unpacked\SlicyWeb.exe: the same application without installation, to try it quickly
 The first build downloads the tools of electron-builder (Electron for Windows, NSIS) into its cache
+At the end, npm run dist checks the installer (npm run check:installer, alone at any time): the
+command of the .wyproj files must be "<folder>\SlicyWeb.exe" "%1", with quotes; otherwise
+"Installer check failed" and the exit code 1: do not publish this installer
 ```
+
+electron-builder 26.18 writes the command of the .wyproj files without quotes around the program; with a space in the folder (C:\Users\My pc\...), a double-click fails with "This app can't run on this PC" (lot 154 v5, check 1 of Noam). assets/installer/installer.nsh (nsis.include in electron-builder.json) writes it again with quotes, just after electron-builder. The shortcuts (Start menu, Desktop) and the icon of the .wyproj files (DefaultIcon, "<folder>\SlicyWeb.exe,0") are not commands: a space in their path is allowed.
 
 ## Install And Uninstall
 
@@ -154,10 +159,22 @@ From 1.0 (subject 6), the installers are published in the Releases of the public
    tag v<version> (for example v1.0.0), title "SlicyWeb <version>",
    attach release\SlicyWeb-Setup-<version>.exe, notes in simple sentences
    "Set as a pre-release" NOT checked; "Set as the latest release" checked
-4. Publish release
+4. Publish release; copy the address of its page (https://github.com/noam76tr/slicyweb-releases/releases/tag/v<version>)
+5. Last, in slicyweb-releases, branch main: create or edit latest.json at the root
+   (Add file > Create new file, or the pencil of latest.json), Commit changes:
 ```
 
-SlicyWeb searches https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest: a draft or a pre-release is never proposed, and a tag with "-rc" neither (decision 160 Q6 A). Until the first release, the search says "No version of SlicyWeb published".
+```json
+{
+  "format": 1,
+  "version": "1.0.0",
+  "url": "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1.0.0"
+}
+```
+
+latest.json is written last: the users are told of the version only when its page and its installer exist. version is the version of package.json, without "v" and never with "-rc"; url is the page of step 4. raw.githubusercontent.com keeps the old file in its cache for some minutes.
+
+SlicyWeb reads https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main/latest.json (lot 154 v5, Q5 B, decision 163; the GitHub API allowed only 60 requests per hour per address): a version with "-rc" is never proposed (decision 160 Q6 A). Until the first latest.json, the search says "No version of SlicyWeb published". An error of the server gives its HTTP status, a limit the minutes to wait; only no answer says to check the Internet connection.
 
 ## npm audit
 

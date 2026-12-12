@@ -654,6 +654,8 @@
   "update.upToDate": "SlicyWeb {version} היא הגרסה האחרונה.",
   "update.notPublished": "לא פורסמה אף גרסה של SlicyWeb.",
   "update.unreachable": "החיפוש אחר גרסה חדשה נכשל. בדוק את החיבור לאינטרנט.",
+  "update.limited": "GitHub מגביל את מספר החיפושים. נסה שוב בעוד {duration}.",
+  "update.serverError": "שרת הגרסאות השיב בשגיאה (HTTP {code}). נסה שוב מאוחר יותר.",
   "update.refused": "התשובה של החיפוש אחר גרסה חדשה נדחתה.",
   "update.checking": "מחפש גרסה חדשה…",
   "update.download": "הורד",

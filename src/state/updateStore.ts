@@ -21,6 +21,8 @@ import { create } from "zustand";
 export type UpdateNotice =
   | { status: "available"; version: string }
   | { status: "upToDate"; version: string }
+  | { status: "limited"; minutes: number }
+  | { status: "serverError"; code: number }
   | { status: "notPublished" | "unreachable" | "refused" };
 
 interface UpdateState {

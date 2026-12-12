@@ -66,10 +66,9 @@ function latest(tag: string): () => globalThis.Response {
   return () =>
     new globalThis.Response(
       JSON.stringify({
-        tag_name: tag,
-        html_url: PAGE,
-        draft: false,
-        prerelease: false,
+        format: 1,
+        version: tag,
+        url: PAGE,
       }),
       { status: 200 },
     );
@@ -217,6 +216,26 @@ describe("Update search", () => {
     fs.writeFileSync(stateFile, "not json");
     await call("update:check", { force: false });
     expect(fetchCalls).toBe(3);
+  });
+
+  it("does not count a search stopped by a limit or an error of the server", async () => {
+    register();
+    answer = () =>
+      new Response("{}", {
+        status: 429,
+        headers: { "retry-after": "600" },
+      });
+
+    await expect(call("update:check", { force: false })).resolves.toMatchObject(
+      { data: { result: { status: "limited", minutes: 10 } } },
+    );
+    expect(fs.existsSync(stateFile)).toBe(false);
+
+    answer = () => new Response("error", { status: 503 });
+    await expect(call("update:check", { force: false })).resolves.toMatchObject(
+      { data: { result: { status: "serverError", code: 503 } } },
+    );
+    expect(fs.existsSync(stateFile)).toBe(false);
   });
 
   it("refuses a payload that is not { force }", async () => {

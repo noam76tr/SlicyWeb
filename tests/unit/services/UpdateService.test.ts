@@ -97,6 +97,10 @@ describe("Search at start", () => {
       await UpdateService.start();
       expect(useUpdateStore.getState().notice).toBeNull();
     }
+
+    result = { status: "limited", current: "1.0.0-rc.1", minutes: 38 };
+    await UpdateService.start();
+    expect(useUpdateStore.getState().notice).toBeNull();
   });
 
   it("asks nothing when the setting is off", async () => {
@@ -126,6 +130,22 @@ describe("Help > Check For Updates", () => {
     }
     expect(invoke).toHaveBeenCalledWith("update:check", { force: true });
     expect(invoke).not.toHaveBeenCalledWith("update:check", { force: false });
+  });
+
+  it("shows the limit with its minutes, an error with its status", async () => {
+    result = { status: "limited", current: "1.0.0-rc.1", minutes: 38 };
+    await UpdateService.check();
+    expect(useUpdateStore.getState().notice).toEqual({
+      status: "limited",
+      minutes: 38,
+    });
+
+    result = { status: "serverError", current: "1.0.0-rc.1", code: 503 };
+    await UpdateService.check();
+    expect(useUpdateStore.getState().notice).toEqual({
+      status: "serverError",
+      code: 503,
+    });
   });
 
   it("refuses an answer of another shape", async () => {

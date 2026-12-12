@@ -6,12 +6,15 @@
  * ADR-046; decision 160 of Noam, Q5, Q6, Q8 A):
  * - the versions are read and ordered as in Semantic Versioning (a
  *   release candidate is older than its release);
- * - the answer of the GitHub API (releases/latest of slicyweb-releases)
- *   gives: a new version, the latest version, no version published (404),
- *   a failure (network, other HTTP status), an answer refused (too big,
- *   not JSON, page of another site);
- * - a draft, a pre-release, or a tag with a pre-release part is never
- *   proposed (Q6 A).
+ * - latest.json of slicyweb-releases on raw.githubusercontent.com (lot
+ *   154 v5, Q5 B, decision 163) gives: a new version, the latest version,
+ *   no version published (404), an answer refused (too big, not JSON,
+ *   another format, page of another site);
+ * - the limit of the server (403 with X-RateLimit-Remaining 0, 429):
+ *   limited, with the minutes to wait; another HTTP status: serverError
+ *   with the status; no answer (network, time out): unreachable (lot 154
+ *   v5);
+ * - a version with a pre-release part is never proposed (Q6 A).
  *
  * fetch is replaced by a fake one: nothing goes to the network.
  *
@@ -24,13 +27,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  LATEST_RELEASE_URL,
+  LATEST_VERSION_URL,
   UPDATE_MAX_ANSWER_BYTES,
 } from "../../../src/constants/UpdateConstants";
 import {
   checkForUpdate,
   compareVersions,
   parseVersion,
+  rateLimitMinutes,
 } from "../../../src/repositories/AppUpdateCheck";
 
 const PAGE =
@@ -40,12 +44,9 @@ function release(
   fields: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
-    tag_name: "v1.0.1",
-    html_url: PAGE,
-    draft: false,
-    prerelease: false,
-    name: "SlicyWeb 1.0.1",
-    assets: [],
+    format: 1,
+    version: "1.0.1",
+    url: PAGE,
     ...fields,
   };
 }
@@ -120,16 +121,16 @@ describe("App update check: versions", () => {
 });
 
 describe("App update check: answers", () => {
-  it("asks the API of slicyweb-releases, without redirect", async () => {
+  it("reads latest.json of slicyweb-releases, without redirect", async () => {
     const calls: Call[] = [];
 
     await checkForUpdate("1.0.0", { fetch: fakeFetch(json(release()), calls) });
 
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(
-      "https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest",
+      "https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main/latest.json",
     );
-    expect(calls[0].url).toBe(LATEST_RELEASE_URL);
+    expect(calls[0].url).toBe(LATEST_VERSION_URL);
     expect(calls[0].init?.redirect).toBe("error");
   });
 
@@ -152,40 +153,106 @@ describe("App update check: answers", () => {
     }
   });
 
-  it("never proposes a draft or a pre-release (Q6 A)", async () => {
+  it("never proposes a pre-release (Q6 A), ignores other fields", async () => {
     for (const fields of [
-      { draft: true },
-      { prerelease: true },
-      { tag_name: "v1.1.0-rc.1" },
+      { version: "1.1.0-rc.1" },
+      { version: "v1.1.0-rc.1" },
     ]) {
       await expect(
         checkForUpdate("1.0.0", { fetch: fakeFetch(json(release(fields))) }),
       ).resolves.toEqual({ status: "upToDate", current: "1.0.0" });
     }
+
+    await expect(
+      checkForUpdate("1.0.0", {
+        fetch: fakeFetch(json(release({ notes: "later", date: "2027-01-01" }))),
+      }),
+    ).resolves.toMatchObject({ status: "available", version: "1.0.1" });
   });
 
-  it("says no version published when the API answers 404 (Q8 A)", async () => {
+  it("says no version published when latest.json is missing (Q8 A)", async () => {
     await expect(
       checkForUpdate("1.0.0-rc.1", {
-        fetch: fakeFetch(json({ message: "Not Found" }, 404)),
+        fetch: fakeFetch(() => new Response("404: Not Found", { status: 404 })),
       }),
     ).resolves.toEqual({ status: "notPublished", current: "1.0.0-rc.1" });
   });
 
-  it("says the search failed on a network error or another status", async () => {
-    const failures: (() => Response)[] = [
-      () => {
-        throw new TypeError("fetch failed");
-      },
-      json({ message: "API rate limit exceeded" }, 403),
-      json({}, 500),
-    ];
+  it("says the connection failed only when there is no answer", async () => {
+    await expect(
+      checkForUpdate("1.0.0", {
+        fetch: fakeFetch(() => {
+          throw new TypeError("fetch failed");
+        }),
+      }),
+    ).resolves.toEqual({ status: "unreachable", current: "1.0.0" });
+  });
 
-    for (const answer of failures) {
+  it("gives the status of an error of the server (the connection works)", async () => {
+    for (const code of [403, 500, 503, 301]) {
       await expect(
-        checkForUpdate("1.0.0", { fetch: fakeFetch(answer) }),
-      ).resolves.toEqual({ status: "unreachable", current: "1.0.0" });
+        checkForUpdate("1.0.0", {
+          fetch: fakeFetch(() => new Response("error", { status: code })),
+        }),
+      ).resolves.toEqual({ status: "serverError", current: "1.0.0", code });
     }
+  });
+
+  it("says the limit of the server is reached, with the minutes to wait", async () => {
+    const now = Date.parse("2026-12-11T09:00:00.000Z");
+    const limited = (status: number, headers: Record<string, string>) => () =>
+      new Response(JSON.stringify({ message: "API rate limit exceeded" }), {
+        status,
+        headers: { "content-type": "application/json", ...headers },
+      });
+
+    // As the answer of the API of GitHub to Noam (2026-12-11): 0 left
+    await expect(
+      checkForUpdate("1.0.0", {
+        now: () => now,
+        fetch: fakeFetch(
+          limited(403, {
+            "x-ratelimit-limit": "60",
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(now / 1000 + 37 * 60 + 5),
+          }),
+        ),
+      }),
+    ).resolves.toEqual({ status: "limited", current: "1.0.0", minutes: 38 });
+
+    await expect(
+      checkForUpdate("1.0.0", {
+        fetch: fakeFetch(limited(429, { "retry-after": "90" })),
+      }),
+    ).resolves.toEqual({ status: "limited", current: "1.0.0", minutes: 2 });
+  });
+
+  it("reads the wait of the limit, one hour when it is not given", () => {
+    const now = Date.parse("2026-12-11T09:00:00.000Z");
+    const answer = (status: number, headers: Record<string, string> = {}) =>
+      new Response("{}", { status, headers });
+
+    expect(rateLimitMinutes(answer(429), now)).toBe(60);
+    expect(rateLimitMinutes(answer(403, { "retry-after": "5" }), now)).toBe(1);
+    // A reset already passed: 1 minute; far away: 24 hours at most
+    expect(
+      rateLimitMinutes(
+        answer(403, {
+          "x-ratelimit-remaining": "0",
+          "x-ratelimit-reset": String(now / 1000 - 30),
+        }),
+        now,
+      ),
+    ).toBe(1);
+    expect(
+      rateLimitMinutes(answer(429, { "retry-after": "999999" }), now),
+    ).toBe(1440);
+    // Not the limit: a 403 with requests left, another status
+    expect(
+      rateLimitMinutes(answer(403, { "x-ratelimit-remaining": "12" }), now),
+    ).toBeNull();
+    expect(rateLimitMinutes(answer(403), now)).toBeNull();
+    expect(rateLimitMinutes(answer(500), now)).toBeNull();
   });
 
   it("gives up after the time limit", async () => {
@@ -201,24 +268,24 @@ describe("App update check: answers", () => {
     ).resolves.toEqual({ status: "unreachable", current: "1.0.0" });
   });
 
-  it("refuses an answer too big, not JSON, or not a release", async () => {
+  it("refuses an answer too big, not JSON, or not latest.json", async () => {
     const refused: (() => Response)[] = [
       () => new Response("{", { status: 200 }),
       () => new Response("x".repeat(UPDATE_MAX_ANSWER_BYTES + 1)),
-      json({ tag_name: "v1.0.1" }),
-      json(release({ tag_name: "latest" })),
-      json(release({ draft: "no" })),
+      json({ version: "1.0.1" }),
+      json(release({ version: "latest" })),
+      json(release({ format: 2 })),
+      json(release({ url: undefined })),
       // The page must be a release page of slicyweb-releases
-      json(release({ html_url: "https://example.com/SlicyWeb-Setup.exe" })),
+      json(release({ url: "https://example.com/SlicyWeb-Setup.exe" })),
       json(
         release({
-          html_url:
-            "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1?x=<script>",
+          url: "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1?x=<script>",
         }),
       ),
       json(
         release({
-          html_url: "https://github.com/noam76tr/slicyweb-releases.evil.com/x",
+          url: "https://github.com/noam76tr/slicyweb-releases.evil.com/x",
         }),
       ),
     ];

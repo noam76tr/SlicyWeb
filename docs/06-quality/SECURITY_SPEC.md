@@ -396,15 +396,19 @@ The search for a new version of SlicyWeb (2.6.0, lot 154; DECISIONS.md, ADR-046 
 ```text
 Main process only (src/repositories/AppUpdateCheck.ts, without Electron: KI-024 B); the window
 only asks update:check and update:download (API_SPEC.md, AppIPC Channels)
-One address: https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest (GET)
-No redirect followed; 15 seconds at most; an answer of 1 MB at most (Content-Length and read size)
-The answer is JSON valid with the Latest Release Schema, otherwise refused
+One address: https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main/latest.json (GET; the host
+of the profiles; lot 154 v5, Q5 B: no limit of 60 requests per hour as the GitHub API)
+No redirect followed; 15 seconds at most; an answer of 64 KB at most (Content-Length and read size)
+The answer is JSON valid with the Latest Version File, otherwise refused
 The page opened by Download is html_url of the answer, only when it starts with
 https://github.com/noam76tr/slicyweb-releases/releases/ and holds only letters, digits, . _ / -
 The window never gives an address to open; the page is the one of the last search of the main process
 Nothing is downloaded or installed by SlicyWeb: the browser opens the page, the user downloads
 No data is sent: the request carries no identifier of the user or of the PC (Q31 A)
-A draft or a pre-release is never proposed
+A pre-release is never proposed
+No token; a limit of the server (429, or 403 with X-RateLimit-Remaining 0 or Retry-After) gives
+its own message with the wait; another HTTP status gives its status; only no answer speaks of the
+Internet connection; none of them is counted for the 24 hours (lot 154 v5)
 ```
 
 # Project File Given By Windows

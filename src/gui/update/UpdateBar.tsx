@@ -19,13 +19,14 @@
 
 import { X } from "lucide-react";
 
+import { formatDuration } from "../../i18n/NumberFormatter";
 import { UpdateService } from "../../services/UpdateService";
 import { useUpdateStore } from "../../state/updateStore";
 import { Button } from "../components/ui/button";
 import { useTranslation } from "../hooks/useTranslation";
 
 export default function UpdateBar(): JSX.Element | null {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const notice = useUpdateStore((state) => state.notice);
   const checking = useUpdateStore((state) => state.checking);
 
@@ -36,7 +37,13 @@ export default function UpdateBar(): JSX.Element | null {
   const text = notice
     ? notice.status === "available" || notice.status === "upToDate"
       ? t(`update.${notice.status}`, { version: notice.version })
-      : t(`update.${notice.status}`)
+      : notice.status === "limited"
+        ? t("update.limited", {
+            duration: formatDuration(notice.minutes * 60, language),
+          })
+        : notice.status === "serverError"
+          ? t("update.serverError", { code: String(notice.code) })
+          : t(`update.${notice.status}`)
     : t("update.checking");
 
   return (

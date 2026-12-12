@@ -3010,29 +3010,27 @@ No printer table: no profile of PrusaSlicer is named, the user chooses them in P
 
 The search for a new version of SlicyWeb (3.27.0, lot 154, ADR-046 subject 4; decision 160 of Noam, Q5, Q6, Q8 A). Read in the main process (src/schemas/AppUpdateSchema.ts, src/repositories/AppUpdateCheck.ts); SECURITY_SPEC.md, Application Update Check.
 
-## Latest Release Schema
+## Latest Version File
 
-The answer of https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest (GitHub REST API). Only these fields are read; the others are allowed and ignored.
+The file latest.json at the root of the branch main of the public repository noam76tr/slicyweb-releases, read at https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main/latest.json (lot 154 v5, Q5 B, decision 163; until then the GitHub API releases/latest, which allows only 60 requests per hour per address). Written by the developer at each new version (DEVELOPER_MANUAL.md, Publish A Version). Other fields are allowed and ignored.
 
 ```json
 
 {
 
- "tag_name": "v1.0.1",
+ "format": 1,
 
- "html_url": "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1.0.1",
+ "version": "1.0.1",
 
- "draft": false,
-
- "prerelease": false
+ "url": "https://github.com/noam76tr/slicyweb-releases/releases/tag/v1.0.1"
 
 }
 
 ```
 
-tag_name: a version X.Y.Z, with an optional "v" first and an optional pre-release part ("-rc.1": letters, digits and dots); each number has 1 to 6 digits, without a leading zero. html_url: 300 characters at most, starting with https://github.com/noam76tr/slicyweb-releases/releases/, followed only by letters, digits, ".", "_", "/" and "-". draft and prerelease: booleans. An answer that fails one rule is refused.
+format: 1. version: a version X.Y.Z (an optional "v" first is read), with an optional pre-release part ("-rc.1": letters, digits and dots); each number has 1 to 6 digits, without a leading zero. url: 300 characters at most, starting with https://github.com/noam76tr/slicyweb-releases/releases/, followed only by letters, digits, ".", "_", "/" and "-". 64 KB at most. A file that fails one rule is refused.
 
-Versions are compared as in Semantic Versioning 2.0.0 (section 11): 1.0.0-rc.1 is older than 1.0.0. A release that is a draft or a pre-release, or whose tag has a pre-release part, is never proposed (Q6 A).
+Versions are compared as in Semantic Versioning 2.0.0 (section 11): 1.0.0-rc.1 is older than 1.0.0. A version with a pre-release part is never proposed (Q6 A).
 
 ## Update Check Result
 
@@ -3040,16 +3038,18 @@ The result of a search (channel update:check, API_SPEC.md): status is one of:
 
 - available: a newer version; version (X.Y.Z, without "v") and url (html_url) are given;
 - upToDate: no newer version;
-- notPublished: slicyweb-releases has no release (HTTP 404; Q8 A);
-- unreachable: no answer, an HTTP status other than 200 and 404, or 15 seconds passed;
-- refused: an answer over 1 MB, not JSON, or not valid with the Latest Release Schema;
+- notPublished: slicyweb-releases or its latest.json does not exist (HTTP 404; Q8 A);
+- limited: a limit of the server is reached (HTTP 429, or 403 with X-RateLimit-Remaining 0 or a Retry-After); minutes (1 to 1440) is the wait: Retry-After, otherwise X-RateLimit-Reset minus now, rounded up, otherwise 60 (lot 154 v5);
+- serverError: the server answered another HTTP status than 200 and 404 (and not a limit); code is the status (100 to 599); the message gives it and never speaks of the Internet connection (lot 154 v5);
+- unreachable: no answer (network failure), or 15 seconds passed;
+- refused: an answer over 64 KB, not JSON, or not valid with the Latest Version File;
 - skipped: the search at start was not made, the last one is less than 24 hours old.
 
 current is always the version of the application (from package.json, written at the build).
 
 ## Update Check State File
 
-update-check.json, in the user data folder: the time of the last search, written by the main process after each search except an unreachable one. A missing or invalid file, or a time in the future, means no search yet.
+update-check.json, in the user data folder: the time of the last search, written by the main process after each search except an unreachable, limited or serverError one (lot 154 v5). A missing or invalid file, or a time in the future, means no search yet.
 
 ```json
 

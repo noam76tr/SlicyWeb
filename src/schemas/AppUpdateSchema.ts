@@ -2,15 +2,14 @@
  * SlicyWeb
  * Application Update Schema
  *
- * The answer of GitHub for the latest release of noam76tr/slicyweb-releases
- * (lot 154, ADR-046 Q22 A; decision 160, Q5 A; DATA_SCHEMA.md 3.27.0,
- * Latest Release Schema): only the fields read by SlicyWeb are checked,
- * the others are ignored. The version is a tag "vX.Y.Z" or "X.Y.Z", with
- * an optional pre-release part ("-rc.1"); the page is a release page of
- * slicyweb-releases on github.com.
+ * The file latest.json of noam76tr/slicyweb-releases (lot 154 v5, Q5 B,
+ * decision 163; DATA_SCHEMA.md 3.27.0, Latest Version File): format 1,
+ * the version "X.Y.Z" (an optional pre-release part "-rc.1" is read, never
+ * proposed) and the page of the release on github.com. Other fields are
+ * allowed and ignored (a later format may add some).
  *
  * Based on:
- * - DATA_SCHEMA.md (Latest Release Schema)
+ * - DATA_SCHEMA.md (Latest Version File)
  * - SECURITY_SPEC.md (Application Update Check)
  */
 
@@ -22,9 +21,10 @@ import { RELEASE_PAGE_PREFIX } from "../constants/UpdateConstants";
 export const VERSION_PATTERN =
   /^v?(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-([0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*))?$/;
 
-export const LatestReleaseSchema = z.looseObject({
-  tag_name: z.string().max(64).regex(VERSION_PATTERN),
-  html_url: z
+export const LatestVersionSchema = z.looseObject({
+  format: z.literal(1),
+  version: z.string().max(64).regex(VERSION_PATTERN),
+  url: z
     .string()
     .max(300)
     .refine(
@@ -33,8 +33,6 @@ export const LatestReleaseSchema = z.looseObject({
         /^[A-Za-z0-9._/-]+$/.test(url.slice(RELEASE_PAGE_PREFIX.length)),
       "not a release page of slicyweb-releases",
     ),
-  draft: z.boolean(),
-  prerelease: z.boolean(),
 });
 
-export type LatestRelease = z.infer<typeof LatestReleaseSchema>;
+export type LatestVersion = z.infer<typeof LatestVersionSchema>;

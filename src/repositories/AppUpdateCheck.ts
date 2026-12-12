@@ -3,32 +3,37 @@
  * Application Update Check
  *
  * Looks for a newer version of SlicyWeb (lot 154, ADR-046 Q22 A; decision
- * 160, Q5 and Q6 A): reads the latest release of noam76tr/slicyweb-releases
- * with the API of GitHub and compares its version with the version of the
- * application.
- * - HTTP 404: no version published yet (the repository or its first
- *   release does not exist): notPublished;
- * - a network failure, a time out, another HTTP status: unreachable;
- * - an answer too large, not JSON, or not valid with the Latest Release
- *   Schema (version, page of slicyweb-releases): refused;
- * - a draft or a pre-release is never proposed (Q6 A): upToDate;
+ * 160, Q6 A; decision 163, Q5 B): reads latest.json of
+ * noam76tr/slicyweb-releases on raw.githubusercontent.com and compares its
+ * version with the version of the application.
+ * - HTTP 404: no version published yet (the repository or its file does
+ *   not exist): notPublished;
+ * - a limit of the server (HTTP 429, or 403 with X-RateLimit-Remaining 0
+ *   or Retry-After): limited, with the minutes to wait;
+ * - another HTTP status than 200: serverError, with the status (the
+ *   connection works: the message never speaks of the Internet
+ *   connection; lot 154 v5, check 2 of Noam);
+ * - no answer (network failure, time out): unreachable;
+ * - an answer too large, not JSON, or not valid with the Latest Version
+ *   File (format 1, version, page of slicyweb-releases): refused;
+ * - a version with a pre-release part is never proposed (Q6 A): upToDate;
  * - a newer version: available, with its version and its page.
  * Redirections are refused; no token, no authentication.
  *
  * No dependency on Electron or Node.js (KI-024, option B): fetch only.
  *
  * Based on:
- * - DATA_SCHEMA.md (Latest Release Schema, Update Check Result)
+ * - DATA_SCHEMA.md (Latest Version File, Update Check Result)
  * - SECURITY_SPEC.md (Application Update Check)
  */
 
 import {
-  LATEST_RELEASE_URL,
+  LATEST_VERSION_URL,
   UPDATE_MAX_ANSWER_BYTES,
   UPDATE_TIMEOUT_MS,
 } from "../constants/UpdateConstants";
 import {
-  LatestReleaseSchema,
+  LatestVersionSchema,
   VERSION_PATTERN,
 } from "../schemas/AppUpdateSchema";
 
@@ -36,6 +41,8 @@ export type UpdateCheckResult =
   | { status: "available"; current: string; version: string; url: string }
   | { status: "upToDate"; current: string }
   | { status: "notPublished"; current: string }
+  | { status: "limited"; current: string; minutes: number }
+  | { status: "serverError"; current: string; code: number }
   | { status: "unreachable"; current: string }
   | { status: "refused"; current: string };
 
@@ -114,6 +121,53 @@ export interface UpdateCheckOptions {
   fetch?: typeof fetch;
   url?: string;
   timeoutMs?: number;
+  /** The time now, in milliseconds (tests) */
+  now?: () => number;
+}
+
+/** Minutes to wait when the limit of the server is unknown: one hour */
+export const RATE_LIMIT_DEFAULT_MINUTES = 60;
+
+/** Most minutes ever shown */
+export const RATE_LIMIT_MAX_MINUTES = 24 * 60;
+
+/**
+ * The minutes to wait when the answer says a limit of the server is
+ * reached, or null for another answer. GitHub gives the wait in seconds
+ * (Retry-After) or the time when the limit starts again (X-RateLimit-Reset,
+ * seconds since 1970); without them, one hour. At least 1 minute.
+ */
+export function rateLimitMinutes(
+  response: Response,
+  now: number,
+): number | null {
+  const remaining = response.headers.get("x-ratelimit-remaining");
+  const retryAfter = response.headers.get("retry-after");
+  const limited =
+    response.status === 429 ||
+    (response.status === 403 && (remaining === "0" || retryAfter !== null));
+
+  if (!limited) {
+    return null;
+  }
+
+  let seconds = Number.NaN;
+
+  if (retryAfter !== null && /^\d{1,6}$/.test(retryAfter.trim())) {
+    seconds = Number(retryAfter.trim());
+  } else {
+    const reset = response.headers.get("x-ratelimit-reset");
+
+    if (reset !== null && /^\d{1,12}$/.test(reset.trim())) {
+      seconds = Number(reset.trim()) - now / 1000;
+    }
+  }
+
+  if (!Number.isFinite(seconds)) {
+    return RATE_LIMIT_DEFAULT_MINUTES;
+  }
+
+  return Math.min(RATE_LIMIT_MAX_MINUTES, Math.max(1, Math.ceil(seconds / 60)));
 }
 
 export async function checkForUpdate(
@@ -132,20 +186,26 @@ export async function checkForUpdate(
   let text: string;
 
   try {
-    const response = await doFetch(options.url ?? LATEST_RELEASE_URL, {
+    const response = await doFetch(options.url ?? LATEST_VERSION_URL, {
       redirect: "error",
       signal: controller.signal,
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
     });
 
     if (response.status === 404) {
       return { status: "notPublished", current: currentText };
     }
-    if (!response.ok) {
-      return { status: "unreachable", current: currentText };
+
+    const minutes = rateLimitMinutes(response, (options.now ?? Date.now)());
+
+    if (minutes !== null) {
+      return { status: "limited", current: currentText, minutes };
+    }
+    if (response.status !== 200) {
+      return {
+        status: "serverError",
+        current: currentText,
+        code: response.status,
+      };
     }
 
     const length = Number(response.headers.get("content-length"));
@@ -173,18 +233,15 @@ export async function checkForUpdate(
     return { status: "refused", current: currentText };
   }
 
-  const release = LatestReleaseSchema.safeParse(json);
+  const file = LatestVersionSchema.safeParse(json);
 
-  if (!release.success) {
+  if (!file.success) {
     return { status: "refused", current: currentText };
   }
-  if (release.data.draft || release.data.prerelease) {
-    return { status: "upToDate", current: currentText };
-  }
 
-  const latest = parseVersion(release.data.tag_name);
+  const latest = parseVersion(file.data.version);
 
-  // A pre-release written in the tag only is never proposed either
+  // A pre-release (1.0.0-rc.1) is never proposed (Q6 A)
   if (!latest || latest.pre.length > 0) {
     return { status: "upToDate", current: currentText };
   }
@@ -196,6 +253,6 @@ export async function checkForUpdate(
     status: "available",
     current: currentText,
     version: plain(latest),
-    url: release.data.html_url,
+    url: file.data.url,
   };
 }

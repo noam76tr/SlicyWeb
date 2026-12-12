@@ -532,7 +532,7 @@ src/repositories/
 ├── FilamentRepositorySync.ts  = the filaments, folder filaments/ (Phase 8)
 ├── TemplateRepositorySync.ts  = the mapping files of the slicers, folder templates/ (lot 148)
 ├── ProfileSignature.ts        = check of index.json.sig, Ed25519, Web Crypto (lot 148)
-├── AppUpdateCheck.ts          = search for a new version on the GitHub API of slicyweb-releases, without Electron (lot 154)
+├── AppUpdateCheck.ts          = search for a new version in latest.json of slicyweb-releases, without Electron (lot 154, v5)
 └── PresetRepositorySync.ts
 ```
 
@@ -581,7 +581,7 @@ They are external systems accessed only through RepositorySync.
 src/schemas/
 
 ├── AnalysisSchema.ts
-├── AppUpdateSchema.ts         = answer releases/latest of the GitHub API, version pattern (lot 154)
+├── AppUpdateSchema.ts         = latest.json of slicyweb-releases, version pattern (lot 154, v5)
 ├── ErrorSchema.ts
 ├── FilamentSchema.ts
 ├── MaterialSchema.ts
@@ -1031,7 +1031,7 @@ src/constants
 ├── ProfileFileConstants.ts    = profile files: extension, format, limits; 100 printers and filaments of the user (Phase 15)
 ├── ProfileSigningKey.ts       = the public key of the signature of slicyweb-profiles, written by npm run profiles:keygen (lot 148; one key, decision 156)
 ├── ProjectConstants.ts        = extension, size limit, recovery folder and files (Phase 13)
-├── UpdateConstants.ts         = address of the search for a new version, 24 hours, 15 s, 1 MB (lot 154)
+├── UpdateConstants.ts         = address of latest.json, 24 hours, 15 s, 64 KB (lot 154, v5)
 └── ViewportConstants.ts       = coordinate system, colors and camera of the viewport (ADR-028)
 ```
 ---
@@ -1056,11 +1056,13 @@ src/utils/
 tests/
 
 ├── unit/
+│   ├── build/
+│   │   └── Installer.test.ts = .wyproj command with quotes: installer.nsh included and run after electron-builder, check of the installer (lot 154 v5)
 │   ├── cost_engine/
 │   │   ├── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
 │   │   └── CuraMeasure.test.ts = the estimation of the 3 models of the measure against Cura, mean gap within ±20 % (lot 151, KI-032)
 │   ├── electron/
-│   │   ├── AppIPC.test.ts = .wyproj of the command line, app:launchFile, update:check (24 hours), update:download (lot 154)
+│   │   ├── AppIPC.test.ts = .wyproj of the command line, app:launchFile, update:check (24 hours, the limit of GitHub not counted), update:download (lot 154)
 │   │   ├── ExportIPC.test.ts = export:slicer, export:showInFolder, Save dialog replaced (Phase 14)
 │   │   ├── MaterialIPC.test.ts = material:getAll, filament:* channels (Phase 8)
 │   │   └── PrinterIPC.test.ts = printer:* channels (Phase 7)
@@ -1090,7 +1092,7 @@ tests/
 │   │   └── RecommendationEngine.test.ts = limits, temperatures, retraction, supports, warnings, confidence (Phase 10)
 │   ├── repositories/
 │   │   ├── MaterialRepositorySync.test.ts = download of the materials and filaments of the profile repository (Phase 8)
-│   │   ├── AppUpdateCheck.test.ts = versions, answers of the GitHub API, page refused (lot 154)
+│   │   ├── AppUpdateCheck.test.ts = versions, latest.json, errors and limit of the server, page refused (lot 154, v5)
 │   │   ├── PrinterRepositorySync.test.ts = download of the profile repository (Phase 7)
 │   │   ├── ProfileSignature.test.ts = signature of index.json with the key of the tests (lot 148)
 │   │   └── TemplateRepositorySync.test.ts = mapping files of templates/, their cache, read by the export (lot 148)
@@ -1152,7 +1154,7 @@ tests/
     ├── printer.spec.ts = printers served by the main process, Printer section, Printer Manager, profiles (Phase 7)
     ├── tabs.spec.ts = tabs of the Properties Panel, Printer at start, red dot (lots 93 and 95)
     ├── transform.spec.ts = transforms, undo and redo, several objects (Phase 6)
-    ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake GitHub, setting (lot 154)
+    ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake server (error and limit of the server, v5), setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
 ```
 
@@ -1165,6 +1167,8 @@ assets/
 
 ├── icons/
 │   └── icon.png               = icon of the application and of the installer, 512 x 512 (lot 154)
+├── installer/
+│   └── installer.nsh          = additions to the NSIS installer: the .wyproj command with the program in quotes (lot 154 v5)
 ├── images/
 ├── logos/
 └── themes/
@@ -1200,6 +1204,8 @@ scripts/
 ├── build/
 │   ├── check-locales.mjs      = checks that en, fr and he dictionaries share the same keys
 │   ├── check-ipc-channels.mjs = checks the IPC allow list against the registered handlers
+│   ├── check-installer.mjs    = checks the .wyproj command and icon in the built installer, run by npm run dist (lot 154 v5)
+│   ├── check-installer.d.mts  = types of check-installer.mjs, for the unit tests (lot 154 v5)
 │   ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
 │   ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
 │   ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)

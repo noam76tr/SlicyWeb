@@ -167,7 +167,13 @@ export class AppIPC {
       fetch: (...args) => globalThis.fetch(...args),
     });
 
-    if (result.status !== "unreachable") {
+    // A failure, the limit or an error of the server does not count for
+    // the 24 hours
+    if (
+      result.status !== "unreachable" &&
+      result.status !== "limited" &&
+      result.status !== "serverError"
+    ) {
       this.writeCheckedAt(now);
     }
 

@@ -34,7 +34,8 @@
     "multiLanguageInstaller": true,
     "displayLanguageSelector": false,
     "installerLanguages": ["en_US", "fr_FR", "he_IL"],
-    "artifactName": "SlicyWeb-Setup-${version}.${ext}"
+    "artifactName": "SlicyWeb-Setup-${version}.${ext}",
+    "include": "assets/installer/installer.nsh"
   },
   "fileAssociations": [
     {

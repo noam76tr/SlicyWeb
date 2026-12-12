@@ -5338,27 +5338,30 @@ Date:
 - electron-builder 26.18 (^26.18.0, development dependency) and npm run dist: vite build, then the Windows installer release/SlicyWeb-Setup-<version>.exe (NSIS assistant, x64, for the current user without administrator rights, choice of the folder, Start menu and Desktop shortcuts, in the language of Windows: French, Hebrew, otherwise English; uninstall keeps the data of the user); electron-builder.json; release/ ignored by git (ADR-046 Q17 to Q25 A, decision 152; Q7 A, decision 160)
 - assets/icons/icon.png: icon of SlicyWeb drawn by Claude, 512 x 512 (print layers forming an "S" on a plate)
 - .wyproj associated with SlicyWeb: a double-click opens SlicyWeb with the project; one SlicyWeb at a time: a double-click while SlicyWeb is open opens the project in the window open, after "Save the changes?" (Q1 A). src/electron/LaunchFile.ts; app.requestSingleInstanceLock and the receive channel app:openFile in src/electron/main.ts; ProjectService opens the file of the start after the recovery question
-- Search for a new version: src/repositories/AppUpdateCheck.ts (GitHub API releases/latest of noam76tr/slicyweb-releases, without Electron), src/schemas/AppUpdateSchema.ts, src/constants/UpdateConstants.ts, src/electron/ipc/AppIPC.ts (app:launchFile, update:check, update:download; 46 channels), src/services/UpdateService.ts, src/state/updateStore.ts, src/gui/update/UpdateBar.tsx; at start at most once in 24 hours when the setting is on, and Help > Check For Updates; Download opens the page of the version in the browser, nothing is installed (Q2 to Q6, Q8 A)
+- Search for a new version: src/repositories/AppUpdateCheck.ts (latest.json of noam76tr/slicyweb-releases on raw.githubusercontent.com since v5, without Electron), src/schemas/AppUpdateSchema.ts, src/constants/UpdateConstants.ts, src/electron/ipc/AppIPC.ts (app:launchFile, update:check, update:download; 46 channels), src/services/UpdateService.ts, src/state/updateStore.ts, src/gui/update/UpdateBar.tsx; at start at most once in 24 hours when the setting is on, and Help > Check For Updates; Download opens the page of the version in the browser, nothing is installed (Q2 to Q6, Q8 A)
 - Setting updates.autoCheck (DATA_SCHEMA.md 3.27.0), check box "Check for new versions of SlicyWeb automatically" in Preferences > General, on by default (Q3 A)
-- 10 keys in the three languages (816 keys): help.checkUpdates, preferences.autoCheckUpdates, update.available, update.upToDate, update.notPublished, update.unreachable, update.refused, update.checking, update.download, update.close
+- 12 keys in the three languages (818 keys): help.checkUpdates, preferences.autoCheckUpdates, update.available, update.upToDate, update.notPublished, update.limited, update.serverError (v5), update.unreachable, update.refused, update.checking, update.download, update.close
+- v5 (closure checks of Noam, decision 163): the command of the .wyproj files with the program in quotes, "<folder>\SlicyWeb.exe" "%1" (electron-builder 26.18 writes it without quotes: a double-click failed with a space in the folder, "This app can't run on this PC"); assets/installer/installer.nsh (nsis.include), scripts/build/check-installer.mjs (npm run check:installer, run at the end of npm run dist)
+- v5 (Q5 B, decision 163): the search reads latest.json of slicyweb-releases on raw.githubusercontent.com instead of the GitHub API (60 requests per hour per address, reached by Noam); a missing file: "No version of SlicyWeb published"; a limit of the server (429, or 403 with 0 left): "GitHub limits the number of searches. Try again in N min."; another HTTP status: "The server of the versions answered with an error (HTTP N). Try again later."; only no answer says to check the Internet connection; none counted for the 24 hours
 
 ## Changed
 
 - package.json: version 1.0.0-rc.1 (Q25 A), author (the publisher shown by Windows); script dist; the version of package.json written into the main process at the build (vite.config.mts)
 - DECISIONS.md (ADR-046 amended: decision 160 and lot 154), ARCHITECTURE_DECISION_MATRIX.md 2.19.0 (ADM-042), DATA_SCHEMA.md 3.27.0 (Application Update Schema, updates), API_SPEC.md 2.9.0 (AppIPC Channels), SECURITY_SPEC.md 2.6.0 (Application Update Check, Project File Given By Windows), GUI_SPEC.md 2.10.0 (Update Bar, Help Menu, Preferences Window), USER_SETTINGS_SPEC.md 2.7.0 (Update Settings), TECH_STACK.md 2.2.0 (electron-builder), DEVELOPER_MANUAL.md 1.1.0 (Windows Installer), TEST_PLAN.md 2.11.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.7, FILE_STRUCTURE.md 2.11.0, DIRECTORY_PURPOSES.md 2.11.0
 - KNOWN ISSUES: KI-037 (installer not signed) and KI-038 (npm audit alerts of the build tools of electron-builder) added
-- PASSATION.md: decisions 160 to 162, lots 153 and 154; docs/lots/LOT154.md
+- PASSATION.md: decisions 160 to 163, lots 153 and 154; docs/lots/LOT154.md
 
 ## Tests
 
-- 26 new unit tests (973 here; 972 + 1 skipped on Windows): AppUpdateCheck.test.ts, AppIPC.test.ts, UpdateService.test.ts, SettingsStorage.test.ts (updates)
-- 6 new end-to-end tests (109): updates.spec.ts (a real second start, without Playwright, gives its .wyproj to the SlicyWeb open, once, and quits at once; v4); printer.spec.ts expects the block updates in settings.json
+- 36 new unit tests (983 here; 982 + 1 skipped on Windows): AppUpdateCheck.test.ts, AppIPC.test.ts, UpdateService.test.ts, SettingsStorage.test.ts (updates), Installer.test.ts (v5)
+- 7 new end-to-end tests (110): updates.spec.ts (an error and a limit of the server, v5; a real second start, without Playwright, gives its .wyproj to the SlicyWeb open, once, and quits at once; v4); printer.spec.ts expects the block updates in settings.json
 - End-to-end tests (v4, decision 162): killApp() in tests/e2e/fixtures.ts kills the main process of SlicyWeb by its id, read inside Electron, and waits for its end; on Windows, Playwright starts Electron through cmd.exe, and app.process().kill() killed only cmd.exe (project.spec.ts, recovery after a forced close)
 
 ## Validation Result
 
 - Linux (2026-12-10): see LOT154.md
 - Noam (2026-12-10, v1 on Windows): 816 keys, 46 channels, 0 errors, 972 + 1; e2e 107 of 108: the recovery after a forced close failed (decision 161); v2 (lock asked again for 20 s) failed too; the diagnostic of 2026-12-11 found the cause in the test (decision 162), corrected in v4
+- Noam (2026-12-11, v4): 816 keys, 46 channels, 0 errors, 972 + 1, 109 e2e; check 1: installation OK, the double-click on a .wyproj failed (command without quotes); check 2: 403 of the limit of the GitHub API shown as a failure; corrected in v5
 - Closure: 2 checks of Noam (TEST_PLAN.md 2.11.0): the installer and a .wyproj opened by a double-click; Help > Check For Updates says "No version of SlicyWeb published"
 
 ---

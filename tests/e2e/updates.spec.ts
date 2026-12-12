@@ -13,10 +13,13 @@
  * - Help > Check For Updates: a new version in the bar, Download opens its
  *   page in the browser, × hides the bar (Q2, Q4 A); "No version of
  *   SlicyWeb published" while slicyweb-releases has no release (Q8 A);
+ *   latest.json read on raw.githubusercontent.com (lot 154 v5, Q5 B); an
+ *   error of the server: its status, never "Check the Internet
+ *   connection"; a limit: the minutes to wait (lot 154 v5);
  * - Preferences > General: the setting of the search at start, kept after
  *   a restart (Q3 A).
  *
- * The GitHub API is replaced by a fake one in the main process (fetch),
+ * The server of latest.json is replaced by a fake one in the main process (fetch),
  * and the browser by a test function (shell.openExternal): nothing goes
  * to the network.
  *
@@ -61,11 +64,12 @@ async function saveAs(
   await expect(window.getByRole("menu")).toHaveCount(0);
 }
 
-/** The GitHub API answers this status and release (main process) */
+/** raw.githubusercontent.com answers this status, latest.json and headers (main process) */
 async function fakeGitHub(
   app: ElectronApplication,
   status: number,
   release: Record<string, unknown>,
+  headers: Record<string, string> = {},
 ): Promise<void> {
   await app.evaluate(
     ({ shell }, answer) => {
@@ -81,13 +85,14 @@ async function fakeGitHub(
         state.__asked.push(String(input));
         return new Response(JSON.stringify(answer.release), {
           status: answer.status,
+          headers: answer.headers,
         });
       };
       shell.openExternal = async (url: string) => {
         state.__opened.push(url);
       };
     },
-    { status, release },
+    { status, release, headers },
   );
 }
 
@@ -221,10 +226,9 @@ test("shows a new version, opens its page, hides the bar", async ({
   const bar = window.locator("[data-update-bar]");
 
   await fakeGitHub(app, 200, {
-    tag_name: "v9.9.9",
-    html_url: PAGE,
-    draft: false,
-    prerelease: false,
+    format: 1,
+    version: "9.9.9",
+    url: PAGE,
   });
   await checkForUpdates(window);
 
@@ -245,7 +249,7 @@ test("shows a new version, opens its page, hides the bar", async ({
       () => (globalThis as unknown as { __asked: string[] }).__asked,
     ),
   ).toEqual([
-    "https://api.github.com/repos/noam76tr/slicyweb-releases/releases/latest",
+    "https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main/latest.json",
   ]);
 
   await bar.getByRole("button", { name: en["update.close"] }).click();
@@ -266,6 +270,41 @@ test("says no version is published while slicyweb-releases is empty", async ({
   await expect(
     bar.getByRole("button", { name: en["update.download"] }),
   ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("never says to check the connection when the server answers", async ({
+  started,
+}) => {
+  const { app, window, errors } = started;
+  const bar = window.locator("[data-update-bar]");
+
+  // An error of the server: its status, not the Internet connection
+  await fakeGitHub(app, 503, { message: "Service Unavailable" });
+  await checkForUpdates(window);
+
+  await expect(bar).toHaveAttribute("data-update-bar", "serverError");
+  await expect(bar).toHaveText(
+    en["update.serverError"].replace("{code}", "503"),
+  );
+
+  // A limit of the server (as GitHub answered Noam, 2026-12-11): the wait
+  await fakeGitHub(
+    app,
+    403,
+    { message: "API rate limit exceeded" },
+    {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "0",
+      "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 37 * 60),
+    },
+  );
+  await checkForUpdates(window);
+
+  await expect(bar).toHaveAttribute("data-update-bar", "limited");
+  await expect(bar).toContainText(en["update.limited"].split("{duration}")[0]);
+  await expect(bar).toContainText(/\b3[78] min/);
+  await expect(bar).not.toContainText(en["update.unreachable"]);
   expect(errors).toEqual([]);
 });
 

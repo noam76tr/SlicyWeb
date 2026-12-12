@@ -698,7 +698,9 @@ A small bar at the top of the window, under the Toolbar (2.10.0, lot 154; Q2 and
 A new version (at start or by the Help menu)   "SlicyWeb 1.0.1 is available."  [Download]  [×]
 Help > Check For Updates, while it searches    "Searching for a new version…"
 No newer version                               "SlicyWeb 1.0.0-rc.1 is the latest version."  [×]
-slicyweb-releases has no release               "No version of SlicyWeb published."  [×]
+slicyweb-releases has no latest.json           "No version of SlicyWeb published."  [×]
+A limit of the server (lot 154 v5)             "GitHub limits the number of searches. Try again in 38 min."  [×]
+An error of the server (lot 154 v5)            "The server of the versions answered with an error (HTTP 503). Try again later."  [×]
 No answer                                      "The search for a new version failed. Check the Internet connection."  [×]
 Answer refused                                 "The answer of the search for a new version was refused."  [×]
 ```

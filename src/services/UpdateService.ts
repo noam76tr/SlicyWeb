@@ -53,6 +53,14 @@ const CheckResponseSchema = z.object({
       z.object({ status: z.literal("available"), version: z.string().max(40) }),
       z.object({ status: z.literal("upToDate"), current: z.string().max(40) }),
       z.object({
+        status: z.literal("limited"),
+        minutes: z.number().int().min(1).max(1440),
+      }),
+      z.object({
+        status: z.literal("serverError"),
+        code: z.number().int().min(100).max(599),
+      }),
+      z.object({
         status: z.enum(["notPublished", "unreachable", "refused", "skipped"]),
       }),
     ]),
@@ -85,6 +93,10 @@ async function search(
       return { status: "available", version: result.version };
     case "upToDate":
       return { status: "upToDate", version: result.current };
+    case "limited":
+      return { status: "limited", minutes: result.minutes };
+    case "serverError":
+      return { status: "serverError", code: result.code };
     case "skipped":
       // At the start, within 24 hours of the last search
       return null;

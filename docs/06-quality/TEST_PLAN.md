@@ -2801,27 +2801,43 @@ MaterialRepositorySync.test.ts   second request is index.json.sig
 
 The commands profiles:keygen and profiles:sign were run by hand on Linux (key file, wrong password, too short, second keygen refused, key already set, the 4 signatures and the folder to publish checked by the application). Closure check of subject 2 (one check, LOT148.md): after Noam has published slicyweb-profiles v1.2.0 with the signatures, Printer > Refresh Profiles downloads the mapping files of v1.2.0. Result (Noam, 2026-12-10, decision 157): passed; cache/templates/ of the user data folder holds index.json (tag v1.2.0) and the 3 mapping files, with the SHA-256 of the published index. The message under the printer selector names the tag of the printers (v1.0.1), not v1.2.0: the text first written for this check was wrong, the application is right.
 
-Installer and updates (2.11.0, lot 154, ADR-046 subject 4, decision 160): the GitHub API is replaced by a fake fetch; nothing goes to the network:
+Installer and updates (2.11.0, lot 154, ADR-046 subject 4, decision 160): the server of latest.json is replaced by a fake fetch; nothing goes to the network:
 
 ```text
+Installer.test.ts                the command of the .wyproj files with the
+                                 program in quotes (lot 154 v5):
+                                 electron-builder.json includes
+                                 assets/installer/installer.nsh, run after
+                                 the association of electron-builder; the
+                                 check of the built installer refuses the
+                                 command without quotes (small installer
+                                 made by the test)
 AppUpdateCheck.test.ts           versions read and ordered (1.0.0-rc.1 before
-                                 1.0.0); the address of slicyweb-releases,
-                                 no redirect; newer: available with its
-                                 page; not newer, draft, pre-release, tag
-                                 "-rc": upToDate; 404: notPublished; network
-                                 error, 403, 500, 15 s: unreachable; not
-                                 JSON, over 1 MB, fields missing, a page
-                                 outside slicyweb-releases: refused
+                                 1.0.0); latest.json of slicyweb-releases on
+                                 raw.githubusercontent.com (v5), no
+                                 redirect; newer: available with its page;
+                                 not newer, "-rc": upToDate; other fields
+                                 ignored; 404: notPublished; network error,
+                                 15 s: unreachable; 403, 500, 503, 301:
+                                 serverError with the status; limit (403
+                                 with 0 left, 429): limited, the wait read
+                                 from Retry-After or X-RateLimit-Reset (1
+                                 min to 24 h, 60 min unknown) (v5); not
+                                 JSON, over 64 KB, format 2, fields
+                                 missing, a page outside slicyweb-releases:
+                                 refused
 AppIPC.test.ts                   the .wyproj of the command line (last one,
                                  existing file), given once; the search at
                                  start at most once in 24 hours, the Help
-                                 menu always; a failure or a time in the
+                                 menu always; a failure, a limit or an
+                                 error of the server (v5) or a time in the
                                  future does not count; payloads refused;
                                  Download opens only the page found
 UpdateService.test.ts            at start only a new version shown, nothing
                                  asked when the setting is off; the Help
-                                 menu shows every result; ×, Download, the
-                                 setting saved
+                                 menu shows every result, a limit with its
+                                 minutes, an error with its status (v5); ×, Download,
+                                 the setting saved
 SettingsStorage.test.ts          updates.autoCheck true by default, kept,
                                  an invalid value read as true
 updates.spec.ts (e2e)            .wyproj on the command line opened at
@@ -2832,11 +2848,18 @@ updates.spec.ts (e2e)            .wyproj on the command line opened at
                                  .wyproj to the SlicyWeb open, which opens
                                  it once, and quits at once (lot 154 v4);
                                  Help > Check For Updates
-                                 with a fake GitHub: new version, Download
+                                 with a fake server: new version, Download
                                  opens its page (shell replaced), × hides
                                  the bar; 404: "No version of SlicyWeb
-                                 published"; the check box of Preferences
-                                 kept after a restart
+                                 published"; an error of the server (503):
+                                 its status; a limit (403, 0 left): the
+                                 minutes; never "Check the Internet
+                                 connection" (v5); the check box of
+                                 Preferences kept after a restart
+check:installer (npm run dist)   the built installer read: the .wyproj
+                                 command "<folder>\SlicyWeb.exe" "%1" with
+                                 quotes, the icon <folder>\SlicyWeb.exe,0
+                                 (lot 154 v5; the installer of v4 fails it)
 ```
 
 Closure checks of subject 4 (lot 154; at most 2 checks of 2 short steps each), on the PC of Noam, what the end-to-end tests cannot check (the installer, Windows, the real GitHub):
