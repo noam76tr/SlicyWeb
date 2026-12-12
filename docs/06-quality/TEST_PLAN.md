@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.12.0
+Version: 2.12.1
 
 Status: Approved
 
@@ -2938,6 +2938,8 @@ Closure checks of subject 5 (lot 157; at most 2 checks of 2 short steps each), o
    this page (GitHub may say 404 until 1.0 is published).
    Failure: nothing opens, or an error message in the window.
 ```
+
+Results (Noam, 2026-12-12, lot 157, decision 166): check 1 passed (Windows of Noam in English, so the licence page is in English, as Q7 A of lot 153 says; Next stays greyed until the box is checked); check 2 passed (the browser opens github.com/noam76tr/slicyweb-releases, a page that does not exist before 1.0); subject 5 Completed (2.12.1, lot 158).
 
 ---
 

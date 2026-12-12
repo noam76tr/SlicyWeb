@@ -5400,7 +5400,7 @@ Release Type:
 Feature (Phase 16, subject 5: Help menu and user licence)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-12
@@ -5432,6 +5432,36 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-12): see LOT157.md
+- Noam (2026-12-12, decision 166): 839 keys, 48 channels, 0 errors, 1017 + 1, 115 e2e; npm run dist: "Installer check passed"
+- Closure (decision 166): check 1 passed (Windows of Noam in English: the licence page is in English, as Q7 A of lot 153 says; Next stays greyed until the box is checked); check 2 passed (Help > About: the link opens github.com/noam76tr/slicyweb-releases in the browser, a page that does not exist before 1.0); subject 5 of Phase 16 Completed. The detailed review of the licence by Noam comes later: a change goes in a small lot of its own, before the release of 1.0 (kept open in subject 6)
+
+
+---
+
+# VERSION 0.1.158
+
+Release Type:
+Documentation (Phase 16, closure of subject 5)
+
+Status:
+Completed
+
+Date:
+2026-12-12
+
+## Changed
+
+- 0.1.157 Completed with the results and the 2 checks of Noam (decision 166); subject 5 of Phase 16 (Help menu and user licence) Completed
+- PHASES_IMPLEMENTATION_PLAN.md 2.15.10 (subject 5 Completed, lot 158; two points of Noam kept for subject 6: the review of the licence, the tab Issues of slicyweb-releases); TEST_PLAN.md 2.12.1 (results of the 2 closure checks)
+- PASSATION.md: decision 166, lot 158, phase 16; docs/lots/LOT158.md
+
+## Tests
+
+- No code changed: the results of lot 157 stay (839 keys, 48 channels, 1017 + 1, 115 e2e)
+
+## Validation Result
+
+- Nothing to run: documents only
 ---
 
 # VERSION 0.2.0
