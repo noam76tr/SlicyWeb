@@ -4,7 +4,7 @@
 
 
 
-Version: 1.5.0
+Version: 1.6.0
 
 
 
@@ -43,6 +43,8 @@ Cold Start < 3 seconds
 Warm Start < 1 second
 
 ```
+
+Phase 16 (1.6.0, lot 160, decision 167 Q1 A): each start of SlicyWeb starts the whole Electron program again, so the target checked is "each start < 3 seconds", from the start of the program until the Printer tab is ready. The warm start of less than 1 second is not measured automatically.
 
 
 
@@ -482,6 +484,27 @@ Filament Lookup < 100 ms
 
 Preset Lookup < 100 ms
 ```
+
+---
+
+# Performance Tests
+
+Phase 16 (1.6.0, lot 160, ADR-046 subject 6, decision 167 Q1 to Q3 A): npm run test:perf (tests/perf/, playwright.perf.config.mts) measures the targets in the built application, on the PC where it runs, apart from the end-to-end tests, and shows a table. A strict target missed fails the command; it is never corrected blindly: an optimization or a new target is proposed, the owner chooses.
+
+```text
+Each start, until the Printer tab is ready (3 starts)                 < 3 s
+Import of a binary STL of 50 MB (1 000 000 triangles, a closed sphere) < 2 s
+Analysis of these 1 000 000 triangles                                 < 5 s
+Memory of all the processes of SlicyWeb after it (working set)        < 2 GB
+Optimization of the orientation of this sphere                        < 5 s
+Automatic save of it (writing of the copy in the main process)        < 1 s
+Recovery of it after a forced close (Restore until the object shown)  < 3 s
+Import of a binary STL of 500 MB (10 000 000 triangles), and memory   noted only (10 s, 8 GB)
+```
+
+Not measured automatically: the images per second of the viewport (the tests draw without a graphics card, with SwiftShader on Linux) and the warm start.
+
+Measured on Linux in lot 160 (4 processors, software drawing): starts 0.68 to 0.72 s; import of 50 MB 0.79 s; analysis 1.82 s; memory 833 MB; optimization 3.09 s; automatic save 0.59 s; recovery 1.68 s; import of 500 MB 5.98 s, memory 2 414 MB. The measures of the PC of the owner close subject 6.
 
 ---
 

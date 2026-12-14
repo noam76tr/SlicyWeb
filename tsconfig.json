@@ -26,6 +26,7 @@
     "tests",
     "vite.config.mts",
     "vitest.config.mts",
-    "playwright.config.mts"
+    "playwright.config.mts",
+    "playwright.perf.config.mts"
   ]
 }

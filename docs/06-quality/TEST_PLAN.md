@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.12.1
+Version: 2.13.0
 
 Status: Approved
 
@@ -2940,6 +2940,43 @@ Closure checks of subject 5 (lot 157; at most 2 checks of 2 short steps each), o
 ```
 
 Results (Noam, 2026-12-12, lot 157, decision 166): check 1 passed (Windows of Noam in English, so the licence page is in English, as Q7 A of lot 153 says; Next stays greyed until the box is checked); check 2 passed (the browser opens github.com/noam76tr/slicyweb-releases, a page that does not exist before 1.0); subject 5 Completed (2.12.1, lot 158).
+
+Network test (2.13.0, lot 160, ADR-046 subject 6, decision 167 Q4 A; SECURITY_SPEC.md, Network Access), tests/e2e/network.spec.ts:
+
+```text
+Start, Printer > Refresh Profiles, Help > Check For Updates
+Main process: support/network-hook.cjs, loaded before SlicyWeb (electron -r), notes the host of
+each connection and closes it at once; expected: raw.githubusercontent.com, nothing else
+Chromium (window and browser process): --proxy-server to a proxy of the test on 127.0.0.1,
+which notes and refuses each request; expected: no request
+Nothing goes out to the Internet. Before lot 160, the test failed: redirector.gvt1.com
+(dictionaries of the spell checker)
+```
+
+Performance tests (2.13.0, lot 160, decision 167 Q1 to Q3 A; PERFORMANCE_SPEC.md, Performance Tests): npm run test:perf, apart from npm run test:e2e (tests/perf/, playwright.perf.config.mts), run by Noam at the closure of subject 6; the table at the end gives each target, its limit, the measure and the result:
+
+```text
+performance.spec.ts
+  3 starts                               each < 3 s
+  STL of 50 MB (sphere of 1M triangles)  import < 2 s, analysis < 5 s, memory < 2 GB,
+                                         optimization < 5 s
+  same sphere, automatic save every 5 s  writing of the copy < 1 s; forced close, Restore
+                                         until the object is shown < 3 s
+  STL of 500 MB (10M triangles)          import and memory noted only (10 s, 8 GB)
+The STL files are written during the test and removed after it
+```
+
+Closure checks of subject 6 (lot 160; decision 152 Q33 A, decision 167 Q9 A; at most 2 checks of 2 short steps each), on the PC of Noam, what the end-to-end tests cannot check (the installer and the uninstaller of Windows):
+
+```text
+1. Run release\SlicyWeb-Setup-1.0.0-rc.2.exe over the 1.0.0-rc.1 installed, then open
+   SlicyWeb: the bar "SlicyWeb 1.0.0-rc.2 is installed." (in the language of SlicyWeb)
+   with What's New; Help > About shows 1.0.0-rc.2.
+   Failure: an error of the installer, no bar, or another version in About.
+2. Windows Settings > Apps > SlicyWeb > Uninstall: the shortcuts of the Desktop and of
+   the Start menu are gone; a .wyproj file no longer opens with SlicyWeb.
+   Failure: an error, a shortcut left, or SlicyWeb still in the list of the apps.
+```
 
 ---
 

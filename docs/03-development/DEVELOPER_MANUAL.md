@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.2.0
+Version: 1.3.0
 
 Status: Approved
 
@@ -167,6 +167,25 @@ presets and cache of %APPDATA%\SlicyWeb stay
 
 The installer is not signed (KI-037). At the first start of the installer, Windows SmartScreen may show "Windows protected your PC". Click "More info", then "Run anyway". The manual of the users (Help > Documentation, subject 5) explains the same.
 
+## Before A Version
+
+Run the performance tests once on the PC of the developer (1.3.0, lot 160, decision 167 Q3 A): npm run test:perf builds the application, measures the targets of PERFORMANCE_SPEC.md and shows a table; a target missed fails the command (the STL of 500 MB is only noted). It writes two STL files of 50 MB and 500 MB in test-results-perf/ during the test (ignored by git) and removes them.
+
+## Create slicyweb-releases (Once)
+
+Before the first version (decision 167 Q10 and Q11 A, decision 166):
+
+```text
+1. GitHub > New repository: noam76tr/slicyweb-releases, Public, with a README
+2. Settings > General > Features: Issues CHECKED (the user licence gives this page as
+   the contact, article 12); Wiki, Projects and Discussions not checked
+3. Files (given by the lot of the release): README.md (short, English), licence/ with
+   the three texts of assets/installer/license_*.txt, .github/ISSUE_TEMPLATE/bug_report.md
+   (English: what happened, what was expected, the information of Help > About > Copy
+   Information, the version of Windows)
+4. latest.json only at the end of Publish A Version
+```
+
 ## Publish A Version
 
 From 1.0 (subject 6), the installers are published in the Releases of the public repository noam76tr/slicyweb-releases (decision 152 Q21 A):
@@ -179,7 +198,9 @@ From 1.0 (subject 6), the installers are published in the Releases of the public
 3. On GitHub, slicyweb-releases > Releases > Draft a new release:
    tag v<version> (for example v1.0.0), title "SlicyWeb <version>",
    attach release\SlicyWeb-Setup-<version>.exe, notes: the English text of the
-   section of the version in public/help/en/release-notes.md (Q12 A)
+   section of the version in public/help/en/release-notes.md (Q12 A), then a line
+   "SHA-256 of SlicyWeb-Setup-<version>.exe: <hash>" (decision 167 Q12 A), the hash
+   given in PowerShell by: (Get-FileHash release\SlicyWeb-Setup-<version>.exe).Hash
    "Set as a pre-release" NOT checked; "Set as the latest release" checked
 4. Publish release; copy the address of its page (https://github.com/noam76tr/slicyweb-releases/releases/tag/v<version>)
 5. Last, in slicyweb-releases, branch main: create or edit latest.json at the root

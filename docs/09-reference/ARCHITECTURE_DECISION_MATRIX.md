@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved
 
@@ -1182,13 +1182,15 @@ Subject 4 (lot 154, decision 160): electron-builder.json and npm run dist (NSIS 
 
 Subject 5 (lot 157, decision 165): the user licence in three languages (assets/installer/license_*.txt, the folder of the installer resources), shown by the installer with a check box and by Help > About; the Help windows in the GUI domain (src/gui/help/: HelpDocumentDialog, AboutDialog, HelpMarkdownView; src/gui/hooks/useHelpShortcut.ts, F1), src/services/HelpService.ts and src/state/helpStore.ts; the help files in public/help/<language>/ (manual.md, release-notes.md) read by src/utils/HelpMarkdown.ts (no HTML); src/electron/ipc/AppIPC.ts adds app:info (versions, last-version.json) and app:open (two fixed targets); the list of the open-source components made by the build (scripts/build/third-party-licenses.mjs, a Vite plugin, licenses/third-party.json). No new package, no new dependency between domains.
 
+Subject 6 (lot 160, decision 167): files never used deleted (src/renderer/Renderer.ts (KI-015) and 30 files never imported by the window, the main process, the preload bridge or a test: src/app/ (Main.ts, Startup.ts), src/config/ (ApplicationConfig.ts, EnvironmentConfig.ts, FeatureFlags.ts), src/constants/MaterialConstants.ts and PrinterConstants.ts, src/events/ (EventBus.ts, EventTypes.ts), src/notifications/ (NotificationFactory.ts, NotificationManager.ts, NotificationService.ts, NotificationValidator.ts), src/object_manager/ObjectManager.ts, ObjectRepository.ts and ObjectValidator.ts, src/renderer/SelectionRenderer.ts, src/repositories/GitHubRepository.ts and PresetRepositorySync.ts, src/scene/SceneFactory.ts, SceneManager.ts, SceneSerializer.ts and SceneValidator.ts, src/state/sceneStore.ts, src/types/Notification.ts, Optimization.ts and Scene.ts, src/utils/FileUtils.ts, JsonUtils.ts, MathUtils.ts and ValidationUtils.ts (2 007 lines; the build packed none of them)); the domains Notification and Scene Management keep their description, without code in 1.0; the spell checker of the session has no language (nothing downloaded from Google); the performance tests in tests/perf/ (npm run test:perf) and a network test in tests/e2e/; no new package.
+
 Rationale:
 
 A version 1.0 that another person can install and update, with downloaded data accepted only from its author.
 
 Reference:
 
-ADR-046 (DECISIONS.md, amended by lots 148, 154 and 157), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.9
+ADR-046 (DECISIONS.md, amended by lots 148, 154, 157 and 160), ROADMAP.md 2.4.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.11
 
 Benefits:
 

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.10
+Version: 2.15.11
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-12, lot 158; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166)
+Status: In Progress (2026-12-12, lot 160; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166; subject 6, cleaning, performance and release: questions lot 159, all A, decision 167; the whole work of the subject in lot 160, In Progress)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2364,6 +2364,8 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 156 (2026-12-12, questions of subject 5, Q1 to Q14): answers all A (decision 165): a user licence in three languages next to LICENSE.md (code), the page of slicyweb-releases as the only contact, the manual in a window with its table of contents (Markdown per language, own small reader, 9 sections, F1), the notes of every version, the bar "SlicyWeb X is installed.", the list of the open-source components made at the build, About with the releases page, the versions and the licence
 - Lot 157 (2026-12-12, subject 5, the whole subject): the user licence (assets/installer/license_en_US.txt, license_fr_FR.txt, license_he_IL.txt) on the licence page of the installer with a check box and in About; Help > Documentation (F1), Release Notes and About (src/gui/help/, HelpService, helpStore, HelpMarkdown); public/help/<language>/manual.md and release-notes.md; the bar "SlicyWeb X is installed." (last-version.json); app:info and app:open (48 channels); licenses/third-party.json written by npm run build; DATA_SCHEMA.md 3.28.0, API_SPEC.md 2.10.0, SECURITY_SPEC.md 2.7.0, GUI_SPEC.md 2.11.0, DEVELOPER_MANUAL.md 1.2.0, TEST_PLAN.md 2.12.0 (2 closure checks)
 - Lot 158 (2026-12-12, closure of subject 5): lot 157 validated by Noam (839 keys, 48 channels, 1017 + 1, 115 e2e, "Installer check passed"), both closure checks passed (decision 166); subject 5 Completed. Kept for subject 6 (Noam): his detailed review of the user licence, a change in a small lot of its own before the release of 1.0; in the steps of the creation of slicyweb-releases, the tab Issues stays enabled (article 12 of the licence gives this page as the contact)
+- Lot 159 (2026-12-12, questions of subject 6, Q1 to Q13): answers all A (decision 167): every target of PERFORMANCE_SPEC.md measured by npm run test:perf except the images per second and the warm start, the STL of 500 MB noted only; a network test; the empty folders and 30 other files never used deleted; README.md for a user; a summary for a lawyer in English and French, outside GitHub; the release in three steps (lot 160 with 1.0.0-rc.2 and 2 checks, a lot for the licence if needed, the lot of 1.0.0); slicyweb-releases with Issues, a template, the SHA-256 of the installer; the code repository stays public
+- Lot 160 (2026-12-12, subject 6, the whole work): Electron 45.7.0; deleted: src/renderer/Renderer.ts (KI-015 resolved), 30 other files never used, 24 empty placeholder files and the 19 folders left empty; README.md rewritten; tests/perf/ (npm run test:perf) and tests/e2e/network.spec.ts; the spell checker of Chromium without language (it downloaded dictionaries from a Google server); package.json 1.0.0-rc.2; closure: the results of Noam, npm run test:perf and 2 checks (install rc.2 over rc.1 and open it, uninstall it)
 
 ## Objectives
 

@@ -19,7 +19,7 @@
  *   .wyproj file given by Windows opened in it; search for a new version)
  */
 
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, session } from "electron";
 
 import path from "node:path";
 
@@ -444,6 +444,8 @@ function createWindow(): void {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      // No spell checker (lot 160): see disableSpellChecker
+      spellcheck: false,
     },
   });
 
@@ -473,10 +475,24 @@ function createWindow(): void {
   });
 }
 
+/**
+ * No spell checker (lot 160, ADR-046 subject 6, decision 167 Q4 A): with
+ * a language, Chromium downloads its dictionaries from a Google server
+ * (redirector.gvt1.com) at the first window, even when the window has no
+ * spell checker. No data leaves the PC except for GitHub: no language,
+ * so nothing is downloaded.
+ */
+function disableSpellChecker(): void {
+  session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerLanguages([]);
+}
+
 app.whenReady().then(async () => {
   if (!firstInstance) {
     return;
   }
+
+  disableSpellChecker();
 
   // Register all IPC handlers
   await registerIPCHandlers();

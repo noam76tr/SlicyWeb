@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.12.0
+Version: 2.13.0
 
 Status: Approved
 
@@ -38,16 +38,11 @@ SlicyWeb/
 ├── src-electron/              = Reserved Electron source directory
 ├── tests/
 ├── assets/
-├── cache/
-├── logs/
 ├── scripts/
-├── plugins/
 ├── public/
 │   ├── help/                  = manual and release notes, en, fr, he (lot 157)
 │   └── locales/
-├── releases/
 ├── release/                   = installers built by npm run dist, ignored by git (lot 154)
-├── .github/
 │
 ├── CLAUDE.md
 ├── CLAUDE_PROJECT_CONTEXT.md
@@ -70,6 +65,7 @@ SlicyWeb/
 ├── vite.config.mts
 ├── vitest.config.mts          = unit tests (tests/unit/), separate from vite.config.mts
 ├── playwright.config.mts      = end-to-end tests (tests/e2e/) on the built application
+├── playwright.perf.config.mts = performance tests (tests/perf/), npm run test:perf (lot 160)
 ├── electron-builder.json      = settings of the Windows installer, npm run dist (lot 154, ADR-046)
 ├── eslint.config.js
 ├── prettier.config.js
@@ -83,7 +79,6 @@ SlicyWeb/
 
 ```text
 data/
-│   ├── cache/
 │   ├── filaments/                      = profils de filaments Official (un fichier JSON par gamme, SOURCES.md, index.json)
 │   ├── materials/                      = profils de matériaux Official (un fichier JSON par famille, SOURCES.md, index.json)
 │   ├── presets/                        = presets Official (un fichier JSON par catégorie, 11 presets, phase 10)
@@ -271,7 +266,6 @@ Ready For AI Assisted Development
 
 src/
 ├── i18n/
-├── app/
 ├── gui/
 ├── renderer/
 ├── scene/
@@ -290,29 +284,15 @@ src/
 ├── recovery/
 ├── cost_engine/
 ├── slicer_export/
-├── notifications/
 ├── repositories/
 ├── schemas/
 ├── storage/
-├── events/
 ├── electron/
 ├── services/
 ├── state/
-├── config/
 ├── constants/
 ├── utils/
 └── types/
-```
-
----
-
-# Application Layer
-
-```text
-src/app/
-
-├── Main.ts
-└── Startup.ts
 ```
 
 ---
@@ -489,7 +469,6 @@ src/gui/
 ```text
 src/renderer/
 
-├── Renderer.ts
 ├── RendererManager.ts
 ├── CameraManager.ts
 ├── LightingManager.ts
@@ -501,7 +480,6 @@ src/renderer/
 ├── RotateGizmo.ts             = rings of the Rotate gizmo, around the object (lot 103)
 ├── ScaleGizmo.ts              = handles of the Scale gizmo, beside the object (lot 103)
 ├── NavigationCube.ts          = layout of the navigation cube from the camera orientation (lot 74)
-├── SelectionRenderer.ts
 └── helpers/
     └── WorkspaceHelpers.ts    = grid and build plate of the viewport (ADR-028)
 ```
@@ -531,15 +509,13 @@ Structure:
 ```text
 src/repositories/
 
-├── GitHubRepository.ts
 ├── ProfileRepositorySync.ts   = download of one list of profiles of noam76tr/slicyweb-profiles, without Electron (Phase 8)
 ├── PrinterRepositorySync.ts   = the printers, root of the repository (Phase 7)
 ├── MaterialRepositorySync.ts  = the materials, folder materials/ (Phase 8)
 ├── FilamentRepositorySync.ts  = the filaments, folder filaments/ (Phase 8)
 ├── TemplateRepositorySync.ts  = the mapping files of the slicers, folder templates/ (lot 148)
 ├── ProfileSignature.ts        = check of index.json.sig, Ed25519, Web Crypto (lot 148)
-├── AppUpdateCheck.ts          = search for a new version in latest.json of slicyweb-releases, without Electron (lot 154, v5)
-└── PresetRepositorySync.ts
+└── AppUpdateCheck.ts          = search for a new version in latest.json of slicyweb-releases, without Electron (lot 154, v5)
 ```
 
 Repository rules:
@@ -610,10 +586,6 @@ src/schemas/
 ```text
 src/scene/
 
-├── SceneManager.ts
-├── SceneFactory.ts
-├── SceneSerializer.ts
-├── SceneValidator.ts
 ├── GeometryRegistry.ts        = triangle geometry of the objects, by objectId (ADR-029)
 ├── ObjectTransform.ts         = meaning of the transform: matrix, placement on the plate, 3MF export (ADR-031)
 ├── ObjectSnapshots.ts         = objects taken out of the scene and put back as they were (Delete, Duplicate, undo; lot 100)
@@ -630,10 +602,7 @@ src/scene/
 ```text
 src/object_manager/
 
-├── ObjectManager.ts
 ├── ObjectFactory.ts
-├── ObjectRepository.ts
-├── ObjectValidator.ts
 └── ObjectDuplicator.ts
 ```
 
@@ -836,19 +805,6 @@ Without Electron (KI-024 B); run by the main process (ExportIPC).
 
 ---
 
-# Notifications
-
-```text
-src/notifications/
-
-├── NotificationFactory.ts
-├── NotificationManager.ts
-├── NotificationService.ts
-└── NotificationValidator.ts
-```
-
----
-
 # Project Persistence
 
 ```text
@@ -910,7 +866,6 @@ src/state/
 ├── filamentStore.ts
 ├── presetStore.ts             = list of the presets (the selection of the application removed in Phase 15)
 ├── printSettingsMessageStore.ts = messages of the print settings over the viewport (Phase 15)
-├── sceneStore.ts
 ├── objectStore.ts
 ├── printerStore.ts
 ├── profileFileStore.ts        = state of the Export Profiles and Import Profiles windows (Phase 15)
@@ -952,11 +907,8 @@ src/types/
 ├── UserPreset.ts              = preset of the user (Phase 15, ADR-042)
 ├── ProfileFile.ts             = profile files: kinds, status, choices, summary (Phase 15, ADR-043)
 ├── Project.ts
-├── Scene.ts
 ├── Object3D.ts
 ├── Warning.ts
-├── Notification.ts
-├── Optimization.ts
 ├── CostEstimation.ts
 ├── SlicerExport.ts            = request, issues, mapped plate, export report (Phase 14)
 ├── ProfileSync.ts             = origin of the profiles, ProfileCacheStore contract (Phase 7)
@@ -974,29 +926,6 @@ src/i18n/
 ├── LocalizationService.ts
 ├── NumberFormatter.ts = numbers in the format of the language (lot 81)
 └── TranslationLoader.ts
-```
-
----
-
-# Configuration
-
-```text
-src/config/
-
-├── ApplicationConfig.ts
-├── EnvironmentConfig.ts
-└── FeatureFlags.ts
-```
-
----
-
-# Events
-
-```text
-src/events/
-
-├── EventBus.ts
-└── EventTypes.ts
 ```
 
 ---
@@ -1027,10 +956,8 @@ src/constants
 ├── AnalysisConstants.ts
 ├── ApplicationConstants.ts
 ├── CostConstants.ts           = numbers of the estimation, currencies (Phase 12)
-├── MaterialConstants.ts
 ├── ObjectConstants.ts         = longest name of an object, name kept for a text (lot 106, Phase 13)
 ├── PresetConstants.ts
-├── PrinterConstants.ts
 ├── RecommendationConstants.ts = numbers of the recommendation rules (Phase 10)
 ├── SlicerExportConstants.ts   = target slicers, slicers exported, names, material families, limits of a request (Phase 14)
 ├── OptimizationConstants.ts   = numbers of the orientation search (Phase 11)
@@ -1050,11 +977,7 @@ src/constants
 ```text
 src/utils/
 
-├── FileUtils.ts
 ├── HelpMarkdown.ts            = reads the small Markdown of the help files, no HTML (lot 157)
-├── JsonUtils.ts
-├── MathUtils.ts
-├── ValidationUtils.ts
 └── cn.ts
 ```
 
@@ -1149,8 +1072,7 @@ tests/
 ├── helpers/
 │   ├── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
 │   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)
-├── integration/
-└── e2e/
+├── e2e/
     ├── fixtures.ts = starts the built application, test files, opens a tab of the Properties Panel, opens the Preferences window, kills the main process by its id (killApp), starts without Playwright (startDirect) (lot 154 v4)
     ├── analysis.spec.ts = analysis shown after the import and a change of scale, ANA_002, Tools menu (Phase 9)
     ├── app.spec.ts = main window, languages, numbers in the format of the language
@@ -1169,9 +1091,17 @@ tests/
     ├── printer.spec.ts = printers served by the main process, Printer section, Printer Manager, profiles (Phase 7)
     ├── tabs.spec.ts = tabs of the Properties Panel, Printer at start, red dot (lots 93 and 95)
     ├── transform.spec.ts = transforms, undo and redo, several objects (Phase 6)
+    ├── network.spec.ts = no data leaves the PC: only raw.githubusercontent.com, during a start, Refresh Profiles and Check For Updates (lot 160)
+    ├── support/
+    │   └── network-hook.cjs = loaded before SlicyWeb (electron -r): notes and closes each connection of the main process (lot 160)
     ├── help.spec.ts = F1 and the manual, French and Hebrew, Release Notes, About, bar "is installed" (lot 157)
     ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake server (error and limit of the server, v5), setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
+└── perf/                      = npm run test:perf, playwright.perf.config.mts (lot 160)
+    ├── performance.spec.ts = start, STL of 50 MB (import, analysis, memory, optimization), automatic save and recovery, STL of 500 MB noted only
+    ├── perfSupport.ts = a measure, strict or noted only
+    ├── PerfReporter.ts = table of the measures, test-results-perf/performance.json
+    └── sphereStl.ts = binary STL of a closed sphere, written in pieces
 ```
 
 ---
@@ -1183,34 +1113,11 @@ assets/
 
 ├── icons/
 │   └── icon.png               = icon of the application and of the installer, 512 x 512 (lot 154)
-├── installer/
-│   ├── installer.nsh          = additions to the NSIS installer: the .wyproj command with the program in quotes (lot 154 v5); check box of the licence page (lot 157)
-│   ├── license_en_US.txt      = user licence, English, the text that prevails (lot 157)
-│   ├── license_fr_FR.txt      = user licence, French (lot 157)
-│   └── license_he_IL.txt      = user licence, Hebrew (lot 157)
-├── images/
-├── logos/
-└── themes/
-```
-
----
-
-# Cache
-
-```text
-cache/
-```
-
----
-
-# Logs
-
-```text
-logs/
-
-├── application/
-├── errors/
-└── diagnostics/
+└── installer/
+    ├── installer.nsh          = additions to the NSIS installer: the .wyproj command with the program in quotes (lot 154 v5); check box of the licence page (lot 157)
+    ├── license_en_US.txt      = user licence, English, the text that prevails (lot 157)
+    ├── license_fr_FR.txt      = user licence, French (lot 157)
+    └── license_he_IL.txt      = user licence, Hebrew (lot 157)
 ```
 
 ---
@@ -1220,28 +1127,17 @@ logs/
 ```text
 scripts/
 
-├── build/
-│   ├── check-locales.mjs      = checks that en, fr and he dictionaries share the same keys
-│   ├── check-ipc-channels.mjs = checks the IPC allow list against the registered handlers
-│   ├── check-installer.mjs    = checks the .wyproj command and icon in the built installer, run by npm run dist (lot 154 v5)
-│   ├── check-installer.d.mts  = types of check-installer.mjs, for the unit tests (lot 154 v5)
-│   ├── third-party-licenses.mjs = open-source components shipped and their licence texts, for npm run build (lot 157)
-│   ├── third-party-licenses.d.mts = types of third-party-licenses.mjs (lot 157)
-│   ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
-│   ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
-│   ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)
-│   └── profiles-sign.mjs      = npm run profiles:sign: writes index.json.sig next to the four index.json (lot 148)
-├── migration/
-├── release/
-└── setup/
-```
-
----
-
-# Plugins
-
-```text
-plugins/
+└── build/
+    ├── check-locales.mjs      = checks that en, fr and he dictionaries share the same keys
+    ├── check-ipc-channels.mjs = checks the IPC allow list against the registered handlers
+    ├── check-installer.mjs    = checks the .wyproj command and icon in the built installer, run by npm run dist (lot 154 v5)
+    ├── check-installer.d.mts  = types of check-installer.mjs, for the unit tests (lot 154 v5)
+    ├── third-party-licenses.mjs = open-source components shipped and their licence texts, for npm run build (lot 157)
+    ├── third-party-licenses.d.mts = types of third-party-licenses.mjs (lot 157)
+    ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
+    ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
+    ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)
+    └── profiles-sign.mjs      = npm run profiles:sign: writes index.json.sig next to the four index.json (lot 148)
 ```
 
 ---
@@ -1264,34 +1160,6 @@ public/
 
 ---
 
-# Releases
-
-```text
-releases/
-
-├── alpha/
-├── beta/
-├── rc/
-└── stable/
-```
-
----
-
-# GitHub
-
-```text
-.github/
-
-└── workflows/
-
-    ├── lint.yml
-    ├── test.yml
-    ├── build.yml
-    └── release.yml
-```
-
----
-
 # Planned Items (Not Yet Created)
 
 This document describes the target structure of the project.
@@ -1308,15 +1176,6 @@ electron-builder.json
 
 Application packaging is not configured yet: no packaging setting (application identifier, product name, targets) is documented.
 
-GitHub workflows:
-
-```text
-.github/workflows/lint.yml
-.github/workflows/test.yml
-.github/workflows/build.yml
-.github/workflows/release.yml
-```
-
 Source directories and files:
 
 ```text
@@ -1325,14 +1184,6 @@ src/gui/windows/
 src/gui/themes/
 src/recovery/backups/
 src/schemas/ErrorSchema.ts
-```
-
-Log directories:
-
-```text
-logs/application/
-logs/errors/
-logs/diagnostics/
 ```
 
 When one of these items is created, remove it from this list.

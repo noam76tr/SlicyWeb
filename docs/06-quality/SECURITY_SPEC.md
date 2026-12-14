@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved
 
@@ -431,6 +431,22 @@ releases (Q3 A)
 The list of the open-source components is written at the build; a package with an unknown licence
 stops the build
 ```
+
+# Network Access
+
+No data leaves the PC (2.8.0, lot 160; DECISIONS.md, ADR-046 subject 6, decision 152 Q31 A and decision 167 Q4 A):
+
+```text
+SlicyWeb contacts only raw.githubusercontent.com: the profiles and their signatures
+(slicyweb-profiles) and latest.json (slicyweb-releases), from the main process
+No statistics, no crash report, no other server; the window makes no network request
+github.com is only opened in the browser of the user (Download, Help > About)
+The spell checker of Chromium has no language (session.setSpellCheckerLanguages([]),
+spellcheck false in the window): otherwise Chromium downloads its dictionaries from a
+Google server (redirector.gvt1.com) at the first window
+```
+
+Checked by the end-to-end test network.spec.ts: during a start, Printer > Refresh Profiles and Help > Check For Updates, every connection of the main process and every request of Chromium is noted and refused; only raw.githubusercontent.com is allowed.
 
 # Project File Given By Windows
 

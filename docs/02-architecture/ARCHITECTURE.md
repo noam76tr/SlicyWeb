@@ -1,6 +1,6 @@
 # SYSTEM ARCHITECTURE
 
-Version: 2.0.1
+Version: 2.0.2
 
 Status: Approved
 
@@ -443,12 +443,16 @@ src/repositories/
 Components:
 
 ```text
-GitHubRepository.ts
+ProfileRepositorySync.ts
 PrinterRepositorySync.ts
 MaterialRepositorySync.ts
 FilamentRepositorySync.ts
-PresetRepositorySync.ts
+TemplateRepositorySync.ts
+ProfileSignature.ts
+AppUpdateCheck.ts
 ```
+
+GitHubRepository.ts and PresetRepositorySync.ts were never used; they were deleted in lot 160 (2.0.2, ADR-046 subject 6, decision 167 Q6 A). The presets are not downloaded in 1.0.
 
 Repository rules:
 
@@ -678,9 +682,9 @@ AxisRenderer
 
 ObjectRenderer
 
-SelectionRenderer
-
 ```
+
+The selection is drawn by ObjectRenderer (accent color); SelectionRenderer.ts, never used, was deleted in lot 160.
 
 
 
@@ -1246,6 +1250,8 @@ Folder:
 ```text
 /notifications
 ```
+
+Not in 1.0 (lot 160, decision 167 Q6 A): the four files of src/notifications/ were never used and were deleted. The messages are shown by the windows (status bar, messages over the viewport, Update Bar) through their stores.
 
 ---
 

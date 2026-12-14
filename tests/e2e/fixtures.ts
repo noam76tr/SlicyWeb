@@ -49,9 +49,9 @@ import {
 
 import en from "../../public/locales/en.json";
 
-const MAIN = path.resolve(__dirname, "../../dist/electron/main.js");
+export const MAIN = path.resolve(__dirname, "../../dist/electron/main.js");
 
-const LINUX_ARGS =
+export const LINUX_ARGS =
   process.platform === "linux"
     ? ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
     : [];

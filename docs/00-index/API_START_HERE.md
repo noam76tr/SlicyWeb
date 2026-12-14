@@ -2,7 +2,7 @@
 
 # API START HERE
 
-Version: 2.0.0
+Version: 2.0.1
 
 Status: Approved
 
@@ -199,7 +199,7 @@ Examples:
 src/printer_database/PrinterRepository.ts
 src/material_database/MaterialRepository.ts
 src/filament_database/FilamentRepository.ts
-src/repositories/GitHubRepository.ts
+src/repositories/ProfileRepositorySync.ts
 ```
 
 External synchronization must pass through:

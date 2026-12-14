@@ -5464,6 +5464,49 @@ Date:
 - Nothing to run: documents only
 ---
 
+# VERSION 0.1.160
+
+Release Type:
+Feature (Phase 16, subject 6: cleaning, performance and release of 1.0)
+
+Status:
+In Progress
+
+Date:
+2026-12-12
+
+## Added
+
+- Performance tests (decision 167 Q1 to Q3 A): npm run test:perf, playwright.perf.config.mts, tests/perf/ (performance.spec.ts, perfSupport.ts, PerfReporter.ts, sphereStl.ts): each start < 3 s, STL of 50 MB (1M triangles) imported < 2 s, analyzed < 5 s, memory < 2 GB, optimization < 5 s, automatic save < 1 s, recovery < 3 s; STL of 500 MB noted only; a table at the end; not part of npm run test:e2e
+- Network test (Q4 A): tests/e2e/network.spec.ts and tests/e2e/support/network-hook.cjs: only raw.githubusercontent.com is contacted during a start, Refresh Profiles and Check For Updates; nothing goes out to the Internet during the test
+- .gitignore: test-results-perf/
+
+## Changed
+
+- src/electron/main.ts: the spell checker of the session has no language and the window has spellcheck false: at the first window, Chromium downloaded the dictionaries of its spell checker from a Google server (redirector.gvt1.com), found by the network test; nothing leaves the PC except for GitHub (SECURITY_SPEC.md 2.8.0, Network Access)
+- Electron 45.7.0 (^45.7.0 in package.json; Node.js 24.23, Chromium 156), checked again before 1.0 (ADR-046)
+- package.json: version 1.0.0-rc.2; script test:perf; lint of playwright.perf.config.mts; tsconfig.json includes it
+- tests/e2e/fixtures.ts: MAIN and LINUX_ARGS exported (network test)
+- electron-builder.json: the exclusion of data/**/README.me removed (no such file left)
+- README.md rewritten for a user, in English (Q7 A): what SlicyWeb does, Windows 10 and 11, download, "Windows protected your PC", issues, licence, not affiliated, one line for the developers
+- Documents: DECISIONS.md (ADR-046, 2 amendments of subject 6), ARCHITECTURE_DECISION_MATRIX.md 2.21.0, PERFORMANCE_SPEC.md 1.6.0 (Performance Tests), SECURITY_SPEC.md 2.8.0 (Network Access), TEST_PLAN.md 2.13.0 (network and performance tests, 2 closure checks), DEVELOPER_MANUAL.md 1.3.0 (Before A Version, Create slicyweb-releases, SHA-256), TECH_STACK.md 2.2.1 (Electron 45.7.0), ARCHITECTURE.md 2.0.2, API_START_HERE.md 2.0.1, FILE_STRUCTURE.md 2.13.0, DIRECTORY_PURPOSES.md 2.13.0, PHASES_IMPLEMENTATION_PLAN.md 2.15.11; PASSATION.md: decision 167, lots 159 and 160; docs/lots/LOT160.md
+
+## Removed
+
+- src/renderer/Renderer.ts (KI-015 resolved) and 30 files never used (Q6 A): src/app/Main.ts, Startup.ts; src/config/ApplicationConfig.ts, EnvironmentConfig.ts, FeatureFlags.ts; src/constants/MaterialConstants.ts, PrinterConstants.ts; src/events/EventBus.ts, EventTypes.ts; src/notifications/NotificationFactory.ts, NotificationManager.ts, NotificationService.ts, NotificationValidator.ts; src/object_manager/ObjectManager.ts, ObjectRepository.ts, ObjectValidator.ts; src/renderer/SelectionRenderer.ts; src/repositories/GitHubRepository.ts, PresetRepositorySync.ts; src/scene/SceneFactory.ts, SceneManager.ts, SceneSerializer.ts, SceneValidator.ts; src/state/sceneStore.ts; src/types/Notification.ts, Optimization.ts, Scene.ts; src/utils/FileUtils.ts, JsonUtils.ts, MathUtils.ts, ValidationUtils.ts (2 007 lines; none was in the built application)
+- The 24 empty placeholder files (README.me, readme.me, readme) and the 19 folders left empty (Q5 A): .github/, assets/images/, assets/logos/, assets/themes/, cache/, data/cache/, logs/, plugins/, releases/, scripts/migration/, scripts/release/, scripts/setup/, tests/integration/; and the placeholders of assets/icons/, data/filaments/, data/materials/, data/presets/, data/printers/
+- Known Issue KI-015
+
+## Tests
+
+- 1 new end-to-end test (116): network.spec.ts; 4 performance tests apart (npm run test:perf, 11 measures)
+- Unit tests unchanged (1018 here; 1017 + 1 skipped on Windows)
+
+## Validation Result
+
+- Linux (2026-12-12): see LOT160.md
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -6256,22 +6299,6 @@ Issue: The response of Generate Recommendation differs from the Recommendation S
 Resolve Before: Implementation of the Recommendation API
 
 Planned Resolution: Documentation lot, with the API_SPEC.md 3.0.0 decision
-
-
----
-
-
-Identifier: KI-015
-
-Since: 0.1.35
-
-Affected Module: src/renderer/Renderer.ts
-
-Issue: These components are not used by the interface of Phase 3, and some of them contain hardcoded English text, against the Internationalization Rule (CLAUDE.md). The Properties Panel (src/gui/sidebar/RightSidebar.tsx) is used instead of the panels. Since 0.1.36, Viewport.tsx is used (3D viewport); src/renderer/Renderer.ts is no longer used and duplicates RendererManager.
-
-Resolve Before: the phase that displays each component (Phases 7 to 10 for the panels); Renderer.ts can be removed at any time. ViewportToolbar and ViewportStatus removed in 0.1.56 (replaced by the mode buttons over the viewport and the status bar); PrinterPanel removed in 0.1.62 (replaced by the Printer section of the Properties Panel); MaterialPanel and FilamentPanel removed in 0.1.72 (replaced by the Material and Filament sections); AnalysisPanel removed in 0.1.81 (replaced by the Analysis section)
-
-Planned Resolution: When a component is used, read its texts from the dictionaries (useTranslation) and its colors from the theme variables, or remove it if the Properties Panel section replaces it. PresetPanel and RecommendationPanel: removed in 0.1.89 (lot 88), replaced by the Print Preset and Recommendation sections (ADR-035 D13); only src/renderer/Renderer.ts remains. Since 0.1.145 (ADR-046, Q32 A): src/renderer/Renderer.ts is deleted in subject 6 of Phase 16.
 
 
 ---
