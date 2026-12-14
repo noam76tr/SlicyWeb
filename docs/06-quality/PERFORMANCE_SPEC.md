@@ -4,7 +4,7 @@
 
 
 
-Version: 1.6.0
+Version: 1.6.1
 
 
 
@@ -504,7 +504,9 @@ Import of a binary STL of 500 MB (10 000 000 triangles), and memory   noted only
 
 Not measured automatically: the images per second of the viewport (the tests draw without a graphics card, with SwiftShader on Linux) and the warm start.
 
-Measured on Linux in lot 160 (4 processors, software drawing): starts 0.68 to 0.72 s; import of 50 MB 0.79 s; analysis 1.82 s; memory 833 MB; optimization 3.09 s; automatic save 0.59 s; recovery 1.68 s; import of 500 MB 5.98 s, memory 2 414 MB. The measures of the PC of the owner close subject 6.
+Measured on Linux in lot 160 (4 processors, software drawing): starts 0.68 to 0.72 s; import of 50 MB 0.79 s; analysis 1.82 s; memory 833 MB; optimization 3.09 s; automatic save 0.59 s; recovery 1.68 s; import of 500 MB 5.98 s, memory 2 414 MB.
+
+Measured on the PC of the owner (Windows, 2026-12-14, lot 160, decision 168), every target met, subject 6 closed: starts 1.65, 0.84 and 0.81 s; import of 50 MB 0.90 s; analysis 2.42 s; memory 754 MB; optimization 2.07 s; automatic save 0.62 s; recovery 0.86 s; import of 500 MB 6.59 s, memory 2 674 MB (noted only).
 
 ---
 

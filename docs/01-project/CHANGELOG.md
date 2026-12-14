@@ -5470,7 +5470,7 @@ Release Type:
 Feature (Phase 16, subject 6: cleaning, performance and release of 1.0)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-12
@@ -5493,7 +5493,7 @@ Date:
 
 ## Removed
 
-- src/renderer/Renderer.ts (KI-015 resolved) and 30 files never used (Q6 A): src/app/Main.ts, Startup.ts; src/config/ApplicationConfig.ts, EnvironmentConfig.ts, FeatureFlags.ts; src/constants/MaterialConstants.ts, PrinterConstants.ts; src/events/EventBus.ts, EventTypes.ts; src/notifications/NotificationFactory.ts, NotificationManager.ts, NotificationService.ts, NotificationValidator.ts; src/object_manager/ObjectManager.ts, ObjectRepository.ts, ObjectValidator.ts; src/renderer/SelectionRenderer.ts; src/repositories/GitHubRepository.ts, PresetRepositorySync.ts; src/scene/SceneFactory.ts, SceneManager.ts, SceneSerializer.ts, SceneValidator.ts; src/state/sceneStore.ts; src/types/Notification.ts, Optimization.ts, Scene.ts; src/utils/FileUtils.ts, JsonUtils.ts, MathUtils.ts, ValidationUtils.ts (2 007 lines; none was in the built application)
+- src/renderer/Renderer.ts (KI-015 resolved) and 30 files never used (Q6 A): src/app/Main.ts, Startup.ts; src/config/ApplicationConfig.ts, EnvironmentConfig.ts, FeatureFlags.ts; src/constants/MaterialConstants.ts, PrinterConstants.ts; src/events/EventBus.ts, EventTypes.ts; src/notifications/NotificationFactory.ts, NotificationManager.ts, NotificationService.ts, NotificationValidator.ts; src/object_manager/ObjectManager.ts, ObjectRepository.ts, ObjectValidator.ts; src/repositories/GitHubRepository.ts, PresetRepositorySync.ts; src/scene/SceneFactory.ts, SceneManager.ts, SceneSerializer.ts, SceneValidator.ts; src/state/sceneStore.ts; src/types/Notification.ts, Optimization.ts, Scene.ts; src/utils/FileUtils.ts, JsonUtils.ts, MathUtils.ts, ValidationUtils.ts (2 007 lines; none was in the built application). src/renderer/SelectionRenderer.ts, the 31st file of the list of Q6, was forgotten in lot 160: deleted in lot 161
 - The 24 empty placeholder files (README.me, readme.me, readme) and the 19 folders left empty (Q5 A): .github/, assets/images/, assets/logos/, assets/themes/, cache/, data/cache/, logs/, plugins/, releases/, scripts/migration/, scripts/release/, scripts/setup/, tests/integration/; and the placeholders of assets/icons/, data/filaments/, data/materials/, data/presets/, data/printers/
 - Known Issue KI-015
 
@@ -5505,6 +5505,41 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-12): see LOT160.md
+- Noam (2026-12-14, decision 168): 839 keys, 48 channels, 0 errors, 1017 + 1, 116 e2e; npm audit 12 (11 moderate, 1 high, development only, KI-038), npm audit --omit=dev 0; Electron 45.7.0; npm run dist: "Installer check passed"
+- npm run test:perf on the PC of Noam (decision 168), every target met: starts 1.65, 0.84 and 0.81 s; import of 50 MB 0.90 s; analysis 2.42 s; memory 754 MB; optimization 2.07 s; automatic save 0.62 s; recovery 0.86 s; import of 500 MB 6.59 s, memory 2 674 MB (noted only)
+- Closure (decision 168): check 1 passed (rc.2 installed over rc.1, the bar "SlicyWeb 1.0.0-rc.2 is installed", About shows 1.0.0-rc.2); check 2 passed (uninstalled: shortcuts gone, .wyproj no longer opens SlicyWeb); subject 6 of Phase 16 Completed
+
+---
+
+# VERSION 0.1.161
+
+Release Type:
+Maintenance (Phase 16, closure of subject 6)
+
+Status:
+In Progress
+
+Date:
+2026-12-14
+
+## Changed
+
+- 0.1.160 Completed with the results, npm run test:perf and the 2 checks of Noam (decision 168); subject 6 of Phase 16 (cleaning, performance, release of 1.0) Completed; Phase 16 stays In Progress until the release of 1.0.0
+- The count of the files never used (decision 167 Q6 A) corrected: the list of Q6 had 31 files besides Renderer.ts (2 071 lines), not 30; lot 160 deleted 30 of them; the documents of lot 160 that named src/renderer/SelectionRenderer.ts as deleted are corrected (CHANGELOG 0.1.160, DECISIONS.md, ARCHITECTURE_DECISION_MATRIX.md 2.21.1, ARCHITECTURE.md 2.0.3, PASSATION.md, docs/lots/LOT159-QUESTIONS.md)
+- PERFORMANCE_SPEC.md 1.6.1 (measures of the PC of Noam); TEST_PLAN.md 2.13.1 (results of the 2 closure checks); PHASES_IMPLEMENTATION_PLAN.md 2.15.12 (subject 6 Completed, lot 161)
+- PASSATION.md: decision 168, lot 161, phase 16; docs/lots/LOT161.md
+
+## Removed
+
+- src/renderer/SelectionRenderer.ts (64 lines, imported nowhere; in the list of Q6 approved by Noam, forgotten in lot 160)
+
+## Tests
+
+- No test changed: 839 keys, 48 channels, 1017 + 1, 116 e2e expected
+
+## Validation Result
+
+- Linux (2026-12-14): see LOT161.md
 ---
 
 # VERSION 0.2.0

@@ -1,6 +1,6 @@
 # SYSTEM ARCHITECTURE
 
-Version: 2.0.2
+Version: 2.0.3
 
 Status: Approved
 
@@ -684,7 +684,7 @@ ObjectRenderer
 
 ```
 
-The selection is drawn by ObjectRenderer (accent color); SelectionRenderer.ts, never used, was deleted in lot 160.
+The selection is drawn by ObjectRenderer (accent color); SelectionRenderer.ts, never used, was deleted in lot 161.
 
 
 

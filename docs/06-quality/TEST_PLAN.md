@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.13.0
+Version: 2.13.1
 
 Status: Approved
 
@@ -2977,6 +2977,8 @@ Closure checks of subject 6 (lot 160; decision 152 Q33 A, decision 167 Q9 A; at 
    the Start menu are gone; a .wyproj file no longer opens with SlicyWeb.
    Failure: an error, a shortcut left, or SlicyWeb still in the list of the apps.
 ```
+
+Results (Noam, 2026-12-14, lot 160, decision 168): check 1 passed (rc.2 installed over rc.1, the bar "SlicyWeb 1.0.0-rc.2 is installed", About shows 1.0.0-rc.2); check 2 passed (shortcuts gone, a .wyproj no longer opens with SlicyWeb); npm run test:perf: every target met (PERFORMANCE_SPEC.md 1.6.1); subject 6 Completed (2.13.1, lot 161).
 
 ---
 

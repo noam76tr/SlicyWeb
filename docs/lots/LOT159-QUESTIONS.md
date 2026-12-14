@@ -47,7 +47,7 @@ L'essentiel du sujet est déjà décidé (décision 152, Q30 à Q33). Il reste *
   | `tests/integration/README.me` | oui |
 
   Aucun programme ne lit ces dossiers. Le cache des profils est dans le dossier des données de l'utilisateur, pas dans `cache/` ni `data/cache/`. Le dossier `releases/` (avec un s) n'a rien à voir avec `release/`, où `npm run dist` écrit l'installeur.
-- **30 autres fichiers de code ne sont jamais utilisés**, en plus de `Renderer.ts` (2 007 lignes en tout). Aucun écran, aucun service et aucun test ne les importe. Ils ne sont donc **pas** dans SlicyWeb installé, parce que la construction n'emporte que le code utilisé (Q6). Ce sont des modèles du début du projet :
+- **31 autres fichiers de code ne sont jamais utilisés**, en plus de `Renderer.ts` (2 071 lignes en tout ; compte corrigé au lot 161, le texte disait 30 alors que le tableau en donne 31 ; le lot 160 en a supprimé 30 et oublié `SelectionRenderer.ts`, supprimé au lot 161). Aucun écran, aucun service et aucun test ne les importe. Ils ne sont donc **pas** dans SlicyWeb installé, parce que la construction n'emporte que le code utilisé (Q6). Ce sont des modèles du début du projet :
 
   | Dossier | Fichiers |
   |---|---|
@@ -105,9 +105,9 @@ L'essentiel du sujet est déjà décidé (décision 152, Q30 à Q33). Il reste *
 - **A (Recommandé) :** ils disparaissent avec leur fichier. Ils sont retirés de la description des dossiers de la documentation (`FILE_STRUCTURE`, `DIRECTORY_PURPOSES`). Chez toi, tu supprimes les dossiers vides (la liste exacte sera dans le lot).
 - **B :** les garder avec un court `README.md` qui dit à quoi ils serviront.
 
-**Q6. Les 30 autres fichiers jamais utilisés ?**
+**Q6. Les 31 autres fichiers jamais utilisés ?**
 - **A (Recommandé) :** supprimés dans le même lot (liste ci-dessus). SlicyWeb installé ne change pas. typecheck, lint et tous les tests le confirment.
-- **B :** seulement `Renderer.ts`, comme décidé. Les 30 restent, et un nouveau problème connu les liste pour après la 1.0.
+- **B :** seulement `Renderer.ts`, comme décidé. Les 31 restent, et un nouveau problème connu les liste pour après la 1.0.
 - **C :** seulement les petits fichiers d'outils sans domaine (`app`, `config`, `constants`, `types`, `utils`, `GitHubRepository`, `PresetRepositorySync` : 17 fichiers). Les dossiers des domaines (`notifications`, `object_manager`, `scene`, `events`, `sceneStore`, `SelectionRenderer`) restent.
 
 **Q7. Le nouveau `README.md` ?**

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.11
+Version: 2.15.12
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-12, lot 160; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166; subject 6, cleaning, performance and release: questions lot 159, all A, decision 167; the whole work of the subject in lot 160, In Progress)
+Status: In Progress (2026-12-14, lot 161; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166; subject 6, cleaning, performance and release: questions lot 159, all A, decision 167; Completed, the whole work of the subject in lot 160, closed in lot 161 with the results, npm run test:perf and the 2 checks of Noam, decision 168; still to come before the end of the phase: the review of the user licence by Noam (a small lot of its own if it changes), his decision on the legal review (KI-023), then the lot of the release of 1.0.0)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2366,6 +2366,7 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 158 (2026-12-12, closure of subject 5): lot 157 validated by Noam (839 keys, 48 channels, 1017 + 1, 115 e2e, "Installer check passed"), both closure checks passed (decision 166); subject 5 Completed. Kept for subject 6 (Noam): his detailed review of the user licence, a change in a small lot of its own before the release of 1.0; in the steps of the creation of slicyweb-releases, the tab Issues stays enabled (article 12 of the licence gives this page as the contact)
 - Lot 159 (2026-12-12, questions of subject 6, Q1 to Q13): answers all A (decision 167): every target of PERFORMANCE_SPEC.md measured by npm run test:perf except the images per second and the warm start, the STL of 500 MB noted only; a network test; the empty folders and 30 other files never used deleted; README.md for a user; a summary for a lawyer in English and French, outside GitHub; the release in three steps (lot 160 with 1.0.0-rc.2 and 2 checks, a lot for the licence if needed, the lot of 1.0.0); slicyweb-releases with Issues, a template, the SHA-256 of the installer; the code repository stays public
 - Lot 160 (2026-12-12, subject 6, the whole work): Electron 45.7.0; deleted: src/renderer/Renderer.ts (KI-015 resolved), 30 other files never used, 24 empty placeholder files and the 19 folders left empty; README.md rewritten; tests/perf/ (npm run test:perf) and tests/e2e/network.spec.ts; the spell checker of Chromium without language (it downloaded dictionaries from a Google server); package.json 1.0.0-rc.2; closure: the results of Noam, npm run test:perf and 2 checks (install rc.2 over rc.1 and open it, uninstall it)
+- Lot 161 (2026-12-14, closure of subject 6): lot 160 validated by Noam (839 keys, 48 channels, 1017 + 1, 116 e2e, npm audit 12 and 0 with --omit=dev, "Installer check passed"), npm run test:perf every target met, both closure checks passed (decision 168); subject 6 Completed; src/renderer/SelectionRenderer.ts deleted (in the list of Q6, forgotten in lot 160; 31 files besides Renderer.ts, not 30)
 
 ## Objectives
 
