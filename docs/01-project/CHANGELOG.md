@@ -5550,7 +5550,7 @@ Release Type:
 Release (Phase 16: SlicyWeb 1.0.0)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-15
@@ -5570,6 +5570,36 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-15): see LOT162.md
+- Noam (2026-12-15, decision 170): 839 keys, 48 channels, 0 errors, 1018 + 1, 116 e2e; npm run dist: "Installer check passed", release\SlicyWeb-Setup-1.0.0.exe; package-lock.json 1.0.0
+- Publication (decision 170): noam76tr/slicyweb-releases created (public; Issues enabled; Wiki, Projects and Discussions disabled) with README.md, licence/ and the template Bug report; release v1.0.0 published (Latest, not a pre-release) with the installer and its SHA-256; latest.json written last
+- Closure of Phase 16 (decision 170): check 1 passed (installer downloaded from the release, installed, About shows 1.0.0); check 2 passed (Check For Updates: "SlicyWeb 1.0.0 is the latest version."); Phase 16 Completed: SlicyWeb 1.0.0 is published
+
+---
+
+# VERSION 0.1.163
+
+Release Type:
+Documentation (closure of Phase 16)
+
+Status:
+Completed
+
+Date:
+2026-12-15
+
+## Changed
+
+- 0.1.162 Completed with the results, the publication and the 2 checks of Noam (decision 170); Phase 16 (Production Validation and Release) Completed; SlicyWeb 1.0.0 published in noam76tr/slicyweb-releases
+- PHASES_IMPLEMENTATION_PLAN.md 2.16.0 (Phase 16 Completed, the last phase of the plan); ROADMAP.md 2.4.1 (Phase 14, Production Release, Completed); TEST_PLAN.md 2.14.1 (results of the 2 checks); DECISIONS.md (ADR-046, closure)
+- PASSATION.md: decision 170, lot 163, phase 16; docs/lots/LOT163.md
+
+## Tests
+
+- No code changed: the results of lot 162 stay (839 keys, 48 channels, 1018 + 1, 116 e2e)
+
+## Validation Result
+
+- Nothing to run: documents only
 ---
 
 # VERSION 0.2.0

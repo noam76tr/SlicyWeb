@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.15.13
+Version: 2.16.0
 
 Status: Approved
 
@@ -2336,7 +2336,7 @@ Open issues after the closure of Phase 15: KI-032 (accuracy of the time, Phase 1
 
 # PRODUCTION VALIDATION AND RELEASE
 
-Status: In Progress (2026-12-15, lot 162; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166; subject 6, cleaning, performance and release: questions lot 159, all A, decision 167; Completed, the whole work of the subject in lot 160, closed in lot 161 with the results, npm run test:perf and the 2 checks of Noam, decision 168; the user licence read by Noam, unchanged, and 1.0 published without the review of a lawyer (KI-023 open, no longer before 1.0), decision 169; release of 1.0.0 in lot 162; the phase closes with the 2 checks of Noam after the publication)
+Status: Completed (2026-12-15, lot 163, decision 170: SlicyWeb 1.0.0 published, both closure checks passed; lot 162; questions lot 144, documentation lot 145; subject 1: Completed, zod 4 in lot 146, fast-xml-parser, npm audit fix and Electron 45 in lot 147, closed with the results of Noam, decision 155; subject 2, downloaded data: Completed, the whole subject in lot 148, closed in lot 149 with the results and the check of Noam, decision 157; subject 3, accuracy of the time: questions lot 150, all A, decision 158; Completed, the whole subject in lot 151, closed in lot 152 with the results of Noam, without manual check, decision 159; subject 4, installation and updates: questions lot 153, all A, decision 160; Completed, the whole subject in lot 154 (v5), closed in lot 155 with the results and the 2 checks of Noam, decision 164; subject 5, Help menu: questions lot 156, all A, decision 165; Completed, the whole subject in lot 157, closed in lot 158 with the results and the 2 checks of Noam, decision 166; subject 6, cleaning, performance and release: questions lot 159, all A, decision 167; Completed, the whole work of the subject in lot 160, closed in lot 161 with the results, npm run test:perf and the 2 checks of Noam, decision 168; the user licence read by Noam, unchanged, and 1.0 published without the review of a lawyer (KI-023 open, no longer before 1.0), decision 169; release of 1.0.0 in lot 162; Phase 16 closed in lot 163 with the publication and the 2 checks of Noam)
 
 Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A except Q9 B; LOT144-QUESTIONS.md; decision 152):
 
@@ -2368,6 +2368,9 @@ Decisions (ADR-046, answers of Noam to lot 144, Q1 to Q34, 2026-12-07, all A exc
 - Lot 160 (2026-12-12, subject 6, the whole work): Electron 45.7.0; deleted: src/renderer/Renderer.ts (KI-015 resolved), 30 other files never used, 24 empty placeholder files and the 19 folders left empty; README.md rewritten; tests/perf/ (npm run test:perf) and tests/e2e/network.spec.ts; the spell checker of Chromium without language (it downloaded dictionaries from a Google server); package.json 1.0.0-rc.2; closure: the results of Noam, npm run test:perf and 2 checks (install rc.2 over rc.1 and open it, uninstall it)
 - Lot 161 (2026-12-14, closure of subject 6): lot 160 validated by Noam (839 keys, 48 channels, 1017 + 1, 116 e2e, npm audit 12 and 0 with --omit=dev, "Installer check passed"), npm run test:perf every target met, both closure checks passed (decision 168); subject 6 Completed; src/renderer/SelectionRenderer.ts deleted (in the list of Q6, forgotten in lot 160; 31 files besides Renderer.ts, not 30)
 - Lot 162 (2026-12-15, release of 1.0.0, decision 169): package.json 1.0.0; the month in the release notes; a test: the version of package.json is the newest section of the notes; the files of slicyweb-releases (README.md, licence/, the template Bug report), the English notes of v1.0.0 and latest.json, with the steps of publication; closure of Phase 16: 2 checks after the publication
+- Lot 163 (2026-12-15, closure of Phase 16, documents only): lot 162 validated by Noam (839 keys, 48 channels, 1018 + 1, 116 e2e, "Installer check passed"); slicyweb-releases created, release v1.0.0 published, latest.json written last; check 1 (installer of the release, About 1.0.0) and check 2 ("SlicyWeb 1.0.0 is the latest version.") passed (decision 170); Phase 16 Completed
+
+Open issues after the closure of Phase 16: KI-023 (legal review, before the reading of the profiles of a slicer), KI-037 (unsigned installer), KI-038 (build tools of electron-builder); KI-007, KI-030, KI-031, KI-033 and KI-034 (HTTP APIs of API_SPEC.md, none in the application). Phase 16 is the last phase of this plan: the next work is chosen by Noam.
 
 ## Objectives
 
@@ -2395,7 +2398,7 @@ The profiles and the mapping files downloaded are accepted only with a valid sig
 
 The estimated time and weight are within ±20 % of Cura on average (KI-032; lot 151: 15 % on the time, 3 % on the weight).
 
-SlicyWeb 1.0.0-rc installs, opens and uninstalls on the PC of Noam (Windows 11); a .wyproj file opens with a double-click.
+SlicyWeb 1.0.0-rc installs, opens and uninstalls on the PC of Noam (Windows 11); a .wyproj file opens with a double-click. SlicyWeb 1.0.0, downloaded from its release, installs and finds itself the latest version (lot 163).
 
 The Help menu opens the manual, the release notes and the About window in the three languages.
 

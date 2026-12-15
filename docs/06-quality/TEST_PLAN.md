@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.14.0
+Version: 2.14.1
 
 Status: Approved
 
@@ -2991,6 +2991,8 @@ Closure checks of Phase 16 (lot 162; at most 2 checks of 2 short steps each), on
 2. Help > Check For Updates: "SlicyWeb 1.0.0 is the latest version."
    Failure: "No version of SlicyWeb published.", a refused answer or an error.
 ```
+
+Results (Noam, 2026-12-15, lot 162, decision 170): check 1 passed (installer downloaded from the release v1.0.0, installed, About shows 1.0.0); check 2 passed ("SlicyWeb 1.0.0 is the latest version.", in French in his SlicyWeb); Phase 16 Completed (2.14.1, lot 163).
 
 ---
 
