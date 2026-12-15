@@ -5517,7 +5517,7 @@ Release Type:
 Maintenance (Phase 16, closure of subject 6)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-14
@@ -5540,6 +5540,36 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-14): see LOT161.md
+- Noam (2026-12-14, decision 169): SelectionRenderer.ts deleted on his PC and on GitHub; typecheck and lint 0 errors, 1017 + 1
+
+---
+
+# VERSION 0.1.162
+
+Release Type:
+Release (Phase 16: SlicyWeb 1.0.0)
+
+Status:
+In Progress
+
+Date:
+2026-12-15
+
+## Changed
+
+- package.json: version 1.0.0 (decision 167 Q9 A, decision 169)
+- public/help/en, fr and he/release-notes.md: the month of the release under the title of 1.0.0 (December 2026)
+- KI-023 stays open but no longer blocks 1.0: Noam publishes 1.0 without the review of a lawyer (decision 169); the user licence is kept as it is, a change comes in a later version
+- Documents: DECISIONS.md (ADR-046, amendment of decision 169), PHASES_IMPLEMENTATION_PLAN.md 2.15.13, TEST_PLAN.md 2.14.0 (2 checks of the release), DEVELOPER_MANUAL.md 1.3.1 (package-lock.json, files of slicyweb-releases); PASSATION.md: decision 169, lot 162; docs/lots/LOT162.md
+- Outside the repository (lot folder): the files of noam76tr/slicyweb-releases (README.md, licence/ with the 3 texts, .github/ISSUE_TEMPLATE/bug_report.md), the English notes of the release v1.0.0, latest.json
+
+## Tests
+
+- HelpFiles.test.ts: the version of package.json (without its pre-release part) is the newest section of the release notes, in the three languages (1019 here; 1018 + 1 skipped on Windows)
+
+## Validation Result
+
+- Linux (2026-12-15): see LOT162.md
 ---
 
 # VERSION 0.2.0
@@ -6347,13 +6377,15 @@ Affected Module: data/printers/, data/materials/, data/filaments/, noam76tr/slic
 
 Issue: The printer profiles, materials and filaments of SlicyWeb are written from the pages and technical data sheets of the manufacturers and no profile file of a slicer is copied (the slicer profiles are under AGPL-3.0 or LGPL-3.0, or without licence). No legal review has confirmed this approach (copyright of the pages, database right in Europe, licence of the data of the profile repository, all rights reserved).
 
-Resolve Before: Phase 16 - Production Release (technical plan)
+Resolve Before: The reading of the profiles of a slicer (ADR-043), or a legal review asked by the owner (no longer before 1.0, decision 169)
 
-Planned Resolution: Legal review of the printer profiles, materials and filaments, of the SOURCES.md files and of the licences before the public release.
+Planned Resolution: Legal review of the printer profiles, materials and filaments, of the SOURCES.md files and of the licences.
 
 Also covered (0.1.116, ADR-040, answers of Noam to lot 115, Q5 A and Q8 A): the names of the slicer profiles kept as references in data/templates/ (names only, never a value, sources in data/templates/SOURCES.md); and the mark "Application" of the 3MF files exported for OrcaSlicer and Bambu Studio ("OrcaSlicer-<version>" or "BambuStudio-<version>"), written for compatibility only, because without it these slicers ignore the settings of each object; SlicyWeb is named in the metadata Designer and in the export report (request of Noam, 2026-11-28).
 
 Since 0.1.145 (ADR-046, Q12 and Q13 A): in subject 6 of Phase 16, Claude writes a one-page summary for a lawyer (what is published, where it comes from, under which licence; no legal advice); Noam decides, and the public version 1.0 waits for his decision. The reading of the profiles of a slicer (ADR-043) comes after the legal review, after 1.0.
+
+Since 0.1.162 (decision 169, 2026-12-15): Noam publishes 1.0 without the review of a lawyer; the summary for a lawyer of lot 160 stays in the folder of the lot; the issue stays open.
 
 
 ---

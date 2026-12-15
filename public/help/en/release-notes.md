@@ -2,6 +2,8 @@
 
 ## SlicyWeb 1.0.0 {#v1.0.0}
 
+Released in December 2026.
+
 ### What SlicyWeb 1.0 does
 
 SlicyWeb prepares your 3D prints before the slicer. You choose your printer, your material and your filament from checked profiles, updated over the Internet and signed. You import STL and 3MF models, several plates included, and place them on the plate. SlicyWeb analyzes each object: overhangs, bridges, thin walls, stability and mesh. It recognizes the type of object and recommends for each one a preset and complete settings. It estimates the time, the filament and the cost, and can optimize the orientation, the time and the material. You can change each setting and keep your own presets. SlicyWeb exports the plate to Cura, OrcaSlicer, PrusaSlicer and Bambu Studio, with the steps to follow in the slicer. The .wyproj projects keep all your work, with a recovery copy after a crash. The interface is in English, French and Hebrew.

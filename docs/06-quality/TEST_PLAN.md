@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.13.1
+Version: 2.14.0
 
 Status: Approved
 
@@ -2979,6 +2979,18 @@ Closure checks of subject 6 (lot 160; decision 152 Q33 A, decision 167 Q9 A; at 
 ```
 
 Results (Noam, 2026-12-14, lot 160, decision 168): check 1 passed (rc.2 installed over rc.1, the bar "SlicyWeb 1.0.0-rc.2 is installed", About shows 1.0.0-rc.2); check 2 passed (shortcuts gone, a .wyproj no longer opens with SlicyWeb); npm run test:perf: every target met (PERFORMANCE_SPEC.md 1.6.1); subject 6 Completed (2.13.1, lot 161).
+
+Release of 1.0.0 (2.14.0, lot 162, decision 169): HelpFiles.test.ts also checks that the version of package.json, without its pre-release part, is the newest section of the release notes in the three languages.
+
+Closure checks of Phase 16 (lot 162; at most 2 checks of 2 short steps each), on the PC of Noam, after the publication of v1.0.0 and of latest.json in slicyweb-releases:
+
+```text
+1. On the page of the release v1.0.0, download SlicyWeb-Setup-1.0.0.exe and install it;
+   Help > About shows version 1.0.0.
+   Failure: the download or the installer fails, or another version in About.
+2. Help > Check For Updates: "SlicyWeb 1.0.0 is the latest version."
+   Failure: "No version of SlicyWeb published.", a refused answer or an error.
+```
 
 ---
 

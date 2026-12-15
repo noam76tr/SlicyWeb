@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.3.0
+Version: 1.3.1
 
 Status: Approved
 
@@ -179,8 +179,8 @@ Before the first version (decision 167 Q10 and Q11 A, decision 166):
 1. GitHub > New repository: noam76tr/slicyweb-releases, Public, with a README
 2. Settings > General > Features: Issues CHECKED (the user licence gives this page as
    the contact, article 12); Wiki, Projects and Discussions not checked
-3. Files (given by the lot of the release): README.md (short, English), licence/ with
-   the three texts of assets/installer/license_*.txt, .github/ISSUE_TEMPLATE/bug_report.md
+3. Files (given by the lot of the release, lot 162): README.md (short, English), licence/ with
+   the three texts of assets/installer/license_*.txt (same names), .github/ISSUE_TEMPLATE/bug_report.md
    (English: what happened, what was expected, the information of Help > About > Copy
    Information, the version of Windows)
 4. latest.json only at the end of Publish A Version
@@ -193,7 +193,9 @@ From 1.0 (subject 6), the installers are published in the Releases of the public
 ```text
 1. package.json: "version" of the new version (1.0.0, then 1.0.1 for a fix, 1.1.0 for a new feature);
    public/help/en, fr and he/release-notes.md: the section "## SlicyWeb <version> {#v<version>}"
-   at the top, the same in the three languages (lot 157, decision 165 Q10 A)
+   at the top, the same in the three languages (lot 157, decision 165 Q10 A), with the month
+   of the release under the title; a test checks that this section is the newest one;
+   npm install --package-lock-only writes the version into package-lock.json
 2. npm run dist
 3. On GitHub, slicyweb-releases > Releases > Draft a new release:
    tag v<version> (for example v1.0.0), title "SlicyWeb <version>",

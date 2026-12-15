@@ -119,6 +119,23 @@ describe("Help files", () => {
     expect(ids[1]).toEqual(ids[0]);
     expect(ids[2]).toEqual(ids[0]);
   });
+
+  // Lot 162 (decision 169): the version built is the newest section of the
+  // notes; a pre-release (1.0.0-rc.2) points to the section of its version
+  it("release notes: the version of package.json is the newest section", () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+    ) as { version: string };
+    const release = version.split("-")[0];
+
+    for (const language of LANGUAGES) {
+      const sections = parseHelpMarkdown(
+        helpFile(language, "release-notes.md"),
+      ).sections;
+
+      expect(sections[0]?.id).toBe(`v${release}`);
+    }
+  });
 });
 
 describe("User licence", () => {

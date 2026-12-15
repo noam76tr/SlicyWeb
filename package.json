@@ -1,7 +1,7 @@
 {
   "name": "slicyweb",
   "productName": "SlicyWeb",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "author": "SlicyWeb SMART SLICER Project",
   "private": true,
   "license": "UNLICENSED",
