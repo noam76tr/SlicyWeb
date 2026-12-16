@@ -416,7 +416,7 @@ test("enters a printer of the user, uses it and deletes it", async ({
 test("shows the profiles in use and refreshes them", async ({ launch }) => {
   const { window: page, errors, app } = await launch();
   const tag = (key: string) =>
-    en[key as keyof typeof en].replace("{tag}", "v1.0.1");
+    en[key as keyof typeof en].replace("{tag}", "v1.3.0");
 
   await expect(
     page
@@ -437,13 +437,25 @@ test("shows the profiles in use and refreshes them", async ({ launch }) => {
   await expect(status).not.toHaveText(en["printer.profiles.checking"], {
     timeout: 40_000,
   });
-  expect([
-    tag("printer.profiles.updated"),
-    en["printer.profiles.upToDate"],
-    en["printer.profiles.unreachable"],
-    en["printer.profiles.notPublished"],
-    en["printer.profiles.refused"],
-  ]).toContain(await status.textContent());
+  // "Updated" names the tag of the first list updated: the printers, or
+  // another list when the printers of the repository are older than those
+  // of the application (lot 165: v1.3.0 here, v1.0.1 in the repository
+  // until it is published)
+  const text = (await status.textContent()) ?? "";
+  const updated = new RegExp(
+    `^${en["printer.profiles.updated"]
+      .replace(/[.()]/g, "\\$&")
+      .replace("{tag}", "v\\d+\\.\\d+\\.\\d+")}$`,
+  );
+  expect(
+    updated.test(text) ||
+      [
+        en["printer.profiles.upToDate"],
+        en["printer.profiles.unreachable"],
+        en["printer.profiles.notPublished"],
+        en["printer.profiles.refused"],
+      ].includes(text),
+  ).toBe(true);
 
   // The printers stay available whatever the result
   const selector = page.getByLabel(en["printer.selector"]);

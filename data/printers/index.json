@@ -1,7 +1,7 @@
 {
   "type": "printer-index",
   "version": "1.0.0",
-  "tag": "v1.0.1",
+  "tag": "v1.3.0",
   "profiles": [
     {
       "file": "anycubic_kobra2_max.json",
@@ -86,7 +86,7 @@
     {
       "file": "bambu_p1s.json",
       "id": "bambu_p1s",
-      "sha256": "75d2efbcb21e5ec90e00d46e67d4b2f9c44967add851a02dce78bcaa39ce0118"
+      "sha256": "38d7148610913652702f1d5fa76653eed639c5b3c6055b3f03b0df8e67e9c167"
     },
     {
       "file": "bambu_x1c.json",
@@ -191,7 +191,7 @@
     {
       "file": "creality_k2.json",
       "id": "creality_k2",
-      "sha256": "d710d511e0abafc8847da548ce3300ed1595ca4655b108140cf03b4d69b83ebd"
+      "sha256": "e3b0febe9ff1d58d3c87c2eb453b4a6f8340dc7771471bb355e094783fa250f4"
     },
     {
       "file": "creality_k2_plus.json",
@@ -201,7 +201,7 @@
     {
       "file": "creality_k2_pro.json",
       "id": "creality_k2_pro",
-      "sha256": "3b0827aa2bcb6ca0d62fdebd3ec56a6a3d8fc4039596357f34a851292f67cdfd"
+      "sha256": "3daec0be2d569556e810ceb5253ec5b51eb9e795755cc473b9952486f975cbdc"
     },
     {
       "file": "creality_k2_se.json",
@@ -221,12 +221,12 @@
     {
       "file": "elegoo_neptune4.json",
       "id": "elegoo_neptune4",
-      "sha256": "0f917844452787ccf69366082ab4fa45a0624fcd6658a50f88d328a2915288a7"
+      "sha256": "f0bb60a674b02267530d30c269c604afec4b1e3d9ea98db787e07cd6cbbdf687"
     },
     {
       "file": "elegoo_neptune4_max.json",
       "id": "elegoo_neptune4_max",
-      "sha256": "fa2feec9c9c45fcde572dacce36f0fa5fd35684d6bd50a31c37d69346af4bd83"
+      "sha256": "029f593478571a2639df10bf1de43761af0c2964985f7bcc9bd93c905b6c515e"
     },
     {
       "file": "elegoo_neptune4_plus.json",
@@ -331,27 +331,27 @@
     {
       "file": "raise3d_pro3.json",
       "id": "raise3d_pro3",
-      "sha256": "821bc9fb5941d2e18fb140ea066956af76764c06480196717268a5ce3937f7f9"
+      "sha256": "e47cee0b933aac5cbd0e21237a6d38ef737558419ada50d01fc5d838de9b3012"
     },
     {
       "file": "raise3d_pro3_plus.json",
       "id": "raise3d_pro3_plus",
-      "sha256": "ba79db0d5fb2de26c6c7867377a4af0d6b5b3a3a776028ed61196f93da8b2416"
+      "sha256": "667421dbfab18418bf9230c400206d1a4b2ea79096fb514ba0fd3659974a6ca1"
     },
     {
       "file": "snapmaker_j1.json",
       "id": "snapmaker_j1",
-      "sha256": "54b08601b03a80cdf1cd34aa215700bca26c9d37fdb017bc037ee0f0be75ea5a"
+      "sha256": "5a9108c9c9fa890b39748e7b6a0de77a6f839a4b35f8c13b0e19ff06efe57896"
     },
     {
       "file": "snapmaker_u1.json",
       "id": "snapmaker_u1",
-      "sha256": "6f2a9a79a41eb581a091af7bcbed812d48f2c80475b0fd6dee331627e9d29c7c"
+      "sha256": "c6f78dbc6b59e47fc53404bffc9738b7d20bd84e14b55e3484eb3a9746b048d5"
     },
     {
       "file": "sovol_sv06_ace.json",
       "id": "sovol_sv06_ace",
-      "sha256": "2c9171b7e1b67691c45ace0f2a7ed9b7a3572b7556ca0e6efb2a1651734e0de8"
+      "sha256": "f378e08f4323b7325a91b59627f90e9fc0ebffbac894aafaa3bcdd877c9095b0"
     },
     {
       "file": "sovol_sv06_plus_ace.json",
@@ -366,12 +366,12 @@
     {
       "file": "sovol_sv08_max.json",
       "id": "sovol_sv08_max",
-      "sha256": "994e50fa6e62f8063d3ae0d6b4815894a20b32190dd2fad7e1ec59dc4024926a"
+      "sha256": "552296a3b61546031cc55410411e99e7fc7bb91944f700284c4ae83473aed27b"
     },
     {
       "file": "sovol_zero.json",
       "id": "sovol_zero",
-      "sha256": "b7bcd8c9097b6ce909002cef915f8a256c2aca04b63a56f31a74ab4429ba7688"
+      "sha256": "4e6b281f42a99fcc351fac5b6545e8d4590dfc7b40328c1fa44f168f80ad37a4"
     },
     {
       "file": "ultimaker_factor_4_plus.json",

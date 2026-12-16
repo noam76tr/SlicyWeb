@@ -5602,6 +5602,31 @@ Date:
 - Nothing to run: documents only
 ---
 
+# VERSION 0.1.165
+
+Release Type:
+Data (Phase 17, subject 1: extruder type of 24 printers)
+
+Status:
+In Progress
+
+Date:
+2026-12-16
+
+## Changed
+
+- data/printers: extruder.type direct_drive for 12 printers, each from a page of its manufacturer that names it (decision 171 Q3 and Q4 A): Bambu Lab P1S, Creality K2 and K2 Pro, Elegoo Neptune 4 and Neptune 4 Max, Raise3D Pro3 and Pro3 Plus, Snapmaker J1 and U1, Sovol SV06 ACE, SV08 MAX and Zero; 12 stay unknown, checked again (Bambu Lab A1, A1 mini, H2C, P1P and X1 Carbon, BIQU B1 and Hurakan, Elegoo Centauri Carbon, Flashforge AD5X, Creator 5, Creator 5 Pro and Guider 3 Ultra); data/printers/SOURCES.md quotes each page; data/printers/index.json tag v1.3.0 (newer than every tag of slicyweb-profiles), published by Noam with npm run profiles:sign
+- Documents: DECISIONS.md (ADR-047), PHASES_IMPLEMENTATION_PLAN.md 2.17.0 (Phase 17), ROADMAP.md 2.5.0, TEST_PLAN.md 2.15.0 (closure check of subject 1), DEVELOPER_MANUAL.md 1.3.2 (npm audit: KI-038 waits for electron-builder 27); KNOWN ISSUES: KI-037 and KI-038 (decision 171); PASSATION.md: decision 171, lots 164 and 165, phase 17; docs/lots/LOT165.md
+
+## Tests
+
+- ProfileSync.test.ts and printer.spec.ts: the tag of the profiles of the application is v1.3.0; printer.spec.ts accepts "Profiles updated" with any tag (the first list updated is named: until v1.3.0 is published, the printers of the repository are older than those of the application and the materials are named)
+
+## Validation Result
+
+- Linux (2026-12-16): see LOT165.md
+---
+
 # VERSION 0.2.0
 
 Release Type:
@@ -6485,9 +6510,11 @@ Affected Module: electron-builder.json (Windows installer)
 
 Issue: The installer of SlicyWeb is not signed with a code signing certificate (ADR-046 Q19 A). Windows SmartScreen may show "Windows protected your PC" at the first start of the installer; the user clicks "More info", then "Run anyway" (DEVELOPER_MANUAL.md, Windows Installer; the manual of the users, subject 5).
 
-Resolve Before: A version distributed widely, after 1.0
+Resolve Before: A version distributed widely, after 1.0; a new research in June 2027 (decision 171 Q11 A)
 
 Planned Resolution: Buy a code signing certificate and sign the installer in npm run dist (electron-builder win.signtoolOptions), then remove the explanation from the manual.
+
+Since 0.1.165 (decision 171, ADR-047): not now. Research of 2026-12-15: Azure Artifact Signing accepts individuals in the USA and Canada only; an OV certificate for an individual costs about 130 to 300 dollars a year and shows the legal name of the developer; no certificate removes the SmartScreen message at once (the reputation grows with the downloads). Idea for a future phase: the Microsoft Store (MSIX, free, signed by Microsoft, no SmartScreen warning).
 
 ---
 
@@ -6499,9 +6526,9 @@ Affected Module: package.json (devDependencies: electron-builder)
 
 Issue: After npm install --save-dev electron-builder@^26.18.0, npm audit reports 12 vulnerabilities (11 moderate, 1 high) in the build tools of electron-builder 26.18.1 (app-builder-lib, @electron/asar, @electron/universal, dmg-builder, electron-builder-squirrel-windows, electron-winstaller, glob, minimatch, rimraf, tar, temp). They run only on the PC of the developer during npm run dist and are never packed in the installer: npm audit --omit=dev reports 0 vulnerabilities. npm audit fix without --force changes nothing; npm audit fix --force would install electron-builder 24.13.3 (an old major version) and must not be used.
 
-Resolve Before: Each new version of electron-builder (checked before 1.0, subject 6)
+Resolve Before: electron-builder 27 stable (decision 171 Q9 B); checked again in each lot that touches the dependencies
 
-Planned Resolution: Update electron-builder when a version with fixed dependencies is published (npm install --save-dev electron-builder@latest), then npm audit again.
+Planned Resolution: Update electron-builder when a version with fixed dependencies is published (npm install --save-dev electron-builder@latest), then npm audit again. Not by overrides of major versions under electron-builder 26 (decision 171 Q9 B: a risk of silent breakage for a small benefit; npm audit --omit=dev gives 0). On 2026-12-15: latest 26.18.0, v26 26.18.1, next 27.0.0-alpha.17 (tar 8, @electron/asar 4, minimatch 11).
 
 ---
 

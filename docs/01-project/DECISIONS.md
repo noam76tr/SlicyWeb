@@ -3580,6 +3580,39 @@ Reason:
 ---
 
 
+# ADR-047
+
+Title: After 1.0 (Extruder Type Of 24 Printers, Build Tools, Signature Of The Installer)
+
+Status: Accepted
+
+Date: 2026-12-16
+
+## Context
+
+SlicyWeb 1.0.0 was published on 2026-12-15 (Phase 16, ADR-046). Noam opened a new phase with three subjects, in this order: the extruder type of the 24 printers marked unknown (decision 87), the alerts of npm audit in the build tools of electron-builder (KI-038), and the installer without signature (KI-037). The legal review (KI-023) and the web version (KI-024) are not in this phase. Questions: docs/lots/LOT164-QUESTIONS.md (Q1 to Q12); answers of Noam: decision 171 (PASSATION.md), all A except Q9 B.
+
+## Decision
+
+- Phase (Q1, Q2): Phase 17 of the technical plan, "After 1.0"; the documents of the phase go in the lot of subject 1. No new version of SlicyWeb unless a subject changes the installed program.
+- Subject 1, extruder type (Q3 to Q8): a source is any page or PDF published on a site of the manufacturer (specifications, official wiki, manual, official store, blog of the manufacturer); never a reseller, a test, a forum, a video or a profile of a slicer (decision 47). The type is written only when the page names it for the model, or for the series of the model ("direct drive", "direct extruder", "Bowden"); the words are quoted in data/printers/SOURCES.md; a photo, a diagram, a spare part or a review by a customer does not count. Only extruder.type is checked (the count only when the same page says otherwise). Without a clear source the printer stays unknown, with "checked again on <date>" and the pages read. The profiles are published in slicyweb-profiles by Noam (npm run profiles:sign, a new release), without a new version of SlicyWeb; one closure check.
+- Subject 2, KI-038 (Q9 B, Q10 without object): no overrides of major versions under electron-builder 26 (a risk of silent breakage for a small benefit: the alerts touch only the build tool, and npm audit --omit=dev gives 0). KI-038 stays open until electron-builder 27 is stable (27.0.0-alpha.17 on 2026-12-15 uses tar 8, @electron/asar 4 and minimatch 11); checked again in each lot that touches the dependencies. No manual check.
+- Subject 3, KI-037 (Q11 A, Q12 without object): no signature now. Research of 2026-12-15 (LOT164-QUESTIONS.md, with its sources): Azure Artifact Signing accepts individuals in the USA and Canada only; an OV certificate for an individual costs about 130 to 300 dollars a year, with its key on a device or in the cloud of the vendor, and shows the legal name of the developer; since 2024 no certificate (OV or EV) removes the SmartScreen message at once, the reputation grows with the downloads. A new research in June 2027. The Microsoft Store (MSIX, free for individuals, signed by Microsoft, no SmartScreen warning) is noted as an idea for a future phase.
+
+## Consequences
+
+- 12 of the 24 printers get extruder.type direct_drive (lot 165): their retraction is exported and the warning EXTRUDER_UNKNOWN is no longer shown for them; 12 stay unknown
+- The installed program does not change in this phase
+
+## Related Documents
+
+- LOT164-QUESTIONS.md, LOT165.md (docs/lots/), decision 171 (PASSATION.md)
+- data/printers/SOURCES.md, PHASES_IMPLEMENTATION_PLAN.md 2.17.0 (Phase 17)
+- ADR-032 (sources of the profiles), ADR-046 (KI-037, KI-038)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

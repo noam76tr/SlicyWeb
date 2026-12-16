@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -103,6 +103,7 @@ The technical phases are organized to provide the capabilities required by the f
 | Phase 14        | Target Slicer Export                     | Phase 12 - Target Slicer Export                            |
 | Phase 15        | Advanced Features                        | Phase 13 - Advanced Features                               |
 | Phase 16        | Production Validation and Release        | Phase 14 - Production Release                              |
+| Phase 17        | After 1.0                                | After Phase 14 (maintenance of 1.0)                        |
 |-----------------|------------------------------------------|------------------------------------------------------------|
 
 ### Mapping Rules
@@ -2403,6 +2404,31 @@ SlicyWeb 1.0.0-rc installs, opens and uninstalls on the PC of Noam (Windows 11);
 The Help menu opens the manual, the release notes and the About window in the three languages.
 
 The targets of PERFORMANCE_SPEC.md are met on the PC of Noam.
+
+---
+
+# PHASE 17
+
+# AFTER 1.0
+
+Status: In Progress (2026-12-16, lot 165; questions lot 164, all A except Q9 B, decision 171)
+
+Subjects, in this order (ADR-047):
+
+- Subject 1, extruder type of the 24 printers marked unknown: pages of the manufacturers only (decision 47), the type named for the model or its series; lot 165: 12 direct_drive, 12 unknown; published by Noam in slicyweb-profiles (tag v1.3.0); one closure check
+- Subject 2, KI-038: wait for electron-builder 27 stable, no overrides; documents only (lot 165), no check
+- Subject 3, KI-037: no signature now, a new research in June 2027; the Microsoft Store as an idea for a future phase; documents only (lot 165)
+
+Outside the phase: KI-023 (legal review) and the web version (KI-024).
+
+Lots:
+
+- Lot 164 (2026-12-15): questions Q1 to Q12 (docs/lots/LOT164-QUESTIONS.md), with the research on the signature of code; decision 171
+- Lot 165 (2026-12-16): subject 1 (data/printers, SOURCES.md, index.json v1.3.0), ADR-047 and the documents of subjects 2 and 3
+
+## Validation
+
+After Refresh Profiles, the recommendation for the 12 printers corrected no longer shows EXTRUDER_UNKNOWN; their sources are quoted in data/printers/SOURCES.md.
 
 ---
 

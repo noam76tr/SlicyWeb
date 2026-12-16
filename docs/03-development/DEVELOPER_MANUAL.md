@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.3.1
+Version: 1.3.2
 
 Status: Approved
 
@@ -223,4 +223,4 @@ SlicyWeb reads https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main
 
 ## npm audit
 
-npm audit counts the alerts of the build tools of electron-builder (KI-038): they are development tools, never packed in the installer. npm audit --omit=dev must report 0 vulnerabilities. Never run npm audit fix --force: it would install an old major version of electron-builder.
+npm audit counts the alerts of the build tools of electron-builder (KI-038): they are development tools, never packed in the installer. npm audit --omit=dev must report 0 vulnerabilities. Never run npm audit fix --force: it would install an old major version of electron-builder. No overrides of major versions under electron-builder 26 either (decision 171 Q9 B): KI-038 waits for electron-builder 27 stable, checked again in each lot that touches the dependencies (npm view electron-builder dist-tags).

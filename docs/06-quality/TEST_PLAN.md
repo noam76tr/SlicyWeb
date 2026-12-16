@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.14.1
+Version: 2.15.0
 
 Status: Approved
 
@@ -2993,6 +2993,16 @@ Closure checks of Phase 16 (lot 162; at most 2 checks of 2 short steps each), on
 ```
 
 Results (Noam, 2026-12-15, lot 162, decision 170): check 1 passed (installer downloaded from the release v1.0.0, installed, About shows 1.0.0); check 2 passed ("SlicyWeb 1.0.0 is the latest version.", in French in his SlicyWeb); Phase 16 Completed (2.14.1, lot 163).
+
+Closure check of subject 1 of Phase 17 (2.15.0, lot 165, decision 171 Q8 A), on the PC of Noam, after the publication of the profiles v1.3.0 in slicyweb-profiles:
+
+```text
+1. Printer > Refresh Profiles: "Profiles updated (v1.3.0)."
+2. Choose the Sovol SV06 ACE, import a model, select it; Settings tab, section
+   Recommendations: no line "Extruder type unknown: direct drive retraction used."
+   Failure: another tag, an error of signature, or the line EXTRUDER_UNKNOWN shown.
+```
+ProfileSync.test.ts and printer.spec.ts read the tag v1.3.0 of the profiles of the application.
 
 ---
 
