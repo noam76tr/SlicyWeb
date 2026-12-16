@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.8.0
+Version: 2.8.1
 
 Status: Approved
 
@@ -402,7 +402,8 @@ No redirect followed; 15 seconds at most; an answer of 64 KB at most (Content-Le
 The answer is JSON valid with the Latest Version File, otherwise refused
 The page opened by Download is html_url of the answer, only when it starts with
 https://github.com/noam76tr/slicyweb-releases/releases/ and holds only letters, digits, . _ / -
-The window never gives an address to open; the page is the one of the last search of the main process
+The window never gives an address to open; the page is the one of the last search started by the main
+process: an older search that ends later changes nothing (2.8.1, lot 166, decision 172)
 Nothing is downloaded or installed by SlicyWeb: the browser opens the page, the user downloads
 No data is sent: the request carries no identifier of the user or of the PC (Q31 A)
 A pre-release is never proposed

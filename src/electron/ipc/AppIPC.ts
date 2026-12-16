@@ -112,6 +112,12 @@ export class AppIPC {
   /** Page of the version found by the last search, or null */
   private releasePage: string | null = null;
 
+  /**
+   * Number of the last search started: only its result sets releasePage,
+   * an older search that ends later is ignored (lot 166, decision 172)
+   */
+  private lastSearch = 0;
+
   /** First start of a newer version, read once at start (lot 157) */
   private newlyInstalled: boolean | null = null;
 
@@ -308,6 +314,8 @@ export class AppIPC {
       return { status: "skipped", current: this.options.version };
     }
 
+    const search = ++this.lastSearch;
+
     // fetch is read at each search (the end-to-end tests replace it)
     const result = await checkForUpdate(this.options.version, {
       fetch: (...args) => globalThis.fetch(...args),
@@ -323,7 +331,11 @@ export class AppIPC {
       this.writeCheckedAt(now);
     }
 
-    this.releasePage = result.status === "available" ? result.url : null;
+    // The search at start can end after a search of the Help menu started
+    // later: its result does not replace the page of the last one
+    if (search === this.lastSearch) {
+      this.releasePage = result.status === "available" ? result.url : null;
+    }
 
     return result;
   }

@@ -292,6 +292,36 @@ describe("Update search", () => {
     });
     expect(opened).toEqual([PAGE]);
   });
+
+  // Lot 166 (decision 172): the search at start ended after the search of
+  // the Help menu and set the page to null; Download opened nothing
+  it("keeps the page of the last search started when an older one ends later", async () => {
+    register();
+    let release: (response: globalThis.Response) => void = () => undefined;
+    const slow = new Promise<globalThis.Response>((resolve) => {
+      release = resolve;
+    });
+    globalThis.fetch = (async () => {
+      fetchCalls++;
+      return fetchCalls === 1 ? slow : latest("v1.0.0")();
+    }) as typeof fetch;
+
+    const atStart = call("update:check", { force: false });
+    await expect(call("update:check", { force: true })).resolves.toMatchObject({
+      data: { result: { status: "available", url: PAGE } },
+    });
+
+    // The search at start ends now: nothing newer
+    release(latest("v0.9.0")());
+    await expect(atStart).resolves.toMatchObject({
+      data: { result: { status: "upToDate" } },
+    });
+
+    await expect(call("update:download", {})).resolves.toMatchObject({
+      success: true,
+    });
+    expect(opened).toEqual([PAGE]);
+  });
 });
 
 describe("app:info and app:open (lot 157)", () => {

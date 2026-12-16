@@ -5627,6 +5627,32 @@ Date:
 - Linux (2026-12-16): see LOT165.md
 ---
 
+# VERSION 0.1.166
+
+Release Type:
+Fix (Phase 17: search for updates)
+
+Status:
+In Progress
+
+Date:
+2026-12-16
+
+## Fixed
+
+- AppIPC.ts: only the last search for updates started keeps the page that Download opens; an older search that ends later (the search at start, after a search of the Help menu) is ignored (decision 172). Before, the late search set the page to nothing and Download opened nothing: updates.spec.ts "shows a new version, opens its page, hides the bar" failed now and then at Noam, since latest.json 1.0.0 exists in slicyweb-releases
+- Documents: SECURITY_SPEC.md 2.8.1 (Application Update Check), TEST_PLAN.md 2.15.1; PASSATION.md: decision 172, lot 166; docs/lots/LOT166.md
+
+## Tests
+
+- AppIPC.test.ts: a first search answers after a second one: the page of the second one is opened (fails with the AppIPC.ts of lot 165)
+- End-to-end: every test starts with a settings.json without the search at start (tests/e2e/fixtures.ts, E2E_PREFERENCES, updates.autoCheck false): no test asks the real GitHub at start; the tests that write their own settings.json add it; updates.spec.ts checks the box from unchecked; network.spec.ts turns the search at start on again (the hook and the proxy keep it off the network)
+
+## Validation Result
+
+- Linux (2026-12-16): see LOT166.md
+---
+
 # VERSION 0.2.0
 
 Release Type:

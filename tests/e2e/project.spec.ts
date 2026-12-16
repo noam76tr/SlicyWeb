@@ -33,6 +33,7 @@ import he from "../../public/locales/he.json";
 
 import {
   cubeStl,
+  E2E_PREFERENCES,
   expect,
   expectObjectCount,
   importFiles,
@@ -253,6 +254,8 @@ test("recovers the project after a forced close; the copy is removed at a normal
         language: "en",
         units: "metric",
         project: { autoSave: true, autoSaveInterval: 5 },
+        // No search at start: nothing asks the real GitHub (decision 172)
+        ...E2E_PREFERENCES,
       },
     }),
   );

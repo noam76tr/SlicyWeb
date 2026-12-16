@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.15.0
+Version: 2.15.1
 
 Status: Approved
 
@@ -2832,7 +2832,9 @@ AppIPC.test.ts                   the .wyproj of the command line (last one,
                                  menu always; a failure, a limit or an
                                  error of the server (v5) or a time in the
                                  future does not count; payloads refused;
-                                 Download opens only the page found
+                                 Download opens only the page found; the
+                                 page of the last search started, an older
+                                 one that ends later is ignored (lot 166)
 UpdateService.test.ts            at start only a new version shown, nothing
                                  asked when the setting is off; the Help
                                  menu shows every result, a limit with its
@@ -3003,6 +3005,8 @@ Closure check of subject 1 of Phase 17 (2.15.0, lot 165, decision 171 Q8 A), on 
    Failure: another tag, an error of signature, or the line EXTRUDER_UNKNOWN shown.
 ```
 ProfileSync.test.ts and printer.spec.ts read the tag v1.3.0 of the profiles of the application.
+
+End-to-end tests without the search at start (2.15.1, lot 166, decision 172): the folder of data of each test gets a settings.json with updates.autoCheck false (tests/e2e/fixtures.ts, E2E_PREFERENCES), so no test asks the real GitHub at start; a test that writes its own settings.json adds E2E_PREFERENCES; network.spec.ts turns the search at start on again, kept off the network by its hook and its proxy. Before, the search at start could end after the search of updates.spec.ts and remove the page of Download.
 
 ---
 

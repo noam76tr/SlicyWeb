@@ -7,7 +7,11 @@
  * of the user (language, settings.json) are never read or changed.
  *
  * Fixtures:
- * - userDataDir: user data folder of the test (kept for a restart);
+ * - userDataDir: user data folder of the test (kept for a restart), with
+ *   a settings.json that turns off the search for a new version at start
+ *   (lot 166, decision 172): nothing asks the real GitHub at start, and a
+ *   late answer cannot change the result of a test; a test that writes
+ *   its own settings.json gives E2E_PREFERENCES with it;
  * - launch(): starts the application, returns it with its window; extra
  *   arguments are added to its command line (a .wyproj file opened by
  *   Windows, lot 154);
@@ -48,6 +52,12 @@ import {
 } from "@playwright/test";
 
 import en from "../../public/locales/en.json";
+
+/**
+ * Preferences of every test (lot 166, decision 172): no search for a new
+ * version at start; the other preferences take their default values
+ */
+export const E2E_PREFERENCES = { updates: { autoCheck: false } } as const;
 
 export const MAIN = path.resolve(__dirname, "../../dist/electron/main.js");
 
@@ -235,6 +245,10 @@ export const test = base.extend<{
   // eslint-disable-next-line no-empty-pattern
   userDataDir: async ({}, use) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "slicyweb-e2e-"));
+    fs.writeFileSync(
+      path.join(dir, "settings.json"),
+      JSON.stringify({ preferences: E2E_PREFERENCES }),
+    );
     await use(dir);
     fs.rmSync(dir, { recursive: true, force: true });
   },

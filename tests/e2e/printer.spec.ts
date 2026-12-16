@@ -41,6 +41,7 @@ import fr from "../../public/locales/fr.json";
 
 import {
   cubeStl,
+  E2E_PREFERENCES,
   expect,
   importFiles,
   objectRows,
@@ -133,7 +134,13 @@ test("keeps the language of a settings.json without printer", async ({
   fs.writeFileSync(
     path.join(userDataDir, "settings.json"),
     JSON.stringify({
-      preferences: { theme: "dark", language: "fr", units: "metric" },
+      // No search at start: nothing asks the real GitHub (decision 172)
+      preferences: {
+        theme: "dark",
+        language: "fr",
+        units: "metric",
+        ...E2E_PREFERENCES,
+      },
     }),
   );
 
@@ -169,7 +176,7 @@ test("keeps the language of a settings.json without printer", async ({
     files: { recentProjects: [] },
     layout: { objectGap: 10 },
     export: { lastSlicer: null },
-    updates: { autoCheck: true },
+    updates: { autoCheck: false },
   });
   expect(errors).toEqual([]);
 });

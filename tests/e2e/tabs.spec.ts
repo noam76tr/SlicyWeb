@@ -32,6 +32,7 @@ import he from "../../public/locales/he.json";
 import {
   closeApp,
   cubeStl,
+  E2E_PREFERENCES,
   expect,
   importFiles,
   openTab,
@@ -134,6 +135,9 @@ test("opens Printer with a settings.json of lot 93, keeps printer, material and 
           autoloadLastMaterial: true,
         },
         gui: { propertiesTab: "object" },
+        // Not in lot 93: no search at start, nothing asks the real GitHub
+        // (decision 172)
+        ...E2E_PREFERENCES,
       },
     }),
   );

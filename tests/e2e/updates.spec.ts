@@ -316,14 +316,15 @@ test("keeps the setting of the search at start after a restart", async ({
   const box = (dialog: typeof general) =>
     dialog.getByRole("checkbox", { name: en["preferences.autoCheckUpdates"] });
 
-  await expect(box(general)).toBeChecked();
-  await box(general).click();
+  // The e2e start without the search at start (decision 172)
   await expect(box(general)).not.toBeChecked();
+  await box(general).click();
+  await expect(box(general)).toBeChecked();
   await closePreferences(first.window);
   await first.app.close();
 
   const second = await launch();
   general = await openPreferences(second.window, "general");
-  await expect(box(general)).not.toBeChecked();
+  await expect(box(general)).toBeChecked();
   expect(second.errors).toEqual([]);
 });

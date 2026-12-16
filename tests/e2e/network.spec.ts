@@ -73,6 +73,12 @@ test("contacts only raw.githubusercontent.com: start, profiles, updates", async 
 
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   fs.writeFileSync(logFile, "");
+  // The e2e start without the search at start (decision 172): this test
+  // turns it on again, the hook and the proxy keep it off the real GitHub
+  fs.writeFileSync(
+    path.join(userDataDir, "settings.json"),
+    JSON.stringify({ preferences: { updates: { autoCheck: true } } }),
+  );
 
   const app = await electron.launch({
     args: [
