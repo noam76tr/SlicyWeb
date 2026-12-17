@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.17.1
+Version: 2.18.0
 
 Status: Approved
 
@@ -2411,7 +2411,7 @@ The targets of PERFORMANCE_SPEC.md are met on the PC of Noam.
 
 # AFTER 1.0
 
-Status: In Progress (2026-12-16, lots 165 to 167; questions lot 164, all A except Q9 B, decision 171; new key and SlicyWeb 1.0.1, decision 173)
+Status: Completed (2026-12-17, lot 168, decision 174: SlicyWeb 1.0.1 and the profiles v1.3.0 published, both closure checks passed; lots 165 to 167; questions lot 164, all A except Q9 B, decision 171; new key and SlicyWeb 1.0.1, decision 173)
 
 Subjects, in this order (ADR-047):
 
@@ -2427,6 +2427,7 @@ Lots:
 - Lot 165 (2026-12-16): subject 1 (data/printers, SOURCES.md, index.json v1.3.0), ADR-047 and the documents of subjects 2 and 3
 - Lot 166 (2026-12-16): only the last search for updates started keeps the page of Download; end-to-end tests without the search at start (decision 172)
 - Lot 167 (2026-12-16): new key of the signature of the profiles (the password of the first key was lost) and SlicyWeb 1.0.1, which knows only the new key; all the lists of slicyweb-profiles signed again, printers v1.3.0 (decision 173, ADR-047 amendment); two closure checks, the one of subject 1 included
+- Lot 168 (2026-12-17): closure of Phase 17 with the publication and the 2 checks of Noam (decision 174); the signature of the filaments made with the new key added to the code repository
 
 ## Validation
 

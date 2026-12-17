@@ -5608,7 +5608,7 @@ Release Type:
 Data (Phase 17, subject 1: extruder type of 24 printers)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-16
@@ -5633,7 +5633,7 @@ Release Type:
 Fix (Phase 17: search for updates)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-16
@@ -5659,7 +5659,7 @@ Release Type:
 Release (Phase 17: SlicyWeb 1.0.1, new key of the signature of the profiles)
 
 Status:
-In Progress
+Completed
 
 Date:
 2026-12-16
@@ -5675,6 +5675,28 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-16): see LOT167.md
+---
+
+# VERSION 0.1.168
+
+Release Type:
+Documentation (closure of Phase 17)
+
+Status:
+Completed
+
+Date:
+2026-12-17
+
+## Changed
+
+- Phase 17 Completed (decision 174): SlicyWeb 1.0.1 published in slicyweb-releases (release v1.0.1, latest.json 1.0.1), the profiles signed with the new key published in slicyweb-profiles (printers v1.3.0); both closure checks passed on the PC of Noam (the update bar of 1.0.0 announces 1.0.1; in 1.0.1, "Profiles updated (v1.3.0)" and no EXTRUDER_UNKNOWN for the Sovol SV06 ACE)
+- data/filaments/index.json.sig: the signature made with the new key, as published in slicyweb-profiles (not sent to the code repository in lot 167)
+- Documents: PHASES_IMPLEMENTATION_PLAN.md 2.18.0, ROADMAP.md 2.5.2, TEST_PLAN.md 2.15.3 (results of the checks); PASSATION.md: decision 174, lot 168; docs/lots/LOT168.md
+
+## Validation Result
+
+- Nothing to run: documents and one signature file
 ---
 
 # VERSION 0.2.0

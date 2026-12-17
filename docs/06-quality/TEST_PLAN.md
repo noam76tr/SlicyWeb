@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.15.2
+Version: 2.15.3
 
 Status: Approved
 
@@ -3017,6 +3017,8 @@ Lot 167 (2.15.2, decision 173): the new key and SlicyWeb 1.0.1. The check above 
    Failure: no bar, another version, "Profiles of the repository refused", or the line shown.
 ```
 HelpFiles.test.ts: the version 1.0.1 of package.json is the newest section of the release notes, in the three languages.
+
+Results (Noam, 2026-12-17, decision 174): check 1 passed (the bar of 1.0.0 announces 1.0.1, Download opens the page of the release v1.0.1); check 2 passed ("Profiles updated (v1.3.0)."; the Sovol SV06 ACE, a cube, type Enclosure, PLA and PLA+: no warning, 100/100). A first try had shown EXTRUDER_UNKNOWN: reproduced with a 1.0.1 installed over 1.0.0 and the cache of 1.0.0 (printers v1.0.1), the printer stays direct_drive from the start; only SlicyWeb 1.0.0 (its printers unknown, the new profiles refused) shows it, so the first try was most probably made in 1.0.0. Phase 17 Completed (2.15.3, lot 168).
 
 End-to-end tests without the search at start (2.15.1, lot 166, decision 172): the folder of data of each test gets a settings.json with updates.autoCheck false (tests/e2e/fixtures.ts, E2E_PREFERENCES), so no test asks the real GitHub at start; a test that writes its own settings.json adds E2E_PREFERENCES; network.spec.ts turns the search at start on again, kept off the network by its hook and its proxy. Before, the search at start could end after the search of updates.spec.ts and remove the page of Download.
 
