@@ -25,4 +25,4 @@
  */
 
 /** Ed25519 public key, 32 bytes in base64; "" when not set */
-export const PROFILE_SIGNING_KEY = "2VdYj0yUPEhGpgUtx2P38kWcuB5hZzJVGKqvfWw3ZWA=";
+export const PROFILE_SIGNING_KEY = "yTmuZj7mSnFRlQorWY8h463odBVYqM616c+nwagtt3Y=";
