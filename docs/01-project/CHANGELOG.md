@@ -5653,6 +5653,30 @@ Date:
 - Linux (2026-12-16): see LOT166.md
 ---
 
+# VERSION 0.1.167
+
+Release Type:
+Release (Phase 17: SlicyWeb 1.0.1, new key of the signature of the profiles)
+
+Status:
+In Progress
+
+Date:
+2026-12-16
+
+## Changed
+
+- package.json: version 1.0.1; release notes 1.0.1 in English, French and Hebrew (new key of the profiles, extruder type of 12 printers, the search for updates of lot 166)
+- New key of the signature of the profiles (decision 173, ADR-047 amendment): the password of the key of lot 148 was lost; Noam makes a new key (npm run profiles:keygen -- --replace), which writes src/constants/ProfileSigningKey.ts; SlicyWeb 1.0.1 knows only the new public key; every index.json of slicyweb-profiles is signed again, the printers published at v1.3.0, the other lists keep their tags; SlicyWeb 1.0.0 refuses the profiles signed with the new key and keeps its profiles (SYNC_004)
+- scripts/build/profiles-keygen.mjs: the backup copy of the key file apart from the password, then "check the password: npm run profiles:sign"
+- help.spec.ts: the first section of the release notes is the version of package.json; the section 1.0.0 is checked by choosing it
+- Documents: DECISIONS.md (ADR-047 amendment), PHASES_IMPLEMENTATION_PLAN.md 2.17.1, ROADMAP.md 2.5.1, DEVELOPER_MANUAL.md 1.4.0 (password in a password manager, backup copy elsewhere, signature tried at once, order of publication after a lost key), SECURITY_SPEC.md 2.8.2, TEST_PLAN.md 2.15.2 (closure checks of Phase 17); PASSATION.md: decision 173, lot 167; docs/lots/LOT167.md
+
+## Validation Result
+
+- Linux (2026-12-16): see LOT167.md
+---
+
 # VERSION 0.2.0
 
 Release Type:

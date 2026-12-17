@@ -1,5 +1,13 @@
 # SlicyWeb Release Notes
 
+## SlicyWeb 1.0.1 {#v1.0.1}
+
+Released in December 2026.
+
+- Profile updates: SlicyWeb checks the profiles with a new signature key. Install 1.0.1 to keep receiving new profiles: SlicyWeb 1.0.0 refuses them and keeps the profiles it has.
+- Printers: the type of extruder is now known for 12 more printers (direct drive), from the pages of their manufacturers: Bambu Lab P1S, Creality K2 and K2 Pro, Elegoo Neptune 4 and Neptune 4 Max, Raise3D Pro3 and Pro3 Plus, Snapmaker J1 and U1, Sovol SV06 ACE, SV08 MAX and Zero. Their retraction is exported. For 12 printers, the type of extruder is still not published by the manufacturer.
+- Check For Updates: when two searches end in a different order, the bar keeps the result of the last one asked.
+
 ## SlicyWeb 1.0.0 {#v1.0.0}
 
 Released in December 2026.

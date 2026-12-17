@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.5.0
+Version: 2.5.1
 
 Status: Approved
 
@@ -1646,6 +1646,8 @@ Update System
 2.4.1 (technical Phase 16, lot 163): Phase 14, Production Release, Completed (2026-12-15): SlicyWeb 1.0.0 published in noam76tr/slicyweb-releases (decision 170).
 
 2.5.0 (ADR-047, technical Phase 17, lot 165): after 1.0, three subjects: the extruder type of 24 printers (profiles only), KI-038 (wait for electron-builder 27), KI-037 (no signature now, research again in June 2027; the Microsoft Store as an idea for later).
+
+2.5.1 (ADR-047, technical Phase 17, lot 167, decision 173): SlicyWeb 1.0.1, with a new key for the signature of the profiles (the password of the first key was lost); SlicyWeb 1.0.0 keeps its profiles but no longer receives new ones.
 
 
 

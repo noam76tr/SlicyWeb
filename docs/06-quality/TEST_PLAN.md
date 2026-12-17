@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.15.1
+Version: 2.15.2
 
 Status: Approved
 
@@ -3005,6 +3005,18 @@ Closure check of subject 1 of Phase 17 (2.15.0, lot 165, decision 171 Q8 A), on 
    Failure: another tag, an error of signature, or the line EXTRUDER_UNKNOWN shown.
 ```
 ProfileSync.test.ts and printer.spec.ts read the tag v1.3.0 of the profiles of the application.
+
+Lot 167 (2.15.2, decision 173): the new key and SlicyWeb 1.0.1. The check above is done in SlicyWeb 1.0.1, after the publication of the profiles signed with the new key (check 2 below). Closure checks of Phase 17, on the PC of Noam, after latest.json 1.0.1:
+
+```text
+1. In SlicyWeb 1.0.0 installed: Help > Check For Updates: the bar announces 1.0.1; Download
+   opens the page of the release v1.0.1.
+2. Install SlicyWeb 1.0.1 from that page, start it, then Printer > Refresh Profiles:
+   "Profiles updated (v1.3.0)."; the Sovol SV06 ACE with a model selected: no line
+   "Extruder type unknown" in Settings > Recommendations.
+   Failure: no bar, another version, "Profiles of the repository refused", or the line shown.
+```
+HelpFiles.test.ts: the version 1.0.1 of package.json is the newest section of the release notes, in the three languages.
 
 End-to-end tests without the search at start (2.15.1, lot 166, decision 172): the folder of data of each test gets a settings.json with updates.autoCheck false (tests/e2e/fixtures.ts, E2E_PREFERENCES), so no test asks the real GitHub at start; a test that writes its own settings.json adds E2E_PREFERENCES; network.spec.ts turns the search at start on again, kept off the network by its hook and its proxy. Before, the search at start could end after the search of updates.spec.ts and remove the page of Download.
 

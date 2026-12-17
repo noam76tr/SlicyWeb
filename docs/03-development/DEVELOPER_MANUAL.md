@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.3.2
+Version: 1.4.0
 
 Status: Approved
 
@@ -38,14 +38,20 @@ Public key: src/constants/ProfileSigningKey.ts, sent to GitHub with the code
 The key file is encrypted by its password (scrypt, then AES-256-GCM): without the password it is useless
 ```
 
-## Backup Copy
+## Password And Backup Copy
+
+Since decision 173 (1.4.0, lot 167: the password of the first key was lost):
 
 ```text
-After npm run profiles:keygen, copy slicyweb-profiles.key into:
-  a folder of your cloud (OneDrive, Google Drive, Dropbox...), or
-  your password manager (as an attached file)
-Keep the password apart from the copy: never in the same file, folder or note
-If the copy is in the password manager, keep the password somewhere else (paper at home, for example)
+The password goes into a password manager (Bitwarden, KeePass, 1Password...), in an entry
+  "SlicyWeb profile signing key", before typing it in npm run profiles:keygen
+  (type it from there, by copy and paste: the password noted is the password used)
+The backup copy of slicyweb-profiles.key goes elsewhere: a folder of your cloud (OneDrive,
+  Google Drive, Dropbox...) or a USB key, never in the password manager entry
+Right after npm run profiles:keygen, check the password: npm run profiles:sign, with the
+  password pasted from the password manager. "Signed: ..." means the password noted is the
+  right one; "Wrong password" means it is not: make the key again at once, nothing is
+  published yet (delete the new key file, then npm run profiles:keygen -- --replace)
 ```
 
 Never:
@@ -72,7 +78,7 @@ Written down in one place only, apart from the key file
 npm run profiles:keygen
 ```
 
-The command asks the password twice, writes the key file and the public key, signs the four index.json of data/ and prepares the folder to publish (Publish below). It refuses to run when the key file already exists or when the application already has a public key.
+The command asks the password twice, writes the key file and the public key, signs the four index.json of data/ and prepares the folder to publish (Publish below). It refuses to run when the key file already exists or when the application already has a public key. Then check the password at once (Password And Backup Copy).
 
 ## Sign A New Version Of The Profiles
 
@@ -95,16 +101,27 @@ The folder holds the four index.json.sig, and the index.json and files of each l
 ## Lost Key Or Lost Password
 
 ```text
-1. Take the copy from the cloud or the password manager into <user folder>/slicyweb-keys/
+1. Take the copy of the key file into <user folder>/slicyweb-keys/
    (with the password, nothing else is needed)
-2. If the copy or the password is lost too:
-   move the old key file out of <user folder>/slicyweb-keys/ (if it is still there)
-   npm run profiles:keygen -- --replace
-   send src/constants/ProfileSigningKey.ts to GitHub; the next version of SlicyWeb carries the new key
-   publish the folder of the command
+2. If the copy or the password is lost too (lot 167, decision 173):
+   delete the old key file and its backup copies: without its password it signs nothing
+   npm run profiles:keygen -- --replace, then check the password (Password And Backup Copy)
+   a new version of SlicyWeb (package.json, its release notes) carries the new public key
+   (src/constants/ProfileSigningKey.ts)
+   publish the folder of the command: the four index.json.sig on main, and the lists whose
+   index.json changed; a list whose index.json did not change keeps its tag (its files are
+   read at that tag, only its signature changes)
 ```
 
-Until the users install that next version, their SlicyWeb refuses the profiles signed with the new key and keeps the profiles in use (SYNC_004). The users do nothing else: the check stays automatic and always on.
+Order of publication, so that nothing breaks for the users of the previous version:
+
+```text
+1. Release of the new version in slicyweb-releases (installer and notes), latest.json not yet
+2. slicyweb-profiles: the folder of the command, then the releases it names
+3. latest.json of slicyweb-releases, last: the previous versions show the update bar
+```
+
+Until the users install the new version, their SlicyWeb refuses the profiles signed with the new key and keeps the profiles in use (SYNC_004, "Profiles of the repository refused"). The users do nothing else: the check stays automatic and always on. The release of the previous version is kept: its installer still works, without the updates of the profiles.
 
 ## Stolen Key File
 

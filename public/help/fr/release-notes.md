@@ -1,5 +1,13 @@
 # Notes de version de SlicyWeb
 
+## SlicyWeb 1.0.1 {#v1.0.1}
+
+Sortie en décembre 2026.
+
+- Mise à jour des profils : SlicyWeb vérifie les profils avec une nouvelle clé de signature. Installez la 1.0.1 pour continuer à recevoir les nouveaux profils : SlicyWeb 1.0.0 les refuse et garde les profils qu'il a.
+- Imprimantes : le type d'extrudeur est maintenant connu pour 12 imprimantes de plus (direct drive), d'après les pages de leurs fabricants : Bambu Lab P1S, Creality K2 et K2 Pro, Elegoo Neptune 4 et Neptune 4 Max, Raise3D Pro3 et Pro3 Plus, Snapmaker J1 et U1, Sovol SV06 ACE, SV08 MAX et Zero. Leur rétraction est exportée. Pour 12 imprimantes, le type d'extrudeur n'est toujours pas publié par le fabricant.
+- Rechercher les mises à jour : quand deux recherches se terminent dans le désordre, la barre garde le résultat de la dernière demandée.
+
 ## SlicyWeb 1.0.0 {#v1.0.0}
 
 Sortie en décembre 2026.

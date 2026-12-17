@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.8.1
+Version: 2.8.2
 
 Status: Approved
 
@@ -357,10 +357,13 @@ Public key: written by the command in src/constants/ProfileSigningKey.ts, sent t
 Private key: a key file (DATA_SCHEMA.md, Profile Signing Key File), encrypted with a password of
 12 characters at least (scrypt, then AES-256-GCM), in <user folder>/slicyweb-keys, outside the project
 folder; the command never replaces an existing key file
-Backup copy: the key file (encrypted) copied by the owner into a cloud folder or a password manager;
-the password is kept apart from that copy (never in the same place)
+Backup copy: the key file (encrypted) copied by the owner into a cloud folder or onto a USB key; the
+password goes into a password manager, never in the same place as that copy; a signature is tried at
+once after the key is made, with the password noted (2.8.2, lot 167, decision 173)
 Lost key file or password: a new pair is made (npm run profiles:keygen -- --replace) and the next
-version of the application carries the new public key; the users do nothing, the check stays on
+version of the application carries the new public key; the users do nothing, the check stays on;
+the previous version refuses the profiles signed with the new key and keeps its profiles (SYNC_004);
+done once: SlicyWeb 1.0.1 (lot 167, decision 173)
 The password is typed at each signature and never stored by the commands
 npm run profiles:sign refuses a key whose public key is not in the application, and writes nothing
 when one index cannot be signed

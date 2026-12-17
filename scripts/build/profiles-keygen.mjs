@@ -14,8 +14,10 @@
  * typing), then:
  * - writes the private key, encrypted with the password, in
  *   C:\Users\<name>\slicyweb-keys\slicyweb-profiles.key (never over an
- *   existing file; a backup copy of this file goes into the cloud or the
- *   password manager: DEVELOPER_MANUAL.md, Profile Signing Key);
+ *   existing file; the password goes into a password manager, a backup
+ *   copy of this file into the cloud or a USB key, and npm run
+ *   profiles:sign checks the password at once: DEVELOPER_MANUAL.md,
+ *   Profile Signing Key, decision 173);
  * - writes the public key in src/constants/ProfileSigningKey.ts (to send
  *   to GitHub with the code);
  * - signs the four index.json of data/ and prepares the folder to drag
@@ -94,7 +96,7 @@ try {
 
 console.log(`Private key: ${DEFAULT_KEY_FILE}`);
 console.log(
-  "  Put a copy of this file in your cloud or your password manager.",
+  "  Put a copy of this file in your cloud or on a USB key, apart from the password (decision 173).",
 );
 console.log(
   "Public key written in src/constants/ProfileSigningKey.ts (send it to GitHub with the code).",
@@ -105,3 +107,9 @@ try {
 } catch (error) {
   fail(error.message);
 }
+
+// Lot 167 (decision 173): the password noted is checked before anything
+// is published
+console.log(
+  "Now check the password noted in your password manager: npm run profiles:sign (paste it).",
+);

@@ -186,16 +186,18 @@ test("the manual follows the language: French, Hebrew with the contents on the r
   expect(started.errors).toEqual([]);
 });
 
-test("Release Notes: SlicyWeb 1.0.0 first, what it does and its limits", async ({
+test("Release Notes: the version of SlicyWeb first; 1.0.0, what it does and its limits", async ({
   window,
   started,
 }) => {
   await helpItem(window, en["help.releaseNotes"]);
   const dialog = window.locator('[data-help-window="releaseNotes"]');
   await expect(dialog).toBeVisible();
+  // The newest section is the version of package.json (lot 167: 1.0.1)
   await expect(dialog.locator("[data-help-section]").first()).toHaveText(
-    "SlicyWeb 1.0.0",
+    `SlicyWeb ${packageJson.version}`,
   );
+  await dialog.locator('[data-help-section="v1.0.0"]').click();
   const content = dialog.locator("[data-help-content]");
   await expect(content).toContainText("What SlicyWeb 1.0 does");
   await expect(content).toContainText("Known limits");

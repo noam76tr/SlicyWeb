@@ -3610,6 +3610,10 @@ SlicyWeb 1.0.0 was published on 2026-12-15 (Phase 16, ADR-046). Noam opened a ne
 - data/printers/SOURCES.md, PHASES_IMPLEMENTATION_PLAN.md 2.17.0 (Phase 17)
 - ADR-032 (sources of the profiles), ADR-046 (KI-037, KI-038)
 
+## Amendment (2026-12-16, decision 173, lot 167)
+
+The password of the key of the signature of the profiles (lot 148, ADR-046 Q9 A since decision 156) was lost before the profiles v1.3.0 were signed. Decision of Noam: a new key, one only, as for a first version (npm run profiles:keygen -- --replace), and SlicyWeb 1.0.1, which knows only the new public key; the old key file is deleted. All the index.json of slicyweb-profiles are signed again with the new key; only the printers get a new tag (v1.3.0, subject 1): the other lists keep their tags, since their index.json does not change and their files are read at their tag. Order of publication: release v1.0.1 in slicyweb-releases, then slicyweb-profiles, then latest.json 1.0.1. SlicyWeb 1.0.0 refuses the profiles signed with the new key and keeps its profiles (SYNC_004), and shows the update bar; its release v1.0.0 is kept. The password goes into a password manager, the backup copy of the key file elsewhere, and a signature is tried at once after the key is made (DEVELOPER_MANUAL.md 1.4.0). This replaces the consequence "the installed program does not change in this phase" and the rule "no new version" of Q2.
+
 ---
 
 
