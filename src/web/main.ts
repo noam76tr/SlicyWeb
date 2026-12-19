@@ -1,0 +1,80 @@
+/**
+ * SlicyWeb
+ * Online Version Entry Point
+ *
+ * Starts the site (lot 171, ADR-048, decision 175), in this order:
+ * 1. checks the browser and the device (BrowserCheck.ts, Q2 A, Q10 A):
+ *    otherwise a page in the language of the browser, and nothing else;
+ * 2. one SlicyWeb at a time (SingleTab.ts, Q18 A): otherwise the page
+ *    "already open in another tab" with "Use here";
+ * 3. the data of the browser, the shipped profiles and the handlers
+ *    (WebMain.ts), then window.slicyWeb (WebBridge.ts);
+ * 4. the window of SlicyWeb, the same as in Windows (src/gui/main.tsx).
+ * A failure shows the page "SlicyWeb could not start".
+ *
+ * Based on:
+ * - DECISIONS.md (ADR-048)
+ * - TECH_STACK.md
+ */
+
+import "../gui/styles/global.css";
+
+import { checkBrowser } from "./BrowserCheck";
+import { SingleTab } from "./SingleTab";
+import { browserLanguage, showStartupPage } from "./StartupPage";
+import { createWebBridge } from "./WebBridge";
+import { startWebMain } from "./WebMain";
+import type { BrowserFileStore } from "./platform/BrowserFileStore";
+
+/** Version of package.json, written by the build (vite.config.mts) */
+declare const __SLICYWEB_VERSION__: string;
+
+let store: BrowserFileStore | null = null;
+
+async function startSite(): Promise<void> {
+  store = await startWebMain(__SLICYWEB_VERSION__);
+  window.slicyWeb = createWebBridge({ version: __SLICYWEB_VERSION__ });
+  // The window of SlicyWeb replaces the page "already open" (Use here)
+  document.getElementById("root")?.replaceChildren();
+  await import("../gui/main");
+}
+
+async function start(): Promise<void> {
+  const language = browserLanguage();
+
+  try {
+    const check = await checkBrowser();
+
+    if (!check.ok) {
+      console.error(`SlicyWeb cannot start here: ${check.missing.join(", ")}.`);
+      await showStartupPage(check.reason, language);
+      return;
+    }
+
+    const tab = new SingleTab(async () => {
+      await store?.flush();
+    });
+
+    if (!(await tab.tryAcquire())) {
+      await showStartupPage("otherTab", language, {
+        onUseHere: () => {
+          tab
+            .takeOver()
+            .then(startSite)
+            .catch(async (error: unknown) => {
+              console.error("SlicyWeb could not start.", error);
+              await showStartupPage("failed", language);
+            });
+        },
+      });
+      return;
+    }
+
+    await startSite();
+  } catch (error) {
+    console.error("SlicyWeb could not start.", error);
+    await showStartupPage("failed", language);
+  }
+}
+
+void start();

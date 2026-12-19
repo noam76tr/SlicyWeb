@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.13.0
+Version: 2.14.0
 
 Status: Approved
 
@@ -66,6 +66,7 @@ SlicyWeb/
 ├── vitest.config.mts          = unit tests (tests/unit/), separate from vite.config.mts
 ├── playwright.config.mts      = end-to-end tests (tests/e2e/) on the built application
 ├── playwright.perf.config.mts = performance tests (tests/perf/), npm run test:perf (lot 160)
+├── playwright.web.config.mts  = end-to-end tests of the site (tests/e2e-web/), npm run test:e2e:web (lot 171, ADR-048)
 ├── electron-builder.json      = settings of the Windows installer, npm run dist (lot 154, ADR-046)
 ├── eslint.config.js
 ├── prettier.config.js
@@ -288,6 +289,7 @@ src/
 ├── schemas/
 ├── storage/
 ├── electron/
+├── web/                       = the online version: start of the site, web bridge, platform layer (lot 171, ADR-048)
 ├── services/
 ├── state/
 ├── constants/
@@ -322,6 +324,7 @@ src/electron/
 ├── main.ts                    = one SlicyWeb at a time; a second .wyproj sent to the window (lot 154)
 ├── preload.ts
 ├── LaunchFile.ts              = the .wyproj of the command line (double-click in Windows, lot 154)
+├── SharedHandlers.ts          = handlers shared by Windows and the site: import, printers, materials, filaments, presets, settings, storage (lot 171, ADR-048)
 
 └── ipc/
     ├── AppIPC.ts              = app:launchFile, update:check, update:download (lot 154, ADR-046); app:info, app:open (lot 157)
@@ -362,6 +365,43 @@ is reserved for future use and must not duplicate the active implementation in:
 
 ```text
 src/electron/
+```
+
+---
+
+# Online Version Layer
+
+The site of the online version (lot 171, ADR-048) is located in:
+
+```text
+src/web/
+
+├── main.ts                    = start of the site: browser check, one tab, then the window of src/gui/
+├── AppData.ts                 = reads app-data.json (the files of data/) into /app/data
+├── BrowserCheck.ts            = a computer, and the parts of the browser that SlicyWeb needs
+├── SingleTab.ts               = one SlicyWeb per browser (Web Locks), Use here (BroadcastChannel)
+├── StartupPage.ts             = pages before the window: computer, browser, other tab, failure
+├── WebAppIPC.ts               = app:* and update:* in the site
+├── WebBridge.ts               = window.slicyWeb of the site (same allow list)
+├── WebMain.ts                 = data of the browser, shipped profiles, handlers
+├── WebProjectIPC.ts           = project:recent and project:recovery until subject 2
+└── platform/                  = given to the code of the main process in the build of the site
+    ├── BrowserFileStore.ts    = files of /userData kept in IndexedDB
+    ├── Sha256.ts              = SHA-256 without Node.js
+    ├── electron.ts            = ipcMain of the site
+    ├── node-crypto.ts         = randomUUID, createHash("sha256")
+    ├── node-fs.ts             = synchronous file system in memory (/app read-only, /userData kept)
+    └── node-path.ts           = POSIX paths
+```
+
+Rules:
+
+```text
+Only the build of the site (vite --mode web) uses src/web/; the Windows version never does.
+
+The window (src/gui/) does not know if it runs in Windows or in the site, except by window.slicyWeb.platform.
+
+No handler is written twice: a handler shared with Windows is registered by src/electron/SharedHandlers.ts.
 ```
 
 ---
@@ -1065,8 +1105,12 @@ tests/
 │   │   ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
 │   │   ├── HelpService.test.ts = bar "is installed", help files, components, licence, app:open (lot 157)
 │   │   └── UndoRedo.test.ts = undo and redo of the transform changes
-│   └── utils/
-│       └── HelpMarkdown.test.ts = small Markdown of the help files: sections, lists, bold, links; no HTML (lot 157)
+│   ├── utils/
+│   │   └── HelpMarkdown.test.ts = small Markdown of the help files: sections, lists, bold, links; no HTML (lot 157)
+│   └── web/
+│       ├── PlatformLayer.test.ts = SHA-256, paths and file system of the site against Node.js (lot 171)
+│       ├── WebMain.test.ts = handlers of Windows on the platform layer, answers of the site, web bridge (lot 171)
+│       └── WebStartup.test.ts = app-data.json, browser check, language, one tab (lot 171)
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
 ├── helpers/
@@ -1097,6 +1141,8 @@ tests/
     ├── help.spec.ts = F1 and the manual, French and Hebrew, Release Notes, About, bar "is installed" (lot 157)
     ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake server (error and limit of the server, v5), setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
+├── e2e-web/                   = npm run test:e2e:web, playwright.web.config.mts (lot 171)
+│   └── site.spec.ts = the site in Chromium: start, printers, import, language kept, Refresh Profiles, one tab, browser not supported, phone
 └── perf/                      = npm run test:perf, playwright.perf.config.mts (lot 160)
     ├── performance.spec.ts = start, STL of 50 MB (import, analysis, memory, optimization), automatic save and recovery, STL of 500 MB noted only
     ├── perfSupport.ts = a measure, strict or noted only
@@ -1134,6 +1180,8 @@ scripts/
     ├── check-installer.d.mts  = types of check-installer.mjs, for the unit tests (lot 154 v5)
     ├── third-party-licenses.mjs = open-source components shipped and their licence texts, for npm run build (lot 157)
     ├── third-party-licenses.d.mts = types of third-party-licenses.mjs (lot 157)
+    ├── web-app-data.mjs       = app-data.json of the site: the files of data/ that the installer ships (lot 171)
+    ├── web-app-data.d.mts     = types of web-app-data.mjs (lot 171)
     ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
     ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
     ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)

@@ -6,7 +6,8 @@
  * (src/electron/ipc/IpcChannels.ts, INVOKE_CHANNELS) contains exactly
  * the channels registered with ipcMain.handle in src/electron/ipc/ (or
  * with this.handle, the helper of ProjectIPC that calls ipcMain.handle;
- * lot 111).
+ * lot 111), and that the handlers of the online version (src/web/,
+ * lot 171) are channels of that list.
  *
  * Usage (any platform, including Windows PowerShell):
  *   npm run check:ipc
@@ -75,6 +76,26 @@ for (const channel of allowed) {
   if (!registered.has(channel)) {
     console.error(`Allow list entry without handler: "${channel}"`);
     errors += 1;
+  }
+}
+
+// Online version (lot 171, ADR-048): its own handlers (src/web/) must also
+// be channels of the allow list; a channel without handler there is
+// refused by the web bridge
+const webDir = join(ipcDir, "..", "..", "web");
+
+for (const file of readdirSync(webDir)) {
+  if (!file.endsWith(".ts")) {
+    continue;
+  }
+
+  const source = readFileSync(join(webDir, file), "utf8");
+
+  for (const match of source.matchAll(/(?:ipcMain|this)\.handle\(\s*["']([^"']+)["']/g)) {
+    if (!allowed.has(match[1])) {
+      console.error(`Online version handler without allow list entry: "${match[1]}" (src/web/${file})`);
+      errors += 1;
+    }
   }
 }
 

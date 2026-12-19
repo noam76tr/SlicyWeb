@@ -24,44 +24,14 @@ import { app, BrowserWindow, session } from "electron";
 import path from "node:path";
 
 import { RECOVERY_FOLDER } from "../constants/ProjectConstants";
-import { FilamentService } from "../services/FilamentService";
-import { MaterialService } from "../services/MaterialService";
-import { PresetLoader } from "../preset_engine/PresetLoader";
-import { UserPresetManager } from "../preset_engine/UserPresetManager";
-import { PrinterService } from "../services/PrinterService";
-import { FilamentRepositorySync } from "../repositories/FilamentRepositorySync";
-import { MaterialRepositorySync } from "../repositories/MaterialRepositorySync";
-import { TemplateRepositorySync } from "../repositories/TemplateRepositorySync";
-import {
-  FilamentIndexSchema,
-  MaterialIndexSchema,
-  TEMPLATE_FILE_NAME,
-  TemplateIndexSchema,
-  compareTags,
-} from "../schemas/ProfileRepositorySchema";
-import { ProfileSyncService } from "../services/ProfileSyncService";
-import { StorageService } from "../services/StorageService";
-import {
-  PrinterProfileCache,
-  readIndexTag,
-} from "../storage/PrinterProfileCache";
 import { RecentProjectsStorage } from "../storage/RecentProjectsStorage";
-import { SettingsStorage } from "../storage/SettingsStorage";
-import type { LoadedProfiles } from "../types/ProfileSync";
-import { StorageManager } from "../storage/StorageManager";
 
 import { ExportIPC } from "./ipc/ExportIPC";
 import { ProjectIPC } from "./ipc/ProjectIPC";
-import { FilamentIPC } from "./ipc/FilamentIPC";
-import { ImportIPC } from "./ipc/ImportIPC";
-import { MaterialIPC } from "./ipc/MaterialIPC";
-import { PresetIPC } from "./ipc/PresetIPC";
 import { ProfileFileIPC } from "./ipc/ProfileFileIPC";
-import { PrinterIPC } from "./ipc/PrinterIPC";
-import { SettingsIPC } from "./ipc/SettingsIPC";
-import { StorageIPC } from "./ipc/StorageIPC";
 import { AppIPC } from "./ipc/AppIPC";
 import { projectFileFromArgs } from "./LaunchFile";
+import { registerSharedHandlers, sharedFolders } from "./SharedHandlers";
 import { LAST_VERSION_FILE } from "../constants/HelpConstants";
 import { UPDATE_STATE_FILE } from "../constants/UpdateConstants";
 
@@ -100,314 +70,33 @@ app.on("second-instance", (_event, args) => {
 });
 
 /**
- * Printer profiles: the Official list, then the printers of the user
- * (<user data folder>/printers/, Local Custom). No other folder is read.
- * The Official list is the cache of the SlicyWeb profile repository
- * (<user data folder>/cache/printers/profiles/) when it is valid and
- * not older than the copy shipped with the application (the most recent
- * tag wins), otherwise that copy (data/printers/, read only; CACHE_001
- * when a cache exists but fails).
- * The main process runs from dist/electron/; the location of data/ in the
- * installed application is decided with the packaging (Phase 16).
+ * Folder of the profiles shipped with SlicyWeb (data/, read only). The main
+ * process runs from dist/electron/; electron-builder.json packs data/ with
+ * dist/.
  */
-const BUNDLED_PRINTERS = path.join(__dirname, "../../data/printers");
-
-/**
- * Folder of an Official list: the cache of the repository when it is
- * valid and not older than the copy of the application, otherwise that
- * copy (CACHE_001 when a cache exists but fails).
- */
-function officialFolder(
-  cache: PrinterProfileCache,
-  bundled: string,
-  applicationTag: string | null,
-  kind: "printer" | "material" | "filament" | "mapping",
-): { folder: string; loaded: LoadedProfiles } {
-  const cached = cache.readValid();
-  const valid =
-    cached &&
-    (applicationTag === null || compareTags(cached.tag, applicationTag) >= 0)
-      ? cached
-      : null;
-
-  if (!cached && cache.exists()) {
-    console.warn(`CACHE_001 Cache Corrupted: ${kind} profiles of the application used`);
-  }
-
-  return valid
-    ? { folder: valid.folder, loaded: { origin: "repository", tag: valid.tag } }
-    : { folder: bundled, loaded: { origin: "application", tag: applicationTag } };
-}
-
-function loadPrinters(
-  printerService: PrinterService,
-  cache: PrinterProfileCache,
-  applicationTag: string | null,
-): LoadedProfiles {
-  const official = officialFolder(
-    cache,
-    BUNDLED_PRINTERS,
-    applicationTag,
-    "printer",
-  );
-
-  const result = printerService.loadProfiles([
-    {
-      folder: official.folder,
-      source: "Official",
-    },
-    {
-      folder: path.join(app.getPath("userData"), "printers"),
-      source: "Local Custom",
-    },
-  ]);
-
-  for (const { code, source, fileName, reason } of result.rejected) {
-    console.warn(`${code} ${source} printer profile refused: ${fileName} (${reason})`);
-  }
-
-  return official.loaded;
-}
-
-/**
- * Material and filament profiles (Phase 8 lots 68 and 72): the Official
- * materials, then the Official filaments and the filaments of the user
- * (<user data folder>/filaments/, Local Custom). No other folder is read.
- * Each Official list is the cache of the SlicyWeb profile repository
- * (<user data folder>/cache/materials/profiles/,
- * cache/filaments/profiles/) when it is valid and not older than the copy
- * of the application, otherwise that copy (data/materials/,
- * data/filaments/, read only), as for the printers (ADR-033, D7).
- * A refused file is reported in the log (MAT_002, FIL_002).
- */
-const BUNDLED_MATERIALS = path.join(__dirname, "../../data/materials");
-const BUNDLED_FILAMENTS = path.join(__dirname, "../../data/filaments");
-
-function loadMaterials(
-  materialService: MaterialService,
-  cache: PrinterProfileCache,
-  applicationTag: string | null,
-): LoadedProfiles {
-  const official = officialFolder(
-    cache,
-    BUNDLED_MATERIALS,
-    applicationTag,
-    "material",
-  );
-
-  const result = materialService.loadProfiles([
-    { folder: official.folder, source: "Official" },
-  ]);
-
-  for (const { code, source, fileName, reason } of result.rejected) {
-    console.warn(`${code} ${source} material profile refused: ${fileName} (${reason})`);
-  }
-
-  return official.loaded;
-}
-
-function loadFilaments(
-  filamentService: FilamentService,
-  cache: PrinterProfileCache,
-  applicationTag: string | null,
-): LoadedProfiles {
-  const official = officialFolder(
-    cache,
-    BUNDLED_FILAMENTS,
-    applicationTag,
-    "filament",
-  );
-
-  const result = filamentService.loadProfiles([
-    { folder: official.folder, source: "Official" },
-    {
-      folder: path.join(app.getPath("userData"), "filaments"),
-      source: "Local Custom",
-    },
-  ]);
-
-  for (const { code, source, fileName, reason } of result.rejected) {
-    console.warn(`${code} ${source} filament profile refused: ${fileName} (${reason})`);
-  }
-
-  return official.loaded;
-}
-
-/**
- * Print presets (Phase 10 lot 86, ADR-035 D4): the presets shipped with
- * the application (data/presets/, Official, read only). No cache and no
- * synchronization in Phase 10. The presets of the user: loadUserPresets
- * (lot 126).
- * A refused file is reported in the log (SCH_001); the other presets
- * stay available.
- */
-const BUNDLED_PRESETS = path.join(__dirname, "../../data/presets");
-
-function loadPresets(presetLoader: PresetLoader): void {
-  const result = presetLoader.loadPresets([
-    { folder: BUNDLED_PRESETS, source: "Official" },
-  ]);
-
-  for (const { code, source, fileName, reason } of result.rejected) {
-    console.warn(`${code} ${source} preset refused: ${fileName} (${reason})`);
-  }
-}
-
-/**
- * Presets of the user (Phase 15, lot 126, Preset Library; ADR-042;
- * decision 138, Q15 A): one file per preset in <user data folder>/presets/
- * (Local Custom). A refused file is reported in the log (PRE_002); the
- * other presets stay available.
- */
-function loadUserPresets(manager: UserPresetManager): void {
-  const result = manager.load(path.join(app.getPath("userData"), "presets"));
-
-  for (const { code, fileName, reason } of result.rejected) {
-    console.warn(`${code} user preset refused: ${fileName} (${reason})`);
-  }
-}
-
-/**
- * Mapping files of the export to the target slicer (SLICER_EXPORT_SPEC.md
- * 2.1.0, Template And Mapping Data): data/templates/, read only.
- * Lot 148 (ADR-046 Q11 A): the mapping files of the profile repository
- * (templates/) are kept in <user data folder>/cache/templates/profiles/;
- * when that cache is valid and not older than data/templates/index.json,
- * an export reads its files first, then data/templates/ (a file of
- * another format, or not valid, is not used: SlicerExportManager).
- */
-const BUNDLED_TEMPLATES = path.join(__dirname, "../../data/templates");
-
-/** Folders of the mapping files of an export, the downloaded ones first */
-function templateFolders(
-  cache: PrinterProfileCache,
-  applicationTag: string | null,
-): string[] {
-  const official = officialFolder(
-    cache,
-    BUNDLED_TEMPLATES,
-    applicationTag,
-    "mapping",
-  );
-
-  return official.folder === BUNDLED_TEMPLATES
-    ? [BUNDLED_TEMPLATES]
-    : [official.folder, BUNDLED_TEMPLATES];
-}
+const DATA_FOLDER = path.join(__dirname, "../../data");
 
 async function registerIPCHandlers(): Promise<void> {
-  const importIPC = new ImportIPC();
-  importIPC.register();
-
-  const printerService = new PrinterService();
-  const profileCache = new PrinterProfileCache(
-    path.join(app.getPath("userData"), "cache", "printers"),
+  // Profiles, preferences and storage: the same as the online version
+  // (lot 171, ADR-048)
+  const shared = await registerSharedHandlers(
+    sharedFolders(DATA_FOLDER, app.getPath("userData")),
   );
-  const applicationTag = readIndexTag(BUNDLED_PRINTERS);
-  const profileSync = new ProfileSyncService(
-    profileCache,
-    () => loadPrinters(printerService, profileCache, applicationTag),
-    { applicationTag },
-  );
-  await profileSync.start();
-
-  const materialService = new MaterialService();
-  const materialCache = new PrinterProfileCache(
-    path.join(app.getPath("userData"), "cache", "materials"),
-    MaterialIndexSchema,
-  );
-  const materialTag = readIndexTag(BUNDLED_MATERIALS, MaterialIndexSchema);
-  const materialSync = new ProfileSyncService(
-    materialCache,
-    () => loadMaterials(materialService, materialCache, materialTag),
-    { applicationTag: materialTag, sync: new MaterialRepositorySync() },
-  );
-  await materialSync.start();
-
-  const filamentService = new FilamentService();
-  const filamentCache = new PrinterProfileCache(
-    path.join(app.getPath("userData"), "cache", "filaments"),
-    FilamentIndexSchema,
-  );
-  const filamentTag = readIndexTag(BUNDLED_FILAMENTS, FilamentIndexSchema);
-  const filamentSync = new ProfileSyncService(
-    filamentCache,
-    () => loadFilaments(filamentService, filamentCache, filamentTag),
-    { applicationTag: filamentTag, sync: new FilamentRepositorySync() },
-  );
-  await filamentSync.start();
-
-  // Lot 148 (ADR-046 Q11 A): the mapping files of the slicers
-  const templateCache = new PrinterProfileCache(
-    path.join(app.getPath("userData"), "cache", "templates"),
-    TemplateIndexSchema,
-    TEMPLATE_FILE_NAME,
-  );
-  const templateTag = readIndexTag(BUNDLED_TEMPLATES, TemplateIndexSchema);
-  const templateSync = new ProfileSyncService(
-    templateCache,
-    () =>
-      officialFolder(templateCache, BUNDLED_TEMPLATES, templateTag, "mapping")
-        .loaded,
-    { applicationTag: templateTag, sync: new TemplateRepositorySync() },
-  );
-  await templateSync.start();
-
-  // Printer > Refresh Profiles checks the three lists (ADR-033, D7) and
-  // the mapping files (lot 148)
-  const printerIPC = new PrinterIPC(printerService, profileSync, {
-    materials: materialSync,
-    filaments: filamentSync,
-    templates: templateSync,
-  });
-  printerIPC.register();
-
-  const materialIPC = new MaterialIPC(materialService);
-  materialIPC.register();
-
-  const filamentIPC = new FilamentIPC(filamentService);
-  filamentIPC.register();
-
-  const presetLoader = new PresetLoader();
-  loadPresets(presetLoader);
-
-  // Lot 126 (ADR-042): the presets of the user, <user data folder>/presets/
-  const userPresetManager = new UserPresetManager();
-  loadUserPresets(userPresetManager);
-
-  const presetIPC = new PresetIPC(presetLoader, userPresetManager);
-  presetIPC.register();
 
   // Lot 131 (ADR-043): files of the profiles of the user (.wyprofiles)
   const profileFileIPC = new ProfileFileIPC({
-    printers: printerService,
-    filaments: filamentService,
-    presets: userPresetManager,
+    printers: shared.printerService,
+    filaments: shared.filamentService,
+    presets: shared.userPresetManager,
   });
   profileFileIPC.register();
-
-  // User preferences: settings.json in the user data folder
-  // (Windows: %APPDATA%\SlicyWeb), separate from WYPROJ project files
-  // (USER_SETTINGS_SPEC.md, Storage Location).
-  const settingsStorage = new SettingsStorage(
-    path.join(app.getPath("userData"), "settings.json"),
-  );
-  const storageService = new StorageService(
-    new StorageManager(settingsStorage),
-  );
-
-  const settingsIPC = new SettingsIPC(storageService);
-  settingsIPC.register();
-
-  const storageIPC = new StorageIPC();
-  storageIPC.register();
 
   // Projects (Phase 13, ADR-038): the copy of the automatic save in
   // <user data folder>/recovery (Windows: %APPDATA%\SlicyWeb\recovery),
   // the recent projects in settings.json.
   projectIPC = new ProjectIPC({
     recoveryFolder: path.join(app.getPath("userData"), RECOVERY_FOLDER),
-    recentProjects: new RecentProjectsStorage(settingsStorage),
+    recentProjects: new RecentProjectsStorage(shared.settingsStorage),
   });
   projectIPC.register();
 
@@ -416,7 +105,7 @@ async function registerIPCHandlers(): Promise<void> {
   // Save dialog proposes the folder of the project
   const openedProjects = projectIPC;
   const exportIPC = new ExportIPC({
-    templatesFolder: () => templateFolders(templateCache, templateTag),
+    templatesFolder: shared.templateFolders,
     projectPath: (token) => openedProjects.pathOf(token),
   });
   exportIPC.register();

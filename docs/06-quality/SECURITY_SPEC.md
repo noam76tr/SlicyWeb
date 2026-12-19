@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.8.2
+Version: 2.9.0
 
 Status: Approved
 
@@ -451,6 +451,38 @@ Google server (redirector.gvt1.com) at the first window
 ```
 
 Checked by the end-to-end test network.spec.ts: during a start, Printer > Refresh Profiles and Help > Check For Updates, every connection of the main process and every request of Chromium is noted and refused; only raw.githubusercontent.com is allowed.
+
+# Online Version Security
+
+The site of the online version (2.9.0, lot 171; DECISIONS.md, ADR-048; decision 175 Q7 A, Q18 A, Q24 A) runs SlicyWeb in the browser. Nothing is sent to a server.
+
+```text
+Content Security Policy of the site (meta tag, vite.config.mts, npm run build:web):
+the policy of the built application, with one more source in connect-src:
+connect-src 'self' https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/
+(the profiles and their signatures, read by the page; latest.json is not read:
+no search for a new version on the site, Q20 A)
+npm run dev:web adds the development sources of npm run dev (hot reload)
+No other server: no statistics, no font, no script, no style from elsewhere
+frame-ancestors and the other headers wait for the host (subject 4): a meta tag cannot set them
+```
+
+```text
+window.slicyWeb of the site (src/web/WebBridge.ts): the same allow list of
+invoke channels as the preload bridge (IpcChannels.ts); every request and every
+answer is copied (structuredClone), as by Electron; the same handlers validate
+the data (Zod), as in Windows
+The build of the site stops when the page would need a module of Node.js or of
+Electron that is not given by src/web/platform/ (no hidden access)
+The files of data/ are read-only in the page (/app); only /userData is written,
+in IndexedDB of the site (settings, profiles of the user, caches), never on disk
+The profiles of the repository are accepted only with a valid signature
+(Ed25519, Web Crypto of the browser), as in Windows; a browser without Ed25519
+gets the page of the supported browsers
+One SlicyWeb per browser (Web Locks): a second tab never writes the same data
+```
+
+---
 
 # Project File Given By Windows
 

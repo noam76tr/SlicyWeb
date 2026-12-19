@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.4.0
+Version: 1.5.0
 
 Status: Approved
 
@@ -240,4 +240,21 @@ SlicyWeb reads https://raw.githubusercontent.com/noam76tr/slicyweb-releases/main
 
 ## npm audit
 
-npm audit counts the alerts of the build tools of electron-builder (KI-038): they are development tools, never packed in the installer. npm audit --omit=dev must report 0 vulnerabilities. Never run npm audit fix --force: it would install an old major version of electron-builder. No overrides of major versions under electron-builder 26 either (decision 171 Q9 B): KI-038 waits for electron-builder 27 stable, checked again in each lot that touches the dependencies (npm view electron-builder dist-tags).
+npm audit counts the alerts of the build tools of electron-builder (KI-038): they are development tools, never packed in the installer. npm audit --omit=dev must report 0 vulnerabilities. Never run npm audit fix --force: it would install an old major version of electron-builder. No overrides of major versions under electron-builder 26 either (decision 171 Q9 B): KI-038 waits for electron-builder 27 stable, checked again in each lot that touches the dependencies and at the start of each phase (npm view electron-builder dist-tags).
+
+# Online Version
+
+The site of the online version is built on the PC of the developer, in PowerShell, in the project folder (1.5.0, lot 171, ADR-048). Its publication (host and address) is written in subject 4.
+
+```text
+npm run dev:web      the site with hot reload, on the address shown (http://localhost:5173/)
+npm run build:web    the site in dist\web\ (static files, relative paths)
+npm run preview:web  serves dist\web\ on http://localhost:4173/ (after build:web)
+```
+
+```text
+Once: npx playwright install chromium (the browser of the tests of the site)
+npm run test:e2e:web  builds the site, then tests it in Chromium
+Open the site in Chrome or Edge (Firefox: with limits); it keeps its data in the browser,
+for this address only: http://localhost:4173/ and http://localhost:5173/ do not share them
+```

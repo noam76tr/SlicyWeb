@@ -23,7 +23,8 @@
  *   file outside the folder is touched. A file is written to a temporary
  *   file, then renamed: it is never left half written.
  *
- * Main process only (Node.js file system).
+ * Main process only (Node.js file system); in the online version, the file
+ * system of the page (src/web/platform/node-fs.ts, ADR-048).
  *
  * Based on:
  * - DECISIONS.md (ADR-032, D4)
@@ -114,7 +115,7 @@ export class PrinterProfileStorage {
 
     const text = `${JSON.stringify(content, null, 2)}\n`;
 
-    if (Buffer.byteLength(text, "utf8") > MAX_PROFILE_FILE_SIZE) {
+    if (new TextEncoder().encode(text).length > MAX_PROFILE_FILE_SIZE) {
       throw new Error("File too large");
     }
 

@@ -3617,6 +3617,66 @@ The password of the key of the signature of the profiles (lot 148, ADR-046 Q9 A 
 ---
 
 
+# ADR-048
+
+Title: Online Version (A Site Beside The Windows Version)
+
+Status: Accepted
+
+Date: 2026-12-19
+
+## Context
+
+Noam opened Phase 18: an online version of SlicyWeb, a site that runs in the browser, beside the Windows version, which stays (KI-024 B, ADR-032: the profile logic was already kept free of Electron for this). Analysis and questions: docs/lots/LOT169-ANALYSE.md and LOT169-QUESTIONS.md (Q1 to Q32); answers of Noam: decision 175 (PASSATION.md), all A except Q3 (host) and Q4 (address), asked again in LOT170-QUESTIONS.md with Q33 (the code repository becomes private). Decision 176: Q3 and Q4 are chosen at subject 4 (publication), free for now; the site works on any static host; Q33: the repository is made private after lot 170, access checked at the start of lot 171.
+
+## Decision
+
+- Phase and subjects (Q1, Q31, Q32): Phase 18 "Online Version", in 4 subjects: 1) foundations, 2) files (projects, export, automatic save, profile files), 3) what is proper to the site (license, About, help, notices), 4) publication. Manual checks: subject 1 none, subject 2 two, subject 3 one, subject 4 two. electron-builder 27 is checked again at the start of each phase (KI-038).
+- Who and where (Q2, Q5, Q9, Q10, Q22): computers only (a page asks for a computer on a device without mouse); the site opens SlicyWeb directly. Chrome and Edge 137 and later: everything; Firefox 129 and later: with limits (Q12, Q13); Safari 17 and later: not tested (WebKit only in the tests). A browser without a part needed (secure context, WebGL 2, IndexedDB, Web Locks, structuredClone, Web Workers, Ed25519 of Web Crypto) gets a page with the supported browsers and the link to the Windows version, in its language. No PWA and no use without network in this phase.
+- Nothing sent (Q7, Q8): all the work is done in the browser; no file and no data is sent to a server; no analytics. The Content Security Policy of the site allows connections only to the site itself and to https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/ (the profiles, Q21). A Privacy section says it (subject 3).
+- Host and address (Q3, Q4, decision 176): not chosen before subject 4. The site works on any static host: relative paths (base "./"), no address written in the code; what is proper to one host (headers file, name of the host in the Privacy section) waits for subject 4.
+- One code base (Q24): the window of SlicyWeb (src/gui/) is the same. In the site, window.slicyWeb is given by a web bridge (src/web/WebBridge.ts) that answers the same invoke channels (IpcChannels.ts) with the same handlers as the main process: the build of the site gives node:fs, node:path, node:crypto and electron to a platform layer (src/web/platform/): a file system in memory, read-only under /app (the files of data/, from app-data.json) and kept in IndexedDB under /userData (settings.json, profiles of the user, caches). The handlers shared by Windows and the site are registered by src/electron/SharedHandlers.ts. The build stops when the page would need another module of Node.js or Electron. The channels of files (projects, export, profile files) are answered in subject 2.
+- Same version, same profiles (Q6, Q21, Q25): the site has the version number of the Windows version and is published with each Windows release; SlicyWeb 1.1.0 for Windows and the site at the end of the phase. Refresh Profiles works as in Windows (the signatures are checked by the browser, Ed25519).
+- One tab (Q18): one SlicyWeb at a time in a browser (Web Locks); a second tab shows "already open" with "Use here", which stops the first tab after it wrote its data.
+- Storage (Q19, Q20): the site asks once to keep its data (storage.persist()); no search for a new version on the site (the update check answers "skipped"); a missing part of the site after a new publication gives a message to load the page again (subject 3).
+- Files, automatic save, export (Q12 to Q17, Q23): in subject 2 (save with the File System Access API on Chrome and Edge, a download elsewhere; recent projects on Chrome and Edge only; export = 1 to 3 downloads; profile files like projects; the browser warns before a page with unsaved changes is closed; the automatic save copy is kept while there are unsaved changes; no shortcut for New project on the site).
+- License, About, tests (Q26 to Q30): one license, amended for the site (full text in the lot of subject 3), accepted at the first visit; About shows the browser (subject 3); tests of the site in Chromium (tests/e2e-web/), a smoke set on Firefox and WebKit at the closure; no lawyer (KI-023 open).
+
+## Consequences
+
+- npm run build:web makes dist/web/, a folder of static files (about 30); npm run dev:web and npm run preview:web serve it on the computer; npm run test:e2e:web tests it in Chromium
+- The Windows version does not change for the user (src/electron/main.ts registers the shared handlers through SharedHandlers.ts)
+- The data of the site stays in the browser of the user: another address or another browser starts empty (Q4, subject 4)
+
+## Alternatives Considered
+
+A second set of handlers written for the browser
+
+Rejected
+
+Reason:
+
+- Two copies of the rules of the profiles, the settings and the caches; every later change would have to be made twice (Q24 A)
+
+Writing the main process with interfaces of storage (dependency injection) before the site
+
+Rejected
+
+Reason:
+
+- A large rewrite of tested code; the platform layer gives the same result without touching it
+
+## Related Documents
+
+- LOT169-ANALYSE.md, LOT169-QUESTIONS.md, LOT170-QUESTIONS.md, LOT171.md (docs/lots/), decisions 175 and 176 (PASSATION.md)
+- PHASES_IMPLEMENTATION_PLAN.md 2.19.0 (Phase 18), ROADMAP.md 2.6.0
+- SECURITY_SPEC.md 2.9.0 (Online Version), TEST_PLAN.md 2.16.0, API_SPEC.md 2.11.0, TECH_STACK.md 2.3.0, FILE_STRUCTURE.md 2.14.0
+- ADR-032 (KI-024 B), ADR-046, ADR-047 (KI-038)
+- ARCHITECTURE_DECISION_MATRIX.md (ADM-043)
+
+---
+
+
 # Future Decision Template
 
 Copy and complete:

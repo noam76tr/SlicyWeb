@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.21.1
+Version: 2.22.0
 
 Status: Approved
 
@@ -194,6 +194,7 @@ Requires:
 | ADM-040 | Plates Of A 3MF File Of Bambu Studio Or OrcaSlicer | Import, Scene, Services | Medium | Approved |
 | ADM-041 | Sunk Objects | Scene, Services, Analysis, Viewport, Slicer Export | Medium | Approved |
 | ADM-042 | Production Release (Version 1.0 For Windows) | Synchronization, Security, Packaging, GUI | High | Approved |
+| ADM-043 | Online Version (A Site Beside The Windows Version) | IPC, Storage, Security, Packaging | High | Approved |
 
 ---
 
@@ -1196,6 +1197,31 @@ Benefits:
 
 - Downloaded data authenticated; a lost private key does not stop the updates of the profiles
 - No update installed by itself and no telemetry
+
+---
+
+ADM-043
+
+Title:
+
+Online Version (A Site Beside The Windows Version)
+
+Decision:
+
+One code base for Windows and the site (Q24 A, decision 175). The window (src/gui/) talks only to window.slicyWeb; in the site, src/web/WebBridge.ts gives it, with the same allow list of invoke channels, and calls the same handlers as the main process. The build of the site (vite build --mode web, dist/web/, relative paths) gives node:fs, node:path, node:crypto and electron to a platform layer (src/web/platform/): a synchronous file system in memory, read-only under /app (data/ from app-data.json, made by scripts/build/web-app-data.mjs), kept in IndexedDB under /userData (BrowserFileStore.ts); an IPC registry in place of ipcMain. The build stops when the page would need another module of Node.js or Electron. src/electron/SharedHandlers.ts registers the handlers shared by Windows and the site (import, printers with Refresh Profiles, materials, filaments, presets, settings, storage); src/electron/main.ts keeps the handlers that need Electron (projects, export, profile files, application). src/web/: the start of the site (BrowserCheck.ts, SingleTab.ts, StartupPage.ts, WebMain.ts, main.ts) and the answers proper to the site (WebAppIPC.ts, WebProjectIPC.ts until subject 2).
+
+Rationale:
+
+The tested code of the main process runs unchanged in the page; no second copy of the rules of the profiles, the settings and the caches.
+
+Reference:
+
+ADR-048 (DECISIONS.md), PHASES_IMPLEMENTATION_PLAN.md 2.19.0, SECURITY_SPEC.md 2.9.0
+
+Benefits:
+
+- A change of a handler reaches Windows and the site at once
+- No dependency added between domains: the platform layer stands in for Node.js and Electron only
 
 ---
 

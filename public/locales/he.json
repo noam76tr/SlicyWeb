@@ -837,5 +837,15 @@
   "profileFile.error.PRF_002": "זה לא קובץ פרופילים של SlicyWeb, או שהוא מגרסה חדשה יותר.",
   "profileFile.error.PRF_003": "הקובץ גדול מדי.",
   "profileFile.error.PRF_005": "לא ניתן היה לכתוב את הקובץ.",
-  "profileFile.error.other": "משהו השתבש. נסו שוב."
+  "profileFile.error.other": "משהו השתבש. נסו שוב.",
+  "web.device.title": "SlicyWeb דורש מחשב",
+  "web.device.text": "SlicyWeb עובד עם עכבר ומקלדת. פתחו את הדף הזה במחשב.",
+  "web.browser.title": "הדפדפן הזה לא יכול להפעיל את SlicyWeb",
+  "web.browser.text": "השתמשו בגרסה עדכנית של Chrome או Edge (137 ומעלה), Firefox (129 ומעלה) או Safari (17 ומעלה).",
+  "web.windowsVersion": "הורדת SlicyWeb ל-Windows",
+  "web.otherTab.title": "SlicyWeb כבר פתוח בכרטיסייה אחרת",
+  "web.otherTab.text": "אפשר לפתוח רק SlicyWeb אחד בכל פעם. כדי להשתמש בו כאן, הכרטיסייה האחרת תיעצר.",
+  "web.otherTab.useHere": "השתמשו כאן",
+  "web.failed.title": "SlicyWeb לא הצליח להיפתח",
+  "web.failed.text": "טענו את הדף מחדש. אם הבעיה נמשכת, השתמשו ב-SlicyWeb ל-Windows."
 }

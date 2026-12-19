@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.5.2
+Version: 2.6.0
 
 Status: Approved
 
@@ -1650,6 +1650,8 @@ Update System
 2.5.1 (ADR-047, technical Phase 17, lot 167, decision 173): SlicyWeb 1.0.1, with a new key for the signature of the profiles (the password of the first key was lost); SlicyWeb 1.0.0 keeps its profiles but no longer receives new ones.
 
 2.5.2 (technical Phase 17, lot 168, decision 174): Phase 17, After 1.0, Completed (2026-12-17): SlicyWeb 1.0.1 published, the profiles v1.3.0 signed with the new key.
+
+2.6.0 (ADR-048, technical Phase 18, lot 171, decisions 175 and 176): an online version, a site that runs SlicyWeb in the browser of a computer (Chrome and Edge, Firefox with limits), beside the Windows version, with the same code; nothing is sent to a server. Four subjects: foundations, files, what is proper to the site, publication; then SlicyWeb 1.1.0 for Windows and the site. The host and the address are chosen at the publication.
 
 
 

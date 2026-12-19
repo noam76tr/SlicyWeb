@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.10.0
+Version: 2.11.0
 
 Status: Approved
 
@@ -380,6 +380,26 @@ The application itself (2.9.0, Phase 16 subject 4, lot 154, ADR-046; decision 16
 Receive channel (main process to the window, `on`): `app:openFile` with `{ filePath }`, the .wyproj of a second start of SlicyWeb (one SlicyWeb at a time, Q1 A); the window opens it like a recent project, after "Save the changes?" when the project is modified.
 
 Errors: `success: false`, `errors: [message]` (an invalid payload, no version found). The search itself never fails: a network error is the result unreachable.
+
+---
+
+## Online Version Bridge
+
+In the site of the online version (2.11.0, lot 171; DECISIONS.md, ADR-048; decision 175 Q24 A), window.slicyWeb is given by src/web/WebBridge.ts: platform "web", isElectron false, the same version. invoke accepts the same INVOKE_CHANNELS and calls the same handlers as the main process, with the same payloads and the same answers; the request and the answer are copied (structuredClone). The handlers shared with Windows are registered by src/electron/SharedHandlers.ts: import, printer (with printer:refresh), material, filament, preset, settings, storage.
+
+Answers proper to the site, subject 1 (src/web/WebAppIPC.ts, src/web/WebProjectIPC.ts):
+
+| Channel | Response data in the site |
+|---|---|
+| `app:launchFile` | `{ filePath: null }`: no file given by the system |
+| `update:check` | `{ result: { status: "skipped", current } }`: no search for a new version on the site (Q20 A) |
+| `update:download` | an error |
+| `app:info` | `{ version, electron: "", chrome: "", node: "", newlyInstalled: false }` (the browser in About: subject 3) |
+| `app:open` | `releases` opens the page of the releases in a new tab; `chromiumLicenses`: an error |
+| `project:recent` | `{ recentProjects: [] }` until subject 2 |
+| `project:recovery` | `check`: `{ available: false, quarantined: false }`; `restore`: an error, until subject 2 |
+
+The other channels of projects, export and profile files are not registered in the site before subject 2: invoke is rejected ("No handler registered"), as in Electron. send and on: the same allow lists; on app:openFile never calls back in the site. getPathForFile gives "" (no path in a browser).
 
 ---
 

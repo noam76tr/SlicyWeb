@@ -49,7 +49,8 @@
  * - Writing goes through a temporary file, then a rename, so that
  *   an interrupted write never leaves a truncated settings.json.
  *
- * Main process only (Node.js file system).
+ * Main process only (Node.js file system); in the online version, the file
+ * system of the page (src/web/platform/node-fs.ts, ADR-048).
  *
  * Based on:
  * - USER_SETTINGS_SPEC.md

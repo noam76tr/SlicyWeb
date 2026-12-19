@@ -5699,6 +5699,46 @@ Date:
 - Nothing to run: documents and one signature file
 ---
 
+# VERSION 0.1.171
+
+Release Type:
+Feature (Phase 18, Online Version, subject 1: foundations)
+
+Status:
+In Progress
+
+Date:
+2026-12-19
+
+## Added
+
+- The site of the online version (ADR-048, decisions 175 and 176): npm run build:web builds dist/web/ (static files, relative paths, any static host), npm run dev:web and npm run preview:web serve it; the window of SlicyWeb is the same as in Windows
+- src/web/: start of the site (main.ts): browser check (a computer, Chrome and Edge 137, Firefox 129, Safari 17: secure context, WebGL 2, IndexedDB, Web Locks, structuredClone, Web Workers, Ed25519), one SlicyWeb per browser (SingleTab.ts, Use here), pages before the window in the language of the browser (StartupPage.ts: computer, browser not supported with the link to the Windows version, other tab, failure), data and handlers (WebMain.ts), window.slicyWeb of the site (WebBridge.ts, same allow list), answers proper to the site (WebAppIPC.ts: no search for a new version; WebProjectIPC.ts: no recent project and no recovery until subject 2)
+- src/web/platform/: node:fs, node:path, node:crypto and electron of the build of the site: a file system in memory, /app read-only (data/ from app-data.json), /userData kept in IndexedDB (settings, printers, filaments and presets of the user, caches of the profiles); the storage asked once to be kept (storage.persist)
+- scripts/build/web-app-data.mjs: app-data.json, the files of data/ that the installer ships, in one file (the site has about 30 files)
+- 10 keys web.* in public/locales/ (en, fr, he): 849 keys
+- Refresh Profiles in the site: the profiles of slicyweb-profiles read by the page, signatures checked by the browser (Ed25519), kept in the browser
+- Icon of SlicyWeb in the tab of the browser (assets/icons/icon.png)
+
+## Changed
+
+- src/electron/SharedHandlers.ts: the handlers shared by Windows and the site (import, printers, materials, filaments, presets, settings, storage), moved from src/electron/main.ts without change; main.ts keeps the projects, the export, the profile files and the application
+- vite.config.mts: the mode "web" (entry src/web/main.ts, aliases of the platform layer, a build stopped by any other module of Node.js or Electron, app-data.json, Content Security Policy of the site: connect-src adds https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/); the Windows build does not change
+- PrinterProfileStorage.ts, PrinterProfileCache.ts: no Buffer (TextEncoder, Uint8Array), the same results
+- scripts/build/check-ipc-channels.mjs: also reads the handlers of src/web/
+- package.json: scripts dev:web, build:web, preview:web, test:e2e:web; lint includes playwright.web.config.mts
+- Documents: DECISIONS.md (ADR-048), ARCHITECTURE_DECISION_MATRIX.md 2.22.0 (ADM-043), PHASES_IMPLEMENTATION_PLAN.md 2.19.0 (Phase 18), ROADMAP.md 2.6.0, SECURITY_SPEC.md 2.9.0 (Online Version Security), API_SPEC.md 2.11.0 (Online Version Bridge), TECH_STACK.md 2.3.0 (Online Version Build), TEST_PLAN.md 2.16.0 (Online Version Tests), FILE_STRUCTURE.md 2.14.0, DIRECTORY_PURPOSES.md 2.14.0, DEVELOPER_MANUAL.md 1.5.0 (Online Version; electron-builder 27 checked at the start of each phase); PASSATION.md: decisions 175 and 176, lots 169 to 171, KI-038 rule in section 1; docs/lots/LOT171.md
+
+## Tests
+
+- tests/unit/web/: PlatformLayer.test.ts (10), WebMain.test.ts (7), WebStartup.test.ts (8)
+- tests/e2e-web/site.spec.ts (6), npm run test:e2e:web, playwright.web.config.mts: Chromium
+
+## Validation Result
+
+- Linux (2026-12-19): see LOT171.md
+---
+
 # VERSION 0.2.0
 
 Release Type:

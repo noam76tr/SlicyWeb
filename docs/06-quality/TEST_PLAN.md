@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.15.3
+Version: 2.16.0
 
 Status: Approved
 
@@ -2261,6 +2261,42 @@ Display Localized Error
 Preserve Safe Application State
 
 Must succeed without application crash.
+
+---
+
+# Online Version Tests
+
+The site of the online version (2.16.0, lot 171, ADR-048; decision 175 Q26 A, Q32 A).
+
+Unit tests (npm test):
+
+```text
+tests/unit/web/PlatformLayer.test.ts: SHA-256, paths and file system of src/web/platform/
+  against Node.js (errors with their code, /app read-only, only /userData kept, in order)
+tests/unit/web/WebMain.test.ts: the handlers of Windows on the platform layer: the shipped
+  printers from app-data.json, settings and printers of the user kept after a new start,
+  official printers never written; answers of WebAppIPC and WebProjectIPC; allow list and
+  copies of the web bridge
+tests/unit/web/WebStartup.test.ts: app-data.json (files of the installer only, refused
+  format or name), browser check (computer, parts missing, Ed25519), language of the pages
+  before the window, one tab at a time (Use here after the data are written)
+```
+
+End-to-end tests of the site (npm run test:e2e:web, playwright.web.config.mts,
+tests/e2e-web/), in Chromium, on the built site served by vite preview:
+
+```text
+site.spec.ts: SlicyWeb opens with the shipped printers, an STL file is imported with the
+  file dialog of the browser, no error in the console; the language chosen is kept after
+  a new load; Refresh Profiles reads slicyweb-profiles (signatures checked by the browser,
+  never "refused"), the profiles received are kept after a new load; a second tab shows
+  "already open", Use here moves SlicyWeb to it; without WebGL 2, the page of the supported
+  browsers in French; a phone gets the page asking for a computer
+```
+
+Once on a computer: npx playwright install chromium (the tests of Windows use Electron, the tests of the site a browser). Firefox and WebKit: a smoke set at the closure of the phase (subject 4).
+
+Subject 1: no manual check (Q32 A).
 
 ---
 

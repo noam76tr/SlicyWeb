@@ -2,7 +2,7 @@
 
 # TECHNOLOGY STACK
 
-Version: 2.2.1
+Version: 2.3.0
 
 Status: Approved
 
@@ -1619,6 +1619,21 @@ Accessibility Verification
 
 
 
+# Online Version Build
+
+The site of the online version (2.3.0, lot 171; DECISIONS.md, ADR-048) is built by the same Vite, in the mode "web" of vite.config.mts. No new dependency.
+
+```text
+npm run dev:web      the site on the computer, with hot reload (vite --mode web)
+npm run build:web    the site in dist/web/ (vite build --mode web): static files only,
+                     relative paths, for any static host
+npm run preview:web  serves dist/web/ on http://localhost:4173/
+```
+
+In the mode "web": the page starts with src/web/main.ts; node:fs, node:path, node:crypto and electron are given by src/web/platform/ (the build stops on any other module of Node.js or Electron); app-data.json holds the files of data/ that the installer ships (scripts/build/web-app-data.mjs); the Content Security Policy of the site (SECURITY_SPEC.md, Online Version Security).
+
+---
+
 # End-To-End Testing
 
 
@@ -1641,6 +1656,19 @@ Results:       test-results/ (screenshot and trace of a failed test; not in the 
 
 
 On Linux, the application is started without the Chromium sandbox and with the software renderer (SwiftShader), for machines without a graphics card.
+
+
+
+Tests of the site (2.3.0, lot 171, ADR-048): the same Playwright runs the built site in Chromium; this needs the browser of Playwright, downloaded once with npx playwright install chromium.
+
+
+
+```text
+Configuration: playwright.web.config.mts (starts vite preview --mode web on http://localhost:4173/)
+Tests:         tests/e2e-web/**/*.spec.ts
+Command:       npm run test:e2e:web (vite build --mode web, then playwright test)
+Optional:      SLICYWEB_CHROMIUM = path of another Chromium
+```
 
 
 

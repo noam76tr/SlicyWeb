@@ -1,0 +1,145 @@
+/**
+ * SlicyWeb
+ * Startup Page (online version)
+ *
+ * The pages the site shows instead of SlicyWeb (lot 171, ADR-048;
+ * decision 175 Q2 A, Q10 A, Q18 A), in the language of the browser
+ * (English, French or Hebrew, right to left in Hebrew), with the texts
+ * of public/locales/ (keys web.*):
+ * - "device": SlicyWeb needs a computer;
+ * - "browser": this browser cannot run SlicyWeb, with the supported
+ *   browsers and the link to the Windows version;
+ * - "otherTab": SlicyWeb is already open in another tab, button
+ *   "Use here";
+ * - "failed": SlicyWeb could not start (load the page again).
+ * Plain DOM: shown before the window of src/gui/ is loaded, and on
+ * browsers that cannot run it.
+ *
+ * Based on:
+ * - GUI_SPEC.md (Localization)
+ * - DECISIONS.md (ADR-048)
+ */
+
+import { RELEASES_PAGE_URL } from "../constants/HelpConstants";
+
+export type StartupLanguage = "en" | "fr" | "he";
+
+export type StartupPageKind = "device" | "browser" | "otherTab" | "failed";
+
+/** Language of the browser among the three of SlicyWeb, English otherwise */
+export function browserLanguage(
+  languages: readonly string[] = navigator.languages ?? [navigator.language],
+): StartupLanguage {
+  for (const tag of languages) {
+    const code = tag.toLowerCase().split("-")[0];
+
+    if (code === "fr" || code === "he") {
+      return code;
+    }
+    if (code === "en") {
+      return "en";
+    }
+  }
+  return "en";
+}
+
+type Texts = Record<string, string>;
+
+async function loadTexts(language: StartupLanguage): Promise<Texts> {
+  const response = await fetch(
+    new URL(`locales/${language}.json`, document.baseURI),
+  );
+
+  if (!response.ok) {
+    throw new Error(`locales/${language}.json: HTTP ${response.status}`);
+  }
+  return (await response.json()) as Texts;
+}
+
+/** Texts of the language, then English, then the key itself */
+async function textsFor(
+  language: StartupLanguage,
+): Promise<(key: string) => string> {
+  const [texts, english] = await Promise.all([
+    loadTexts(language).catch(() => ({}) as Texts),
+    language === "en"
+      ? Promise.resolve({} as Texts)
+      : loadTexts("en").catch(() => ({}) as Texts),
+  ]);
+
+  return (key) => texts[key] ?? english[key] ?? key;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+export interface StartupPageOptions {
+  /** "Use here" of the page "otherTab" */
+  onUseHere?: () => void;
+}
+
+/** Shows the page in #root (replaces what it holds) */
+export async function showStartupPage(
+  kind: StartupPageKind,
+  language: StartupLanguage,
+  options: StartupPageOptions = {},
+): Promise<void> {
+  const t = await textsFor(language);
+  const root = document.getElementById("root") ?? document.body;
+
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "he" ? "rtl" : "ltr";
+  document.title = "SlicyWeb";
+
+  const page = element(
+    "main",
+    "flex min-h-screen items-center justify-center bg-background p-8 text-foreground",
+  );
+  page.dataset.startupPage = kind;
+
+  const box = element("div", "flex max-w-lg flex-col gap-4");
+  box.append(element("h1", "text-xl font-semibold", t(`web.${kind}.title`)));
+  box.append(
+    element("p", "text-sm text-muted-foreground", t(`web.${kind}.text`)),
+  );
+
+  if (kind === "browser" || kind === "device") {
+    const link = element(
+      "a",
+      "text-sm text-primary underline",
+      t("web.windowsVersion"),
+    );
+    link.href = RELEASES_PAGE_URL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    box.append(link);
+  }
+
+  if (kind === "otherTab" && options.onUseHere) {
+    const button = element(
+      "button",
+      "self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50",
+      t("web.otherTab.useHere"),
+    );
+    const onUseHere = options.onUseHere;
+    button.type = "button";
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      onUseHere();
+    });
+    box.append(button);
+  }
+
+  page.append(box);
+  root.replaceChildren(page);
+}

@@ -34,7 +34,8 @@
  *
  * Writing: the new profiles are written in a temporary folder, then the
  * folder replaces the old one; files are written to a temporary file,
- * then renamed. Main process only (Node.js file system). It implements
+ * then renamed. Main process only (Node.js file system; in the online
+ * version, the file system of the page, ADR-048). It implements
  * ProfileCacheStore, the only contract the logic of the synchronization
  * uses (ProfileSyncService). Storage Domain: depends only on the
  * validation schemas.
@@ -97,7 +98,7 @@ function listJsonFiles(folder: string, prefix = "", depth = 0): string[] {
   });
 }
 
-function sha256(data: Buffer | string): string {
+function sha256(data: Uint8Array | string): string {
   return createHash("sha256").update(data).digest("hex");
 }
 

@@ -1,0 +1,56 @@
+/**
+ * SlicyWeb
+ * Playwright Configuration (online version)
+ *
+ * End-to-end tests of tests/e2e-web/ (lot 171, ADR-048; decision 175
+ * Q26 A), run in Chromium on the built site (dist/web/), served by
+ * "vite preview" on http://localhost:4173/.
+ *
+ * Command: npm run test:e2e:web (builds the site, then runs the tests).
+ * Once on a computer: npx playwright install chromium.
+ * SLICYWEB_CHROMIUM: path of another Chromium to use (optional).
+ *
+ * Based on:
+ * - TECH_STACK.md (Playwright)
+ * - TEST_PLAN.md (End-To-End Testing, Online Version)
+ */
+
+import { defineConfig, devices } from "@playwright/test";
+
+const executablePath = process.env.SLICYWEB_CHROMIUM;
+
+export default defineConfig({
+  testDir: "tests/e2e-web",
+  testMatch: "**/*.spec.ts",
+  workers: 1,
+  fullyParallel: false,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  retries: 0,
+  reporter: [["list"]],
+  outputDir: "test-results/web",
+  webServer: {
+    command: "npx vite preview --mode web",
+    url: "http://localhost:4173/",
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+  use: {
+    baseURL: "http://localhost:4173/",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          ...(executablePath ? { executablePath } : {}),
+          // Machines without a graphics card: the software renderer
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        },
+      },
+    },
+  ],
+});

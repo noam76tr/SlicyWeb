@@ -39,6 +39,26 @@
  * The output paths match src/electron/main.ts, which loads
  * preload.js next to itself and ../renderer/index.html.
  *
+ * Online version (lot 171, ADR-048, decision 175): mode "web"
+ * (npm run build:web, npm run dev:web, npm run preview:web) builds the
+ * same window as a site, into dist/web/:
+ * - entry src/web/main.ts instead of src/gui/main.tsx (checks of the
+ *   browser, one tab at a time, storage of the browser, web bridge, then
+ *   the window of src/gui/);
+ * - the code of the main process that the site runs in the page (shared
+ *   handlers, storage, profiles) receives the platform layer of
+ *   src/web/platform/ under the names "node:fs", "node:path",
+ *   "node:crypto" and "electron"; any other module of Node.js or Electron
+ *   stops the build;
+ * - app-data.json: the profiles of data/ in one file
+ *   (scripts/build/web-app-data.mjs);
+ * - relative paths only (base "./"): the site works at any address, with
+ *   any host of static pages (Q3 and Q4 chosen in subject 4);
+ * - Content Security Policy of the site: as the built application, and
+ *   connect-src also allows the profile repository
+ *   (https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/) and
+ *   nothing else (Q7 A).
+ *
  * Based on:
  * - DECISIONS.md (ADR-025)
  * - TECH_STACK.md
@@ -54,6 +74,7 @@ import { defineConfig, type Plugin } from "vite";
 import electron from "vite-plugin-electron";
 
 import { collectThirdPartyLicenses } from "./scripts/build/third-party-licenses.mjs";
+import { APP_DATA_FILE, buildAppData } from "./scripts/build/web-app-data.mjs";
 
 const electronExternals = [
   "electron",
@@ -97,10 +118,29 @@ const DEVELOPMENT_CSP = [
 ].join("; ");
 
 /**
+ * The only address the site reads besides its own files: the profile
+ * repository (ProfileRepositorySync.ts, ADR-032 D5; decision 175 Q7 A)
+ */
+const PROFILE_REPOSITORY =
+  "https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/";
+
+/** Content Security Policy of the site (mode "web", lot 171) */
+const WEB_CSP = PRODUCTION_CSP.replace(
+  "connect-src 'self'",
+  `connect-src 'self' ${PROFILE_REPOSITORY}`,
+);
+
+/** Content Security Policy of npm run dev:web */
+const WEB_DEVELOPMENT_CSP = DEVELOPMENT_CSP.replace(
+  "connect-src 'self'",
+  `connect-src 'self' ${PROFILE_REPOSITORY}`,
+);
+
+/**
  * Adds the Content Security Policy at the top of index.html:
  * development policy with the dev server, production policy in builds.
  */
-function contentSecurityPolicy(): Plugin {
+function contentSecurityPolicy(web = false): Plugin {
   return {
     name: "slicyweb-content-security-policy",
     transformIndexHtml: {
@@ -111,7 +151,13 @@ function contentSecurityPolicy(): Plugin {
             tag: "meta",
             attrs: {
               "http-equiv": "Content-Security-Policy",
-              content: context.server ? DEVELOPMENT_CSP : PRODUCTION_CSP,
+              content: web
+                ? context.server
+                  ? WEB_DEVELOPMENT_CSP
+                  : WEB_CSP
+                : context.server
+                  ? DEVELOPMENT_CSP
+                  : PRODUCTION_CSP,
             },
             injectTo: "head-prepend",
           },
@@ -158,6 +204,123 @@ const VERSION = (
   }
 ).version;
 
+/** Folder of the project (vite.config.mts is at its root) */
+const ROOT = fileURLToPath(new URL(".", import.meta.url));
+
+/** Online version: src/web/main.ts starts the site, icon of the tab (lot 171) */
+function webEntry(): Plugin {
+  return {
+    name: "slicyweb-web-entry",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        if (!html.includes('src="/src/gui/main.tsx"')) {
+          throw new Error("index.html: entry /src/gui/main.tsx not found.");
+        }
+        // The icon of SlicyWeb in the tab of the browser
+        return html
+          .replace('src="/src/gui/main.tsx"', 'src="/src/web/main.ts"')
+          .replace(
+            "</title>",
+            '</title>\n    <link rel="icon" type="image/png" href="/assets/icons/icon.png" />',
+          );
+      },
+    },
+  };
+}
+
+/** Online version: app-data.json, the profiles of data/ (lot 171) */
+function webAppData(): Plugin {
+  const dataFolder = fileURLToPath(new URL("./data", import.meta.url));
+
+  return {
+    name: "slicyweb-web-app-data",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split("?")[0] !== `/${APP_DATA_FILE}`) {
+          next();
+          return;
+        }
+        response.setHeader("Content-Type", "application/json");
+        response.end(buildAppData(dataFolder));
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: APP_DATA_FILE,
+        source: buildAppData(dataFolder),
+      });
+    },
+  };
+}
+
+/**
+ * Online version: the platform layer given to the code of the main
+ * process under the names of Node.js and Electron (ADR-048)
+ */
+const WEB_PLATFORM_ALIASES = [
+  { find: /^node:fs$/, replacement: `${ROOT}src/web/platform/node-fs.ts` },
+  { find: /^node:path$/, replacement: `${ROOT}src/web/platform/node-path.ts` },
+  {
+    find: /^node:crypto$/,
+    replacement: `${ROOT}src/web/platform/node-crypto.ts`,
+  },
+  { find: /^electron$/, replacement: `${ROOT}src/web/platform/electron.ts` },
+];
+
+/**
+ * Stops the build of the site when the page would need another module of
+ * Node.js or Electron than the platform layer
+ */
+function webNoNodeModules(): Plugin {
+  const forbidden = new Set([
+    ...builtinModules,
+    ...builtinModules.map((name) => `node:${name}`),
+  ]);
+
+  return {
+    name: "slicyweb-web-no-node-modules",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (forbidden.has(source) || source.startsWith("electron/")) {
+        throw new Error(
+          `The online version cannot use "${source}" (imported by ${importer ?? "?"}).`,
+        );
+      }
+      return null;
+    },
+  };
+}
+
+/** Configuration of the site (mode "web", lot 171) */
+const webConfig = defineConfig({
+  base: "./",
+  resolve: {
+    alias: [...WEB_PLATFORM_ALIASES, { find: "@", replacement: `${ROOT}src` }],
+  },
+  define: { __SLICYWEB_VERSION__: JSON.stringify(VERSION) },
+  plugins: [
+    webNoNodeModules(),
+    webEntry(),
+    contentSecurityPolicy(true),
+    thirdPartyLicenses(),
+    webAppData(),
+    react(),
+    tailwindcss(),
+  ],
+  build: {
+    outDir: "dist/web",
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1500,
+    assetsInlineLimit: 0,
+  },
+  preview: {
+    port: 4173,
+    strictPort: true,
+  },
+});
+
 const electronBuild = {
   outDir: "dist/electron",
   emptyOutDir: false,
@@ -166,7 +329,7 @@ const electronBuild = {
   },
 };
 
-export default defineConfig({
+const desktopConfig = defineConfig({
   // Relative asset paths: the built index.html is loaded from disk
   // with BrowserWindow.loadFile (src/electron/main.ts).
   base: "./",
@@ -205,3 +368,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
   },
 });
+
+export default defineConfig(({ mode }) =>
+  mode === "web" ? webConfig : desktopConfig,
+);

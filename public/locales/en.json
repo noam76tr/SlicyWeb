@@ -837,5 +837,15 @@
   "profileFile.error.PRF_002": "This is not a SlicyWeb profiles file, or it comes from a newer version.",
   "profileFile.error.PRF_003": "The file is too big.",
   "profileFile.error.PRF_005": "The file could not be written.",
-  "profileFile.error.other": "Something went wrong. Try again."
+  "profileFile.error.other": "Something went wrong. Try again.",
+  "web.device.title": "SlicyWeb needs a computer",
+  "web.device.text": "SlicyWeb works with a mouse and a keyboard. Open this page on a computer.",
+  "web.browser.title": "This browser cannot run SlicyWeb",
+  "web.browser.text": "Use a recent version of Chrome or Edge (137 or later), Firefox (129 or later) or Safari (17 or later).",
+  "web.windowsVersion": "Download SlicyWeb for Windows",
+  "web.otherTab.title": "SlicyWeb is already open in another tab",
+  "web.otherTab.text": "Only one SlicyWeb can be open at a time. To use it here, the other tab will stop.",
+  "web.otherTab.useHere": "Use here",
+  "web.failed.title": "SlicyWeb could not start",
+  "web.failed.text": "Load the page again. If the problem continues, use SlicyWeb for Windows."
 }
