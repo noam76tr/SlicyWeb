@@ -5810,44 +5810,6 @@ Date:
 - Noam (2026-12-20, main bb9e967): lot 172 v2, npm test 1068 + 1 skipped, 0 failures; checks 1 and 2 passed (decision 179)
 ---
 
-# VERSION 0.1.174
-
-Release Type:
-Feature (Phase 18, Online Version, subject 3: what is proper to the site)
-
-Status:
-In Progress (waiting for the review of the licence by Noam, his results and the check of the subject)
-
-Date:
-2026-12-20
-
-## Added
-
-- User licence of the site (decision 175 Q28 A; decision 181): at the first visit, and again when the text version grows, the licence in the language of the browser before the window of SlicyWeb, with I accept and I refuse; I refuse shows that SlicyWeb cannot be used without it, with Read the licence again (src/web/LicenseGate.ts, pages "license" and "licenseRefused" of StartupPage.ts); the answer in /userData/web-license.json
-- src/utils/LicenseText.ts: the licence of the three languages for Help > About and the site, LICENSE_TEXT_VERSION = 2
-- src/web/ReloadNotice.ts (Q20 A): a part of the site that cannot be loaded (a new version online) shows "A new version of SlicyWeb is online. Reload the page." with Reload
-- src/gui/dialogs/DownloadNoticeDialog.tsx (Q11 A): in Firefox and Safari, after the first save of a visit, "In this browser, Save downloads the project to your Downloads folder." with Don't show again (localStorage key slicyweb.downloadNotice)
-- Manual: sections "SlicyWeb online" and "Privacy" in English, French and Hebrew (Q8 A; the host is named at subject 4, decision 176); 11 sections
-- 15 keys (about.versionOnline, about.browser, project.downloadNotice.*, web.license.*, web.licenseRefused.*, web.reload.*): 865 keys
-
-## Changed
-
-- assets/installer/license_*.txt: text version 2, one licence for Windows and the site, articles 1, 2, 3, 4, 7 and 10 amended (Q27 A); the installer of Windows shows the new text
-- Help > About in the site (Q29 A): "version X (online)", the browser and its version (src/utils/Platform.ts, browserVersion), the link "Download SlicyWeb for Windows", no Electron, Chromium and Node.js, no line LICENSES.chromium.html; Copy Information names the browser
-- The open-source components of the site have no Electron (scripts/build/third-party-licenses.mjs, collectThirdPartyLicenses with the tools shipped; vite.config.mts)
-- No search for a new version in the site (Q20 A): no Help > Check For Updates (MenuBar.tsx), no automatic search in Preferences
-- Documents: DECISIONS.md (ADR-048 amendment), ARCHITECTURE_DECISION_MATRIX.md 2.23.1, PHASES_IMPLEMENTATION_PLAN.md 2.21.0, API_SPEC.md 2.12.1, DATA_SCHEMA.md 3.29.0 (Online Version Files, 11 sections), SECURITY_SPEC.md 2.11.0, GUI_SPEC.md 2.13.0 (Licence Page Of The Site, About, Help menu, notice), TEST_PLAN.md 2.18.0 (1 check of the subject), FILE_STRUCTURE.md 2.16.0, DIRECTORY_PURPOSES.md 2.16.0
-
-## Tests
-
-- tests/unit/web/WebSite.test.ts (5): licence of the site, browser of About, part of the site missing; HelpFiles.test.ts (11 sections, +1 licence version); HelpService.test.ts (+1 Copy Information of the site); ThirdPartyLicenses.test.ts (+1 list of the site without Electron)
-- tests/e2e-web/site.spec.ts (+3): the licence at the first visit only, About and no search for new versions, Reload the page; files.spec.ts: the notice of the first save; tests/e2e-web/siteFixtures.ts accepts the licence for every test of the site; tests/e2e/help.spec.ts: the manual has 11 sections. A test of files.spec.ts compared the size of the project saved twice while the analysis could end between the two saves: now "at least as big"
-
-## Validation Result
-
-- Linux (2026-12-20): see LOT174.md
----
-
 # VERSION 0.2.0
 
 Release Type:

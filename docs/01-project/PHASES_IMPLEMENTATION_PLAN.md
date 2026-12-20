@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.21.0
+Version: 2.20.1
 
 Status: Approved
 
@@ -2440,7 +2440,7 @@ After Refresh Profiles, the recommendation for the 12 printers corrected no long
 
 # ONLINE VERSION
 
-Status: In Progress (2026-12-20, lot 174: subject 3 delivered, decision 181; lot 173: subjects 1 and 2 Completed, decisions 178 to 180; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
+Status: In Progress (2026-12-20, lot 173: subjects 1 and 2 Completed, decisions 178 to 180; next: subject 3; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
 
 A site that runs SlicyWeb in the browser, beside the Windows version, with the same code (ADR-048). Nothing is sent to a server.
 
@@ -2448,7 +2448,7 @@ Subjects, in this order (Q31 A), with their manual checks (Q32 A):
 
 - Subject 1, foundations (Completed, lot 171 and v2): web bridge answering the same invoke channels, platform layer (file system in memory, kept in IndexedDB), shipped profiles and Refresh Profiles, npm run build:web and dev:web, Content Security Policy of the site, pages "needs a computer", "browser not supported", "already open in another tab" (one tab, Use here); no manual check
 - Subject 2, files (Completed, lots 172 to 173): open and save projects (File System Access API on Chrome and Edge, download elsewhere), recent projects on Chrome and Edge, automatic save and recovery in the browser, export to the slicers as downloads, profile files; 2 checks at the closure
-- Subject 3, what is proper to the site (In Progress, lot 174): license amended and accepted at the first visit, About with the browser, help, Privacy section, notices of Firefox and Safari, message when a part of the site is missing after a publication; 1 check
+- Subject 3, what is proper to the site: license amended and accepted at the first visit, About with the browser, help, Privacy section, notices of Firefox and Safari, message when a part of the site is missing after a publication; 1 check
 - Subject 4, publication: host and address chosen by Noam (decision 176), headers of the host, smoke tests on Firefox and WebKit, SlicyWeb 1.1.0 for Windows and the site; 2 checks
 
 electron-builder 27 is checked again at the start of each phase (KI-038): not stable on 2026-12-17 (latest 26.18.x).
@@ -2462,7 +2462,6 @@ Lots:
 - Lot 172 v2 (2026-12-20, decision 179): WebMain.test.ts made to run under Windows (the test only); both checks of subject 2 passed (check 2 in Chrome)
 - Lot 173 (2026-12-20, decision 180): closure of subject 2, documents only; subject 2 Completed
 - Lot 172 (2026-12-20, decision 178): subject 2, files (src/web/WebFiles.ts; the handlers of projects, export and profile files of Windows registered in the site; WebProjectIPC.ts removed, as announced in lot 171); 2 checks at the closure
-- Lot 174 (2026-12-20, decision 181): subject 3, the whole subject (licence text version 2 for Windows and the site, accepted at the first visit; About with the browser; no search for new versions on the site and "Reload the page"; notice of Firefox and Safari at the first save; manual sections SlicyWeb online and Privacy); ADR-048 amended; 1 check at the closure
 
 ## Validation (subject 1)
 
@@ -2471,10 +2470,6 @@ npm run test:e2e:web passes in Chromium: the site opens SlicyWeb with the shippe
 ## Validation (subject 2)
 
 npm run test:e2e:web passes in Chromium (files.spec.ts): Save As and Save download or write the file chosen, Open reads it, Recent Projects only with File System Access, export downloaded, the copy of the automatic save offered in the next tab, the question of the browser before a modified tab is closed. The two checks of TEST_PLAN.md (Online Version Tests, subject 2): a project saved by Edge opened by Windows; Firefox downloads and opens a project.
-
-## Validation (subject 3)
-
-npm run test:e2e:web passes in Chromium: the licence at the first visit only (I refuse, Read the licence again, I accept), About with the browser and without Electron, no Check For Updates, "Reload the page" when a part is missing, the notice of the first save without File System Access. The check of TEST_PLAN.md (Online Version Tests, subject 3): the licence and About in Edge.
 
 ---
 
