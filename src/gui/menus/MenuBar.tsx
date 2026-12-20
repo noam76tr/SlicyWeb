@@ -211,13 +211,17 @@ function openProfileExport(): void {
 }
 
 /**
- * Items of a menu. Online version (lot 172): no File > Exit, a page
- * cannot close its tab
+ * Items hidden in the online version: File > Exit (lot 172, a page
+ * cannot close its tab), Help > Check For Updates (lot 174, Q20 A: the
+ * site is up to date when the page is loaded)
  */
+const WEB_HIDDEN_ITEMS = new Set(["app.exit", "help.checkUpdates"]);
+
+/** Items of a menu */
 function visibleGroups(menu: MenuDefinition): MenuItemDefinition[][] {
   return isWeb()
     ? menu.groups
-        .map((group) => group.filter((item) => item.key !== "app.exit"))
+        .map((group) => group.filter((item) => !WEB_HIDDEN_ITEMS.has(item.key)))
         .filter((group) => group.length > 0)
     : menu.groups;
 }

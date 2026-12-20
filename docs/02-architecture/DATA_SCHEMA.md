@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.28.0
+Version: 3.29.0
 
 Status: Approved
 
@@ -3086,7 +3086,7 @@ text lines             a paragraph (the lines that follow each other are joined)
                        text alone, never a link
 ```
 
-Nothing else: an HTML tag is shown as typed, no image, no table. The manual has the same 9 sections, with the same ids, in the three languages: install, printer, import, analysis, export, project, profiles, shortcuts, faq. The release notes have one section per version, the newest first, titled "SlicyWeb X.Y.Z" with the id vX.Y.Z, the same in the three languages; the English text of a version is the text of its GitHub release.
+Nothing else: an HTML tag is shown as typed, no image, no table. The manual has the same 11 sections, with the same ids, in the three languages: install, printer, import, analysis, export, project, profiles, shortcuts, online, privacy, faq (online and privacy: 3.29.0, lot 174, decision 175 Q8 A). The release notes have one section per version, the newest first, titled "SlicyWeb X.Y.Z" with the id vX.Y.Z, the same in the three languages; the English text of a version is the text of its GitHub release.
 
 ## Open-Source Components File
 
@@ -3106,7 +3106,7 @@ licenses/third-party.json in the built window (dist/renderer/), written by npm r
 }
 ```
 
-name, version: those of the package.json of the package; license: its SPDX expression, only MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD, Unlicense (with OR and AND); text: its licence file (LICENSE, LICENCE, COPYING, with or without extension), or, for a package that declares MIT without a file, the MIT text with its author. An unknown licence or no text stops the build. Sorted by name. The window refuses a file with another format or a field out of these rules.
+name, version: those of the package.json of the package; license: its SPDX expression, only MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD, Unlicense (with OR and AND); text: its licence file (LICENSE, LICENCE, COPYING, with or without extension), or, for a package that declares MIT without a file, the MIT text with its author. An unknown licence or no text stops the build. Sorted by name. The file of the site (dist/web/licenses/third-party.json, npm run build:web) has no Electron, which the site does not ship (3.29.0, lot 174, Q29 A). The window refuses a file with another format or a field out of these rules.
 
 ## Last Version File
 
@@ -3119,6 +3119,34 @@ last-version.json, in the user data folder: the version of the last start, writt
 ```
 
 A version older than the one started means a first start of a newer version: the bar "SlicyWeb X is installed." (Q11 A). No file (a first installation), an invalid file or a version that cannot be read: no bar. Versions are compared as the Latest Version File.
+
+## Online Version Files
+
+Files of the site of the online version only (3.29.0, lot 174; DECISIONS.md, ADR-048), in /userData of the page (IndexedDB of the site, never on disk). Windows never writes them.
+
+web-license.json: the user licence accepted (decision 175 Q28 A), written by "I accept" of the licence page (src/web/LicenseGate.ts).
+
+```json
+{
+  "version": 2,
+  "acceptedAt": "2026-12-20T10:00:00.000Z"
+}
+```
+
+version: the text version of the licence accepted (integer, 1 or more; LICENSE_TEXT_VERSION of src/utils/LicenseText.ts); acceptedAt: ISO 8601 time, 64 characters at most. No other field. A missing or invalid file, or a version lower than the current text version, shows the licence again.
+
+web-storage.json: the browser was asked once to keep the data of the site (lot 171, Q19 A; src/web/WebMain.ts).
+
+```json
+{
+  "askedAt": "2026-12-19T10:00:00.000Z",
+  "persisted": true
+}
+```
+
+A file that exists, whatever its content, means the browser is not asked again.
+
+localStorage of the site, key slicyweb.downloadNotice: "hidden" once "Don't show again" of the notice "Save downloads the project" is checked (Firefox, Safari; Q11 A); any other value or no key: the notice is shown at the first save of a visit. Not a file: the window of SlicyWeb reads it, the handlers never do.
 
 ---
 

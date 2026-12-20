@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.23.0
+Version: 2.23.1
 
 Status: Approved
 
@@ -1208,7 +1208,7 @@ Online Version (A Site Beside The Windows Version)
 
 Decision:
 
-One code base for Windows and the site (Q24 A, decision 175). The window (src/gui/) talks only to window.slicyWeb; in the site, src/web/WebBridge.ts gives it, with the same allow list of invoke channels, and calls the same handlers as the main process. The build of the site (vite build --mode web, dist/web/, relative paths) gives node:fs, node:path, node:crypto and electron to a platform layer (src/web/platform/): a synchronous file system in memory, read-only under /app (data/ from app-data.json, made by scripts/build/web-app-data.mjs), kept in IndexedDB under /userData (BrowserFileStore.ts); an IPC registry in place of ipcMain. The build stops when the page would need another module of Node.js or Electron. src/electron/SharedHandlers.ts registers the handlers shared by Windows and the site (import, printers with Refresh Profiles, materials, filaments, presets, settings, storage); The handlers of projects, export and profile files (ProjectIPC, ExportIPC, ProfileFileIPC) are registered by src/electron/main.ts with the windows of Windows, and in the site (lot 172, subject 2) with the windows and downloads of the browser given by src/web/WebFiles.ts (their dialogs and shell options); a file chosen by the user has a path /files/<id>/<name> of the page, sent to the computer after the channel. src/web/: the start of the site (BrowserCheck.ts, SingleTab.ts, StartupPage.ts, WebMain.ts, main.ts), the answers proper to the site (WebAppIPC.ts) and the files of the computer (WebFiles.ts).
+One code base for Windows and the site (Q24 A, decision 175). The window (src/gui/) talks only to window.slicyWeb; in the site, src/web/WebBridge.ts gives it, with the same allow list of invoke channels, and calls the same handlers as the main process. The build of the site (vite build --mode web, dist/web/, relative paths) gives node:fs, node:path, node:crypto and electron to a platform layer (src/web/platform/): a synchronous file system in memory, read-only under /app (data/ from app-data.json, made by scripts/build/web-app-data.mjs), kept in IndexedDB under /userData (BrowserFileStore.ts); an IPC registry in place of ipcMain. The build stops when the page would need another module of Node.js or Electron. src/electron/SharedHandlers.ts registers the handlers shared by Windows and the site (import, printers with Refresh Profiles, materials, filaments, presets, settings, storage); The handlers of projects, export and profile files (ProjectIPC, ExportIPC, ProfileFileIPC) are registered by src/electron/main.ts with the windows of Windows, and in the site (lot 172, subject 2) with the windows and downloads of the browser given by src/web/WebFiles.ts (their dialogs and shell options); a file chosen by the user has a path /files/<id>/<name> of the page, sent to the computer after the channel. src/web/: the start of the site (BrowserCheck.ts, SingleTab.ts, StartupPage.ts, WebMain.ts, main.ts), the answers proper to the site (WebAppIPC.ts) and the files of the computer (WebFiles.ts). Lot 174 (subject 3): the user licence accepted before the window (LicenseGate.ts, the text of src/utils/LicenseText.ts, shared with Help > About of Windows) and the band "Reload the page" (ReloadNotice.ts) stay in src/web/; the window reads isWeb() and browserVersion() of src/utils/Platform.ts only for what it shows (About, menus, the notice of the first save).
 
 Rationale:
 
@@ -1216,7 +1216,7 @@ The tested code of the main process runs unchanged in the page; no second copy o
 
 Reference:
 
-ADR-048 (DECISIONS.md), PHASES_IMPLEMENTATION_PLAN.md 2.20.0, SECURITY_SPEC.md 2.10.0, API_SPEC.md 2.12.0
+ADR-048 (DECISIONS.md), PHASES_IMPLEMENTATION_PLAN.md 2.21.0, SECURITY_SPEC.md 2.11.0, API_SPEC.md 2.12.1, DATA_SCHEMA.md 3.29.0 (Online Version Files)
 
 Benefits:
 

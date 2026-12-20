@@ -1,25 +1,27 @@
 ﻿LICENCE D'UTILISATION DE SLICYWEB
 
-Version du texte : 1 (décembre 2026)
+Version du texte : 2 (décembre 2026)
 Copyright © 2026 SlicyWeb SMART SLICER Project. Tous droits réservés.
 
-Lisez cette licence avant d'installer SlicyWeb. En installant ou en utilisant SlicyWeb, vous acceptez ses conditions. Si vous ne les acceptez pas, n'installez pas SlicyWeb et ne l'utilisez pas.
+Lisez cette licence avant d'installer SlicyWeb ou d'utiliser SlicyWeb en ligne. En installant ou en utilisant SlicyWeb, vous acceptez ses conditions. Si vous ne les acceptez pas, n'installez pas SlicyWeb et ne l'utilisez pas.
 
 1. Ce que couvre cette licence
 
-Cette licence s'applique au programme SlicyWeb tel qu'il est distribué : le programme d'installation, le programme installé, son aide et les profils d'imprimantes, de matériaux et de filaments qu'il contient ou télécharge (ci-après « le Logiciel »). Elle ne s'applique pas au code source de SlicyWeb, qui reste régi par le fichier LICENSE.md de son dépôt (tous droits réservés).
+Cette licence s'applique au programme SlicyWeb tel qu'il est distribué : le programme d'installation et le programme installé pour Windows, la version qui s'utilise dans un navigateur depuis son site officiel (« SlicyWeb en ligne »), leur aide et les profils d'imprimantes, de matériaux et de filaments qu'ils contiennent ou téléchargent (ci-après « le Logiciel »). Elle ne s'applique pas au code source de SlicyWeb, qui reste régi par le fichier LICENSE.md de son dépôt (tous droits réservés).
 
 2. Ce que vous pouvez faire
 
 Vous pouvez gratuitement :
 - télécharger le Logiciel depuis sa page officielle et l'installer sur les ordinateurs que vous utilisez ;
+- utiliser SlicyWeb en ligne dans votre navigateur, depuis son site officiel ;
 - utiliser le Logiciel, à des fins personnelles ou professionnelles, y compris pour préparer des objets que vous vendez.
 Les fichiers que vous créez avec le Logiciel (projets .wyproj, fichiers exportés vers les slicers) vous appartiennent.
 
 3. Ce que vous ne pouvez pas faire
 
 Sans l'accord écrit préalable du titulaire des droits, vous ne pouvez pas :
-- copier le Logiciel pour le redistribuer, le publier, le proposer au téléchargement ou le donner à d'autres personnes (partager le lien de la page officielle est permis) ;
+- copier le Logiciel pour le redistribuer, le publier, le proposer au téléchargement ou le donner à d'autres personnes (partager le lien de la page officielle ou du site officiel est permis) ;
+- mettre en ligne une copie de SlicyWeb en ligne, ou l'afficher à l'intérieur d'un autre site ;
 - modifier, adapter ou traduire le Logiciel, ou créer une œuvre dérivée du Logiciel ;
 - décompiler, désassembler le Logiciel ou en faire l'ingénierie inverse, sauf dans la mesure où la loi applicable le permet malgré cette interdiction ;
 - vendre, louer, prêter ou sous-licencier le Logiciel, ou le proposer comme service payant ;
@@ -27,7 +29,7 @@ Sans l'accord écrit préalable du titulaire des droits, vous ne pouvez pas :
 
 4. Composants libres
 
-Le Logiciel contient des composants libres (open source), dont Electron et Chromium. Chacun reste soumis à sa propre licence ; leur liste et leurs textes sont dans Aide > À propos. Cette licence ne réduit pas les droits que ces licences vous donnent sur ces composants.
+Le Logiciel contient des composants libres (open source) : pour Windows, notamment Electron et Chromium ; dans SlicyWeb en ligne, seulement des bibliothèques JavaScript. Chacun reste soumis à sa propre licence ; leur liste et leurs textes sont dans Aide > À propos. Cette licence ne réduit pas les droits que ces licences vous donnent sur ces composants.
 
 5. Profils et résultats indicatifs
 
@@ -39,7 +41,8 @@ SlicyWeb n'est affilié à aucun fabricant d'imprimantes ou de filaments, ni aux
 
 7. Connexion à Internet
 
-Le Logiciel peut lire sur Internet s'il existe une nouvelle version de SlicyWeb et des profils à jour. Il n'envoie ni vos fichiers ni des données sur votre utilisation, et ne s'installe jamais tout seul. Ces recherches automatiques peuvent être arrêtées dans Édition > Préférences.
+Le Logiciel peut lire sur Internet des profils à jour et, pour Windows, s'il existe une nouvelle version de SlicyWeb. Il n'envoie ni vos fichiers ni des données sur votre utilisation, et ne s'installe jamais tout seul. Ces recherches automatiques peuvent être arrêtées dans Édition > Préférences.
+SlicyWeb en ligne est chargé depuis les serveurs de l'hébergeur de son site, qui peuvent enregistrer l'adresse IP des visiteurs (voir Aide > Manuel, Confidentialité). Tout le travail se fait dans votre navigateur : vos fichiers ne le quittent jamais, et vos réglages et profils restent dans le stockage du navigateur.
 
 8. Aucune garantie
 
@@ -51,7 +54,7 @@ Dans toute la mesure permise par la loi applicable, le titulaire des droits ne p
 
 10. Fin de la licence
 
-Cette licence prend fin automatiquement si vous ne respectez pas ses conditions. Vous devez alors cesser d'utiliser le Logiciel et le désinstaller.
+Cette licence prend fin automatiquement si vous ne respectez pas ses conditions. Vous devez alors cesser d'utiliser le Logiciel, le désinstaller et, pour SlicyWeb en ligne, effacer les données du site dans votre navigateur.
 
 11. Langue
 

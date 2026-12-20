@@ -65,7 +65,8 @@
  * name of the project, with "•" when it is modified (Q12 A); Ctrl+N,
  * Ctrl+O, Ctrl+S and Ctrl+Shift+S (useProjectShortcuts); the windows
  * "Save the changes?" (UnsavedChangesDialog) and the recovery
- * (RecoveryDialog).
+ * (RecoveryDialog); online, the notice "Save downloads the project"
+ * (DownloadNoticeDialog, lot 174).
  *
  * The Preferences window (lot 114, ADR-039): Edit > Preferences and
  * Ctrl+, (usePreferencesShortcut) open it (PreferencesDialog); its
@@ -113,6 +114,7 @@ import { useIsModified, useProjectStore } from "../state/projectStore";
 
 import MainLayout from "./MainLayout";
 import DeleteObjectsDialog from "./dialogs/DeleteObjectsDialog";
+import DownloadNoticeDialog from "./dialogs/DownloadNoticeDialog";
 import PrintOptimizationDialog from "./dialogs/PrintOptimizationDialog";
 import ExportDialog from "./dialogs/ExportDialog";
 import FilamentManagerDialog from "./dialogs/FilamentManagerDialog";
@@ -295,6 +297,7 @@ export default function App(): JSX.Element {
       <PrintOptimizationDialog />
       <UnsavedChangesDialog />
       <RecoveryDialog />
+      <DownloadNoticeDialog />
       <ContextMenu />
     </DirectionProvider>
   );

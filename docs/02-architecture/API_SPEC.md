@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.12.0
+Version: 2.12.1
 
 Status: Approved
 
@@ -394,7 +394,7 @@ Answers proper to the site, subject 1 (src/web/WebAppIPC.ts):
 | `app:launchFile` | `{ filePath: null }`: no file given by the system |
 | `update:check` | `{ result: { status: "skipped", current } }`: no search for a new version on the site (Q20 A) |
 | `update:download` | an error |
-| `app:info` | `{ version, electron: "", chrome: "", node: "", newlyInstalled: false }` (the browser in About: subject 3) |
+| `app:info` | `{ version, electron: "", chrome: "", node: "", newlyInstalled: false }`; Help > About and Copy Information read the browser and its version in the page (2.12.1, lot 174, Q29 A): no channel added |
 | `app:open` | `releases` opens the page of the releases in a new tab; `chromiumLicenses`: an error |
 
 Files of the computer, subject 2 (2.12.0, lot 172; decision 175 Q12 to Q17, Q23 A; src/web/WebFiles.ts): the handlers of Windows for projects (ProjectIPC), export (ExportIPC) and profile files (ProfileFileIPC) are registered in the site too, with the same channels, payloads and answers; every channel of the allow list has its handler. A file chosen by the user has a path of the file system of the page, /files/<id>/<name of the file> (the window sees it only in the recent list, never shown):

@@ -134,9 +134,11 @@ export function isKnownLicense(expression) {
 
 /**
  * The packages shipped, sorted by name, and the problems found (a package
- * without a licence file, or with an unknown licence).
+ * without a licence file, or with an unknown licence). The site of the
+ * online version ships no Electron (lot 174, decision 175 Q29 A): its
+ * build gives an empty list of tools.
  */
-export function collectThirdPartyLicenses(root) {
+export function collectThirdPartyLicenses(root, shippedTools = SHIPPED_TOOLS) {
   const manifest = readJson(join(root, "package.json"));
   const found = new Map();
   const problems = [];
@@ -147,7 +149,7 @@ export function collectThirdPartyLicenses(root) {
       optional: false,
       alone: false,
     })),
-    ...SHIPPED_TOOLS.map((name) => ({
+    ...shippedTools.map((name) => ({
       name,
       from: root,
       optional: false,

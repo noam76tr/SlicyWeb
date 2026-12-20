@@ -20,7 +20,12 @@
  *   "Use here" moves SlicyWeb to it;
  * - a browser without WebGL 2 gets the page "this browser cannot run
  *   SlicyWeb" in its language (Q10 A); a phone gets the page "SlicyWeb
- *   needs a computer" (Q2 A).
+ *   needs a computer" (Q2 A);
+ * - lot 174 (subject 3): the user licence at the first visit only, "I
+ *   refuse" then "Read the licence again" (Q28 A); Help > About names
+ *   the browser, lists no Electron, links to the Windows version (Q29 A);
+ *   no search for new versions in Help or Preferences, and "Reload the
+ *   page" when a part of the site is missing (Q20 A).
  *
  * Based on:
  * - TEST_PLAN.md (Online Version)
@@ -32,6 +37,8 @@ import { expect, test, type Page } from "@playwright/test";
 import en from "../../public/locales/en.json";
 import fr from "../../public/locales/fr.json";
 import { cubeStl } from "../e2e/fixtures";
+
+import { openSite } from "./siteFixtures";
 
 /** Errors written to the console of the page */
 function consoleErrors(page: Page): string[] {
@@ -58,11 +65,6 @@ async function watchPolicy(page: Page): Promise<() => Promise<string[]>> {
     page.evaluate(
       () => (window as unknown as { policyRefusals: string[] }).policyRefusals,
     );
-}
-
-async function openSite(page: Page): Promise<void> {
-  await page.goto("./");
-  await expect(page.getByRole("menubar")).toBeVisible();
 }
 
 test("opens SlicyWeb with the shipped printers and imports an STL file", async ({
@@ -245,6 +247,112 @@ test("refreshes the profiles from the repository and keeps them", async ({
     .selectOption({ label: "X1 Carbon" });
   await expect(page.locator("footer")).toContainText("Bambu Lab X1 Carbon");
   expect(errors).toEqual([]);
+});
+
+test("asks to accept the licence at the first visit only", async ({ page }) => {
+  const errors = consoleErrors(page);
+  await page.goto("./");
+
+  // The licence, before the window of SlicyWeb (Q28 A)
+  await expect(
+    page.getByRole("heading", { name: en["web.license.title"] }),
+  ).toBeVisible();
+  await expect(page.locator("pre")).toContainText("SLICYWEB END-USER LICENCE");
+  await expect(page.locator("pre")).toContainText("SlicyWeb online");
+  await expect(page.getByRole("menubar")).toHaveCount(0);
+
+  // I refuse: SlicyWeb cannot be used; Read the licence again
+  await page.getByRole("button", { name: en["web.license.refuse"] }).click();
+  await expect(
+    page.getByRole("heading", { name: en["web.licenseRefused.title"] }),
+  ).toBeVisible();
+  await expect(page.getByRole("menubar")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: en["web.licenseRefused.readAgain"] })
+    .click();
+
+  // I accept: the window; not asked again after a reload
+  await page.getByRole("button", { name: en["web.license.accept"] }).click();
+  await expect(page.getByRole("menubar")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("menubar")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: en["web.license.title"] }),
+  ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("About names the browser; no search for new versions", async ({
+  page,
+}) => {
+  const errors = consoleErrors(page);
+  await openSite(page);
+
+  // Help: no Check For Updates (Q20 A)
+  await page
+    .getByRole("menubar")
+    .getByRole("menuitem", { name: en["menu.help"] })
+    .click();
+  const menu = page.getByRole("menu");
+  await expect(
+    menu.getByRole("menuitem", { name: en["help.checkUpdates"] }),
+  ).toHaveCount(0);
+  await menu.getByRole("menuitem", { name: en["help.about"] }).click();
+
+  // About (Q29 A): online, the browser, the Windows version
+  const about = page.locator("[data-about]");
+  await expect(about.locator("[data-about-version]")).toContainText("(online)");
+  await expect(about.locator("[data-about-runtime]")).toContainText(
+    new RegExp(`${en["about.browser"]}\\s*Chrome \\d+`),
+  );
+  await expect(about.locator("[data-about-runtime]")).not.toContainText(
+    "Electron",
+  );
+  await expect(
+    about.getByRole("button", { name: en["web.windowsVersion"] }),
+  ).toBeVisible();
+  await about.getByRole("button", { name: en["about.components"] }).click();
+  await expect(about.locator('[data-about-component="react"]')).toBeVisible();
+  await expect(about.locator('[data-about-component="electron"]')).toHaveCount(
+    0,
+  );
+  await expect(about.locator("[data-about-chromium]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(about).toHaveCount(0);
+
+  // Preferences: no automatic search for new versions
+  await page
+    .getByRole("menubar")
+    .getByRole("menuitem", { name: en["menu.edit"] })
+    .click();
+  await page
+    .getByRole("menuitem", { name: new RegExp(`^${en["edit.preferences"]}`) })
+    .click();
+  const preferences = page.locator("[data-preferences]");
+  await preferences.locator('[data-preferences-page="general"]').click();
+  await expect(
+    preferences.getByText(en["preferences.autoCheckUpdates"]),
+  ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a part of the site missing (new version online): Reload the page", async ({
+  page,
+}) => {
+  await openSite(page);
+
+  await page.evaluate(() => {
+    void Promise.reject(
+      new TypeError(
+        "Failed to fetch dynamically imported module: assets/gone.js",
+      ),
+    );
+  });
+  const band = page.locator("[data-reload-notice]");
+  await expect(band).toContainText(en["web.reload.text"]);
+  await band.getByRole("button", { name: en["web.reload.button"] }).click();
+  await expect(band).toHaveCount(0);
+  await expect(page.getByRole("menubar")).toBeVisible();
 });
 
 test.describe("a browser without WebGL 2, in French", () => {

@@ -45,6 +45,7 @@ import { UpdateService } from "../../services/UpdateService";
 import { usePreferencesStore } from "../../state/preferencesStore";
 import { usePrinterStore } from "../../state/printerStore";
 import { useUpdateStore } from "../../state/updateStore";
+import { isWeb } from "../../utils/Platform";
 import { Button } from "../components/ui/button";
 import {
   Dialog,
@@ -176,12 +177,15 @@ function GeneralPage(): JSX.Element {
         {t("printer.profiles.autoCheck")}
       </Checkbox>
 
-      <Checkbox
-        checked={autoCheckUpdates}
-        onChange={(checked) => void UpdateService.setAutoCheck(checked)}
-      >
-        {t("preferences.autoCheckUpdates")}
-      </Checkbox>
+      {/* Online version (lot 174, Q20 A): no search for a new version */}
+      {!isWeb() && (
+        <Checkbox
+          checked={autoCheckUpdates}
+          onChange={(checked) => void UpdateService.setAutoCheck(checked)}
+        >
+          {t("preferences.autoCheckUpdates")}
+        </Checkbox>
+      )}
     </div>
   );
 }

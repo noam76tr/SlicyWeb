@@ -8,8 +8,11 @@
  * 2. one SlicyWeb at a time (SingleTab.ts, Q18 A): otherwise the page
  *    "already open in another tab" with "Use here";
  * 3. the data of the browser, the shipped profiles and the handlers
- *    (WebMain.ts), then window.slicyWeb (WebBridge.ts);
+ *    (WebMain.ts); the user licence accepted at the first visit
+ *    (LicenseGate.ts, lot 174, Q28 A); then window.slicyWeb (WebBridge.ts);
  * 4. the window of SlicyWeb, the same as in Windows (src/gui/main.tsx).
+ * A part of the site that cannot be loaded later (new version online)
+ * shows "Reload the page" (ReloadNotice.ts, lot 174, Q20 A).
  * A failure shows the page "SlicyWeb could not start".
  *
  * Based on:
@@ -22,8 +25,14 @@ import "../utils/ZodConfig";
 import "../gui/styles/global.css";
 
 import { checkBrowser } from "./BrowserCheck";
+import { askLicense, licenseAccepted } from "./LicenseGate";
+import { watchMissingModules } from "./ReloadNotice";
 import { SingleTab } from "./SingleTab";
-import { browserLanguage, showStartupPage } from "./StartupPage";
+import {
+  browserLanguage,
+  showStartupPage,
+  type StartupLanguage,
+} from "./StartupPage";
 import { createWebBridge } from "./WebBridge";
 import { startWebMain } from "./WebMain";
 import type { BrowserFileStore } from "./platform/BrowserFileStore";
@@ -33,10 +42,15 @@ declare const __SLICYWEB_VERSION__: string;
 
 let store: BrowserFileStore | null = null;
 
-async function startSite(): Promise<void> {
+async function startSite(language: StartupLanguage): Promise<void> {
   const site = await startWebMain(__SLICYWEB_VERSION__);
 
   store = site.store;
+  // The licence, accepted once (and again when it changes)
+  if (!licenseAccepted()) {
+    await askLicense(language);
+    await store.flush();
+  }
   window.slicyWeb = createWebBridge({
     version: __SLICYWEB_VERSION__,
     files: site.files,
@@ -48,6 +62,8 @@ async function startSite(): Promise<void> {
 
 async function start(): Promise<void> {
   const language = browserLanguage();
+
+  watchMissingModules();
 
   try {
     const check = await checkBrowser();
@@ -73,7 +89,7 @@ async function start(): Promise<void> {
         onUseHere: () => {
           tab
             .takeOver()
-            .then(startSite)
+            .then(() => startSite(language))
             .catch(async (error: unknown) => {
               console.error("SlicyWeb could not start.", error);
               await showStartupPage("failed", language);
@@ -83,7 +99,7 @@ async function start(): Promise<void> {
       return;
     }
 
-    await startSite();
+    await startSite(language);
   } catch (error) {
     console.error("SlicyWeb could not start.", error);
     await showStartupPage("failed", language);

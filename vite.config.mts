@@ -171,13 +171,15 @@ function contentSecurityPolicy(web = false): Plugin {
  * Writes licenses/third-party.json in the built renderer (lot 157,
  * Q13 A); stops the build on an unknown licence or a missing text.
  */
-function thirdPartyLicenses(): Plugin {
+function thirdPartyLicenses(web = false): Plugin {
   return {
     name: "slicyweb-third-party-licenses",
     apply: "build",
     generateBundle() {
+      // The site ships no Electron (lot 174, Q29 A)
       const { packages, problems } = collectThirdPartyLicenses(
         fileURLToPath(new URL(".", import.meta.url)),
+        web ? [] : undefined,
       );
 
       if (problems.length > 0) {
@@ -309,7 +311,7 @@ const webConfig = defineConfig({
     webNoNodeModules(),
     webEntry(),
     contentSecurityPolicy(true),
-    thirdPartyLicenses(),
+    thirdPartyLicenses(true),
     webAppData(),
     react(),
     tailwindcss(),

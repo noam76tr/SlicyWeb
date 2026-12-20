@@ -13,7 +13,9 @@
  * - the list of the open-source components is checked;
  * - the licence of the language shown, without byte order mark;
  * - the page of the versions and LICENSES.chromium.html are asked from
- *   the main process by their target only.
+ *   the main process by their target only;
+ * - online (lot 174, decision 175 Q29 A), Copy Information names the
+ *   browser, not Electron.
  *
  * The bridge window.slicyWeb and fetch are replaced by fake ones.
  *
@@ -189,5 +191,22 @@ describe("Help Service", () => {
     ).toBe(
       "SlicyWeb 1.0.0\nElectron 45.6.2\nChromium 156.0.1\nNode.js 24.23.0\nwin32",
     );
+  });
+
+  it("online: copies the version and the browser", () => {
+    vi.stubGlobal("window", { slicyWeb: { invoke, platform: "web" } });
+    vi.stubGlobal("navigator", {
+      userAgent:
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:143.0) Gecko/20100101 Firefox/143.0",
+    });
+
+    expect(
+      HelpService.infoText({
+        version: "1.1.0",
+        electron: "",
+        chrome: "",
+        node: "",
+      }),
+    ).toBe("SlicyWeb 1.1.0 (online)\nFirefox 143.0\nweb");
   });
 });

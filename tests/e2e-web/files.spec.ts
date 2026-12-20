@@ -6,7 +6,9 @@
  * of Phase 18; decision 175 Q12 to Q17, Q23):
  * - without File System Access (as Firefox and Safari): Save As and Save
  *   download the project, Open reads it with the file dialog of the
- *   browser; no Recent Projects, no Exit, no Ctrl+N shown;
+ *   browser; no Recent Projects, no Exit, no Ctrl+N shown; the first
+ *   save shows "Save downloads the project" (lot 174, Q11 A), not again
+ *   once "Don't show again" is checked;
  * - with File System Access (Chrome, Edge): Save As writes the file
  *   chosen, Recent Projects opens it again after the page is loaded
  *   again. The Save and Open windows of the browser cannot be driven by
@@ -27,6 +29,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 import en from "../../public/locales/en.json";
 import { cubeStl, openTab } from "../e2e/fixtures";
+
+import { openSite } from "./siteFixtures";
 
 const UNTITLED = en["project.untitled"];
 
@@ -82,11 +86,6 @@ function storedSize(page: Page): Promise<number> {
   });
 }
 
-async function openSite(page: Page): Promise<void> {
-  await page.goto("./");
-  await expect(page.getByRole("menubar")).toBeVisible();
-}
-
 function objectCount(page: Page) {
   return expect(page.getByRole("contentinfo")).toContainText(
     new RegExp(`${en["statusBar.objectCount"]}:\\s*1(?!\\d)`),
@@ -140,10 +139,24 @@ test("without File System Access: Save As and Save download, Open reads the file
   expect(fs.statSync(projectFile).size).toBeGreaterThan(0);
   await expect(page).toHaveTitle(`${name.slice(0, -7)} — SlicyWeb`);
 
-  // Save: downloaded again, with the same name
+  // The notice of the first save (Q11 A): Don't show again, OK
+  const notice = page.locator("[data-download-notice]");
+  await expect(notice).toContainText(en["project.downloadNotice.text"]);
+  await notice.getByLabel(en["project.downloadNotice.hide"]).check();
+  await notice
+    .getByRole("button", { name: en["project.downloadNotice.ok"] })
+    .click();
+  await expect(notice).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("slicyweb.downloadNotice")),
+  ).toBe("hidden");
+
+  // Save: downloaded again, with the same name, no notice
   download = page.waitForEvent("download");
   await page.keyboard.press("Control+s");
   expect((await download).suggestedFilename()).toBe(name);
+  await expect(page.getByText(en["project.status.saved"])).toBeVisible();
+  await expect(notice).toHaveCount(0);
 
   // No Recent Projects, no Exit, no Ctrl+N
   await openFileMenu(page);
@@ -184,6 +197,8 @@ test("with File System Access: Save As writes the file chosen, Recent Projects o
 
   await fileMenu(page, "project.saveAs");
   await expect(page).toHaveTitle("Mon cube — SlicyWeb");
+  // The file is where the user chose: no notice
+  await expect(page.locator("[data-download-notice]")).toHaveCount(0);
   const first = await storedSize(page);
   expect(first).toBeGreaterThan(0);
 
@@ -197,7 +212,8 @@ test("with File System Access: Save As writes the file chosen, Recent Projects o
     await writable.close();
   });
   await page.keyboard.press("Control+s");
-  await expect.poll(() => storedSize(page)).toBe(first);
+  // Written again (with the analysis when it ended after the first save)
+  await expect.poll(() => storedSize(page)).toBeGreaterThanOrEqual(first);
 
   // After a reload: Recent Projects, by its name only
   await page.reload();

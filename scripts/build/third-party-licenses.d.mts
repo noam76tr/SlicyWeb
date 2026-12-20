@@ -17,7 +17,11 @@ export const SHIPPED_TOOLS: string[];
 
 export function isKnownLicense(expression: string): boolean;
 
-export function collectThirdPartyLicenses(root: string): {
+/** shippedTools: SHIPPED_TOOLS by default; [] for the site (lot 174) */
+export function collectThirdPartyLicenses(
+  root: string,
+  shippedTools?: readonly string[],
+): {
   packages: ThirdPartyPackage[];
   problems: string[];
 };

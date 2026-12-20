@@ -4,14 +4,17 @@
  *
  * The texts of the Help menu and of the installer (Phase 16, subject 5,
  * lot 157, ADR-046; decision 165 of Noam, Q1 to Q3, Q7, Q9, Q10 A):
- * - the manual has the same 9 sections, in the same order, in English,
- *   French and Hebrew (Q7, Q9 A); each link goes to a section;
+ * - the manual has the same 11 sections, in the same order, in English,
+ *   French and Hebrew (Q7, Q9 A; lot 174: SlicyWeb online and Privacy,
+ *   decision 175 Q8 A); each link goes to a section;
  * - the release notes have the same versions in the three languages, the
  *   newest first, and the known limits of 1.0 (Q10 A);
  * - the user licence exists in the three languages, says that the English
  *   text prevails, gives the page of slicyweb-releases as contact and no
  *   e-mail address (Q1 to Q3 A); its files start with a byte order mark
- *   (electron-builder writes one into the file otherwise);
+ *   (electron-builder writes one into the file otherwise); lot 174
+ *   (decision 175 Q27 A): one text for Windows and the site, its number
+ *   is LICENSE_TEXT_VERSION;
  * - no help file holds HTML.
  *
  * Based on:
@@ -29,6 +32,10 @@ import {
   parseVersion,
 } from "../../../src/repositories/AppUpdateCheck";
 import { parseHelpMarkdown } from "../../../src/utils/HelpMarkdown";
+import {
+  LICENSE_TEXT_VERSION,
+  licenseText,
+} from "../../../src/utils/LicenseText";
 
 const ROOT = path.resolve(__dirname, "../../..");
 
@@ -43,6 +50,8 @@ const SECTIONS = [
   "project",
   "profiles",
   "shortcuts",
+  "online",
+  "privacy",
   "faq",
 ];
 
@@ -65,7 +74,7 @@ const LICENSE_FILES = {
 
 describe("Help files", () => {
   it.each(LANGUAGES)(
-    "manual (%s): the 9 sections, links to sections",
+    "manual (%s): the 11 sections, links to sections",
     (language) => {
       const text = helpFile(language, "manual.md");
       const document = parseHelpMarkdown(text);
@@ -165,5 +174,22 @@ describe("User licence", () => {
     expect(licenseFile(LICENSE_FILES.he).toString("utf8")).toContain(
       "הנוסח האנגלי גובר",
     );
+  });
+
+  // Lot 174 (decision 175 Q27 A): one licence for Windows and the site
+  it("the three texts: the same version, the site named", () => {
+    expect(licenseText("en")).toContain(
+      `Text version: ${LICENSE_TEXT_VERSION} `,
+    );
+    expect(licenseText("fr")).toContain(
+      `Version du texte : ${LICENSE_TEXT_VERSION} `,
+    );
+    expect(licenseText("he")).toContain(`גרסת הטקסט: ${LICENSE_TEXT_VERSION} `);
+    expect(licenseText("en")).toContain("SlicyWeb online");
+    expect(licenseText("fr")).toContain("SlicyWeb en ligne");
+    expect(licenseText("he")).toContain("SlicyWeb באינטרנט");
+    // Without byte order mark, lines "\n" (the page of the site)
+    expect(licenseText("en").charCodeAt(0)).not.toBe(0xfeff);
+    expect(licenseText("fr")).not.toContain("\r");
   });
 });

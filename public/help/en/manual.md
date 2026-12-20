@@ -174,6 +174,27 @@ Each value is kept as soon as it is changed. The Language menu also changes the 
 
 - **F1**: this manual
 
+## SlicyWeb online {#online}
+
+SlicyWeb also works in a browser on a computer, without installing it: Chrome or Edge 137 or later, Firefox 129 or later, Safari 17 or later. It is the same program as for Windows; these points differ:
+
+- At the first visit, read the user licence and click **I accept**. It is asked again only if the licence changes.
+- Chrome and Edge: Save and Open use the windows of Windows, and File > Recent Projects reopens your projects (the browser asks for the permission).
+- Firefox and Safari: Save downloads the project to your Downloads folder, a new file at each save; open it again with File > Open Project. There is no list of recent projects.
+- Export downloads the files for the slicer to your Downloads folder.
+- SlicyWeb can be open in one tab only. In another tab, **Use here** moves it there.
+- Your preferences, your own profiles and the recovery copy stay in this browser, for the address of the site. Another browser or another address starts empty.
+- No search for new versions: when a new version is online, SlicyWeb asks you to reload the page.
+- Help > About shows the browser and its version, and a link to download SlicyWeb for Windows.
+
+## Privacy {#privacy}
+
+- SlicyWeb online runs entirely in your browser. Your models, your projects and your settings are never sent to a server.
+- SlicyWeb has no account, no advertising and no usage statistics.
+- On the Internet, the site only reads the updated profiles (Refresh Profiles), from the public profile repository of SlicyWeb on GitHub.
+- Like any website, the host of the site receives the address (IP) of the computer that loads the pages, and can keep it in its logs. SlicyWeb reads nothing of them.
+- To erase what SlicyWeb keeps in the browser: in the settings of the browser, delete the data of the site (cookies and site data) for its address. Your preferences, your own profiles, the recovery copy and the acceptance of the licence are erased; the projects saved in your folders stay.
+
 ## Frequently asked questions {#faq}
 
 ### Does SlicyWeb replace my slicer?
@@ -198,7 +219,7 @@ In the SlicyWeb folder of your Windows profile (%APPDATA%\SlicyWeb). Your projec
 
 ### Does SlicyWeb send data?
 
-No. SlicyWeb only reads on the Internet the updated profiles and whether a new version exists. It sends neither your files nor usage statistics.
+No. SlicyWeb only reads on the Internet the updated profiles and whether a new version exists. It sends neither your files nor usage statistics. Online, see [Privacy](#privacy).
 
 ### Help > Check For Updates says "No version of SlicyWeb published"
 

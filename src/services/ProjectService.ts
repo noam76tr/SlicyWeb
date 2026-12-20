@@ -25,6 +25,10 @@
  *   the recommendations are made again; a profile not in the lists: the
  *   copy of the project, in the group "This project", for this project
  *   only. Opening never changes the choices saved in settings.json.
+ * - online, in a browser without the save window (Firefox, Safari), the
+ *   first save of the visit shows "Save downloads the project", unless
+ *   "Don't show again" was checked (lot 174, decision 175 Q11 A; kept in
+ *   the storage of the browser, key slicyweb.downloadNotice).
  *
  * The texts of the Windows dialogs are given by the GUI (setDialogTexts):
  * no text here.
@@ -81,7 +85,7 @@ import type { Object3D } from "../types/Object3D";
 import type { Printer } from "../types/Printer";
 import type { Recommendation } from "../types/Recommendation";
 import type { UserPreset } from "../types/UserPreset";
-import { isWeb } from "../utils/Platform";
+import { canReopenFiles, isWeb } from "../utils/Platform";
 
 import { RecommendationService } from "./RecommendationService";
 import { SlicerExportService } from "./SlicerExportService";
@@ -196,6 +200,31 @@ let savedTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** The window may close (the question was answered) */
 let closeAllowed = false;
+
+/** Key of "Don't show again" of the notice "Save downloads" (online) */
+export const DOWNLOAD_NOTICE_KEY = "slicyweb.downloadNotice";
+
+/** The notice "Save downloads" was shown in this visit */
+let downloadNoticeShown = false;
+
+function downloadNoticeHidden(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(DOWNLOAD_NOTICE_KEY) === "hidden";
+  } catch {
+    return false;
+  }
+}
+
+/** After a save, online without the save window (Q11 A) */
+function noticeDownload(): void {
+  if (!isWeb() || canReopenFiles() || downloadNoticeShown) {
+    return;
+  }
+  downloadNoticeShown = true;
+  if (!downloadNoticeHidden()) {
+    useProjectStore.getState().set({ downloadNotice: true });
+  }
+}
 
 function message(key: string, params: Record<string, string> = {}, error = false): void {
   useProjectStore.getState().addMessage({
@@ -768,6 +797,7 @@ async function writeProject(saveAs: boolean): Promise<boolean> {
     savedTimer = setTimeout(() => {
       useProjectStore.getState().set({ justSaved: false });
     }, SAVED_DISPLAY_MS);
+    noticeDownload();
 
     return true;
   } finally {
@@ -1169,6 +1199,21 @@ export const ProjectService = {
     } finally {
       useProjectStore.getState().set({ busy: null });
     }
+  },
+
+  /**
+   * OK of the notice "Save downloads the project" (online, Q11 A);
+   * hide: "Don't show again" checked
+   */
+  closeDownloadNotice(hide: boolean): void {
+    if (hide) {
+      try {
+        globalThis.localStorage?.setItem(DOWNLOAD_NOTICE_KEY, "hidden");
+      } catch {
+        // Storage refused: the notice comes back at the next visit
+      }
+    }
+    useProjectStore.getState().set({ downloadNotice: false });
   },
 
   /** Starts the automatic save (setting project.autoSave) */

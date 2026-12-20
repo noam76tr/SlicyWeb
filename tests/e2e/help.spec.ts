@@ -5,7 +5,8 @@
  * Phase 16, subject 5 (lot 157, ADR-046; decision 165 of Noam, Q1 to
  * Q14 A):
  * - F1 and Help > Documentation open the manual in a window of SlicyWeb:
- *   9 sections in the table of contents, one section shown, a link of the
+ *   11 sections in the table of contents (lot 174: SlicyWeb online and
+ *   Privacy), one section shown, a link of the
  *   text opens its section, Escape closes (Q4, Q5, Q7, Q8 A); F1 is shown
  *   in the menu;
  * - the manual in French, and in Hebrew with the table of contents on the
@@ -47,6 +48,8 @@ const SECTIONS = [
   "project",
   "profiles",
   "shortcuts",
+  "online",
+  "privacy",
   "faq",
 ];
 
@@ -88,7 +91,7 @@ async function chooseLanguage(
   await expect(window.getByRole("menu")).toHaveCount(0);
 }
 
-test("F1 opens the manual: 9 sections, one shown, links, Escape closes", async ({
+test("F1 opens the manual: 11 sections, one shown, links, Escape closes", async ({
   window,
   started,
 }) => {
@@ -109,7 +112,7 @@ test("F1 opens the manual: 9 sections, one shown, links, Escape closes", async (
 
   const toc = dialog.getByRole("navigation", { name: en["help.contents"] });
   const entries = toc.locator("[data-help-section]");
-  await expect(entries).toHaveCount(9);
+  await expect(entries).toHaveCount(SECTIONS.length);
   expect(
     await entries.evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("data-help-section")),

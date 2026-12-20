@@ -11,7 +11,12 @@
  *   browsers and the link to the Windows version;
  * - "otherTab": SlicyWeb is already open in another tab, button
  *   "Use here";
- * - "failed": SlicyWeb could not start (load the page again).
+ * - "failed": SlicyWeb could not start (load the page again);
+ * - "license" (lot 174, decision 175 Q28 A): the user licence, with
+ *   "I accept" and "I refuse", at the first visit and when the licence
+ *   changes;
+ * - "licenseRefused": SlicyWeb cannot be used without the licence,
+ *   button "Read the licence".
  * Plain DOM: shown before the window of src/gui/ is loaded, and on
  * browsers that cannot run it.
  *
@@ -24,7 +29,8 @@ import { RELEASES_PAGE_URL } from "../constants/HelpConstants";
 
 export type StartupLanguage = "en" | "fr" | "he";
 
-export type StartupPageKind = "device" | "browser" | "otherTab" | "failed";
+export type StartupPageKind =
+  "device" | "browser" | "otherTab" | "failed" | "license" | "licenseRefused";
 
 /** Language of the browser among the three of SlicyWeb, English otherwise */
 export function browserLanguage(
@@ -57,7 +63,7 @@ async function loadTexts(language: StartupLanguage): Promise<Texts> {
 }
 
 /** Texts of the language, then English, then the key itself */
-async function textsFor(
+export async function textsFor(
   language: StartupLanguage,
 ): Promise<(key: string) => string> {
   const [texts, english] = await Promise.all([
@@ -86,6 +92,29 @@ function element<K extends keyof HTMLElementTagNameMap>(
 export interface StartupPageOptions {
   /** "Use here" of the page "otherTab" */
   onUseHere?: () => void;
+  /** The text of the licence of the page "license" */
+  licenseText?: string;
+  /** "I accept" and "I refuse" of the page "license" */
+  onAccept?: () => void;
+  onRefuse?: () => void;
+  /** "Read the licence" of the page "licenseRefused" */
+  onReadAgain?: () => void;
+}
+
+function button(text: string, primary: boolean, onClick: () => void) {
+  const node = element(
+    "button",
+    primary
+      ? "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+      : "rounded-md border border-border px-4 py-2 text-sm font-medium disabled:opacity-50",
+    text,
+  );
+  node.type = "button";
+  node.addEventListener("click", () => {
+    node.disabled = true;
+    onClick();
+  });
+  return node;
 }
 
 /** Shows the page in #root (replaces what it holds) */
@@ -107,7 +136,12 @@ export async function showStartupPage(
   );
   page.dataset.startupPage = kind;
 
-  const box = element("div", "flex max-w-lg flex-col gap-4");
+  const box = element(
+    "div",
+    kind === "license"
+      ? "flex w-full max-w-3xl flex-col gap-4"
+      : "flex max-w-lg flex-col gap-4",
+  );
   box.append(element("h1", "text-xl font-semibold", t(`web.${kind}.title`)));
   box.append(
     element("p", "text-sm text-muted-foreground", t(`web.${kind}.text`)),
@@ -123,6 +157,37 @@ export async function showStartupPage(
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     box.append(link);
+  }
+
+  if (kind === "license") {
+    const text = element(
+      "pre",
+      "max-h-[55vh] overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-muted/40 p-3 font-sans text-xs",
+      options.licenseText ?? "",
+    );
+    text.dir = "auto";
+    text.tabIndex = 0;
+    text.setAttribute("aria-label", t("web.license.title"));
+    box.append(text);
+
+    const buttons = element("div", "flex flex-wrap gap-2");
+    if (options.onAccept) {
+      buttons.append(button(t("web.license.accept"), true, options.onAccept));
+    }
+    if (options.onRefuse) {
+      buttons.append(button(t("web.license.refuse"), false, options.onRefuse));
+    }
+    box.append(buttons);
+  }
+
+  if (kind === "licenseRefused" && options.onReadAgain) {
+    const readAgain = button(
+      t("web.licenseRefused.readAgain"),
+      false,
+      options.onReadAgain,
+    );
+    readAgain.classList.add("self-start");
+    box.append(readAgain);
   }
 
   if (kind === "otherTab" && options.onUseHere) {

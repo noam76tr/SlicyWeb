@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.15.0
+Version: 2.16.0
 
 Status: Approved
 
@@ -376,11 +376,13 @@ The site of the online version (lot 171, ADR-048) is located in:
 ```text
 src/web/
 
-├── main.ts                    = start of the site: browser check, one tab, then the window of src/gui/
+├── main.ts                    = start of the site: browser check, one tab, licence, then the window of src/gui/
 ├── AppData.ts                 = reads app-data.json (the files of data/) into /app/data
 ├── BrowserCheck.ts            = a computer, and the parts of the browser that SlicyWeb needs
+├── LicenseGate.ts             = the user licence accepted at the first visit, /userData/web-license.json (lot 174)
+├── ReloadNotice.ts            = "A new version of SlicyWeb is online. Reload the page." (lot 174)
 ├── SingleTab.ts               = one SlicyWeb per browser (Web Locks), Use here (BroadcastChannel)
-├── StartupPage.ts             = pages before the window: computer, browser, other tab, failure
+├── StartupPage.ts             = pages before the window: computer, browser, other tab, failure, licence (lot 174)
 ├── WebAppIPC.ts               = app:* and update:* in the site
 ├── WebBridge.ts               = window.slicyWeb of the site (same allow list)
 ├── WebFiles.ts                = files of the computer: windows of the browser, downloads, recent projects (lot 172)
@@ -476,6 +478,7 @@ src/gui/
 │   ├── PrinterManagerDialog.tsx = Printer Manager: printers entered by the user (Phase 7)
 │   ├── printerForm.ts         = form of the Printer Manager and its conversion to a printer
 │   ├── RecoveryDialog.tsx     = "SlicyWeb did not close normally": Recover or Ignore (Phase 13)
+│   ├── DownloadNoticeDialog.tsx = site, Firefox and Safari: "Save downloads the project" (lot 174)
 │   └── UnsavedChangesDialog.tsx = "Save the changes?": Save, Don't Save, Cancel (Phase 13)
 ├── project/
 │   ├── ProjectMessages.tsx    = messages of the project over the viewport: PROJ_001 to PROJ_005, profiles (Phase 13)
@@ -1020,7 +1023,8 @@ src/utils/
 
 ├── Base64.ts                  = base64 of bytes, the same text in Node.js and the page (lot 172)
 ├── HelpMarkdown.ts            = reads the small Markdown of the help files, no HTML (lot 157)
-├── Platform.ts                = Windows or the site: what the window shows differently (lot 172)
+├── LicenseText.ts             = the user licence of Windows and the site, its text version (lot 174)
+├── Platform.ts                = Windows or the site: what the window shows differently, the browser (lots 172, 174)
 ├── ZodConfig.ts               = Zod without generated code in the page, imported first (lot 171 v2)
 └── cn.ts
 ```
@@ -1115,6 +1119,7 @@ tests/
 │       ├── PlatformLayer.test.ts = SHA-256, paths and file system of the site against Node.js, Base64 (lots 171, 172)
 │       ├── WebFiles.test.ts = windows of the browser, files sent or downloaded, dropped files, recent projects (lot 172)
 │       ├── WebMain.test.ts = handlers of Windows on the platform layer, answers of the site, files, web bridge (lots 171, 172)
+│       ├── WebSite.test.ts = licence of the site, browser of About, part of the site missing (lot 174)
 │       └── WebStartup.test.ts = app-data.json, browser check, language, one tab (lot 171)
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
@@ -1147,8 +1152,9 @@ tests/
     ├── updates.spec.ts = .wyproj at start and from a second start (a real one quits at once, v4), Update Bar with a fake server (error and limit of the server, v5), setting (lot 154)
     └── viewport.spec.ts = navigation cube (lot 74)
 ├── e2e-web/                   = npm run test:e2e:web, playwright.web.config.mts (lot 171)
-│   ├── files.spec.ts = the site in Chromium: save, open, recent projects, export downloaded, copy of the automatic save, leaving a modified tab (lot 172)
-│   └── site.spec.ts = the site in Chromium: start, printers, import, language kept, Refresh Profiles, one tab, browser not supported, phone
+│   ├── files.spec.ts = the site in Chromium: save, open, recent projects, export downloaded, copy of the automatic save, leaving a modified tab (lot 172), notice of the first save (lot 174)
+│   ├── site.spec.ts = the site in Chromium: start, printers, import, language kept, Refresh Profiles, one tab, browser not supported, phone; licence, About, Reload the page (lot 174)
+│   └── siteFixtures.ts = opens the site, the licence accepted (lot 174)
 └── perf/                      = npm run test:perf, playwright.perf.config.mts (lot 160)
     ├── performance.spec.ts = start, STL of 50 MB (import, analysis, memory, optimization), automatic save and recovery, STL of 500 MB noted only
     ├── perfSupport.ts = a measure, strict or noted only

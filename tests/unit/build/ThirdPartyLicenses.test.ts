@@ -6,7 +6,8 @@
  * Q13 A): every production dependency, the packages they need, the fonts
  * and Electron are in the list, each with a known licence and its full
  * text; a package with an unknown licence or without text is a problem
- * (npm run build stops).
+ * (npm run build stops). The list of the site has no Electron (lot 174,
+ * decision 175 Q29 A).
  *
  * Based on:
  * - DECISIONS.md (ADR-046, subject 5)
@@ -80,6 +81,16 @@ describe("Third-party licences", () => {
       expect(isKnownLicense(item.license)).toBe(true);
       expect(item.text.length).toBeGreaterThan(100);
     }
+  });
+
+  // Lot 174 (decision 175 Q29 A): the site ships no Electron
+  it("lists no Electron for the site", () => {
+    const { packages, problems } = collectThirdPartyLicenses(ROOT, []);
+    const names = packages.map((item) => item.name);
+
+    expect(problems).toEqual([]);
+    expect(names).not.toContain("electron");
+    expect(names).toContain("react");
   });
 
   it("knows SPDX expressions of known licences only", () => {

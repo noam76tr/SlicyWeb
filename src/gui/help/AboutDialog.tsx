@@ -31,6 +31,7 @@ import {
   type OpenSourceComponent,
 } from "../../services/HelpService";
 import { useHelpStore } from "../../state/helpStore";
+import { browserVersion, isWeb } from "../../utils/Platform";
 import { Button } from "../components/ui/button";
 import {
   Dialog,
@@ -80,6 +81,8 @@ export default function AboutDialog(): JSX.Element {
     OpenSourceComponent[] | null | undefined
   >(undefined);
   const [note, setNote] = useState<Note>(null);
+  // Online version (lot 174, Q29 A): the browser, no Electron
+  const web = isWeb();
 
   // A new opening shows the versions only
   useEffect(() => {
@@ -141,7 +144,11 @@ export default function AboutDialog(): JSX.Element {
             <p className="font-semibold text-foreground" data-about-version="">
               SlicyWeb{" "}
               <bdi>
-                {info ? t("about.version", { version: info.version }) : ""}
+                {info
+                  ? t(web ? "about.versionOnline" : "about.version", {
+                      version: info.version,
+                    })
+                  : ""}
               </bdi>
             </p>
             <p className="text-xs text-muted-foreground">
@@ -149,26 +156,40 @@ export default function AboutDialog(): JSX.Element {
             </p>
           </div>
 
-          <p className="text-xs">
-            {t("about.releases")}{" "}
-            <button
-              type="button"
-              data-about-releases=""
-              onClick={openReleases}
-              className="text-primary underline underline-offset-2 hover:no-underline"
-            >
-              <bdi>{RELEASES_PAGE_URL}</bdi>
-            </button>
-          </p>
+          {web ? (
+            <p className="text-xs">
+              <button
+                type="button"
+                data-about-releases=""
+                onClick={openReleases}
+                className="text-primary underline underline-offset-2 hover:no-underline"
+              >
+                {t("web.windowsVersion")}
+              </button>
+            </p>
+          ) : (
+            <p className="text-xs">
+              {t("about.releases")}{" "}
+              <button
+                type="button"
+                data-about-releases=""
+                onClick={openReleases}
+                className="text-primary underline underline-offset-2 hover:no-underline"
+              >
+                <bdi>{RELEASES_PAGE_URL}</bdi>
+              </button>
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <dl className="flex flex-wrap gap-x-4" data-about-runtime="">
-              {(
-                [
-                  ["Electron", info?.electron],
-                  ["Chromium", info?.chrome],
-                  ["Node.js", info?.node],
-                ] as const
+              {(web
+                ? [[t("about.browser"), browserVersion()]]
+                : [
+                    ["Electron", info?.electron],
+                    ["Chromium", info?.chrome],
+                    ["Node.js", info?.node],
+                  ]
               ).map(([name, value]) => (
                 <div key={name} className="flex gap-1">
                   <dt>{name}</dt>
@@ -248,16 +269,18 @@ export default function AboutDialog(): JSX.Element {
                   aria-label={t("about.components")}
                   className="min-h-0 space-y-0.5 overflow-y-auto"
                 >
-                  <li>
-                    <button
-                      type="button"
-                      data-about-chromium=""
-                      onClick={openChromium}
-                      className="w-full rounded px-2 py-1 text-start hover:bg-muted"
-                    >
-                      {t("about.chromium")}
-                    </button>
-                  </li>
+                  {!web && (
+                    <li>
+                      <button
+                        type="button"
+                        data-about-chromium=""
+                        onClick={openChromium}
+                        className="w-full rounded px-2 py-1 text-start hover:bg-muted"
+                      >
+                        {t("about.chromium")}
+                      </button>
+                    </li>
+                  )}
                   {(components ?? []).map((component) => (
                     <li key={`${component.name}@${component.version}`}>
                       <button

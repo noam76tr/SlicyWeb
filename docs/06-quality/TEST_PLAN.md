@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.17.0
+Version: 2.18.0
 
 Status: Approved
 
@@ -2290,6 +2290,14 @@ tests/unit/web/PlatformLayer.test.ts (2.17.0): node:fs promises of the page, the
 tests/unit/web/WebStartup.test.ts: app-data.json (files of the installer only, refused
   format or name), browser check (computer, parts missing, Ed25519), language of the pages
   before the window, one tab at a time (Use here after the data are written)
+tests/unit/web/WebSite.test.ts (2.18.0, lot 174): the licence asked at the first visit, kept,
+  asked again for a newer text and for a damaged file; the browser and its version read in
+  the user agent (Edge, Chrome, Firefox, Safari, Opera); a part of the site that cannot be
+  loaded recognized
+tests/unit/build/HelpFiles.test.ts (2.18.0): the manual has 11 sections (SlicyWeb online,
+  Privacy); the three licence texts have the version LICENSE_TEXT_VERSION and name the site
+tests/unit/services/HelpService.test.ts (2.18.0): Copy Information of the site names the
+  browser; tests/unit/build/ThirdPartyLicenses.test.ts: the list of the site has no Electron
 ```
 
 End-to-end tests of the site (npm run test:e2e:web, playwright.web.config.mts,
@@ -2312,7 +2320,13 @@ files.spec.ts (2.17.0, lot 172): without File System Access (as Firefox), Save A
   opens it after a new load, no path shown; export downloads its 3 files, the window shows
   "downloaded" and no folder; Use here in a second tab: the copy of the automatic save is
   offered there, the first tab never asks; closing a modified tab: only the question of the
-  browser
+  browser; the first save without File System Access shows "Save downloads the project",
+  "Don't show again" kept (2.18.0, lot 174); none with File System Access
+site.spec.ts (2.18.0, lot 174): the licence at the first visit (I refuse, Read the licence
+  again, I accept), not after a new load; About shows "(online)", the browser, the link to
+  the Windows version, no Electron in the components; no Check For Updates in Help, no
+  automatic search in Preferences; "Reload the page" when a part of the site is missing
+siteFixtures.ts (2.18.0): the tests accept the licence at the first visit
 ```
 
 Once on a computer: npx playwright install chromium (the tests of Windows use Electron, the tests of the site a browser). Firefox and WebKit: a smoke set at the closure of the phase (subject 4).
@@ -2344,6 +2358,19 @@ Failure: nothing is downloaded, or the object does not come back.
 ```
 
 Results (Noam, 2026-12-20, decision 179): check 1 passed. Check 2 was done in Chrome (no Firefox on the computer of Noam) and passed; the download path of Firefox and Safari is covered by files.spec.ts (without File System Access), and Firefox is tried again with the smoke set of subject 4 (Q26 A).
+
+Subject 3 (lot 174): one check at the closure of the subject (Q32 A), what the tests cannot
+do: the real Edge and the text of the licence read by a person. The site is started with
+npm run build:web then npm run preview:web (http://localhost:4173/).
+
+```text
+Check 1 (Edge, licence and About):
+1. In Edge, open http://localhost:4173/: the licence page shows the licence (text
+   version 2); click "I accept": SlicyWeb opens.
+2. Help > About: "version X (online)", "Browser Edge" with its version, and the link
+   "Download SlicyWeb for Windows".
+Failure: SlicyWeb opens without the licence, or About shows Electron, Chromium or Node.js.
+```
 
 ---
 

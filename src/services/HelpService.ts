@@ -16,7 +16,8 @@
  * - loadComponents(): the open-source components shipped, written by
  *   npm run build in licenses/third-party.json (Q13 A);
  * - licenseText(): the user licence of the language shown, the same text
- *   as the licence page of the installer (assets/installer, Q1 and Q2 A);
+ *   as the licence page of the installer (assets/installer, Q1 and Q2 A;
+ *   utils/LicenseText.ts since lot 174);
  * - openReleasesPage(), openChromiumLicenses(): the page of the versions
  *   in the browser, LICENSES.chromium.html of the installation folder
  *   (app:open; the window gives no address and no path);
@@ -38,9 +39,6 @@
 
 import { z } from "zod";
 
-import licenseEn from "../../assets/installer/license_en_US.txt?raw";
-import licenseFr from "../../assets/installer/license_fr_FR.txt?raw";
-import licenseHe from "../../assets/installer/license_he_IL.txt?raw";
 import {
   HELP_FILES,
   HELP_MAX_BYTES,
@@ -54,6 +52,8 @@ import {
 } from "../state/helpStore";
 import { useUpdateStore } from "../state/updateStore";
 import { parseHelpMarkdown, type HelpDocument } from "../utils/HelpMarkdown";
+import { licenseText } from "../utils/LicenseText";
+import { browserVersion, isWeb } from "../utils/Platform";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
@@ -88,12 +88,6 @@ const ComponentsSchema = z.object({
 export type OpenSourceComponent = z.infer<
   typeof ComponentsSchema
 >["packages"][number];
-
-const LICENSES: Record<SupportedLanguage, string> = {
-  en: licenseEn,
-  fr: licenseFr,
-  he: licenseHe,
-};
 
 function getBridge(): Bridge | null {
   return typeof globalThis.window?.slicyWeb?.invoke === "function"
@@ -236,7 +230,7 @@ export const HelpService = {
 
   /** The user licence, in this language (no byte order mark) */
   licenseText(language: SupportedLanguage): string {
-    return LICENSES[language].replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+    return licenseText(language);
   },
 
   openReleasesPage(): Promise<boolean> {
@@ -250,6 +244,17 @@ export const HelpService = {
   /** The text copied by Copy Information (names of products only) */
   infoText(info: AppInfo | null): string {
     const platform = globalThis.window?.slicyWeb?.platform ?? "";
+
+    // Online version (lot 174, Q29 A): the browser, not Electron
+    if (isWeb()) {
+      return [
+        `SlicyWeb ${info?.version ?? "?"} (online)`,
+        browserVersion(),
+        platform,
+      ]
+        .filter((line) => line !== "")
+        .join("\n");
+    }
 
     return [
       `SlicyWeb ${info?.version ?? "?"}`,

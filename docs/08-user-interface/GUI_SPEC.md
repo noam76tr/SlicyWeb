@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.12.0
+Version: 2.13.0
 
 Status: Approved
 
@@ -389,6 +389,7 @@ Online version (2.12.0, lot 172, Phase 18 subject 2; DECISIONS.md, ADR-048; deci
 - New Project has no shortcut shown and Ctrl+N is not read (Ctrl+N opens a new window of the browser; Q23 A). Exit is not shown (a page cannot close its tab).
 - Closing the tab, or leaving the page, while the project is modified: only the question of the browser ("Leave site?"), never the Unsaved Changes Dialog (Q16 A). The recovery copy stays in the browser and the Recovery Dialog is shown at the next start (Q17 A).
 - Export To Slicer…: the 1 to 3 files are downloaded; the report says "The files were downloaded by the browser." instead of the folder and "Show in folder" (Q14 A).
+- Firefox and Safari (2.13.0, lot 174; decision 175 Q11 A): after the first save of a visit (Save or Save As), a window "Save in this browser": "In this browser, Save downloads the project to your Downloads folder.", a box "Don't show again" and OK (has the focus; Escape is OK). Not shown again in the visit; never again once the box is checked (DATA_SCHEMA.md, Online Version Files). Chrome and Edge: never.
 
 Window title (Q12 A): "name — SlicyWeb", with "• " before the name while the project is modified ("• cube — SlicyWeb"). The name of the project is the name of its file without .wyproj; before the first save, "Untitled" (translated, never written in a file; Q9 A).
 
@@ -698,6 +699,8 @@ About
 
 Check For Updates (2.10.0, lot 154, ADR-046; decision 160 of Noam, Q2 A): searches now for a new version of SlicyWeb, whatever the setting of the Preferences window, and shows the result in the Update Bar.
 
+Online version (2.13.0, lot 174, Phase 18 subject 3; DECISIONS.md, ADR-048; decision 175 Q20 A): Check For Updates is not shown, nor the box "Check for new versions of SlicyWeb automatically" of Preferences; Release Notes stays. When a part of the site cannot be loaded (a new version was put online while the page was open), a band at the top of the page: "A new version of SlicyWeb is online. Reload the page." with the button Reload, shown once.
+
 Documentation (F1, shown in the menu), Release Notes and About (2.11.0, lot 157, ADR-046 subject 5; decision 165 of Noam, Q4 to Q14 A) open their window (Help Windows). F1 works in a text field too and when the focus is on a title of the menu bar; not while a window or a menu is open, as Ctrl+,.
 
 ## Help Windows
@@ -722,7 +725,7 @@ Documentation and Release Notes:
 
 - The table of contents is on the start side: on the left, on the right in Hebrew (Q5 A). One line per section; the section chosen is shown alone, with its title; the window opens on the first section. No search.
 - The text is the help file of the language shown (DATA_SCHEMA.md 3.28.0, Help File): it follows a change of language. A link of the text opens its section. A file that cannot be read: "The help file could not be read. Reinstall SlicyWeb."
-- Documentation: the manual, 9 sections (Q7 A): Install SlicyWeb (with "Windows protected your PC", new versions, uninstall), Choose the printer and the filament, Import models (and several plates, place the objects), Read the analysis and the recommendations, Export to the slicer (Cura, OrcaSlicer, PrusaSlicer, Bambu Studio), Save and reopen a project (and recovery after a crash), Profiles and preferences, Keyboard shortcuts, Frequently asked questions.
+- Documentation: the manual, 11 sections (Q7 A): Install SlicyWeb (with "Windows protected your PC", new versions, uninstall), Choose the printer and the filament, Import models (and several plates, place the objects), Read the analysis and the recommendations, Export to the slicer (Cura, OrcaSlicer, PrusaSlicer, Bambu Studio), Save and reopen a project (and recovery after a crash), Profiles and preferences, Keyboard shortcuts, SlicyWeb online and Privacy (2.13.0, lot 174, decision 175 Q8 A; the host is named at subject 4), Frequently asked questions. The same manual in Windows and the site.
 - Release Notes: one section per version, the newest first (Q10 A): for 1.0, "What SlicyWeb 1.0 does" and "Known limits".
 - A key or a word in bold is isolated (bdi): "Ctrl+," keeps its order in a Hebrew sentence.
 
@@ -745,6 +748,25 @@ Electron 45.6.2   Chromium 156...   Node.js 24...   [Copy Information]
 - Licence: the full user licence in the language shown, the text of the installer (Q1, Q2 A).
 - Open-Source Components (Q13 A): "SlicyWeb uses these open-source components. Click a line to read its licence."; first line "Electron and Chromium: their full licences (LICENSES.chromium.html)", which opens this file of the installation folder ("LICENSES.chromium.html was not found in the installation folder." when it is missing); then one line per package, name, version and licence; a click shows its full text, with Back. Outside the built application (npm run dev), the list cannot be read and says so.
 - The versions are read at start (app:info, API_SPEC.md 2.10.0).
+- Online version (2.13.0, lot 174; decision 175 Q29 A): "SlicyWeb version 1.1.0 (online)"; instead of the releases line, the link "Download SlicyWeb for Windows" (the releases page); instead of Electron, Chromium and Node.js, "Browser Edge 140.0.3485.54" (the browser and its version, read in the page); Copy Information copies "SlicyWeb X (online)", the browser and "web". Open-Source Components has no line for Electron and Chromium, and Electron is not in the list.
+
+## Licence Page Of The Site
+
+Online version only (2.13.0, lot 174; decision 175 Q28 A). At the first visit, and again when the licence changes (a new text version), before the window of SlicyWeb, a page in the language of the browser (English, French or Hebrew):
+
+```text
+User licence of SlicyWeb
+Read the licence. To use SlicyWeb, you must accept it.
++------------------------------------------------------+
+| SLICYWEB END-USER LICENCE                            |
+| Text version: 2 (December 2026)                      |
+| ... (the full text, scrolled)                        |
++------------------------------------------------------+
+[I accept]  [I refuse]
+```
+
+- I accept: the window of SlicyWeb opens; the licence is not asked again in this browser.
+- I refuse: "SlicyWeb cannot be used without the licence" / "You refused the user licence. To use SlicyWeb, read it again and accept it, or close this page." with "Read the licence again", which shows the licence page again.
 
 ## Update Bar
 

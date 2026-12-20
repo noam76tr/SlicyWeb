@@ -1,25 +1,27 @@
 ﻿SLICYWEB END-USER LICENCE
 
-Text version: 1 (December 2026)
+Text version: 2 (December 2026)
 Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.
 
-Read this licence before you install SlicyWeb. By installing or using SlicyWeb, you accept its terms. If you do not accept them, do not install or use SlicyWeb.
+Read this licence before you install SlicyWeb or use SlicyWeb online. By installing or using SlicyWeb, you accept its terms. If you do not accept them, do not install or use SlicyWeb.
 
 1. What this licence covers
 
-This licence applies to the SlicyWeb program as it is distributed: the installer, the installed program, its help and the printer, material and filament profiles it contains or downloads (the "Software"). It does not apply to the source code of SlicyWeb, which remains governed by the LICENSE.md file of its repository (all rights reserved).
+This licence applies to the SlicyWeb program as it is distributed: the installer and the installed program for Windows, the version used in a browser from its official site ("SlicyWeb online"), their help and the printer, material and filament profiles they contain or download (the "Software"). It does not apply to the source code of SlicyWeb, which remains governed by the LICENSE.md file of its repository (all rights reserved).
 
 2. What you may do
 
 Free of charge, you may:
 - download the Software from its official page and install it on the computers you use;
+- use SlicyWeb online in your browser, from its official site;
 - use the Software, for personal or professional purposes, including to prepare objects that you sell.
 The files you create with the Software (.wyproj projects, files exported to slicers) belong to you.
 
 3. What you may not do
 
 Without the prior written consent of the rights holder, you may not:
-- copy the Software to redistribute it, publish it, offer it for download or give it to other people (sharing the link to the official page is allowed);
+- copy the Software to redistribute it, publish it, offer it for download or give it to other people (sharing the link to the official page or to the official site is allowed);
+- put a copy of SlicyWeb online on the Internet, or show it inside another site;
 - modify, adapt or translate the Software, or create a derivative work of the Software;
 - decompile, disassemble or reverse engineer the Software, except to the extent that the applicable law allows it despite this prohibition;
 - sell, rent, lend or sublicense the Software, or offer it as a paid service;
@@ -27,7 +29,7 @@ Without the prior written consent of the rights holder, you may not:
 
 4. Open-source components
 
-The Software contains open-source components, including Electron and Chromium. Each remains subject to its own licence; their list and texts are in Help > About. This licence does not reduce the rights that those licences give you on those components.
+The Software contains open-source components: for Windows, including Electron and Chromium; in SlicyWeb online, only JavaScript libraries. Each remains subject to its own licence; their list and texts are in Help > About. This licence does not reduce the rights that those licences give you on those components.
 
 5. Profiles and results are indicative
 
@@ -39,7 +41,8 @@ SlicyWeb is not affiliated with any printer or filament manufacturer, nor with t
 
 7. Internet connection
 
-The Software may read on the Internet whether a new version of SlicyWeb and updated profiles exist. It sends neither your files nor data about your use, and never installs anything by itself. These automatic searches can be turned off in Edit > Preferences.
+The Software may read updated profiles on the Internet and, for Windows, whether a new version of SlicyWeb exists. It sends neither your files nor data about your use, and never installs anything by itself. These automatic searches can be turned off in Edit > Preferences.
+SlicyWeb online is loaded from the servers of the host of its site, which may record the IP address of visitors (see Help > Manual, Privacy). All the work is done in your browser: your files never leave it, and your settings and profiles stay in the storage of the browser.
 
 8. No warranty
 
@@ -51,7 +54,7 @@ To the fullest extent permitted by the applicable law, the rights holder shall n
 
 10. Termination
 
-This licence ends automatically if you do not comply with its terms. You must then stop using the Software and uninstall it.
+This licence ends automatically if you do not comply with its terms. You must then stop using the Software, uninstall it and, for SlicyWeb online, erase the data of the site in your browser.
 
 11. Language
 

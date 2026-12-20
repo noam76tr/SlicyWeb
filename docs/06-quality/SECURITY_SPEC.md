@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.10.0
+Version: 2.11.0
 
 Status: Approved
 
@@ -503,6 +503,26 @@ browser asks the user again for permission when one is opened (read) or saved
 The copy of the automatic save is in /userData/recovery (IndexedDB of the site),
 removed by Save, New Project, Close Project or "Don't recover" (Q17 A)
 Downloads: a link of the page (blob:), never an address of a server
+```
+
+```text
+What only the site has (2.11.0, lot 174, subject 3; decision 175 Q11, Q20,
+Q27 to Q29 A):
+User licence: the same text as Windows (assets/installer, text version 2),
+bundled in the site, shown before the window of SlicyWeb at the first visit
+and when the text version grows; nothing of SlicyWeb runs before "I accept"
+except the browser check and the data of the site. The answer is
+/userData/web-license.json { version, acceptedAt } (IndexedDB of the site),
+read with a strict schema: a damaged file asks the licence again
+No search for a new version: no request to latest.json, Help > Check For
+Updates and the automatic search are not shown; a part of the site that
+cannot be loaded shows "Reload the page" (no download by the page)
+The notice "Save downloads the project" (Firefox, Safari): "Don't show again"
+is the key slicyweb.downloadNotice = "hidden" in the localStorage of the site;
+nothing else is kept there
+About and Copy Information name the browser and its version, read in the user
+agent of the page; nothing is sent
+The open-source components listed by the site have no Electron (not shipped)
 ```
 
 ---

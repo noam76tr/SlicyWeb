@@ -16,7 +16,10 @@
  *   saved removes the mark;
  * - lastSavedAt, busy (saving, opening), the messages over the viewport,
  *   the list of recent projects, the copy offered at start (Q19 A) and the
- *   question "Save the changes?" waiting (Q13 A).
+ *   question "Save the changes?" waiting (Q13 A);
+ * - online, in a browser without the save window (Firefox, Safari): the
+ *   notice "Save downloads the project" after the first save (lot 174,
+ *   decision 175 Q11 A).
  *
  * Not saved, not undoable.
  *
@@ -97,6 +100,9 @@ interface ProjectState {
 
   pending: PendingAction | null;
 
+  /** The notice "Save downloads the project" is shown (online) */
+  downloadNotice: boolean;
+
   set: (state: Partial<Omit<ProjectState, "set">>) => void;
 
   addMessage: (message: ProjectMessage) => void;
@@ -128,6 +134,8 @@ export const useProjectStore = create<ProjectState>((set) => ({
   recovery: null,
 
   pending: null,
+
+  downloadNotice: false,
 
   set: (state) => set(state),
 
