@@ -5705,7 +5705,7 @@ Release Type:
 Feature (Phase 18, Online Version, subject 1: foundations)
 
 Status:
-In Progress
+Completed (2026-12-20, decision 178: lot 171 v2 validated by Noam; subject 1 of Phase 18 Completed, no manual check)
 
 Date:
 2026-12-19
@@ -5749,7 +5749,7 @@ Release Type:
 Feature (Phase 18, Online Version, subject 2: files)
 
 Status:
-In Progress
+Completed (2026-12-20, decisions 179 and 180: lot 172 v2 validated by Noam, 1068 + 1 skipped; both checks passed; subject 2 of Phase 18 Completed)
 
 Date:
 2026-12-20
@@ -5786,6 +5786,28 @@ Date:
 
 - Linux (2026-12-20): 850 keys, 48 channels, typecheck and lint 0 errors, 1069 unit tests (1068 + 1 skipped at Noam), 116 e2e, 10 e2e of the site
 - Noam (2026-12-20, decision 179, main e6d4e59): 850 keys, 48 channels, 0 errors, 116 e2e, 10 e2e of the site; npm test 10 failures in WebMain.test.ts under Windows (1058 + 1 skipped), corrected by version 2; check 1 (Edge, then Windows) passed; check 2 done in Chrome (no Firefox on the PC) passed
+---
+
+# VERSION 0.1.173
+
+Release Type:
+Documentation (Phase 18, closure of subject 2)
+
+Status:
+Completed
+
+Date:
+2026-12-20
+
+## Changed
+
+- 0.1.171 and 0.1.172 Completed with the results of Noam (decisions 178 to 180); subjects 1 and 2 of Phase 18 Completed
+- PHASES_IMPLEMENTATION_PLAN.md 2.20.1 (subject 2 Completed, lots 172 v2 and 173)
+- No code
+
+## Validation Result
+
+- Noam (2026-12-20, main bb9e967): lot 172 v2, npm test 1068 + 1 skipped, 0 failures; checks 1 and 2 passed (decision 179)
 ---
 
 # VERSION 0.2.0

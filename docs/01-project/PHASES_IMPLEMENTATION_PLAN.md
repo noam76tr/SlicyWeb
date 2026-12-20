@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.20.0
+Version: 2.20.1
 
 Status: Approved
 
@@ -2440,14 +2440,14 @@ After Refresh Profiles, the recommendation for the 12 printers corrected no long
 
 # ONLINE VERSION
 
-Status: In Progress (2026-12-20, lot 172: subject 2 delivered; subject 1 validated by Noam, lot 171 v2, decision 177; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
+Status: In Progress (2026-12-20, lot 173: subjects 1 and 2 Completed, decisions 178 to 180; next: subject 3; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
 
 A site that runs SlicyWeb in the browser, beside the Windows version, with the same code (ADR-048). Nothing is sent to a server.
 
 Subjects, in this order (Q31 A), with their manual checks (Q32 A):
 
-- Subject 1, foundations (lot 171): web bridge answering the same invoke channels, platform layer (file system in memory, kept in IndexedDB), shipped profiles and Refresh Profiles, npm run build:web and dev:web, Content Security Policy of the site, pages "needs a computer", "browser not supported", "already open in another tab" (one tab, Use here); no manual check
-- Subject 2, files: open and save projects (File System Access API on Chrome and Edge, download elsewhere), recent projects on Chrome and Edge, automatic save and recovery in the browser, export to the slicers as downloads, profile files; 2 checks at the closure
+- Subject 1, foundations (Completed, lot 171 and v2): web bridge answering the same invoke channels, platform layer (file system in memory, kept in IndexedDB), shipped profiles and Refresh Profiles, npm run build:web and dev:web, Content Security Policy of the site, pages "needs a computer", "browser not supported", "already open in another tab" (one tab, Use here); no manual check
+- Subject 2, files (Completed, lots 172 to 173): open and save projects (File System Access API on Chrome and Edge, download elsewhere), recent projects on Chrome and Edge, automatic save and recovery in the browser, export to the slicers as downloads, profile files; 2 checks at the closure
 - Subject 3, what is proper to the site: license amended and accepted at the first visit, About with the browser, help, Privacy section, notices of Firefox and Safari, message when a part of the site is missing after a publication; 1 check
 - Subject 4, publication: host and address chosen by Noam (decision 176), headers of the host, smoke tests on Firefox and WebKit, SlicyWeb 1.1.0 for Windows and the site; 2 checks
 
@@ -2459,6 +2459,8 @@ Lots:
 - Lot 170 (2026-12-18): host, address and private code repository asked again (Q3, Q4, Q33, docs/lots/LOT170-QUESTIONS.md); decision 176
 - Lot 171 (2026-12-19): subject 1, foundations; ADR-048
 - Lot 171 v2 (2026-12-19, decision 177): Refresh Profiles reads only the index files when the profiles are up to date, 6 files at a time; Zod without generated code (Content Security Policy); validated by Noam on 2026-12-20
+- Lot 172 v2 (2026-12-20, decision 179): WebMain.test.ts made to run under Windows (the test only); both checks of subject 2 passed (check 2 in Chrome)
+- Lot 173 (2026-12-20, decision 180): closure of subject 2, documents only; subject 2 Completed
 - Lot 172 (2026-12-20, decision 178): subject 2, files (src/web/WebFiles.ts; the handlers of projects, export and profile files of Windows registered in the site; WebProjectIPC.ts removed, as announced in lot 171); 2 checks at the closure
 
 ## Validation (subject 1)
