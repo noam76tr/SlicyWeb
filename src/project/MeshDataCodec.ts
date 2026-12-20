@@ -15,7 +15,8 @@
  * one of the triangles announced, and any value that is not a finite
  * number (SECURITY_SPEC.md, Project Validation).
  *
- * Main process only (Node.js Buffer).
+ * Main process (Node.js Buffer) and page of the online version (lot 172:
+ * utils/Base64.ts, the same text).
  *
  * No business logic.
  *
@@ -29,6 +30,7 @@ import {
   isBase64,
   MESH_BYTES_PER_TRIANGLE,
 } from "../schemas/ProjectSchema";
+import { base64ToBytes, bytesToBase64 } from "../utils/Base64";
 
 const LITTLE_ENDIAN =
   new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
@@ -60,7 +62,7 @@ export const MeshDataCodec = {
       throw new Error("The triangle data must hold 9 numbers per triangle.");
     }
 
-    return Buffer.from(littleEndianBytes(positions)).toString("base64");
+    return bytesToBase64(littleEndianBytes(positions));
   },
 
   /**
@@ -79,7 +81,7 @@ export const MeshDataCodec = {
       throw new Error("meshData does not hold the triangles of the object.");
     }
 
-    const buffer = Buffer.from(meshData, "base64");
+    const buffer = base64ToBytes(meshData);
 
     if (buffer.length !== bytes) {
       throw new Error("meshData does not hold the triangles of the object.");

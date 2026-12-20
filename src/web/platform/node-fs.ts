@@ -14,9 +14,15 @@
  * - /userData/: the data of the user (preferences, printers, filaments,
  *   presets, caches of the profile repository). Every change is also
  *   sent to the persistence given with setPersistence (IndexedDB,
- *   BrowserFileStore.ts), in order, and read back at the next start.
- * Only the functions used by that code exist; errors carry the code of
- * Node.js (ENOENT, EEXIST, ENOTDIR, EISDIR, ENOTEMPTY, EROFS).
+ *   BrowserFileStore.ts), in order, and read back at the next start;
+ * - /files/: the files chosen by the user (opened, saved, exported) for
+ *   one call of a channel (lot 172, WebFiles.ts); each file written there
+ *   is given to the listener of setOutputListener, which sends it to the
+ *   file of the user or to a download.
+ * Only the functions used by that code exist, synchronous, and the
+ * promises used by ProjectManager, RecoveryManager and
+ * SlicerExportManager (lot 172); errors carry the code of Node.js
+ * (ENOENT, EEXIST, ENOTDIR, EISDIR, ENOTEMPTY, EROFS).
  *
  * Based on:
  * - DECISIONS.md (ADR-048, platform layer of the online version)
@@ -36,6 +42,9 @@ export const PERSISTENT_ROOT = "/userData";
 
 /** Folder of the files shipped with the application, read only */
 export const APPLICATION_ROOT = "/app";
+
+/** Folder of the files chosen by the user (lot 172) */
+export const FILES_ROOT = "/files";
 
 type ErrorCode =
   "ENOENT" | "EEXIST" | "ENOTDIR" | "EISDIR" | "ENOTEMPTY" | "EROFS";
@@ -112,10 +121,18 @@ class Stats {
 const files = new Map<string, Uint8Array>();
 const folders = new Set<string>(["/"]);
 let persistence: FilePersistence | null = null;
+let outputListener: ((filePath: string) => void) | null = null;
 
 /** Gives where the changes of /userData/ are kept (once, at start) */
 export function setPersistence(target: FilePersistence | null): void {
   persistence = target;
+}
+
+/** Gives the listener of the files written under /files/ (lot 172) */
+export function setOutputListener(
+  listener: ((filePath: string) => void) | null,
+): void {
+  outputListener = listener;
 }
 
 /** Adds the parent folders of a path (without checks) */
@@ -146,6 +163,7 @@ export function resetFileSystem(): void {
   folders.clear();
   folders.add("/");
   persistence = null;
+  outputListener = null;
 }
 
 function checkWritable(call: string, target: string): void {
@@ -165,6 +183,9 @@ function checkParent(call: string, target: string): void {
 function persistPut(target: string, bytes: Uint8Array): void {
   if (persistence && isWithin(target, PERSISTENT_ROOT)) {
     persistence.put(target, bytes.slice());
+  }
+  if (outputListener && isWithin(target, FILES_ROOT)) {
+    outputListener(target);
   }
 }
 
@@ -390,7 +411,40 @@ export function renameSync(from: string, to: string): void {
   }
 }
 
+/** Runs a synchronous call as a promise (fs.promises) */
+function later<T>(call: () => T): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    try {
+      resolve(call());
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+/** The promises of node:fs used by the code of the main process */
+export const promises = {
+  access: (target: string): Promise<void> =>
+    later(() => {
+      statSync(target);
+    }),
+  stat: (target: string): Promise<Stats> => later(() => statSync(target)),
+  readFile: (target: string, options?: unknown): Promise<string | Uint8Array> =>
+    later(() => readFileSync(target, options)),
+  writeFile: (target: string, data: string | Uint8Array): Promise<void> =>
+    later(() => writeFileSync(target, data)),
+  mkdir: (target: string, options?: { recursive?: boolean }): Promise<void> =>
+    later(() => mkdirSync(target, options)),
+  rm: (
+    target: string,
+    options?: { recursive?: boolean; force?: boolean },
+  ): Promise<void> => later(() => rmSync(target, options)),
+  rename: (from: string, to: string): Promise<void> =>
+    later(() => renameSync(from, to)),
+};
+
 const fs = {
+  promises,
   existsSync,
   statSync,
   lstatSync,

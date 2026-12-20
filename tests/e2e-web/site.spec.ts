@@ -3,13 +3,17 @@
  * Online Version End-To-End Tests
  *
  * The site of dist/web/ in Chromium (lot 171, ADR-048; decision 175):
- * - it opens SlicyWeb directly (Q5 A), without error in the console;
+ * - it opens SlicyWeb directly (Q5 A), without error in the console and
+ *   without any refusal of the Content Security Policy (no eval() tried
+ *   by Zod, lot 171 v2);
  * - the shipped printers are listed, from the files of the site (Q24 A);
  * - an STL file is imported with the Import button (file dialog of the
  *   browser);
  * - Refresh Profiles reads the repository slicyweb-profiles and checks
- *   its signatures in the browser (Q21 A); the profiles received are
- *   kept after the page is loaded again;
+ *   its signatures in the browser (Q21 A); when the profiles in use are
+ *   those of the repository, only the 4 index.json and their signatures
+ *   are read (lot 171 v2); the profiles received are kept after the page
+ *   is loaded again; generous waits for a slow PC;
  * - the preferences are kept in the browser: the language chosen is used
  *   again after the page is loaded again (Q24 A);
  * - one tab at a time (Q18 A): a second tab shows "already open", and
@@ -41,6 +45,21 @@ function consoleErrors(page: Page): string[] {
   return errors;
 }
 
+/** Refusals of the Content Security Policy in the page */
+async function watchPolicy(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { policyRefusals: string[] }).policyRefusals = seen;
+    document.addEventListener("securitypolicyviolation", (event) => {
+      seen.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  return () =>
+    page.evaluate(
+      () => (window as unknown as { policyRefusals: string[] }).policyRefusals,
+    );
+}
+
 async function openSite(page: Page): Promise<void> {
   await page.goto("./");
   await expect(page.getByRole("menubar")).toBeVisible();
@@ -50,6 +69,7 @@ test("opens SlicyWeb with the shipped printers and imports an STL file", async (
   page,
 }) => {
   const errors = consoleErrors(page);
+  const policyRefusals = await watchPolicy(page);
   await openSite(page);
 
   await expect(
@@ -83,6 +103,7 @@ test("opens SlicyWeb with the shipped printers and imports an STL file", async (
   );
 
   expect(errors).toEqual([]);
+  expect(await policyRefusals()).toEqual([]);
 });
 
 test("keeps the language chosen after the page is loaded again", async ({
@@ -163,7 +184,16 @@ test("opens SlicyWeb in one tab at a time", async ({ context }) => {
 test("refreshes the profiles from the repository and keeps them", async ({
   page,
 }) => {
+  // A slow PC and a slow network: the check of the 4 lists, or their
+  // download when the repository has newer profiles
+  test.setTimeout(150_000);
   const errors = consoleErrors(page);
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/noam76tr/slicyweb-profiles/")) {
+      requests += 1;
+    }
+  });
   await openSite(page);
 
   await page
@@ -176,7 +206,7 @@ test("refreshes the profiles from the repository and keeps them", async ({
 
   const status = page.getByRole("status");
   await expect(status).not.toHaveText(en["printer.profiles.checking"], {
-    timeout: 40_000,
+    timeout: 90_000,
   });
   // Never "refused": the signatures are checked by the browser (Ed25519)
   const text = (await status.textContent()) ?? "";
@@ -192,6 +222,12 @@ test("refreshes the profiles from the repository and keeps them", async ({
         en["printer.profiles.unreachable"],
       ].includes(text),
   ).toBe(true);
+
+  if (text === en["printer.profiles.upToDate"]) {
+    // Only the 4 index.json and their signatures, at the start and for
+    // Refresh Profiles; never the profile files (lot 171 v2)
+    expect(requests).toBeLessThanOrEqual(16);
+  }
 
   if (updated.test(text)) {
     // The profiles of the repository, kept in the browser

@@ -13,24 +13,32 @@
  *   Firefox asks the user);
  * - the handlers shared with Windows are registered (SharedHandlers.ts:
  *   profiles, Refresh Profiles, preferences, storage), then those of the
- *   application (WebAppIPC.ts) and the two project channels read at start
- *   (WebProjectIPC.ts).
- * The other channels of the files (project:*, export:*, profile:*) come
- * with subject 2 of Phase 18; until then the web bridge refuses them.
+ *   application (WebAppIPC.ts);
+ * - the handlers of the files of Windows (projects, export, profile
+ *   files), with the windows and downloads of the browser (WebFiles.ts,
+ *   lot 172, subject 2 of Phase 18): every channel of the allow list has
+ *   its handler. The copy of the automatic save is in /userData/recovery
+ *   (kept in the browser, Q17 A); the recent projects in the preferences
+ *   (Chrome and Edge only, Q13 A).
  *
  * Based on:
  * - DECISIONS.md (ADR-048)
  * - API_SPEC.md (IPC Layer)
  */
 
+import { ExportIPC } from "../electron/ipc/ExportIPC";
+import { ProfileFileIPC } from "../electron/ipc/ProfileFileIPC";
+import { ProjectIPC } from "../electron/ipc/ProjectIPC";
 import {
   registerSharedHandlers,
   sharedFolders,
 } from "../electron/SharedHandlers";
+import { RECOVERY_FOLDER } from "../constants/ProjectConstants";
 
 import { DATA_FOLDER, loadAppData } from "./AppData";
 import { BrowserFileStore } from "./platform/BrowserFileStore";
 import {
+  FILES_ROOT,
   PERSISTENT_ROOT,
   existsSync,
   mountFiles,
@@ -38,8 +46,8 @@ import {
   writeFileSync,
   mkdirSync,
 } from "./platform/node-fs";
-import { WebAppIPC } from "./WebAppIPC";
-import { WebProjectIPC } from "./WebProjectIPC";
+import { WebAppIPC, type WebAppIPCOptions } from "./WebAppIPC";
+import { WebFiles, WebRecentProjects, type WebFileHandle } from "./WebFiles";
 
 /** Written once the browser was asked to keep the data (Q19 A) */
 const PERSIST_ASKED_FILE = `${PERSISTENT_ROOT}/web-storage.json`;
@@ -67,11 +75,55 @@ async function askPersistentStorage(): Promise<void> {
   );
 }
 
+/** What the page keeps of the start */
+export interface WebSite {
+  /** The store of the browser (written before the tab stops) */
+  store: BrowserFileStore;
+  /** The files of the computer (window.slicyWeb) */
+  files: WebFiles;
+}
+
 /**
- * Starts the online version; returns the store of the browser (to write
- * what is pending before the tab stops)
+ * Registers every handler of the page: those shared with Windows, those
+ * of the application, those of the files (with WebFiles)
  */
-export async function startWebMain(version: string): Promise<BrowserFileStore> {
+export async function registerWebHandlers(
+  files: WebFiles,
+  application: WebAppIPCOptions,
+): Promise<void> {
+  const shared = await registerSharedHandlers(
+    sharedFolders(DATA_FOLDER, PERSISTENT_ROOT),
+  );
+  new WebAppIPC(application).register();
+
+  new ProfileFileIPC({
+    printers: shared.printerService,
+    filaments: shared.filamentService,
+    presets: shared.userPresetManager,
+    dialogs: files.profileDialogs,
+    defaultFolder: FILES_ROOT,
+  }).register();
+
+  const recentProjects = new WebRecentProjects(shared.settingsStorage, files);
+  const projectIPC = new ProjectIPC({
+    recoveryFolder: `${PERSISTENT_ROOT}/${RECOVERY_FOLDER}`,
+    recentProjects,
+    dialogs: files.projectDialogs,
+    defaultFolder: FILES_ROOT,
+  });
+  projectIPC.register();
+  files.connect(recentProjects, (token) => projectIPC.pathOf(token));
+
+  new ExportIPC({
+    templatesFolder: shared.templateFolders,
+    projectPath: (token) => projectIPC.pathOf(token),
+    shell: files.exportShell,
+    defaultFolder: FILES_ROOT,
+  }).register();
+}
+
+/** Starts the online version */
+export async function startWebMain(version: string): Promise<WebSite> {
   const store = await BrowserFileStore.open();
 
   mountFiles(await store.load());
@@ -81,9 +133,15 @@ export async function startWebMain(version: string): Promise<BrowserFileStore> {
   await loadAppData();
   await askPersistentStorage();
 
-  await registerSharedHandlers(sharedFolders(DATA_FOLDER, PERSISTENT_ROOT));
-  new WebAppIPC({ version }).register();
-  new WebProjectIPC().register();
+  const files = new WebFiles({
+    handleStore: store,
+    handles: (await store.loadHandles()) as unknown as Map<
+      string,
+      WebFileHandle
+    >,
+  });
 
-  return store;
+  await registerWebHandlers(files, { version });
+
+  return { store, files };
 }

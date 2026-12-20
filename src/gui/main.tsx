@@ -3,7 +3,8 @@
  * Renderer Entry Point
  *
  * Mounts the React application in index.html, inside the
- * I18nProvider (translations, language and text direction).
+ * I18nProvider (translations, language and text direction). Zod is
+ * configured first (utils/ZodConfig.ts, lot 171 v2).
  *
  * No business logic.
  *
@@ -13,6 +14,9 @@
  * - DECISIONS.md (ADR-025)
  * - GUI_SPEC.md (Localization)
  */
+
+// First: Zod without generated code (Content Security Policy)
+import "../utils/ZodConfig";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

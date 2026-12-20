@@ -112,6 +112,7 @@
   "export.done": "הייצוא ל-{slicer} הושלם: {count} עצמים.",
   "export.files": "קבצים שנכתבו",
   "export.showInFolder": "הצגה בתיקייה",
+  "export.downloaded": "הקבצים הורדו על ידי הדפדפן.",
   "export.inSlicer": "ב-{slicer}",
   "export.manual": "ערכים להגדרה ידנית ב-{slicer}",
   "export.manualValue": "{setting}: {value}",

@@ -81,6 +81,7 @@ import type { Object3D } from "../types/Object3D";
 import type { Printer } from "../types/Printer";
 import type { Recommendation } from "../types/Recommendation";
 import type { UserPreset } from "../types/UserPreset";
+import { isWeb } from "../utils/Platform";
 
 import { RecommendationService } from "./RecommendationService";
 import { SlicerExportService } from "./SlicerExportService";
@@ -921,7 +922,11 @@ export const ProjectService = {
 
       event.preventDefault();
       event.returnValue = false;
-      void request({ type: "quit" });
+      // Online version (lot 172, decision 175 Q16 A): only the question
+      // of the browser; the copy of the automatic save stays (Q17 A)
+      if (!isWeb()) {
+        void request({ type: "quit" });
+      }
     };
 
     globalThis.window?.addEventListener("beforeunload", beforeUnload);
@@ -1182,6 +1187,18 @@ export const ProjectService = {
     autoSaveTimer = setInterval(() => {
       void ProjectService.autoSave();
     }, settings.autoSaveInterval * 1000);
+  },
+
+  /**
+   * Online version (lot 172): the tab leaves SlicyWeb for another tab
+   * (Use here): the copy of the automatic save is written, then the page
+   * reloads without question
+   */
+  async leave(): Promise<void> {
+    if (autoSaveTimer) {
+      await ProjectService.autoSave();
+    }
+    closeAllowed = true;
   },
 
   /** Writes the copy of the automatic save when the project changed */

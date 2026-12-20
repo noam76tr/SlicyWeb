@@ -17,6 +17,8 @@
  * - TECH_STACK.md
  */
 
+// First: Zod without generated code (Content Security Policy)
+import "../utils/ZodConfig";
 import "../gui/styles/global.css";
 
 import { checkBrowser } from "./BrowserCheck";
@@ -32,8 +34,13 @@ declare const __SLICYWEB_VERSION__: string;
 let store: BrowserFileStore | null = null;
 
 async function startSite(): Promise<void> {
-  store = await startWebMain(__SLICYWEB_VERSION__);
-  window.slicyWeb = createWebBridge({ version: __SLICYWEB_VERSION__ });
+  const site = await startWebMain(__SLICYWEB_VERSION__);
+
+  store = site.store;
+  window.slicyWeb = createWebBridge({
+    version: __SLICYWEB_VERSION__,
+    files: site.files,
+  });
   // The window of SlicyWeb replaces the page "already open" (Use here)
   document.getElementById("root")?.replaceChildren();
   await import("../gui/main");
@@ -52,6 +59,12 @@ async function start(): Promise<void> {
     }
 
     const tab = new SingleTab(async () => {
+      // Lot 172: the copy of the automatic save, then no question of the
+      // browser when the page reloads (Use here in another tab)
+      if (store) {
+        const { ProjectService } = await import("../services/ProjectService");
+        await ProjectService.leave().catch(() => undefined);
+      }
       await store?.flush();
     });
 

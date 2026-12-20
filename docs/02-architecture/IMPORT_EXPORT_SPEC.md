@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.10.0
+Version: 3.11.0
 
 Status: Approved
 
@@ -527,6 +527,7 @@ Window (ProjectService)                Main process (ProjectIPC)
 - The Windows dialogs, the reading and the writing of the files are done by the main process only. The window never sends a path to write: a project opened or saved is known by a token (SECURITY_SPEC.md, Project Security). Paths read: a number of the list of recent projects, and a .wyproj dropped on the viewport.
 - The name of the project is the name of its file, without .wyproj (Q9 A); "Untitled" before the first save (never written).
 - A file refused changes nothing in the window (Q16 A).
+- Online version (3.11.0, lot 172; ADR-048): the same handlers write and read the same .wyproj (format unchanged, Q12 A): the file chosen in a window of the browser is read into the page, the file written is sent to the file chosen (Chrome, Edge) or downloaded (API_SPEC.md, Online Version Bridge). meshData is written with the same base64 as Node.js (src/utils/Base64.ts): a project saved on the site opens in Windows, and the reverse. The export to the slicers writes the same 1 to 3 files, downloaded. The profile files (.wyprofiles) are handled like the projects (Q15 A).
 
 ---
 

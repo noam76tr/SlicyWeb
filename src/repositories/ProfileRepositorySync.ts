@@ -17,10 +17,14 @@
  *    key of the application (lot 148, ADR-046 Q8 to Q10, Q9 A since
  *    decision 156; ProfileSignature): otherwise SYNC_004, even when the file
  *    is missing (HTTP 404);
- * 3. each profile file is read at that tag, in the folder of the list,
+ * 3. the caller may stop here (filesNeeded, lot 171 v2): the profiles of
+ *    that index are already in use (same tag as the application, same
+ *    index as the cache), so only index.json and index.json.sig are read;
+ * 4. each profile file is read at that tag, in the folder of the list,
  *    checked with its SHA-256, then validated (Repository Data Schema
  *    envelope, schema of the list, source Official, id of the index; for
- *    a mapping file, the check of the list).
+ *    a mapping file, the check of the list); DOWNLOAD_CONCURRENCY files
+ *    at a time (lot 171 v2), the profiles kept in the order of the index.
  *
  * All or nothing: when one file fails, the whole download of the list is
  * refused and nothing is returned, so the list in use is kept.
@@ -81,6 +85,9 @@ export const MAX_REMOTE_FILE_SIZE = 1024 * 1024;
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
 
+/** Profile files read at the same time (lot 171 v2) */
+export const DOWNLOAD_CONCURRENCY = 6;
+
 export type ProfileSyncErrorCode = "SYNC_002" | "SYNC_003" | "SYNC_004";
 
 /** A profile file downloaded and validated */
@@ -97,7 +104,15 @@ export type ProfileDownload<P = unknown> =
       index: ProfileIndex;
       /** Exact text of index.json */
       indexText: string;
+      /**
+       * The files of the index; empty when filesRead is false
+       */
       profiles: DownloadedProfile<P>[];
+      /**
+       * False when the caller did not need the files (filesNeeded gave
+       * false): only index.json and its signature were read (lot 171 v2)
+       */
+      filesRead: boolean;
     }
   | {
       ok: false;
@@ -127,6 +142,20 @@ function isOfficialProfile(
 ): boolean {
   const { id, source } = profile as Partial<ProfileFile>;
   return source === "Official" && id === entry.id;
+}
+
+/**
+ * Asked after index.json and its signature are checked: false when the
+ * profiles of this index are already in use, so the files are not read
+ */
+export type FilesNeeded = (
+  index: ProfileIndex,
+  indexText: string,
+) => boolean | Promise<boolean>;
+
+/** Options of one download */
+export interface ProfileDownloadOptions {
+  filesNeeded?: FilesNeeded;
 }
 
 /** One list of profiles of the repository */
@@ -201,12 +230,14 @@ export class ProfileRepositorySync<P> {
   }
 
   /**
-   * Downloads the index, then every profile at the tag of the index.
+   * Downloads the index, then every profile at the tag of the index,
+   * unless filesNeeded gives false.
    */
-  public async download(): Promise<ProfileDownload<P>> {
+  public async download(
+    options: ProfileDownloadOptions = {},
+  ): Promise<ProfileDownload<P>> {
     this.downloaded = 0;
-    const { folder, indexSchema, fileSchema } = this.list;
-    const accepts = this.list.accepts ?? isOfficialProfile;
+    const { folder, indexSchema } = this.list;
     const indexName = `${folder}index.json`;
 
     try {
@@ -217,38 +248,16 @@ export class ProfileRepositorySync<P> {
       const indexText = decode(indexBytes, indexName);
       const index = parseIndex(indexText, indexName, indexSchema);
 
-      const profiles: DownloadedProfile<P>[] = [];
-
-      for (const entry of index.profiles) {
-        const name = `${folder}${entry.file}`;
-        const bytes = await this.read(`${index.tag}/${name}`);
-
-        if ((await sha256Hex(bytes)) !== entry.sha256) {
-          throw new SyncError("SYNC_004", `${name}: SHA-256 differs`);
-        }
-
-        const text = decode(bytes, name);
-        const result = fileSchema.safeParse(parseJson(text, name));
-
-        if (!result.success) {
-          const issue = result.error.issues[0];
-          throw new SyncError(
-            "SYNC_004",
-            `${name}: ${issue?.path.join(".") || "profile"}: ${issue?.message ?? "invalid"}`,
-          );
-        }
-
-        if (!accepts(result.data, entry)) {
-          throw new SyncError(
-            "SYNC_004",
-            `${name}: not the ${this.list.describe ?? "Official profile"} ${entry.id}`,
-          );
-        }
-
-        profiles.push({ fileName: entry.file, text, profile: result.data });
+      if (
+        options.filesNeeded &&
+        !(await options.filesNeeded(index, indexText))
+      ) {
+        return { ok: true, index, indexText, profiles: [], filesRead: false };
       }
 
-      return { ok: true, index, indexText, profiles };
+      const profiles = await this.readProfiles(index);
+
+      return { ok: true, index, indexText, profiles, filesRead: true };
     } catch (error) {
       if (error instanceof SyncError) {
         return error.notPublished
@@ -267,6 +276,83 @@ export class ProfileRepositorySync<P> {
         reason: error instanceof Error ? error.message : "Unknown error",
       };
     }
+  }
+
+  /**
+   * Reads the files of the index, DOWNLOAD_CONCURRENCY at a time, in the
+   * order of the index; after a first error, no other file is started and
+   * that error is given once the files started have ended (all or
+   * nothing).
+   */
+  private async readProfiles(
+    index: ProfileIndex,
+  ): Promise<DownloadedProfile<P>[]> {
+    const profiles: DownloadedProfile<P>[] = new Array(index.profiles.length);
+    let next = 0;
+    let failure: unknown = null;
+
+    const worker = async (): Promise<void> => {
+      while (failure === null && next < index.profiles.length) {
+        const position = next;
+        next += 1;
+
+        try {
+          profiles[position] = await this.readProfile(
+            index.tag,
+            index.profiles[position],
+          );
+        } catch (error) {
+          failure ??= error;
+        }
+      }
+    };
+
+    await Promise.all(
+      Array.from(
+        { length: Math.min(DOWNLOAD_CONCURRENCY, index.profiles.length) },
+        worker,
+      ),
+    );
+
+    if (failure !== null) {
+      throw failure;
+    }
+    return profiles;
+  }
+
+  /** Reads one file of the index at its tag and checks it */
+  private async readProfile(
+    tag: string,
+    entry: ProfileIndexEntry,
+  ): Promise<DownloadedProfile<P>> {
+    const { folder, fileSchema } = this.list;
+    const accepts = this.list.accepts ?? isOfficialProfile;
+    const name = `${folder}${entry.file}`;
+    const bytes = await this.read(`${tag}/${name}`);
+
+    if ((await sha256Hex(bytes)) !== entry.sha256) {
+      throw new SyncError("SYNC_004", `${name}: SHA-256 differs`);
+    }
+
+    const text = decode(bytes, name);
+    const result = fileSchema.safeParse(parseJson(text, name));
+
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      throw new SyncError(
+        "SYNC_004",
+        `${name}: ${issue?.path.join(".") || "profile"}: ${issue?.message ?? "invalid"}`,
+      );
+    }
+
+    if (!accepts(result.data, entry)) {
+      throw new SyncError(
+        "SYNC_004",
+        `${name}: not the ${this.list.describe ?? "Official profile"} ${entry.id}`,
+      );
+    }
+
+    return { fileName: entry.file, text, profile: result.data };
   }
 
   /**

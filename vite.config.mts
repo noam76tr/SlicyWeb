@@ -260,12 +260,17 @@ function webAppData(): Plugin {
  * process under the names of Node.js and Electron (ADR-048)
  */
 const WEB_PLATFORM_ALIASES = [
-  { find: /^node:fs$/, replacement: `${ROOT}src/web/platform/node-fs.ts` },
-  { find: /^node:path$/, replacement: `${ROOT}src/web/platform/node-path.ts` },
+  { find: /^(node:)?fs$/, replacement: `${ROOT}src/web/platform/node-fs.ts` },
+  {
+    find: /^(node:)?path$/,
+    replacement: `${ROOT}src/web/platform/node-path.ts`,
+  },
   {
     find: /^node:crypto$/,
     replacement: `${ROOT}src/web/platform/node-crypto.ts`,
   },
+  // Lot 172: the folder proposed by the dialogs (ProjectIPC, ExportIPC)
+  { find: /^(node:)?os$/, replacement: `${ROOT}src/web/platform/node-os.ts` },
   { find: /^electron$/, replacement: `${ROOT}src/web/platform/electron.ts` },
 ];
 
@@ -314,6 +319,22 @@ const webConfig = defineConfig({
     emptyOutDir: true,
     chunkSizeWarningLimit: 1500,
     assetsInlineLimit: 0,
+    rolldownOptions: {
+      output: {
+        // Lot 172: Zod and its setting without generated code
+        // (src/utils/ZodConfig.ts) in one file, run before any other
+        // file that checks data; otherwise a check made while the files
+        // are loaded tries eval() (refused by the Content Security Policy)
+        codeSplitting: {
+          groups: [
+            {
+              name: "zod",
+              test: /node_modules[\\/]zod[\\/]|src[\\/]utils[\\/]ZodConfig\.ts$/,
+            },
+          ],
+        },
+      },
+    },
   },
   preview: {
     port: 4173,

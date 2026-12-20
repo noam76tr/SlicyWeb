@@ -26,6 +26,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  DOWNLOAD_CONCURRENCY,
   PROFILE_REPOSITORY_URL,
   PrinterRepositorySync,
   sha256Hex,
@@ -99,6 +100,75 @@ describe("Printer repository sync", () => {
       expect(url.startsWith("https://raw.githubusercontent.com/")).toBe(true);
       expect(init).toMatchObject({ redirect: "error", credentials: "omit" });
     }
+  });
+
+  it("reads only index.json and its signature when the files are not needed", async () => {
+    const calls: Call[] = [];
+    const seen: string[] = [];
+    const result = await new PrinterRepositorySync({
+      ...SIGNED,
+      fetch: fakeFetch(repositoryFiles(), calls),
+    }).download({
+      filesNeeded: (index, indexText) => {
+        seen.push(index.tag, indexText.slice(0, 1));
+        return false;
+      },
+    });
+
+    expect(result).toMatchObject({ ok: true, profiles: [], filesRead: false });
+    expect(seen).toEqual(["v1.0.0", "{"]);
+    expect(calls.map(({ url }) => url)).toEqual([
+      `${PROFILE_REPOSITORY_URL}main/index.json`,
+      `${PROFILE_REPOSITORY_URL}main/index.json.sig`,
+    ]);
+  });
+
+  it("reads 6 files at a time and keeps the order of the index", async () => {
+    const files = repositoryFiles();
+    const serve = fakeFetch(files);
+    let running = 0;
+    let most = 0;
+    const result = await new PrinterRepositorySync({
+      ...SIGNED,
+      fetch: async (input, init) => {
+        running += 1;
+        most = Math.max(most, running);
+        await new Promise((resolve) => setTimeout(resolve, 2));
+        running -= 1;
+        return serve(input, init);
+      },
+    }).download();
+
+    expect(DOWNLOAD_CONCURRENCY).toBe(6);
+    expect(most).toBe(DOWNLOAD_CONCURRENCY);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const index = JSON.parse(files.get("main/index.json") ?? "") as {
+      profiles: { file: string }[];
+    };
+    expect(result.filesRead).toBe(true);
+    expect(result.profiles.map(({ fileName }) => fileName)).toEqual(
+      index.profiles.map(({ file }) => file),
+    );
+  });
+
+  it("starts no other file after a failure", async () => {
+    const files = repositoryFiles();
+    const index = JSON.parse(files.get("main/index.json") ?? "") as {
+      profiles: { file: string }[];
+    };
+    const first = index.profiles[0]?.file ?? "";
+    files.delete(`v1.0.0/${first}`);
+    const calls: Call[] = [];
+
+    const result = await new PrinterRepositorySync({
+      ...SIGNED,
+      fetch: fakeFetch(files, calls),
+    }).download();
+
+    expect(result).toMatchObject({ ok: false, code: "SYNC_002" });
+    // index.json, its signature, then the first 6 files at most
+    expect(calls.length).toBeLessThanOrEqual(2 + DOWNLOAD_CONCURRENCY);
   });
 
   it("refuses everything when one SHA-256 differs (SYNC_004)", async () => {

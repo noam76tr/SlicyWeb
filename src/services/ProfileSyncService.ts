@@ -21,7 +21,11 @@
  * - version rule: profiles of the repository older than the profiles of
  *   the application (tag vX.Y.Z, compareTags) are not kept, so that the
  *   list shipped with a new version of the application is never
- *   replaced by an older one.
+ *   replaced by an older one;
+ * - only what is needed is read (lot 171 v2): when the signed index.json
+ *   has the tag of the application (the same profiles as the shipped
+ *   ones), an older tag, or the checksum of the cache, its files are not
+ *   downloaded: up to date, with only index.json and index.json.sig read.
  * status() gives the origin of the Official profiles in use (the
  * repository, through the cache, or the copy of the application), their
  * tag and the date of the last check.
@@ -43,6 +47,7 @@ import {
   PROFILE_REPOSITORY_URL,
   sha256Hex,
   type ProfileDownload,
+  type ProfileDownloadOptions,
 } from "../repositories/ProfileRepositorySync";
 import {
   PROFILE_REPOSITORY_NAME,
@@ -83,7 +88,7 @@ export function syncError(code: keyof typeof ERROR_NAMES): string {
 
 /** Download of one list of profiles (PrinterRepositorySync…) */
 export interface ProfileListSync {
-  download(): Promise<ProfileDownload>;
+  download(options?: ProfileDownloadOptions): Promise<ProfileDownload>;
 }
 
 export interface ProfileSyncOptions {
@@ -130,13 +135,32 @@ export class ProfileSyncService {
   public async start(): Promise<ProfilesStatus> {
     this.loaded = await this.reload();
     const last = await this.store.readLastCheck();
+    // A check of the tag of the application needs no cache (lot 171 v2)
     const cacheLost =
       last !== null &&
       last.success &&
       this.loaded.origin !== "repository" &&
-      !this.olderThanApplication(last.version);
+      !this.olderThanApplication(last.version) &&
+      last.version !== this.applicationTag;
     this.checkedAt = last && !cacheLost ? last.synchronizedAt : null;
     return this.status();
+  }
+
+  /**
+   * False when the profiles of a signed index are already in use: an
+   * older tag or the tag of the application, or the index of the cache
+   */
+  private async filesNeeded(tag: string, indexText: string): Promise<boolean> {
+    if (this.olderThanApplication(tag) || tag === this.applicationTag) {
+      return false;
+    }
+
+    try {
+      const checksum = await sha256Hex(new TextEncoder().encode(indexText));
+      return (await this.store.readChecksum()) !== checksum;
+    } catch {
+      return true;
+    }
   }
 
   /** True when a tag of the repository is older than the application */
@@ -172,7 +196,9 @@ export class ProfileSyncService {
       return { status: "skipped", profiles: this.status() };
     }
 
-    const download = await this.sync.download();
+    const download = await this.sync.download({
+      filesNeeded: (index, indexText) => this.filesNeeded(index.tag, indexText),
+    });
 
     // Repository reached, but no version published yet (HTTP 404):
     // nothing to update, the profiles in use are kept
@@ -187,8 +213,12 @@ export class ProfileSyncService {
       return this.failed(now, download.code, download.reason);
     }
 
-    // The profiles of the application are more recent: kept, no cache
-    if (this.olderThanApplication(download.index.tag)) {
+    // The profiles in use are those of this index, or the profiles of the
+    // application are more recent: kept, nothing downloaded
+    if (
+      download.filesRead === false ||
+      this.olderThanApplication(download.index.tag)
+    ) {
       await this.saveCheck(now, download.index.tag, []);
       return { status: "upToDate", profiles: this.status() };
     }

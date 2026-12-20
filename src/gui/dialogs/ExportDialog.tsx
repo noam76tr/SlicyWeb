@@ -43,6 +43,7 @@ import { useObjectStore } from "../../state/objectStore";
 import { useRecommendationStore } from "../../state/recommendationStore";
 import type { ExportIssue, ManualSetting } from "../../types/SlicerExport";
 import type { Object3D } from "../../types/Object3D";
+import { isWeb } from "../../utils/Platform";
 import { Button } from "../components/ui/button";
 import {
   Dialog,
@@ -413,16 +414,25 @@ function Report(): JSX.Element | null {
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground" data-export-folder>
-          <span dir="auto">{report.folder}</span>
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void SlicerExportService.showInFolder()}
-        >
-          {t("export.showInFolder")}
-        </Button>
+        {/* Online version (lot 172, Q14 A): downloaded, no folder */}
+        {isWeb() ? (
+          <p className="text-muted-foreground" data-export-downloaded>
+            {t("export.downloaded")}
+          </p>
+        ) : (
+          <>
+            <p className="text-muted-foreground" data-export-folder>
+              <span dir="auto">{report.folder}</span>
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void SlicerExportService.showInFolder()}
+            >
+              {t("export.showInFolder")}
+            </Button>
+          </>
+        )}
       </section>
 
       {/* Lot 126 (Q19 A): the preset of each object */}

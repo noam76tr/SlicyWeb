@@ -9,6 +9,8 @@
  * on a title of the menu bar (read first, in the capture phase: the menu
  * bar uses the letters to move between its titles); not while a window or
  * a menu is open.
+ * Online version (lot 172, decision 175 Q23 A): no Ctrl+N, which belongs
+ * to the browser (a new window).
  *
  * No business logic.
  *
@@ -19,6 +21,7 @@
 import { useEffect } from "react";
 
 import { ProjectService } from "../../services/ProjectService";
+import { isWeb } from "../../utils/Platform";
 import { openExport } from "../dialogs/ExportDialog";
 
 /** Element of an open window or menu */
@@ -58,7 +61,7 @@ export function useProjectShortcuts(): void {
       if (letter === "s") {
         event.preventDefault();
         void (event.shiftKey ? ProjectService.saveAs() : ProjectService.save());
-      } else if (!event.shiftKey && letter === "n") {
+      } else if (!event.shiftKey && letter === "n" && !isWeb()) {
         event.preventDefault();
         void ProjectService.newProject();
       } else if (!event.shiftKey && letter === "o") {

@@ -9,7 +9,12 @@
  *
  * - load(): every file kept, read once at start (node-fs.ts mountFiles);
  * - put() and remove(): the changes of node-fs.ts, written in the order
- *   they were made, grouped in transactions; flush() waits for them.
+ *   they were made, grouped in transactions; flush() waits for them;
+ * - store "handles" (lot 172, version 2 of the database): the files of
+ *   the computer opened or saved in Chrome and Edge (File System Access
+ *   API), by the id of their place in /files/, so that a recent project
+ *   can be opened and saved again after a new visit (Q13 A); the browser
+ *   asks the permission again.
  *
  * The data stay in this browser, on this computer, for this address of
  * the site; clearing the data of the site removes them.
@@ -23,7 +28,8 @@ import type { FilePersistence } from "./node-fs";
 
 const DATABASE = "slicyweb";
 const STORE = "files";
-const VERSION = 1;
+const HANDLES = "handles";
+const VERSION = 2;
 
 type Change =
   | { kind: "put"; path: string; bytes: Uint8Array }
@@ -60,8 +66,10 @@ export class BrowserFileStore implements FilePersistence {
     const opening = factory.open(DATABASE, VERSION);
 
     opening.onupgradeneeded = () => {
-      if (!opening.result.objectStoreNames.contains(STORE)) {
-        opening.result.createObjectStore(STORE);
+      for (const name of [STORE, HANDLES]) {
+        if (!opening.result.objectStoreNames.contains(name)) {
+          opening.result.createObjectStore(name);
+        }
       }
     };
 
@@ -83,6 +91,51 @@ export class BrowserFileStore implements FilePersistence {
         ? [[key, value] as [string, Uint8Array]]
         : [];
     });
+  }
+
+  /** The handle of a file of the computer kept with its id (lot 172) */
+  public async putHandle(id: string, handle: object): Promise<void> {
+    const transaction = this.database.transaction(HANDLES, "readwrite");
+    transaction.objectStore(HANDLES).put(handle, id);
+    await done(transaction);
+  }
+
+  /** Every handle kept: id -> handle (read once, at start) */
+  public async loadHandles(): Promise<Map<string, FileSystemFileHandle>> {
+    const transaction = this.database.transaction(HANDLES, "readonly");
+    const store = transaction.objectStore(HANDLES);
+    const [keys, values] = await Promise.all([
+      request(store.getAllKeys()),
+      request(store.getAll()),
+    ]);
+    const handles = new Map<string, FileSystemFileHandle>();
+
+    keys.forEach((key, index) => {
+      const value: unknown = values[index];
+
+      if (
+        typeof key === "string" &&
+        typeof (value as { getFile?: unknown } | null)?.getFile === "function"
+      ) {
+        handles.set(key, value as FileSystemFileHandle);
+      }
+    });
+
+    return handles;
+  }
+
+  /** Keeps only the handles of these ids */
+  public async keepHandles(ids: ReadonlySet<string>): Promise<void> {
+    const transaction = this.database.transaction(HANDLES, "readwrite");
+    const store = transaction.objectStore(HANDLES);
+    const keys = await request(store.getAllKeys());
+
+    for (const key of keys) {
+      if (typeof key !== "string" || !ids.has(key)) {
+        store.delete(key);
+      }
+    }
+    await done(transaction);
   }
 
   public put(path: string, bytes: Uint8Array): void {

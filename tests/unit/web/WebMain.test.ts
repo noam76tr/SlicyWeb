@@ -3,7 +3,8 @@
  * Online Version Handlers Tests
  *
  * The handlers shared with the Windows version (SharedHandlers.ts) and
- * those of the online version (WebAppIPC.ts, WebProjectIPC.ts) run on the
+ * those of the online version (WebAppIPC.ts; the files with WebFiles.ts,
+ * lot 172) run on the
  * platform layer of the site (lot 171, ADR-048): node:fs, node:path,
  * node:crypto and electron are replaced here by the modules of
  * src/web/platform/, as vite.config.mts does for the site. The profiles
@@ -39,14 +40,10 @@ vi.mock(
   async () => await import("../../../src/web/platform/electron"),
 );
 
-import {
-  registerSharedHandlers,
-  sharedFolders,
-} from "../../../src/electron/SharedHandlers";
 import { DATA_FOLDER, readAppData } from "../../../src/web/AppData";
 import { createWebBridge } from "../../../src/web/WebBridge";
-import { WebAppIPC } from "../../../src/web/WebAppIPC";
-import { WebProjectIPC } from "../../../src/web/WebProjectIPC";
+import { WebFiles, type WebFileHandle } from "../../../src/web/WebFiles";
+import { registerWebHandlers } from "../../../src/web/WebMain";
 import { resetHandlers } from "../../../src/web/platform/electron";
 import {
   PERSISTENT_ROOT,
@@ -70,10 +67,28 @@ const appDataText = execFileSync(
   { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
 );
 const appData = readAppData(appDataText);
+/**
+ * Test data of the projects and of the export: imported once the data
+ * are in the file system of the page (they read them at import)
+ */
+async function testData() {
+  const [{ content }, { request }] = await Promise.all([
+    import("../project/projectTestData"),
+    import("../slicer_export/exportTestData"),
+  ]);
+  return { content, request };
+}
+
+const DIALOG = { title: "Open", filterName: "SlicyWeb project" };
 
 /** What the browser keeps between two visits (IndexedDB) */
 let kept: Map<string, Uint8Array>;
 let opened: string[];
+/** Files downloaded by the browser (Firefox: no File System Access) */
+let downloads: Map<string, Uint8Array>;
+/** The file chosen in the Open window */
+let chosen: File | null;
+let ids: number;
 
 async function startSite(): Promise<Window["slicyWeb"]> {
   resetHandlers();
@@ -85,15 +100,29 @@ async function startSite(): Promise<Window["slicyWeb"]> {
   });
   mkdirSync(PERSISTENT_ROOT, { recursive: true });
   mountFiles(appData);
+  // The data read by the test data of the projects and of the export
+  mountFiles(
+    appData.map(([file, bytes]) => [
+      file.replace(DATA_FOLDER, `${process.cwd()}/data`),
+      bytes,
+    ]),
+  );
 
-  await registerSharedHandlers(sharedFolders(DATA_FOLDER, PERSISTENT_ROOT));
-  new WebAppIPC({
+  const files = new WebFiles({
+    environment: {
+      chooseFile: async () => chosen,
+      download: (name, bytes) => downloads.set(name, bytes),
+      randomId: () => `id${++ids}`,
+    },
+    handles: new Map<string, WebFileHandle>(),
+  });
+
+  await registerWebHandlers(files, {
     version: "1.2.3",
     openPage: (url) => opened.push(url),
-  }).register();
-  new WebProjectIPC().register();
+  });
 
-  return createWebBridge({ version: "1.2.3" });
+  return createWebBridge({ version: "1.2.3", files });
 }
 
 const userPrinter = {
@@ -130,6 +159,9 @@ type Answer = {
 beforeEach(() => {
   kept = new Map();
   opened = [];
+  downloads = new Map();
+  chosen = null;
+  ids = 0;
 });
 
 afterEach(() => {
@@ -265,14 +297,120 @@ describe("handlers of the online version", () => {
     ).toMatchObject({
       data: { available: false, quarantined: false },
     });
+  });
+});
+
+describe("files of the online version (lot 172)", () => {
+  it("Save As downloads the project, Open reads it back; no recent project without File System Access", async () => {
+    const bridge = await startSite();
+    const { content } = await testData();
+    const saved = (await bridge.invoke("project:saveAs", {
+      content: content(),
+      identity: null,
+      suggestedName: "cube",
+      dialog: DIALOG,
+    })) as Answer;
+
+    expect(saved).toMatchObject({
+      success: true,
+      data: { recentProjects: [] },
+    });
+    expect([...downloads.keys()]).toEqual(["cube.wyproj"]);
+
+    chosen = new File(
+      [downloads.get("cube.wyproj") as BlobPart],
+      "cube.wyproj",
+    );
+    const opened = (await bridge.invoke("project:open", {
+      dialog: DIALOG,
+    })) as Answer;
+
+    expect(opened).toMatchObject({
+      success: true,
+      data: { projectName: "cube", recentProjects: [] },
+    });
+    expect(Object.keys(opened.data.meshes as object)).toEqual(
+      Object.keys(content().meshes),
+    );
+    // Nothing of the files of the computer stays in the page
+    expect([...kept.keys()].some((file) => file.startsWith("/files"))).toBe(
+      false,
+    );
+  });
+
+  it("keeps the copy of the automatic save in the browser for the next visit (Q17 A)", async () => {
+    let bridge = await startSite();
+    const { content } = await testData();
+
+    expect(
+      await bridge.invoke("project:autosave", {
+        content: content(),
+        identity: null,
+        token: null,
+        projectName: "cube",
+      }),
+    ).toMatchObject({ success: true });
+
+    bridge = await startSite();
+    expect(
+      await bridge.invoke("project:recovery", { action: "check" }),
+    ).toMatchObject({ data: { available: true, projectName: "cube" } });
     expect(
       await bridge.invoke("project:recovery", { action: "restore" }),
-    ).toMatchObject({
-      success: false,
-    });
-    await expect(bridge.invoke("project:save", {})).rejects.toThrow(
-      /No handler/,
+    ).toMatchObject({ success: true, data: { projectName: "cube" } });
+
+    await bridge.invoke("project:discardRecovery");
+    bridge = await startSite();
+    expect(
+      await bridge.invoke("project:recovery", { action: "check" }),
+    ).toMatchObject({ data: { available: false } });
+  });
+
+  it("export downloads its files; the profile file is downloaded and read back", async () => {
+    const bridge = await startSite();
+    const { request } = await testData();
+    const exported = (await bridge.invoke("export:slicer", {
+      action: "export",
+      request: request(),
+      projectToken: null,
+      dialog: { title: "Export To Slicer", filterName: "3MF file" },
+    })) as Answer;
+
+    expect(exported.success).toBe(true);
+    expect([...downloads.keys()]).toEqual(
+      (exported.data.report as { files: string[] }).files,
     );
+
+    const added = (await bridge.invoke("printer:add", userPrinter)) as Answer;
+    const printerId = (added.data.printer as { id: string }).id;
+    downloads.clear();
+    expect(
+      await bridge.invoke("profile:export", {
+        selection: {
+          printerIds: [printerId],
+          filamentIds: [],
+          presetIds: [],
+        },
+        texts: {
+          title: "Profiles",
+          filterName: "SlicyWeb profiles",
+          defaultName: "Mine",
+        },
+      }),
+    ).toMatchObject({ success: true, data: { fileName: "Mine.wyprofiles" } });
+    expect([...downloads.keys()]).toEqual(["Mine.wyprofiles"]);
+
+    const filePath = bridge.getPathForFile(
+      new File(
+        [downloads.get("Mine.wyprofiles") as BlobPart],
+        "Mine.wyprofiles",
+      ),
+    );
+    expect(filePath).toMatch(/^\/files\/id\d+\/Mine\.wyprofiles$/);
+    expect(await bridge.invoke("profile:read", { filePath })).toMatchObject({
+      success: true,
+      data: { fileName: "Mine.wyprofiles" },
+    });
   });
 });
 
@@ -289,7 +427,9 @@ describe("web bridge", () => {
     );
     expect(typeof bridge.on("app:openFile", () => undefined)).toBe("function");
     expect(bridge.isElectron).toBe(false);
-    expect(bridge.getPathForFile(new File([], "a.wyproj"))).toBe("");
+    expect(
+      createWebBridge({ version: "1" }).getPathForFile(new File([], "a")),
+    ).toBe("");
   });
 
   it("copies the data both ways: the window never holds an object of the handlers", async () => {

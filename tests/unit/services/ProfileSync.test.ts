@@ -6,7 +6,8 @@
  * lot 62):
  * - ProfileSyncService: at most one check a day unless forced; an
  *   unchanged index.json keeps the cache; a new one is written, then the
- *   printers are reloaded; a failed download or a cache not written keeps
+ *   printers are reloaded; the files are read only when the index is not
+ *   the one of the cache or of the application (lot 171 v2); a failed download or a cache not written keeps
  *   the profiles in use; each check is saved;
  * - PrinterProfileCache: a cache written is used again only when it is
  *   complete and unchanged (CACHE_001 otherwise).
@@ -59,14 +60,34 @@ function download(): Extract<ProfileDownload, { ok: true }> {
       const text = fs.readFileSync(path.join(FOLDER, file), "utf8");
       return { fileName: file, text, profile: JSON.parse(text) as never };
     }),
+    filesRead: true,
   };
 }
 
+/**
+ * A repository that gives these downloads in turn; like
+ * ProfileRepositorySync, the files are read only when filesNeeded gives
+ * true (lot 171 v2); filesRead notes each answer
+ */
 function fakeSync(...results: ProfileDownload[]) {
   const sync = new PrinterRepositorySync();
   const spy = vi.spyOn(sync, "download");
-  for (const result of results) spy.mockResolvedValueOnce(result);
-  return { sync, spy };
+  const filesRead: boolean[] = [];
+  for (const result of results) {
+    spy.mockImplementationOnce(async (options) => {
+      if (
+        result.ok &&
+        options?.filesNeeded &&
+        !(await options.filesNeeded(result.index, result.indexText))
+      ) {
+        filesRead.push(false);
+        return { ...result, profiles: [], filesRead: false };
+      }
+      filesRead.push(true);
+      return result;
+    });
+  }
+  return { sync, spy, filesRead };
 }
 
 let root: string;
@@ -89,7 +110,7 @@ describe("Profile sync service", () => {
         : { origin: "application", tag: "v1.0.0" };
     });
     let now = START;
-    const { sync, spy } = fakeSync(...results);
+    const { sync, spy, filesRead } = fakeSync(...results);
     const service = new ProfileSyncService(cache, reload, {
       applicationTag: "v1.0.0",
       sync,
@@ -100,6 +121,7 @@ describe("Profile sync service", () => {
       cache,
       reload,
       spy,
+      filesRead,
       service,
       later: (ms: number) => {
         now = new Date(now.getTime() + ms);
@@ -146,6 +168,55 @@ describe("Profile sync service", () => {
 
     expect((await service.check(true)).status).toBe("upToDate");
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the files only when the index differs from the cache", async () => {
+    const { service, filesRead } = setup(download(), download());
+    await service.start();
+
+    expect((await service.check(true)).status).toBe("updated");
+    expect((await service.check(true)).status).toBe("upToDate");
+    expect(filesRead).toEqual([true, false]);
+  });
+
+  it("reads no file for the tag of the application, without a cache", async () => {
+    const cache = new PrinterProfileCache(path.join(root, "cache"));
+    const make = () => {
+      const fake = fakeSync(download());
+      const reload = vi.fn((): LoadedProfiles => ({
+        origin: "application",
+        tag: "v1.3.0",
+      }));
+      return {
+        ...fake,
+        reload,
+        service: new ProfileSyncService(cache, reload, {
+          applicationTag: "v1.3.0",
+          sync: fake.sync,
+          now: () => START,
+        }),
+      };
+    };
+
+    const first = make();
+    await first.service.start();
+    expect(await first.service.check(true)).toEqual({
+      status: "upToDate",
+      profiles: {
+        origin: "application",
+        tag: "v1.3.0",
+        checkedAt: START.toISOString(),
+      },
+    });
+    expect(first.filesRead).toEqual([false]);
+    expect(cache.exists()).toBe(false);
+    expect(first.reload).toHaveBeenCalledTimes(1);
+
+    // Not a lost cache: no check again before a day
+    const next = make();
+    await next.service.start();
+    expect((await next.service.check(false)).status).toBe("skipped");
+    expect(next.spy).not.toHaveBeenCalled();
   });
 
   it("checks again after a day, also after a restart", async () => {

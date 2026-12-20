@@ -4,10 +4,16 @@
  *
  * The online version (npm run build:web) gives this module to the code
  * written for the main process under the name "electron"
- * (vite.config.mts, mode "web"; ADR-048). Only ipcMain exists: the IPC
- * classes of src/electron/ipc/ register their handlers here, unchanged,
- * and the web bridge (WebBridge.ts) calls them in the page, as the
- * preload bridge calls them through Electron in the Windows version.
+ * (vite.config.mts, mode "web"; ADR-048). ipcMain: the IPC classes of
+ * src/electron/ipc/ register their handlers here, unchanged, and the web
+ * bridge (WebBridge.ts) calls them in the page, as the preload bridge
+ * calls them through Electron in the Windows version.
+ * Lot 172: app, BrowserWindow, dialog and shell, for ProjectIPC,
+ * ExportIPC and ProfileFileIPC, which get the dialogs of the site
+ * (WebFiles.ts) in their options: there is no window to give
+ * (fromWebContents gives null), no Documents folder (getPath fails, the
+ * dialogs then propose a folder of node-os.ts), and the dialogs and the
+ * folder window of Electron are refused.
  * Any other import from "electron" stops the build of the site.
  *
  * Based on:
@@ -31,6 +37,37 @@ export const ipcMain = {
 
   removeHandler(channel: string): void {
     handlers.delete(channel);
+  },
+};
+
+function notInBrowser(name: string): never {
+  throw new Error(`${name} is not available in the online version.`);
+}
+
+export const app = {
+  getPath(name: string): string {
+    return notInBrowser(`app.getPath("${name}")`);
+  },
+};
+
+export const BrowserWindow = {
+  fromWebContents(): null {
+    return null;
+  },
+};
+
+export const dialog = {
+  showOpenDialog(): Promise<never> {
+    return Promise.reject(new Error("dialog.showOpenDialog: use WebFiles"));
+  },
+  showSaveDialog(): Promise<never> {
+    return Promise.reject(new Error("dialog.showSaveDialog: use WebFiles"));
+  },
+};
+
+export const shell = {
+  showItemInFolder(): void {
+    notInBrowser("shell.showItemInFolder");
   },
 };
 

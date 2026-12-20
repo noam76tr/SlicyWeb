@@ -112,6 +112,7 @@
   "export.done": "Export done for {slicer}: {count} objects.",
   "export.files": "Files written",
   "export.showInFolder": "Show in folder",
+  "export.downloaded": "The files were downloaded by the browser.",
   "export.inSlicer": "In {slicer}",
   "export.manual": "Values to set by hand in {slicer}",
   "export.manualValue": "{setting}: {value}",

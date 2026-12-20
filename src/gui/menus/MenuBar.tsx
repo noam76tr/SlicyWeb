@@ -116,6 +116,7 @@ import {
   type ViewPreset,
   type ViewportProjection,
 } from "../../state/viewportStore";
+import { canReopenFiles, isWeb } from "../../utils/Platform";
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -207,6 +208,18 @@ function openProfileImport(): void {
 /** Export Profiles… (the Export window; lot 131) */
 function openProfileExport(): void {
   ProfileFileService.openExport();
+}
+
+/**
+ * Items of a menu. Online version (lot 172): no File > Exit, a page
+ * cannot close its tab
+ */
+function visibleGroups(menu: MenuDefinition): MenuItemDefinition[][] {
+  return isWeb()
+    ? menu.groups
+        .map((group) => group.filter((item) => item.key !== "app.exit"))
+        .filter((group) => group.length > 0)
+    : menu.groups;
 }
 
 function closeApplication(): void {
@@ -561,7 +574,8 @@ export default function MenuBar(): JSX.Element {
     (item.needs === "export" && !(hasVisible && canRecommend)) ||
     (item.needs === "timeMaterial" && !canTimeMaterial);
 
-  // File > Recent Projects (lot 111, Q17 A): name, full path on hover
+  // File > Recent Projects (lot 111, Q17 A): name, full path on hover.
+  // Online version (lot 172, Q13 A): only in Chrome and Edge, no path
   const renderRecent = (item: MenuItemDefinition): JSX.Element => (
     <MenubarSub key={item.key}>
       <MenubarSubTrigger
@@ -574,7 +588,7 @@ export default function MenuBar(): JSX.Element {
         {recentProjects.map((project, index) => (
           <MenubarItem
             key={project.path}
-            title={project.path}
+            title={isWeb() ? undefined : project.path}
             onClick={() => void ProjectService.openRecent(index)}
           >
             <span dir="auto">{project.name}</span>
@@ -599,13 +613,13 @@ export default function MenuBar(): JSX.Element {
       <MenubarContent finalFocus={finalFocus}>
         {header}
 
-        {menu.groups.map((group, index) => (
+        {visibleGroups(menu).map((group, index) => (
           <Fragment key={group[0].key}>
             {(index > 0 || header) && <MenubarSeparator />}
 
             {group.map((item) =>
               item.recent ? (
-                renderRecent(item)
+                canReopenFiles() && renderRecent(item)
               ) : (
                 <MenubarItem
                   key={item.key}
@@ -619,9 +633,13 @@ export default function MenuBar(): JSX.Element {
                   }}
                 >
                   {t(item.key)}
-                  {item.shortcut && (
-                    <MenubarShortcut dir="ltr">{item.shortcut}</MenubarShortcut>
-                  )}
+                  {/* Online version (lot 172, Q23 A): no Ctrl+N */}
+                  {item.shortcut &&
+                    !(isWeb() && item.key === "project.new") && (
+                      <MenubarShortcut dir="ltr">
+                        {item.shortcut}
+                      </MenubarShortcut>
+                    )}
                 </MenubarItem>
               ),
             )}

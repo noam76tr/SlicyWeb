@@ -328,7 +328,7 @@ export class ProfileFileIPC {
   private writeFile(filePath: string, content: unknown): void {
     const text = `${JSON.stringify(content, null, 2)}\n`;
 
-    if (Buffer.byteLength(text, "utf8") > MAX_PROFILE_FILE_BYTES) {
+    if (new TextEncoder().encode(text).length > MAX_PROFILE_FILE_BYTES) {
       throw new ProfileFileError("PRF_003", "more than 5 MB");
     }
 

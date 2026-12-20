@@ -5719,6 +5719,7 @@ Date:
 - 10 keys web.* in public/locales/ (en, fr, he): 849 keys
 - Refresh Profiles in the site: the profiles of slicyweb-profiles read by the page, signatures checked by the browser (Ed25519), kept in the browser
 - Icon of SlicyWeb in the tab of the browser (assets/icons/icon.png)
+- Version 2 (lot 171 v2, decision 177): src/utils/ZodConfig.ts, Zod without generated code in the page (z.config({ jitless: true })), imported first by the window and the site: the Content Security Policy no longer reports a refused eval()
 
 ## Changed
 
@@ -5727,16 +5728,62 @@ Date:
 - PrinterProfileStorage.ts, PrinterProfileCache.ts: no Buffer (TextEncoder, Uint8Array), the same results
 - scripts/build/check-ipc-channels.mjs: also reads the handlers of src/web/
 - package.json: scripts dev:web, build:web, preview:web, test:e2e:web; lint includes playwright.web.config.mts
+- Version 2 (decision 177): Refresh Profiles read every profile file of the 4 lists (106 requests, about 30 s in the browser of Noam) before comparing the index with the application and the cache; ProfileRepositorySync now asks the caller after the signed index (filesNeeded): ProfileSyncService reads the files only when the tag is newer than the application and the index differs from the cache, otherwise only index.json and index.json.sig (8 requests for the 4 lists); the files are read 6 at a time (Windows and the site), in the order of the index, all or nothing as before; a check of the tag of the application needs no cache (not counted as a lost cache at the next start). Documents: SECURITY_SPEC.md 2.9.1, TEST_PLAN.md 2.16.1, FILE_STRUCTURE.md 2.14.1, DIRECTORY_PURPOSES.md 2.14.1; docs/lots/LOT171-v2.md
 - Documents: DECISIONS.md (ADR-048), ARCHITECTURE_DECISION_MATRIX.md 2.22.0 (ADM-043), PHASES_IMPLEMENTATION_PLAN.md 2.19.0 (Phase 18), ROADMAP.md 2.6.0, SECURITY_SPEC.md 2.9.0 (Online Version Security), API_SPEC.md 2.11.0 (Online Version Bridge), TECH_STACK.md 2.3.0 (Online Version Build), TEST_PLAN.md 2.16.0 (Online Version Tests), FILE_STRUCTURE.md 2.14.0, DIRECTORY_PURPOSES.md 2.14.0, DEVELOPER_MANUAL.md 1.5.0 (Online Version; electron-builder 27 checked at the start of each phase); PASSATION.md: decisions 175 and 176, lots 169 to 171, KI-038 rule in section 1; docs/lots/LOT171.md
 
 ## Tests
 
 - tests/unit/web/: PlatformLayer.test.ts (10), WebMain.test.ts (7), WebStartup.test.ts (8)
 - tests/e2e-web/site.spec.ts (6), npm run test:e2e:web, playwright.web.config.mts: Chromium
+- Version 2: PrinterRepositorySync.test.ts (3: files not needed, 6 at a time in order, no file after a failure), ProfileSync.test.ts (2: files only for a new index, tag of the application without cache); site.spec.ts: no refusal of the Content Security Policy, 16 requests at most when up to date, waits of 90 s and 150 s for a slow PC
 
 ## Validation Result
 
 - Linux (2026-12-19): see LOT171.md
+- Noam (2026-12-20, decision 178): lot 171 v2: 849 keys, 48 channels, 0 errors, 1049 + 1 skipped, 116 e2e, 6 e2e of the site; subject 1 has no manual check
+---
+
+# VERSION 0.1.172
+
+Release Type:
+Feature (Phase 18, Online Version, subject 2: files)
+
+Status:
+In Progress
+
+Date:
+2026-12-20
+
+## Added
+
+- src/web/WebFiles.ts (decision 175 Q12 to Q17, Q23 A; decision 178): the files of the computer in the site. Chrome and Edge: the Open and Save windows of the browser (File System Access), Save writes the same file again (permission asked once); Firefox and Safari: the file dialog of the browser to open, a download with the same name to save. Export: 1 to 3 downloads in every browser. Profile files like the projects. Files dropped on the window read by the page. A file written that cannot be sent: PROJ_004, EXP_006 or PRF_005
+- Recent projects in Chrome and Edge only: the file of each one kept by the browser (IndexedDB, store "handles", database version 2), permission asked again when it is opened; no Recent Projects in Firefox and Safari
+- The copy of the automatic save kept in the browser (/userData/recovery) and offered at the next start (Q17 A); "Use here" in another tab writes it first, then the first tab reloads without question
+- src/utils/Base64.ts: base64 of meshData without Node.js Buffer, the same text (a project saved on the site opens in Windows, and the reverse); src/utils/Platform.ts (isWeb, canReopenFiles)
+- src/web/platform/node-os.ts; node:fs promises and the files of /files/ in the platform layer
+- Key export.downloaded (en, fr, he): 850 keys
+
+## Changed
+
+- src/web/WebMain.ts registers ProjectIPC, ExportIPC and ProfileFileIPC of Windows with the windows of WebFiles (registerWebHandlers); every channel of the allow list has its handler in the site
+- src/web/WebBridge.ts: the files read before a channel and sent after it; getPathForFile gives the path of a file dropped
+- The window in the site: no Recent Projects in Firefox and Safari, no path on a recent project, no Ctrl+N (Q23 A), no File > Exit (decided alone: a page cannot close its tab); the export report says the files were downloaded, without folder and "Show in folder" (Q14 A); closing a modified tab: only the question of the browser (Q16 A)
+- MeshDataCodec.ts uses Base64.ts; ProfileFileIPC.ts measures the file with TextEncoder (no Buffer); the results do not change in Windows
+- vite.config.mts (mode "web"): aliases of fs, path and os without "node:"; Zod and ZodConfig.ts in one file of the site, run first (a check made while the site loads tried eval() again, refused by the Content Security Policy)
+- Documents: DECISIONS.md (ADR-048 amendment), ARCHITECTURE_DECISION_MATRIX.md 2.23.0 (ADM-043), PHASES_IMPLEMENTATION_PLAN.md 2.20.0, API_SPEC.md 2.12.0 (Online Version Bridge), SECURITY_SPEC.md 2.10.0, GUI_SPEC.md 2.12.0 (File Menu), IMPORT_EXPORT_SPEC.md 3.11.0, TEST_PLAN.md 2.17.0 (2 checks of the subject), FILE_STRUCTURE.md 2.15.0, DIRECTORY_PURPOSES.md 2.15.0
+
+## Removed
+
+- src/web/WebProjectIPC.ts (the answers of subject 1 to project:recent and project:recovery), replaced by ProjectIPC, as announced in lot 171
+
+## Tests
+
+- tests/unit/web/WebFiles.test.ts (13); WebMain.test.ts (+3: project saved and opened, copy of the automatic save kept, export and profile file); PlatformLayer.test.ts (+3: promises, files of /files/, Base64 against Buffer)
+- tests/e2e-web/files.spec.ts (4): without and with File System Access, export downloaded, copy of the automatic save and question of the browser
+
+## Validation Result
+
+- Linux (2026-12-20): 850 keys, 48 channels, typecheck and lint 0 errors, 1069 unit tests (1068 + 1 skipped at Noam), 116 e2e, 10 e2e of the site
 ---
 
 # VERSION 0.2.0

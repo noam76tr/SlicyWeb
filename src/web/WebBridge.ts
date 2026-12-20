@@ -15,7 +15,12 @@
  * - send(): no channel (SEND_CHANNELS is empty): refused.
  * - on(): app:openFile is never sent in a browser; the function returned
  *   removes nothing.
- * - getPathForFile(): a file of a browser has no path: "".
+ *   Lot 172: the files of the computer (WebFiles.ts) are read before
+ *   the handler and sent after it; an answer of WebFiles before the
+ *   handler (cancelled, a permission refused) replaces it.
+ * - getPathForFile(): the path given to a file dropped on the window
+ *   (/files/<id>/<name>), its bytes read before the next channel (lot
+ *   172); "" without WebFiles.
  *
  * Based on:
  * - API_SPEC.md (IPC Layer, Allowed IPC Channels)
@@ -30,10 +35,13 @@ import {
 } from "../electron/ipc/IpcChannels";
 
 import { invokeHandler } from "./platform/electron";
+import type { WebFiles } from "./WebFiles";
 
 export interface WebBridgeOptions {
   /** Version of SlicyWeb (package.json) */
   version: string;
+  /** The files of the computer (lot 172) */
+  files?: WebFiles;
 }
 
 function generateRequestId(): string {
@@ -63,11 +71,13 @@ export function createWebBridge(options: WebBridgeOptions): Window["slicyWeb"] {
         throw refusedChannel(channel);
       }
 
-      const result = await invokeHandler(
-        channel,
-        generateRequestId(),
-        data === undefined ? undefined : structuredClone(data),
-      );
+      const requestId = generateRequestId();
+      const payload = data === undefined ? undefined : structuredClone(data);
+      const files = options.files;
+      const early = await files?.before(channel, requestId, payload);
+      const answer =
+        early ?? (await invokeHandler(channel, requestId, payload));
+      const result = files ? await files.after(channel, answer) : answer;
 
       return result === undefined ? undefined : structuredClone(result);
     },
@@ -80,6 +90,7 @@ export function createWebBridge(options: WebBridgeOptions): Window["slicyWeb"] {
       return () => undefined;
     },
 
-    getPathForFile: (): string => "",
+    getPathForFile: (file: File): string =>
+      options.files?.pathForFile(file) ?? "",
   };
 }

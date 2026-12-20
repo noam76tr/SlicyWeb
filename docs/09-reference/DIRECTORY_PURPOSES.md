@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.14.0
+Version: 2.15.0
 
 Status: Approved  
 
@@ -1202,7 +1202,10 @@ No other store keeps a copy of a selection.
 
 | File | Role |
 |------|------|
+| `Base64.ts` | Base64 of bytes (meshData of the project file): Node.js Buffer, otherwise Uint8Array.toBase64 and fromBase64, otherwise btoa and atob by pieces; the same text in Windows and in the site (lot 172) |
 | `HelpMarkdown.ts` | Reads the small Markdown of the help files (lot 157, DATA_SCHEMA.md 3.28.0, Help File): title, sections with their id, headings, paragraphs, lists, bold, links to a section; HTML kept as text, no link to an address |
+| `Platform.ts` | isWeb() and canReopenFiles(): what the window shows differently in the site (lot 172, decision 175 Q13, Q14, Q16, Q23): Recent Projects only with File System Access, export downloaded, no Exit, no Ctrl+N |
+| `ZodConfig.ts` | z.config({ jitless: true }), imported first by src/gui/main.tsx and src/web/main.ts (lot 171 v2): Zod checks the data without new Function, so the Content Security Policy of the page reports no refused eval() |
 | `cn.ts` | Class name merging helper (cn), used by the shadcn/ui components |
 
 ---
@@ -1346,8 +1349,8 @@ No other store keeps a copy of a selection.
 | `StartupPage.ts` | Pages shown before the window, in the language of the browser (keys web.* of public/locales/): computer, browser, other tab, failure |
 | `WebAppIPC.ts` | app:launchFile, update:check, update:download, app:info, app:open in the site (API_SPEC.md, Online Version Bridge) |
 | `WebBridge.ts` | window.slicyWeb of the site: same allow list as preload.ts, copies of requests and answers |
-| `WebMain.ts` | Opens the data of the browser, the files of data/, asks once to keep the data (storage.persist), registers the handlers |
-| `WebProjectIPC.ts` | project:recent and project:recovery until subject 2 |
+| `WebFiles.ts` | Files of the computer (lot 172, API_SPEC.md, Online Version Bridge): Open and Save windows of the browser (File System Access in Chrome and Edge, file input and downloads elsewhere), files written by the handlers sent then removed, dropped files, handles of the recent projects (IndexedDB); WebRecentProjects |
+| `WebMain.ts` | Opens the data of the browser, the files of data/, asks once to keep the data (storage.persist), registers the handlers (with those of projects, export and profile files, lot 172) |
 
 ---
 
@@ -1355,16 +1358,17 @@ No other store keeps a copy of a selection.
 
 **Purpose:** Platform Layer Of The Site (lot 171, ADR-048)
 
-**Role:** Given to the code of the main process under the names node:fs, node:path, node:crypto and electron in the build of the site.
+**Role:** Given to the code of the main process under the names node:fs, node:path, node:crypto, node:os (lot 172) and electron in the build of the site.
 
 | File | Role |
 |------|------|
-| `node-fs.ts` | Synchronous file system in memory: /app read-only (EROFS), /userData kept by a FilePersistence; errors with their code (ENOENT, EEXIST, ENOTDIR, EISDIR, ENOTEMPTY) |
-| `BrowserFileStore.ts` | Keeps the files of /userData in IndexedDB (database slicyweb), writes in order, flush() before a tab stops |
+| `node-fs.ts` | File system in memory (synchronous, and promises since lot 172): /app read-only (EROFS), /userData kept by a FilePersistence, /files the files chosen by the user (each file written there told to WebFiles); errors with their code (ENOENT, EEXIST, ENOTDIR, EISDIR, ENOTEMPTY) |
+| `BrowserFileStore.ts` | Keeps the files of /userData in IndexedDB (database slicyweb), writes in order, flush() before a tab stops; store "handles" (version 2, lot 172): the files of the recent projects |
+| `node-os.ts` | homedir() = /files (lot 172) |
 | `node-path.ts` | POSIX paths: join, resolve, dirname, basename, extname, normalize |
 | `node-crypto.ts` | randomUUID and createHash("sha256") |
 | `Sha256.ts` | SHA-256 (FIPS 180-4) without Node.js |
-| `electron.ts` | ipcMain of the site: handle, removeHandler; invokeHandler for the web bridge |
+| `electron.ts` | ipcMain of the site: handle, removeHandler; invokeHandler for the web bridge; dialog, shell, app and BrowserWindow refused or empty (the handlers receive the windows of WebFiles, lot 172) |
 
 ---
 
@@ -1786,6 +1790,7 @@ Run with Playwright in Chromium (`npm run test:e2e:web`: builds the site, then s
 | File | Tests |
 |------|-------|
 | `site.spec.ts` | SlicyWeb opens with the shipped printers, an STL is imported with the file dialog of the browser, no console error; the language kept after a new load; Refresh Profiles (never refused), profiles kept; one tab, Use here; page of the supported browsers without WebGL 2, in French; page of a phone |
+| `files.spec.ts` | The files in the site (lot 172): without File System Access, Save As and Save download, Open reads the file, no Recent Projects, no Exit, no Ctrl+N; with File System Access (private storage of the site), Save As and Save write the file, Recent Projects after a new load; export downloaded; copy of the automatic save in the next tab; only the question of the browser when a modified tab is closed |
 
 ---
 

@@ -17,14 +17,16 @@
 import { createHash, randomBytes } from "node:crypto";
 import nodePath from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { sha256Hex } from "../../../src/web/platform/Sha256";
 import webCrypto from "../../../src/web/platform/node-crypto";
 import webPath from "../../../src/web/platform/node-path";
+import { base64ToBytes, bytesToBase64 } from "../../../src/utils/Base64";
 import fs, {
   mountFiles,
   resetFileSystem,
+  setOutputListener,
   setPersistence,
   type FilePersistence,
 } from "../../../src/web/platform/node-fs";
@@ -238,5 +240,54 @@ describe("file system of the page", () => {
 
     expect(fs.readdirSync("/userData/presets")).toEqual(["p.json"]);
     expect(changes).toEqual([]);
+  });
+});
+
+describe("files of the computer and project files (lot 172)", () => {
+  it("node:fs promises of the page: the same results as the functions", async () => {
+    await fs.promises.mkdir("/files/a", { recursive: true });
+    await fs.promises.writeFile("/files/a/.p.tmp", "project");
+    await fs.promises.rename("/files/a/.p.tmp", "/files/a/p.wyproj");
+
+    expect(await fs.promises.readFile("/files/a/p.wyproj", "utf8")).toBe(
+      "project",
+    );
+    expect((await fs.promises.stat("/files/a/p.wyproj")).size).toBe(7);
+    await fs.promises.rm("/files/a/p.wyproj", { force: true });
+    await expect(fs.promises.access("/files/a/p.wyproj")).rejects.toMatchObject(
+      { code: "ENOENT" },
+    );
+  });
+
+  it("tells every file written under /files/, never under /userData/", () => {
+    const written: string[] = [];
+    setOutputListener((file) => written.push(file));
+
+    fs.mkdirSync("/files/a", { recursive: true });
+    fs.mkdirSync("/userData", { recursive: true });
+    fs.writeFileSync("/files/a/.x.tmp", "x");
+    fs.renameSync("/files/a/.x.tmp", "/files/a/x.3mf");
+    fs.writeFileSync("/userData/settings.json", "{}");
+    mountFiles([["/files/b/opened.wyproj", new Uint8Array([1])]]);
+
+    expect(written).toEqual(["/files/a/.x.tmp", "/files/a/x.3mf"]);
+  });
+
+  it("Base64 of the page gives the text of Node.js Buffer, both ways", () => {
+    const cases = [0, 1, 2, 3, 24_575, 24_576, 24_577, 100_003].map((size) => {
+      const bytes = new Uint8Array(randomBytes(size));
+      return { bytes, text: Buffer.from(bytes).toString("base64") };
+    });
+
+    // The page has no Buffer
+    vi.stubGlobal("Buffer", undefined);
+    try {
+      for (const { bytes, text } of cases) {
+        expect(bytesToBase64(bytes)).toBe(text);
+        expect(Array.from(base64ToBytes(text))).toEqual(Array.from(bytes));
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

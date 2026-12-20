@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -387,7 +387,7 @@ Errors: `success: false`, `errors: [message]` (an invalid payload, no version fo
 
 In the site of the online version (2.11.0, lot 171; DECISIONS.md, ADR-048; decision 175 Q24 A), window.slicyWeb is given by src/web/WebBridge.ts: platform "web", isElectron false, the same version. invoke accepts the same INVOKE_CHANNELS and calls the same handlers as the main process, with the same payloads and the same answers; the request and the answer are copied (structuredClone). The handlers shared with Windows are registered by src/electron/SharedHandlers.ts: import, printer (with printer:refresh), material, filament, preset, settings, storage.
 
-Answers proper to the site, subject 1 (src/web/WebAppIPC.ts, src/web/WebProjectIPC.ts):
+Answers proper to the site, subject 1 (src/web/WebAppIPC.ts):
 
 | Channel | Response data in the site |
 |---|---|
@@ -396,10 +396,20 @@ Answers proper to the site, subject 1 (src/web/WebAppIPC.ts, src/web/WebProjectI
 | `update:download` | an error |
 | `app:info` | `{ version, electron: "", chrome: "", node: "", newlyInstalled: false }` (the browser in About: subject 3) |
 | `app:open` | `releases` opens the page of the releases in a new tab; `chromiumLicenses`: an error |
-| `project:recent` | `{ recentProjects: [] }` until subject 2 |
-| `project:recovery` | `check`: `{ available: false, quarantined: false }`; `restore`: an error, until subject 2 |
 
-The other channels of projects, export and profile files are not registered in the site before subject 2: invoke is rejected ("No handler registered"), as in Electron. send and on: the same allow lists; on app:openFile never calls back in the site. getPathForFile gives "" (no path in a browser).
+Files of the computer, subject 2 (2.12.0, lot 172; decision 175 Q12 to Q17, Q23 A; src/web/WebFiles.ts): the handlers of Windows for projects (ProjectIPC), export (ExportIPC) and profile files (ProfileFileIPC) are registered in the site too, with the same channels, payloads and answers; every channel of the allow list has its handler. A file chosen by the user has a path of the file system of the page, /files/<id>/<name of the file> (the window sees it only in the recent list, never shown):
+
+| Step | Chrome and Edge (File System Access) | Firefox and Safari |
+|---|---|---|
+| Open dialog (project:open, profile:read) | the Open window of the browser; the file is read and put at its path for the handler, then removed after the channel | the file dialog of the browser (file input); the same |
+| Save dialog (project:saveAs, profile:export) | the Save window of the browser, the name proposed by the handler; the file written by the handler is written to the file chosen | no window: the file written by the handler is downloaded, with the name proposed |
+| project:save | the same file of the computer (permission to write asked once); a project without a file of the computer (dropped, recovered) asks where to save it, once | downloaded again, with the same name |
+| export:slicer | downloaded, 1 to 3 files (Q14 A) | the same |
+| export:showInFolder | does nothing (the window shows no folder and no button) | the same |
+| project:recent, project:openRecent | the projects opened or saved; the file of each one is kept by the browser (IndexedDB) and asked for permission again when opened; permission refused: `{ cancelled: true }` | always `{ recentProjects: [] }` |
+| project:autosave, project:recovery | the copy of the automatic save is kept in the browser (/userData/recovery), offered at the next start (Q17 A) | the same |
+
+Before a channel, the files dropped are read; an answer of WebFiles (cancelled, permission refused) replaces the handler. After a channel, every file written under /files/ is sent (to the file of the computer, or downloaded) then removed from the page; a file not sent makes the channel fail with the code of the channel: PROJ_004 (project:save, project:saveAs), EXP_006 (export:slicer), PRF_005 (profile:export), `data { code, params: {} }`. send and on: the same allow lists; on app:openFile never calls back in the site. getPathForFile gives the path of a file dropped on the window (/files/<id>/<name>), read before the next channel.
 
 ---
 

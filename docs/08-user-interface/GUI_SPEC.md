@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -381,6 +381,14 @@ Phase 13 (lot 111; DECISIONS.md, ADR-038; decision 119 of Noam, Q8 to Q19 A):
 - Import Profiles… and Export Profiles… (Phase 15, lot 131, ADR-043; decision 142 of Noam, Q7 and Q9 A), in their own group after Export To Slicer…: Import Profiles… opens the Open dialog of Windows, filtered on .wyprofiles, then the Import Profiles Window; Export Profiles… opens the Export Profiles Window. Always enabled.
 
 Modified (Q11 A): the project is modified by every change written in the file: import, delete, duplicate, move, rotate, scale, rename, hide, lock, arrange, optimize, a change of printer, material or filament, a type of object chosen. The selection, the camera, the tab, the overhang display, the costs and the language do not count. Undo or Redo back to the state saved removes the mark (the place of the history at the save is kept). An empty project never saved is never modified.
+
+Online version (2.12.0, lot 172, Phase 18 subject 2; DECISIONS.md, ADR-048; decision 175 Q12 to Q17, Q23 A): the same File menu, with these differences in the site:
+
+- Open Project and Import Profiles… open the Open window of the browser. Save As and Export Profiles… open the Save window of Chrome and Edge; in Firefox and Safari there is no window: the file is downloaded, with the name proposed. Save Project writes the same file again in Chrome and Edge (the browser asks once for permission); in Firefox and Safari it downloads the file again, with the same name.
+- Recent Projects ▸ only in Chrome and Edge (not shown in Firefox and Safari), with the name only (no path); the browser asks for permission again when a recent project is opened.
+- New Project has no shortcut shown and Ctrl+N is not read (Ctrl+N opens a new window of the browser; Q23 A). Exit is not shown (a page cannot close its tab).
+- Closing the tab, or leaving the page, while the project is modified: only the question of the browser ("Leave site?"), never the Unsaved Changes Dialog (Q16 A). The recovery copy stays in the browser and the Recovery Dialog is shown at the next start (Q17 A).
+- Export To Slicer…: the 1 to 3 files are downloaded; the report says "The files were downloaded by the browser." instead of the folder and "Show in folder" (Q14 A).
 
 Window title (Q12 A): "name — SlicyWeb", with "• " before the name while the project is modified ("• cube — SlicyWeb"). The name of the project is the name of its file without .wyproj; before the first save, "Untitled" (translated, never written in a file; Q9 A).
 

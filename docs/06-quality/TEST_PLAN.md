@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -2275,8 +2275,18 @@ tests/unit/web/PlatformLayer.test.ts: SHA-256, paths and file system of src/web/
   against Node.js (errors with their code, /app read-only, only /userData kept, in order)
 tests/unit/web/WebMain.test.ts: the handlers of Windows on the platform layer: the shipped
   printers from app-data.json, settings and printers of the user kept after a new start,
-  official printers never written; answers of WebAppIPC and WebProjectIPC; allow list and
-  copies of the web bridge
+  official printers never written; answers of WebAppIPC; allow list and copies of the web
+  bridge; files (2.17.0, lot 172): Save As downloads the project and Open reads it back,
+  no recent project without File System Access, the copy of the automatic save kept for the
+  next start, export downloads its files, a profile file downloaded then dropped and read
+tests/unit/web/WebFiles.test.ts (2.17.0, lot 172): the Open and Save windows of Chrome and
+  Edge and the file input of the others, cancelled windows, the same id for the same file,
+  files written sent to their file or downloaded then removed, temporary files never sent,
+  export always downloaded, a file not sent fails with PROJ_004, EXP_006 or PRF_005, Save
+  of a project without its file, permissions refused, files dropped, recent projects kept
+  only with their file (Chrome and Edge)
+tests/unit/web/PlatformLayer.test.ts (2.17.0): node:fs promises of the page, the files
+  written under /files/ told, Base64 of the page equal to Node.js Buffer
 tests/unit/web/WebStartup.test.ts: app-data.json (files of the installer only, refused
   format or name), browser check (computer, parts missing, Ed25519), language of the pages
   before the window, one tab at a time (Use here after the data are written)
@@ -2287,16 +2297,51 @@ tests/e2e-web/), in Chromium, on the built site served by vite preview:
 
 ```text
 site.spec.ts: SlicyWeb opens with the shipped printers, an STL file is imported with the
-  file dialog of the browser, no error in the console; the language chosen is kept after
+  file dialog of the browser, no error in the console and no refusal of the Content Security
+  Policy (2.16.1, lot 171 v2); the language chosen is kept after
   a new load; Refresh Profiles reads slicyweb-profiles (signatures checked by the browser,
-  never "refused"), the profiles received are kept after a new load; a second tab shows
+  never "refused"; up to date: 16 requests at most, the index files only, at start and for
+  Refresh Profiles; waits of 90 s and 150 s for a slow PC, 2.16.1), the profiles received are
+  kept after a new load; a second tab shows
   "already open", Use here moves SlicyWeb to it; without WebGL 2, the page of the supported
   browsers in French; a phone gets the page asking for a computer
+files.spec.ts (2.17.0, lot 172): without File System Access (as Firefox), Save As and Save
+  download the project, Open reads it with the file dialog, no Recent Projects, no Exit, no
+  Ctrl+N; with File System Access (the windows answered by files of the private storage of
+  the site, real handles), Save As writes the file, Save writes it again, Recent Projects
+  opens it after a new load, no path shown; export downloads its 3 files, the window shows
+  "downloaded" and no folder; Use here in a second tab: the copy of the automatic save is
+  offered there, the first tab never asks; closing a modified tab: only the question of the
+  browser
 ```
 
 Once on a computer: npx playwright install chromium (the tests of Windows use Electron, the tests of the site a browser). Firefox and WebKit: a smoke set at the closure of the phase (subject 4).
 
+Lot 171 v2 (2.16.1): PrinterRepositorySync.test.ts: only index.json and its signature when the
+files are not needed; 6 files at a time, in the order of the index; no file started after a
+failure. ProfileSync.test.ts: the files read only when the index differs from the cache; the tag
+of the application read without any file and without a cache, and not counted as a lost cache.
+
 Subject 1: no manual check (Q32 A).
+
+Subject 2 (lot 172): two checks at the closure of the subject (Q32 A), what the tests cannot
+do: the real Save window of Edge, and Firefox. The site is started with npm run build:web then
+npm run preview:web (http://localhost:4173/).
+
+```text
+Check 1 (Edge, a project of the site opened by Windows):
+1. In Edge, on the site, import an STL file, then File > Save As: Edge shows its Save
+   window; save in Documents.
+2. Double-click this .wyproj file: SlicyWeb for Windows opens it with the object.
+Failure: Edge downloads the file without its window, or Windows refuses the file
+(message PROJ_...).
+
+Check 2 (Firefox, download and Open):
+1. In Firefox, on the site, import an STL file, then File > Save As: the file is
+   downloaded (no window); File > New Project.
+2. File > Open Project, choose the file downloaded: the object comes back.
+Failure: nothing is downloaded, or the object does not come back.
+```
 
 ---
 

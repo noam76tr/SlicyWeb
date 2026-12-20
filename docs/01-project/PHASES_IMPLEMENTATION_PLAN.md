@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved
 
@@ -2440,7 +2440,7 @@ After Refresh Profiles, the recommendation for the 12 printers corrected no long
 
 # ONLINE VERSION
 
-Status: In Progress (2026-12-19, lot 171: subject 1 delivered; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
+Status: In Progress (2026-12-20, lot 172: subject 2 delivered; subject 1 validated by Noam, lot 171 v2, decision 177; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
 
 A site that runs SlicyWeb in the browser, beside the Windows version, with the same code (ADR-048). Nothing is sent to a server.
 
@@ -2458,10 +2458,16 @@ Lots:
 - Lot 169 (2026-12-17): analysis of what depends on Electron and questions Q1 to Q32 (docs/lots/LOT169-ANALYSE.md, LOT169-QUESTIONS.md); decision 175
 - Lot 170 (2026-12-18): host, address and private code repository asked again (Q3, Q4, Q33, docs/lots/LOT170-QUESTIONS.md); decision 176
 - Lot 171 (2026-12-19): subject 1, foundations; ADR-048
+- Lot 171 v2 (2026-12-19, decision 177): Refresh Profiles reads only the index files when the profiles are up to date, 6 files at a time; Zod without generated code (Content Security Policy); validated by Noam on 2026-12-20
+- Lot 172 (2026-12-20, decision 178): subject 2, files (src/web/WebFiles.ts; the handlers of projects, export and profile files of Windows registered in the site; WebProjectIPC.ts removed, as announced in lot 171); 2 checks at the closure
 
 ## Validation (subject 1)
 
 npm run test:e2e:web passes in Chromium: the site opens SlicyWeb with the shipped printers, imports an STL file, keeps the language after a new load, refreshes the profiles (signatures checked by the browser), shows one SlicyWeb per browser and the pages of a browser not supported and of a phone.
+
+## Validation (subject 2)
+
+npm run test:e2e:web passes in Chromium (files.spec.ts): Save As and Save download or write the file chosen, Open reads it, Recent Projects only with File System Access, export downloaded, the copy of the automatic save offered in the next tab, the question of the browser before a modified tab is closed. The two checks of TEST_PLAN.md (Online Version Tests, subject 2): a project saved by Edge opened by Windows; Firefox downloads and opens a project.
 
 ---
 

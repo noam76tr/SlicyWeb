@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -286,6 +286,11 @@ At most 1 MB per file (index.json included), 20 MB for the whole download, 500 p
 Each file: SHA-256 equal to the one of the index, UTF-8, Repository Data Schema envelope,
 PrinterSchema, source Official, id equal to the id of the index
 All or nothing: one file refused refuses the whole download (SYNC_004)
+Only what is needed (2.9.1, lot 171 v2): after index.json and its signature are checked, the
+profile files are read only when the tag is newer than the copy of the application and the
+index differs from the one of the cache; otherwise the check is "up to date" with 2 files read
+The profile files are read 6 at a time (DOWNLOAD_CONCURRENCY), with the same limits; after a
+first refusal no other file is started
 A failed download or a cache not written keeps the profiles in use (offline use)
 Errors name the repository and the file of the repository, never a local path
 At most one automatic check every 24 hours, only when the setting printer.autoCheckProfiles is true;
@@ -480,6 +485,24 @@ The profiles of the repository are accepted only with a valid signature
 (Ed25519, Web Crypto of the browser), as in Windows; a browser without Ed25519
 gets the page of the supported browsers
 One SlicyWeb per browser (Web Locks): a second tab never writes the same data
+```
+
+```text
+Files of the computer (2.10.0, lot 172, subject 2; decision 175 Q12 to Q15,
+src/web/WebFiles.ts): the page reads only the file the user chose in a window
+of the browser or dropped on the window, and writes only the file the user
+chose in a Save window (Chrome and Edge, File System Access) or a download;
+never a folder, never another file
+A file chosen is in the page only while its channel runs (/files/<id>/<name>),
+then removed; it is never kept in IndexedDB. The same checks as in Windows
+(Project Validation, profile files: size, schema, limits)
+Recent projects (Chrome and Edge only, Q13 A): the browser keeps the handle of
+each file of the list (IndexedDB, store "handles"), never its content; the
+browser asks the user again for permission when one is opened (read) or saved
+(write). Clear List and a project removed from the list remove its handle
+The copy of the automatic save is in /userData/recovery (IndexedDB of the site),
+removed by Save, New Project, Close Project or "Don't recover" (Q17 A)
+Downloads: a link of the page (blob:), never an address of a server
 ```
 
 ---
@@ -1063,6 +1086,9 @@ No 'unsafe-eval' in any mode
 Built assets are never inlined as data: URLs (vite.config.mts, build.assetsInlineLimit 0): fonts and styles are files of the application
 No remote source in any mode: the renderer loads only files of the application
 A component that inserts style elements (Base UI Select, ScrollArea) uses CSPProvider or a reviewed policy change
+Zod runs without generated code in the page (z.config({ jitless: true }), src/utils/ZodConfig.ts,
+imported first; 2.9.1, lot 171 v2): otherwise Zod 4 tries new Function("") once and the browser
+reports the refused eval() in the console
 A change of the policy is reviewed and recorded in CHANGELOG.md
 ```
 
