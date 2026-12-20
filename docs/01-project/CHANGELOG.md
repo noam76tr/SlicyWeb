@@ -5780,10 +5780,12 @@ Date:
 
 - tests/unit/web/WebFiles.test.ts (13); WebMain.test.ts (+3: project saved and opened, copy of the automatic save kept, export and profile file); PlatformLayer.test.ts (+3: promises, files of /files/, Base64 against Buffer)
 - tests/e2e-web/files.spec.ts (4): without and with File System Access, export downloaded, copy of the automatic save and question of the browser
+- Version 2 (lot 172 v2, decision 179): WebMain.test.ts put the data of the test data at `${process.cwd()}/data`, refused by the file system of the page under Windows ("C:\..." is not a path starting with "/"); now at the path the test data compute with node:path of the page (/C:/.../data under Windows). Only the test changes
 
 ## Validation Result
 
 - Linux (2026-12-20): 850 keys, 48 channels, typecheck and lint 0 errors, 1069 unit tests (1068 + 1 skipped at Noam), 116 e2e, 10 e2e of the site
+- Noam (2026-12-20, decision 179, main e6d4e59): 850 keys, 48 channels, 0 errors, 116 e2e, 10 e2e of the site; npm test 10 failures in WebMain.test.ts under Windows (1058 + 1 skipped), corrected by version 2; check 1 (Edge, then Windows) passed; check 2 done in Chrome (no Firefox on the PC) passed
 ---
 
 # VERSION 0.2.0

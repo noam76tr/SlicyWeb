@@ -2343,6 +2343,8 @@ Check 2 (Firefox, download and Open):
 Failure: nothing is downloaded, or the object does not come back.
 ```
 
+Results (Noam, 2026-12-20, decision 179): check 1 passed. Check 2 was done in Chrome (no Firefox on the computer of Noam) and passed; the download path of Firefox and Safari is covered by files.spec.ts (without File System Access), and Firefox is tried again with the smoke set of subject 4 (Q26 A).
+
 ---
 
 # PERFORMANCE TESTS

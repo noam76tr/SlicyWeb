@@ -45,6 +45,7 @@ import { createWebBridge } from "../../../src/web/WebBridge";
 import { WebFiles, type WebFileHandle } from "../../../src/web/WebFiles";
 import { registerWebHandlers } from "../../../src/web/WebMain";
 import { resetHandlers } from "../../../src/web/platform/electron";
+import webPath from "../../../src/web/platform/node-path";
 import {
   PERSISTENT_ROOT,
   mkdirSync,
@@ -81,6 +82,12 @@ async function testData() {
 
 const DIALOG = { title: "Open", filterName: "SlicyWeb project" };
 
+/**
+ * data/ as the test data (tests/unit/project/, tests/unit/slicer_export/,
+ * as deep as this folder) find it with node:path of the page
+ */
+const TEST_DATA = webPath.resolve(__dirname, "../../../data");
+
 /** What the browser keeps between two visits (IndexedDB) */
 let kept: Map<string, Uint8Array>;
 let opened: string[];
@@ -100,10 +107,12 @@ async function startSite(): Promise<Window["slicyWeb"]> {
   });
   mkdirSync(PERSISTENT_ROOT, { recursive: true });
   mountFiles(appData);
-  // The data read by the test data of the projects and of the export
+  // The data read by the test data of the projects and of the export,
+  // at the path they compute with node:path of the page (Windows too:
+  // "C:/…" gives "/C:/…", never the "C:\…" of process.cwd())
   mountFiles(
     appData.map(([file, bytes]) => [
-      file.replace(DATA_FOLDER, `${process.cwd()}/data`),
+      file.replace(DATA_FOLDER, TEST_DATA),
       bytes,
     ]),
   );
