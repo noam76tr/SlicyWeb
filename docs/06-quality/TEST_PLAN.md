@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.18.0
+Version: 2.18.1
 
 Status: Approved
 
@@ -2371,6 +2371,8 @@ Check 1 (Edge, licence and About):
    "Download SlicyWeb for Windows".
 Failure: SlicyWeb opens without the licence, or About shows Electron, Chromium or Node.js.
 ```
+
+Result (Noam, 2026-12-20, decision 182): check 1 passed (licence version 2 shown, I accept opens SlicyWeb; About: "version 1.0.1 (online)", Browser Edge with its number, the link "Download SlicyWeb for Windows").
 
 ---
 

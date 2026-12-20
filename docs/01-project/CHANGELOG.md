@@ -5816,7 +5816,7 @@ Release Type:
 Feature (Phase 18, Online Version, subject 3: what is proper to the site)
 
 Status:
-In Progress (waiting for the review of the licence by Noam, his results and the check of the subject)
+Completed (2026-12-20, decision 182: licence version 2 read by Noam, unchanged; results and the check passed; subject 3 of Phase 18 Completed)
 
 Date:
 2026-12-20
@@ -5845,7 +5845,31 @@ Date:
 
 ## Validation Result
 
-- Linux (2026-12-20): see LOT174.md
+- Linux (2026-12-20): 865 keys, 48 channels, typecheck and lint 0 errors, 1077 unit tests, 116 e2e, 13 e2e of the site
+- Noam (2026-12-20, decision 182, main 35eb1dd): 865 keys, 48 channels, 0 errors, 1076 + 1 skipped, 116 e2e, 13 e2e of the site; licence version 2 read, no change; check 1 (Edge: licence page, I accept, About "version 1.0.1 (online)", the browser, the link to the Windows version) passed
+---
+
+# VERSION 0.1.176
+
+Release Type:
+Documentation (Phase 18, closure of subject 3)
+
+Status:
+Completed
+
+Date:
+2026-12-20
+
+## Changed
+
+- 0.1.174 Completed with the results of Noam (decision 182); subject 3 of Phase 18 Completed
+- Answers of Noam to the questions of subject 4 (lot 175, docs/lots/LOT175-QUESTIONS.md, Q34 to Q41): all A except Q35 B, the free address of Cloudflare Pages for now (decision 183)
+- PHASES_IMPLEMENTATION_PLAN.md 2.21.1, TEST_PLAN.md 2.18.1 (result of the check of subject 3)
+- No code
+
+## Validation Result
+
+- Noam (2026-12-20, main 35eb1dd): lot 174, see 0.1.174
 ---
 
 # VERSION 0.2.0
