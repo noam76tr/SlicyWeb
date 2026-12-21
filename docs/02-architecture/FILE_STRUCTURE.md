@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -1038,9 +1038,10 @@ tests/
 
 ├── unit/
 │   ├── build/
-│   │   ├── HelpFiles.test.ts = manual (9 sections) and release notes in 3 languages, user licence (lot 157)
+│   │   ├── HelpFiles.test.ts = manual (11 sections since lot 174) and release notes in 3 languages, user licence (lot 157)
 │   │   ├── Installer.test.ts = .wyproj command with quotes: installer.nsh included and run after electron-builder, check of the installer (lot 154 v5); licence page (lot 157)
-│   │   └── ThirdPartyLicenses.test.ts = open-source components shipped, known licences, texts (lot 157)
+│   │   ├── ThirdPartyLicenses.test.ts = open-source components shipped, known licences, texts (lot 157)
+│   │   └── WebHeaders.test.ts = _headers of the site (lot 177)
 │   ├── cost_engine/
 │   │   ├── CostEngine.test.ts = volumes, time, electricity, sum, areas of the faces (Phase 12)
 │   │   └── CuraMeasure.test.ts = the estimation of the 3 models of the measure against Cura, mean gap within ±20 % (lot 151, KI-032)
@@ -1154,7 +1155,8 @@ tests/
 ├── e2e-web/                   = npm run test:e2e:web, playwright.web.config.mts (lot 171)
 │   ├── files.spec.ts = the site in Chromium: save, open, recent projects, export downloaded, copy of the automatic save, leaving a modified tab (lot 172), notice of the first save (lot 174)
 │   ├── site.spec.ts = the site in Chromium: start, printers, import, language kept, Refresh Profiles, one tab, browser not supported, phone; licence, About, Reload the page (lot 174)
-│   └── siteFixtures.ts = opens the site, the licence accepted (lot 174)
+│   ├── siteFixtures.ts = opens the site, the licence accepted (lot 174)
+│   └── smoke.spec.ts = @smoke: licence, import, save and open; Chromium, Firefox, WebKit (lot 177)
 └── perf/                      = npm run test:perf, playwright.perf.config.mts (lot 160)
     ├── performance.spec.ts = start, STL of 50 MB (import, analysis, memory, optimization), automatic save and recovery, STL of 500 MB noted only
     ├── perfSupport.ts = a measure, strict or noted only
@@ -1194,6 +1196,8 @@ scripts/
     ├── third-party-licenses.d.mts = types of third-party-licenses.mjs (lot 157)
     ├── web-app-data.mjs       = app-data.json of the site: the files of data/ that the installer ships (lot 171)
     ├── web-app-data.d.mts     = types of web-app-data.mjs (lot 171)
+    ├── web-headers.mjs        = _headers of the site for Cloudflare Pages (lot 177)
+    ├── web-headers.d.mts      = types of web-headers.mjs (lot 177)
     ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
     ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
     ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)

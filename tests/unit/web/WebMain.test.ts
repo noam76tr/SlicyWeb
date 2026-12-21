@@ -287,6 +287,10 @@ describe("handlers of the online version", () => {
     expect(opened).toEqual([
       "https://github.com/noam76tr/slicyweb-releases/releases",
     ]);
+    expect(await bridge.invoke("app:open", { target: "site" })).toMatchObject({
+      success: true,
+    });
+    expect(opened).toHaveLength(2);
     expect(
       await bridge.invoke("app:open", { target: "https://example.com" }),
     ).toMatchObject({

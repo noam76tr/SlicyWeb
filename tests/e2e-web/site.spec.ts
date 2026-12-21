@@ -108,6 +108,26 @@ test("opens SlicyWeb with the shipped printers and imports an STL file", async (
   expect(await policyRefusals()).toEqual([]);
 });
 
+// Lot 177 (decision 183 Q36 A): the headers of Cloudflare Pages
+test("_headers gives the policy of the page and refuses frames", async ({
+  page,
+  request,
+}) => {
+  await page.goto("./");
+  const meta = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute("content");
+  const headers = await (await request.get("./_headers")).text();
+
+  expect(headers.split("\n")[0]).toBe("/*");
+  expect(headers).toContain(
+    `  Content-Security-Policy: ${meta}; frame-ancestors 'none'\n`,
+  );
+  expect(headers).toContain("  X-Frame-Options: DENY\n");
+  expect(headers).toContain("  X-Content-Type-Options: nosniff\n");
+  expect(headers).toContain("  Referrer-Policy: no-referrer\n");
+});
+
 test("keeps the language chosen after the page is loaded again", async ({
   page,
 }) => {

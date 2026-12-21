@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.13.0
+Version: 2.14.0
 
 Status: Approved
 
@@ -744,6 +744,7 @@ Electron 45.6.2   Chromium 156...   Node.js 24...   [Copy Information]
 ```
 
 - The link of the releases page is always shown and opens it in the browser (Q3, Q14 A); a failure: "The page could not be opened in the browser."
+- Under it, in the Windows version (2.14.0, lot 177, decision 183 Q39 A): "SlicyWeb online: https://slicyweb.pages.dev/", opened in the browser the same way.
 - Copy Information copies the versions of SlicyWeb, Electron, Chromium, Node.js and the platform, one per line; "Information copied." (Q14 A).
 - Licence: the full user licence in the language shown, the text of the installer (Q1, Q2 A).
 - Open-Source Components (Q13 A): "SlicyWeb uses these open-source components. Click a line to read its licence."; first line "Electron and Chromium: their full licences (LICENSES.chromium.html)", which opens this file of the installation folder ("LICENSES.chromium.html was not found in the installation folder." when it is missing); then one line per package, name, version and licence; a click shows its full text, with Back. Outside the built application (npm run dev), the list cannot be read and says so.

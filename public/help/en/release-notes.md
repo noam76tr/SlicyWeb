@@ -1,5 +1,14 @@
 # SlicyWeb Release Notes
 
+## SlicyWeb 1.1.0 {#v1.1.0}
+
+Released in December 2026.
+
+- SlicyWeb online: SlicyWeb also works in a browser on a computer, without installing it, at https://slicyweb.pages.dev/ (Chrome and Edge 137 or later; Firefox 129 or later and Safari 17 or later, with limits). The same program: your models and projects never leave your browser. See Help > Manual, SlicyWeb online and Privacy.
+- One user licence for Windows and the site (text version 2).
+- Help > About gives the address of SlicyWeb online.
+- Refresh Profiles is faster: when the profiles are up to date, only their lists are read; files are downloaded 6 at a time.
+
 ## SlicyWeb 1.0.1 {#v1.0.1}
 
 Released in December 2026.

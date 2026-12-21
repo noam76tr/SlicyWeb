@@ -10,6 +10,12 @@
  * Once on a computer: npx playwright install chromium.
  * SLICYWEB_CHROMIUM: path of another Chromium to use (optional).
  *
+ * Smoke set (lot 177, decision 183 Q38 A): the tests tagged @smoke run
+ * in Firefox and WebKit (the engine of Safari) with
+ * npm run test:e2e:web:smoke. Once on a computer:
+ * npx playwright install firefox webkit (browsers of Playwright, apart
+ * from those of the computer).
+ *
  * Based on:
  * - TECH_STACK.md (Playwright)
  * - TEST_PLAN.md (End-To-End Testing, Online Version)
@@ -51,6 +57,16 @@ export default defineConfig({
           args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         },
       },
+    },
+    {
+      name: "firefox",
+      grep: /@smoke/,
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      grep: /@smoke/,
+      use: { ...devices["Desktop Safari"] },
     },
   ],
 });

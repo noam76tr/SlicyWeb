@@ -16,6 +16,8 @@
  *   line opens LICENSES.chromium.html of the installation folder, the
  *   licences of Electron and Chromium (Q13 A).
  * Escape, × or Close closes the window.
+ * Windows version (lot 177, decision 183 Q39 A): the address of SlicyWeb
+ * online, opened in the browser.
  *
  * No business logic: HelpService reads, copies and opens.
  *
@@ -25,7 +27,7 @@
 
 import { useEffect, useState } from "react";
 
-import { RELEASES_PAGE_URL } from "../../constants/HelpConstants";
+import { RELEASES_PAGE_URL, SITE_URL } from "../../constants/HelpConstants";
 import {
   HelpService,
   type OpenSourceComponent,
@@ -116,6 +118,12 @@ export default function AboutDialog(): JSX.Element {
     );
   };
 
+  const openSite = (): void => {
+    void HelpService.openSitePage().then((opened) =>
+      setNote(opened ? null : { key: "about.openFailed", error: true }),
+    );
+  };
+
   const openChromium = (): void => {
     void HelpService.openChromiumLicenses().then((opened) =>
       setNote(opened ? null : { key: "about.chromiumFailed", error: true }),
@@ -177,6 +185,16 @@ export default function AboutDialog(): JSX.Element {
                 className="text-primary underline underline-offset-2 hover:no-underline"
               >
                 <bdi>{RELEASES_PAGE_URL}</bdi>
+              </button>
+              <br />
+              {t("about.online")}{" "}
+              <button
+                type="button"
+                data-about-site=""
+                onClick={openSite}
+                className="text-primary underline underline-offset-2 hover:no-underline"
+              >
+                <bdi>{SITE_URL}</bdi>
               </button>
             </p>
           )}

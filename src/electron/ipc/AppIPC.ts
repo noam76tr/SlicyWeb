@@ -25,8 +25,10 @@
  * - app:open         { target } (lot 157, Q13 and Q14 A): "releases"
  *                    opens the page of the versions in the browser;
  *                    "chromiumLicenses" opens LICENSES.chromium.html of
- *                    the installation folder. Only these two targets: the
- *                    window gives no address and no path.
+ *                    the installation folder; "site" (lot 177, decision
+ *                    183 Q39 A) opens SlicyWeb online in the browser.
+ *                    Only these three targets: the window gives no
+ *                    address and no path.
  *
  * Based on:
  * - API_SPEC.md (AppIPC Channels)
@@ -43,6 +45,7 @@ import { z } from "zod";
 import {
   CHROMIUM_LICENSES_FILE,
   RELEASES_PAGE_URL,
+  SITE_URL,
 } from "../../constants/HelpConstants";
 import {
   RELEASE_PAGE_PREFIX,
@@ -72,7 +75,7 @@ const EmptySchema = z.object({}).strict();
 const StateSchema = z.object({ checkedAt: z.string().datetime() }).strict();
 
 const OpenSchema = z
-  .object({ target: z.enum(["releases", "chromiumLicenses"]) })
+  .object({ target: z.enum(["releases", "chromiumLicenses", "site"]) })
   .strict();
 
 const LastVersionSchema = z
@@ -218,8 +221,10 @@ export class AppIPC {
     this.handle("app:open", async (payload) => {
       const { target } = OpenSchema.parse(payload);
 
-      if (target === "releases") {
-        await this.openExternal(RELEASES_PAGE_URL);
+      if (target === "releases" || target === "site") {
+        await this.openExternal(
+          target === "releases" ? RELEASES_PAGE_URL : SITE_URL,
+        );
 
         return {};
       }

@@ -176,7 +176,7 @@ Each value is kept as soon as it is changed. The Language menu also changes the 
 
 ## SlicyWeb online {#online}
 
-SlicyWeb also works in a browser on a computer, without installing it: Chrome or Edge 137 or later, Firefox 129 or later, Safari 17 or later. It is the same program as for Windows; these points differ:
+SlicyWeb also works in a browser on a computer, without installing it, at **https://slicyweb.pages.dev/** (Help > About in the Windows version gives this address): Chrome or Edge 137 or later, Firefox 129 or later, Safari 17 or later. It is the same program as for Windows; these points differ:
 
 - At the first visit, read the user licence and click **I accept**. It is asked again only if the licence changes.
 - Chrome and Edge: Save and Open use the windows of Windows, and File > Recent Projects reopens your projects (the browser asks for the permission).
@@ -192,7 +192,7 @@ SlicyWeb also works in a browser on a computer, without installing it: Chrome or
 - SlicyWeb online runs entirely in your browser. Your models, your projects and your settings are never sent to a server.
 - SlicyWeb has no account, no advertising and no usage statistics.
 - On the Internet, the site only reads the updated profiles (Refresh Profiles), from the public profile repository of SlicyWeb on GitHub.
-- Like any website, the host of the site receives the address (IP) of the computer that loads the pages, and can keep it in its logs. SlicyWeb reads nothing of them.
+- The site is hosted by Cloudflare (Cloudflare Pages). Like any website, Cloudflare receives the address (IP) of the computer that loads the pages, and can keep it in its logs; its privacy policy: https://www.cloudflare.com/privacypolicy/. SlicyWeb reads nothing of them and has no statistics of visits.
 - To erase what SlicyWeb keeps in the browser: in the settings of the browser, delete the data of the site (cookies and site data) for its address. Your preferences, your own profiles, the recovery copy and the acceptance of the licence are erased; the projects saved in your folders stay.
 
 ## Frequently asked questions {#faq}

@@ -176,7 +176,7 @@ Chaque valeur est gardée dès qu'elle est changée. Le menu Langue change aussi
 
 ## SlicyWeb en ligne {#online}
 
-SlicyWeb fonctionne aussi dans un navigateur sur ordinateur, sans l'installer : Chrome ou Edge 137 ou plus récent, Firefox 129 ou plus récent, Safari 17 ou plus récent. C'est le même programme que pour Windows ; ces points diffèrent :
+SlicyWeb fonctionne aussi dans un navigateur sur ordinateur, sans l'installer, à l'adresse **https://slicyweb.pages.dev/** (Aide > À propos de la version Windows donne cette adresse) : Chrome ou Edge 137 ou plus récent, Firefox 129 ou plus récent, Safari 17 ou plus récent. C'est le même programme que pour Windows ; ces points diffèrent :
 
 - À la première visite, lisez la licence d'utilisation et cliquez sur **J'accepte**. Elle n'est redemandée que si la licence change.
 - Chrome et Edge : Enregistrer et Ouvrir utilisent les fenêtres de Windows, et Fichier > Projets récents rouvre vos projets (le navigateur demande l'autorisation).
@@ -192,7 +192,7 @@ SlicyWeb fonctionne aussi dans un navigateur sur ordinateur, sans l'installer : 
 - SlicyWeb en ligne fonctionne entièrement dans votre navigateur. Vos modèles, vos projets et vos réglages ne sont jamais envoyés à un serveur.
 - SlicyWeb n'a ni compte, ni publicité, ni statistiques d'utilisation.
 - Sur Internet, le site lit seulement les profils à jour (Actualiser les profils), dans le dépôt public de profils de SlicyWeb sur GitHub.
-- Comme pour tout site, l'hébergeur du site reçoit l'adresse (IP) de l'ordinateur qui charge les pages et peut la garder dans ses journaux. SlicyWeb n'en lit rien.
+- Le site est hébergé par Cloudflare (Cloudflare Pages). Comme pour tout site, Cloudflare reçoit l'adresse (IP) de l'ordinateur qui charge les pages et peut la garder dans ses journaux ; sa politique de confidentialité : https://www.cloudflare.com/privacypolicy/. SlicyWeb n'en lit rien et n'a aucune statistique de visites.
 - Pour effacer ce que SlicyWeb garde dans le navigateur : dans les paramètres du navigateur, supprimez les données du site (cookies et données de site) pour son adresse. Vos préférences, vos propres profils, la copie de secours et l'acceptation de la licence sont effacés ; les projets enregistrés dans vos dossiers restent.
 
 ## Questions fréquentes {#faq}

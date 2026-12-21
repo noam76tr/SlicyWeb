@@ -11,7 +11,10 @@
  * - the licences of Electron and Chromium, next to SlicyWeb.exe in the
  *   installation folder (Q13 A);
  * - the help files of each language (Q6 A, Q10 A) and the list of the
- *   open-source components written by npm run build (Q13 A).
+ *   open-source components written by npm run build (Q13 A);
+ * - the address of SlicyWeb online (Phase 18 subject 4, lot 177; decision
+ *   183, Q34 A, Q35 B: the free address of Cloudflare Pages), shown in
+ *   About of the Windows version (Q39 A); written here only.
  *
  * Based on:
  * - DECISIONS.md (ADR-046)
@@ -21,6 +24,9 @@
 /** Page of the versions of SlicyWeb, opened in the browser */
 export const RELEASES_PAGE_URL =
   "https://github.com/noam76tr/slicyweb-releases/releases";
+
+/** SlicyWeb online (Cloudflare Pages, decision 183) */
+export const SITE_URL = "https://slicyweb.pages.dev/";
 
 /** File of the user data folder: the last version started */
 export const LAST_VERSION_FILE = "last-version.json";

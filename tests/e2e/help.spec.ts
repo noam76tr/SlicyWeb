@@ -12,7 +12,8 @@
  * - the manual in French, and in Hebrew with the table of contents on the
  *   right (Q5 A, Q9 A);
  * - Help > Release Notes: SlicyWeb 1.0.0 first (Q10 A);
- * - Help > About: version, Electron, Chromium and Node.js, Copy
+ * - Help > About: version, Electron, Chromium and Node.js, the address of
+ *   SlicyWeb online (lot 177), Copy
  *   Information, the page of the versions in the browser, the licence,
  *   the open-source components and their texts, LICENSES.chromium.html
  *   (Q13, Q14 A);
@@ -243,6 +244,15 @@ test("About: versions, Copy Information, the page of the versions, the licence a
     .poll(() => opened(app))
     .toEqual(["https://github.com/noam76tr/slicyweb-releases/releases"]);
 
+  // SlicyWeb online, opened in the browser (lot 177, Q39 A)
+  await dialog.locator("[data-about-site]").click();
+  await expect
+    .poll(() => opened(app))
+    .toEqual([
+      "https://github.com/noam76tr/slicyweb-releases/releases",
+      "https://slicyweb.pages.dev/",
+    ]);
+
   // Licence: the text of the installer, in English
   await dialog.getByRole("button", { name: en["about.license"] }).click();
   const license = dialog.locator("pre");
@@ -268,8 +278,8 @@ test("About: versions, Copy Information, the page of the versions, the licence a
   );
   await dialog.getByRole("button", { name: en["about.back"] }).click();
   await dialog.locator("[data-about-chromium]").click();
-  await expect.poll(async () => (await opened(app)).length).toBe(2);
-  const chromium = (await opened(app))[1];
+  await expect.poll(async () => (await opened(app)).length).toBe(3);
+  const chromium = (await opened(app))[2];
   expect(path.basename(chromium)).toBe("LICENSES.chromium.html");
   expect(fs.existsSync(chromium)).toBe(true);
 

@@ -677,6 +677,7 @@
   "about.browser": "Browser",
   "about.copyright": "Copyright © 2026 SlicyWeb SMART SLICER Project. All rights reserved.",
   "about.releases": "Downloads and new versions:",
+  "about.online": "SlicyWeb online:",
   "about.openFailed": "The page could not be opened in the browser.",
   "about.copyInfo": "Copy Information",
   "about.copied": "Information copied.",

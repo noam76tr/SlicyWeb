@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.18.1
+Version: 2.19.0
 
 Status: Approved
 
@@ -2327,7 +2327,17 @@ site.spec.ts (2.18.0, lot 174): the licence at the first visit (I refuse, Read t
   the Windows version, no Electron in the components; no Check For Updates in Help, no
   automatic search in Preferences; "Reload the page" when a part of the site is missing
 siteFixtures.ts (2.18.0): the tests accept the licence at the first visit
+site.spec.ts (2.19.0, lot 177): _headers gives the policy of the page with frame-ancestors
+  'none', X-Frame-Options, nosniff, no-referrer
+smoke.spec.ts (2.19.0, lot 177, decision 183 Q38 A), tagged @smoke: the licence at the first
+  visit then SlicyWeb; an STL imported, Save As downloaded, the notice, Open reads it back;
+  only the errors of the page fail. In Chromium with npm run test:e2e:web, in Firefox and
+  WebKit with npm run test:e2e:web:smoke (npx playwright install firefox webkit, once)
 ```
+
+Unit tests (2.19.0, lot 177): tests/unit/build/WebHeaders.test.ts (_headers: the lines, a
+policy on several lines refused); AppIPC.test.ts and WebMain.test.ts: app:open "site"
+opens https://slicyweb.pages.dev/. End-to-end of Windows: help.spec.ts, About opens the site.
 
 Once on a computer: npx playwright install chromium (the tests of Windows use Electron, the tests of the site a browser). Firefox and WebKit: a smoke set at the closure of the phase (subject 4).
 
@@ -2373,6 +2383,25 @@ Failure: SlicyWeb opens without the licence, or About shows Electron, Chromium o
 ```
 
 Result (Noam, 2026-12-20, decision 182): check 1 passed (licence version 2 shown, I accept opens SlicyWeb; About: "version 1.0.1 (online)", Browser Edge with its number, the link "Download SlicyWeb for Windows").
+
+Subject 4 (lot 177): two checks at the closure (decision 183 Q41 A), after the publication of
+SlicyWeb 1.1.0 (release, site, latest.json):
+
+```text
+Check 1 (Edge, the published site):
+1. In a new InPrivate window of Edge, open https://slicyweb.pages.dev/: the licence page;
+   click "I accept".
+2. Import an STL file with Import: the object is on the plate; Help > About shows
+   "version 1.1.0 (online)".
+Failure: the page does not open, no licence page, an error, or another version.
+
+Check 2 (Windows, 1.0.1 to 1.1.0):
+1. In SlicyWeb 1.0.1, Help > Check For Updates: the bar announces 1.1.0; Download opens the
+   page of v1.1.0; install it.
+2. Help > About: version 1.1.0, and "SlicyWeb online: https://slicyweb.pages.dev/" opens the
+   site in the browser.
+Failure: no bar, another version, or no address of the site.
+```
 
 ---
 

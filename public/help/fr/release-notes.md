@@ -1,5 +1,14 @@
 # Notes de version de SlicyWeb
 
+## SlicyWeb 1.1.0 {#v1.1.0}
+
+Sortie en décembre 2026.
+
+- SlicyWeb en ligne : SlicyWeb fonctionne aussi dans un navigateur sur ordinateur, sans l'installer, à l'adresse https://slicyweb.pages.dev/ (Chrome et Edge 137 ou plus récent ; Firefox 129 ou plus récent et Safari 17 ou plus récent, avec des limites). Le même programme : vos modèles et vos projets ne quittent jamais votre navigateur. Voir Aide > Manuel, SlicyWeb en ligne et Confidentialité.
+- Une seule licence d'utilisation pour Windows et le site (version 2 du texte).
+- Aide > À propos donne l'adresse de SlicyWeb en ligne.
+- Actualiser les profils est plus rapide : quand les profils sont à jour, seules leurs listes sont lues ; les fichiers sont téléchargés 6 à la fois.
+
 ## SlicyWeb 1.0.1 {#v1.0.1}
 
 Sortie en décembre 2026.

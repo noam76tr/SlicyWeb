@@ -1,7 +1,7 @@
 {
   "name": "slicyweb",
   "productName": "SlicyWeb",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "SlicyWeb SMART SLICER Project",
   "private": true,
   "license": "UNLICENSED",
@@ -27,7 +27,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" vite.config.mts",
     "test": "vitest run",
     "test:e2e": "vite build && playwright test",
-    "test:e2e:web": "vite build --mode web && playwright test --config playwright.web.config.mts",
+    "test:e2e:web": "vite build --mode web && playwright test --config playwright.web.config.mts --project=chromium",
+    "test:e2e:web:smoke": "vite build --mode web && playwright test --config playwright.web.config.mts --project=firefox --project=webkit",
     "test:perf": "vite build && playwright test --config playwright.perf.config.mts",
     "profiles:keygen": "node scripts/build/profiles-keygen.mjs",
     "profiles:sign": "node scripts/build/profiles-sign.mjs",

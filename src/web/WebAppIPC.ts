@@ -12,9 +12,9 @@
  * - app:info        {}: the version of SlicyWeb; no Electron, Chromium nor
  *                   Node in a browser (empty texts); newlyInstalled false.
  *                   Help > About of the site is done in subject 3 (Q29);
- * - app:open        { target }: "releases" opens the page of the versions
- *                   in a new tab; "chromiumLicenses" is refused (Chromium
- *                   is not shipped with the site).
+ * - app:open        { target }: "releases" (and "site", lot 177) opens
+ *                   its page in a new tab; "chromiumLicenses" is refused
+ *                   (Chromium is not shipped with the site).
  * Same answers ({ channel, requestId, success, data, errors }) and same
  * checks of the payload as AppIPC.
  *
@@ -26,14 +26,14 @@
 import { ipcMain } from "electron";
 import { z } from "zod";
 
-import { RELEASES_PAGE_URL } from "../constants/HelpConstants";
+import { RELEASES_PAGE_URL, SITE_URL } from "../constants/HelpConstants";
 
 const CheckSchema = z.object({ force: z.boolean() }).strict();
 
 const EmptySchema = z.object({}).strict();
 
 const OpenSchema = z
-  .object({ target: z.enum(["releases", "chromiumLicenses"]) })
+  .object({ target: z.enum(["releases", "chromiumLicenses", "site"]) })
   .strict();
 
 export interface WebAppIPCOptions {
@@ -111,7 +111,7 @@ export class WebAppIPC {
     this.handle("app:open", (payload) => {
       const { target } = OpenSchema.parse(payload);
 
-      if (target !== "releases") {
+      if (target === "chromiumLicenses") {
         throw new Error("Not available in the online version.");
       }
 
@@ -120,7 +120,7 @@ export class WebAppIPC {
         ((url: string) => {
           window.open(url, "_blank", "noopener,noreferrer");
         })
-      )(RELEASES_PAGE_URL);
+      )(target === "site" ? SITE_URL : RELEASES_PAGE_URL);
 
       return {};
     });

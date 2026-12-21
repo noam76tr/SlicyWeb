@@ -2,7 +2,7 @@
 
 # TECHNOLOGY STACK
 
-Version: 2.3.0
+Version: 2.4.0
 
 Status: Approved
 
@@ -1630,7 +1630,9 @@ npm run build:web    the site in dist/web/ (vite build --mode web): static files
 npm run preview:web  serves dist/web/ on http://localhost:4173/
 ```
 
-In the mode "web": the page starts with src/web/main.ts; node:fs, node:path, node:crypto and electron are given by src/web/platform/ (the build stops on any other module of Node.js or Electron); app-data.json holds the files of data/ that the installer ships (scripts/build/web-app-data.mjs); the Content Security Policy of the site (SECURITY_SPEC.md, Online Version Security).
+In the mode "web": the page starts with src/web/main.ts; node:fs, node:path, node:crypto and electron are given by src/web/platform/ (the build stops on any other module of Node.js or Electron); app-data.json holds the files of data/ that the installer ships (scripts/build/web-app-data.mjs); the Content Security Policy of the site (SECURITY_SPEC.md, Online Version Security); _headers for Cloudflare Pages (2.4.0, lot 177, scripts/build/web-headers.mjs).
+
+Host (2.4.0, lot 177, decision 183): Cloudflare Pages, the folder dist/web uploaded by hand at each version, at https://slicyweb.pages.dev/. Tests of the site: Playwright in Chromium (npm run test:e2e:web) and a smoke set in Firefox and WebKit (npm run test:e2e:web:smoke, browsers of Playwright installed once with npx playwright install firefox webkit).
 
 ---
 

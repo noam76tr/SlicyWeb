@@ -418,6 +418,14 @@ describe("app:info and app:open (lot 157)", () => {
     ]);
   });
 
+  // Lot 177 (decision 183 Q39 A): SlicyWeb online, from About
+  it("opens SlicyWeb online in the browser", async () => {
+    registerHelp("1.0.0");
+
+    expect((await call("app:open", { target: "site" })).success).toBe(true);
+    expect(opened).toEqual(["https://slicyweb.pages.dev/"]);
+  });
+
   it("opens LICENSES.chromium.html of the installation folder, an error when missing", async () => {
     registerHelp("1.0.0");
 

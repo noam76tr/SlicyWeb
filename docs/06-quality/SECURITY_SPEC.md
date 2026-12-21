@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.11.0
+Version: 2.12.0
 
 Status: Approved
 
@@ -470,6 +470,19 @@ no search for a new version on the site, Q20 A)
 npm run dev:web adds the development sources of npm run dev (hot reload)
 No other server: no statistics, no font, no script, no style from elsewhere
 frame-ancestors and the other headers wait for the host (subject 4): a meta tag cannot set them
+```
+
+```text
+Headers of the host (2.12.0, lot 177; decision 183 Q34 A, Q36 A): Cloudflare
+Pages reads dist/web/_headers (scripts/build/web-headers.mjs), for every file:
+Content-Security-Policy: the policy of the meta tag; frame-ancestors 'none'
+X-Frame-Options: DENY (no site shows SlicyWeb in a frame, article 3 of the licence)
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer (the profile repository is never told the address)
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+HTTPS only: *.pages.dev is under .dev, which browsers load only with HTTPS
+No Web Analytics of Cloudflare; Cloudflare receives the IP address of the
+visitors as any host (Privacy section of the manual, licence article 7)
 ```
 
 ```text

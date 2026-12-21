@@ -5872,6 +5872,39 @@ Date:
 - Noam (2026-12-20, main 35eb1dd): lot 174, see 0.1.174
 ---
 
+# VERSION 0.1.177
+
+Release Type:
+Feature and release (Phase 18, Online Version, subject 4: publication; SlicyWeb 1.1.0)
+
+Status:
+In Progress (waiting for the results of Noam, the publication of SlicyWeb 1.1.0 and the 2 checks of the subject)
+
+Date:
+2026-12-20
+
+## Added
+
+- dist/web/_headers for Cloudflare Pages (decision 183 Q36 A; scripts/build/web-headers.mjs): the Content Security Policy of the page with frame-ancestors 'none', X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy no-referrer, Permissions-Policy without camera, microphone and position
+- SITE_URL (src/constants/HelpConstants.ts): https://slicyweb.pages.dev/ (Q34 A, Q35 B); app:open target "site"; Help > About of the Windows version shows "SlicyWeb online: https://slicyweb.pages.dev/" (Q39 A); key about.online (866 keys)
+- Smoke set in Firefox and WebKit (Q38 A): tests/e2e-web/smoke.spec.ts (@smoke), projects firefox and webkit of playwright.web.config.mts, npm run test:e2e:web:smoke; npm run test:e2e:web runs the Chromium project only
+- SlicyWeb 1.1.0: package.json, the section 1.1.0 of the release notes in English, French and Hebrew; files of slicyweb-releases (README.md with the site, licence/ in text version 2, latest.json 1.1.0) given by LOT177.md
+
+## Changed
+
+- Manual: the address of the site in "SlicyWeb online"; "Privacy" names Cloudflare (Cloudflare Pages) and its privacy policy (Q37 A); the licence stays at text version 2
+- Documents: DECISIONS.md (ADR-048 amendment), ARCHITECTURE_DECISION_MATRIX.md 2.23.2, PHASES_IMPLEMENTATION_PLAN.md 2.22.0, API_SPEC.md 2.13.0 (app:open "site"), SECURITY_SPEC.md 2.12.0 (headers of the host), GUI_SPEC.md 2.14.0 (About), TEST_PLAN.md 2.19.0 (2 checks of subject 4), TECH_STACK.md 2.4.0, DEVELOPER_MANUAL.md 1.6.0 (Create The Site On Cloudflare Pages, Publish The Site With A Version), FILE_STRUCTURE.md 2.17.0, DIRECTORY_PURPOSES.md 2.17.0
+
+## Tests
+
+- tests/unit/build/WebHeaders.test.ts (2); AppIPC.test.ts (+1 app:open "site"); WebMain.test.ts (app:open "site" in the site)
+- tests/e2e-web/smoke.spec.ts (2, @smoke); site.spec.ts (+1 _headers); tests/e2e/help.spec.ts: About opens the site
+
+## Validation Result
+
+- Linux (2026-12-20): 866 keys, 48 channels, typecheck and lint 0 errors, 1080 unit tests, 116 e2e, 16 e2e of the site in Chromium (Firefox and WebKit not run here: their browsers of Playwright cannot be downloaded in this environment)
+---
+
 # VERSION 0.2.0
 
 Release Type:

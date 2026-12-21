@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved  
 
@@ -1174,7 +1174,7 @@ No other store keeps a copy of a selection.
 | `ProfileFileConstants.ts` | Profile files (lot 131, ADR-043): extension .wyprofiles, format and its version 1.0.0, 5 MB and 300 profiles at most, 100 printers and 100 filaments of the user at most, the reason LIMIT |
 | `ProjectConstants.ts` | Project (Phase 13): extension .wyproj, largest file opened (500 MB), recovery folder, its files and its quarantine |
 | `UpdateConstants.ts` | Search for a new version (lot 154): address of latest.json on raw.githubusercontent.com (v5) and prefix of the release pages of slicyweb-releases, 24 hours between two searches at start, 15 s, 64 KB, update-check.json |
-| `HelpConstants.ts` | Help menu (lot 157): the releases page of slicyweb-releases, last-version.json, LICENSES.chromium.html, the help files, licenses/third-party.json, 256 KB per help file |
+| `HelpConstants.ts` | Help menu (lot 157): the releases page of slicyweb-releases, last-version.json, LICENSES.chromium.html, the help files, licenses/third-party.json, 256 KB per help file; SITE_URL, the address of SlicyWeb online (lot 177, decision 183) |
 | `SlicerExportConstants.ts` | Slicer export (Phase 14): the four target slicers, the slicers exported by this version, their names, the material families, at most 500 objects and 20 000 000 triangles in a request |
 | `ProfileSigningKey.ts` | The public key (32 bytes in base64; one key, decision 156) that checks the signature of slicyweb-profiles (lot 148); written by npm run profiles:keygen only; an empty key accepts nothing |
 
@@ -1395,7 +1395,7 @@ No other store keeps a copy of a selection.
 | File | Role |
 |------|------|
 | `FilamentIPC.ts` | IPC communication for the filaments: filament:getAll (with userFilamentIds; Phase 8 lot 68); filament:add, filament:update, filament:remove (filaments of the user, lot 71) |
-| `AppIPC.ts` | Channels of the application (Phase 16 lot 154, API_SPEC.md 2.9.0, AppIPC Channels): app:launchFile (the .wyproj of the start, once), update:check (search, skipped within 24 hours at start; update-check.json), update:download (opens only the page found by the last search); app:info (versions, first start of a newer version, last-version.json) and app:open (the releases page or LICENSES.chromium.html only) (lot 157) |
+| `AppIPC.ts` | Channels of the application (Phase 16 lot 154, API_SPEC.md 2.9.0, AppIPC Channels): app:launchFile (the .wyproj of the start, once), update:check (search, skipped within 24 hours at start; update-check.json), update:download (opens only the page found by the last search); app:info (versions, first start of a newer version, last-version.json) and app:open (the releases page or LICENSES.chromium.html only, lot 157; SlicyWeb online, target "site", lot 177) |
 | `ImportIPC.ts`  | IPC communication for file import (STL, 3MF) and validation |
 | `ExportIPC.ts` | Export channels (Phase 14 lot 117, API_SPEC.md, ExportIPC Channels): export:slicer (check, or Save dialog then files written), export:showInFolder (by export id); the window never sends a path; every payload validated with Zod |
 | `IpcChannels.ts` | Allow list of the IPC channels the renderer may use (invoke, send, receive), read by preload.ts (API_SPEC.md, Allowed IPC Channels) |
@@ -1630,6 +1630,7 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 | `check-ipc-channels.mjs` | Checks that the IPC allow list (src/electron/ipc/IpcChannels.ts) matches the ipcMain.handle registrations (`npm run check:ipc`); since lot 171 also the handlers of src/web/ |
 | `check-installer.mjs` | Reads the built installer (release/SlicyWeb-Setup-<version>.exe: the texts of its NSIS header) and checks the .wyproj command with the program in quotes and the icon (`npm run check:installer`, run at the end of `npm run dist`; lot 154 v5); `check-installer.d.mts`: its types for the unit tests |
 | `web-app-data.mjs` | app-data.json of the site (lot 171, ADR-048): the files of data/ that the installer ships, without cache/, SOURCES.md and signatures; used by vite.config.mts in the mode "web"; `web-app-data.d.mts`: its types |
+| `web-headers.mjs` | _headers of the site (lot 177, decision 183 Q36 A): the Content Security Policy of the page with frame-ancestors 'none', X-Frame-Options, nosniff, no-referrer, Permissions-Policy; read by Cloudflare Pages, written by vite.config.mts in the mode "web"; `web-headers.d.mts`: its types |
 | `third-party-licenses.mjs` | The open-source components shipped (lot 157, decision 165 Q13 A): production dependencies, the packages they need and Electron, with their licence texts; used by vite.config.mts at each npm run build (licenses/third-party.json); an unknown licence or no text stops the build |
 | `generate-profile-index.mjs` | Checks each profile of data/printers/, data/materials/ or data/filaments/ (envelope, type of the list, source Official, file name = id, 1 MB, 20 MB in all) and refuses a tag older than the current one, and writes the index.json of the list with the tag given (`npm run profiles:index -- vX.Y.Z`, `-- vX.Y.Z materials`, `-- vX.Y.Z filaments`); since lot 148 also the mapping files of data/templates/ (`-- vX.Y.Z templates`: <family>_family/mapping.json, family of its folder, format a whole number) |
 | `profile-signing.mjs` | Shared by the two commands below (lot 148): key file (scrypt, AES-256-GCM), password typed without being shown, public key of src/constants/ProfileSigningKey.ts, signature of the four index.json and the folder to publish (<user folder>/slicyweb-publish/slicyweb-profiles) |
@@ -1664,6 +1665,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `build/Installer.test.ts` | The .wyproj command of the installer with the program in quotes (lot 154 v5): installer.nsh included for the ProgID of electron-builder.json, run after the association of electron-builder, the check of the installer refuses the command without quotes (small installer made by the test) |
 | `build/HelpFiles.test.ts` | The help files and the licence (lot 157): the 11 sections of the manual in three languages (lot 174: online, privacy; the licence text version), links to sections, no HTML; the release notes newest first, the same versions; the licence files (byte order mark, English prevails, contact, no e-mail address) |
 | `build/ThirdPartyLicenses.test.ts` | The open-source components (lot 157): every production dependency, the fonts and Electron listed with a known licence and a text; unknown licence and missing text reported; the list of the site without Electron (lot 174) |
+| `build/WebHeaders.test.ts` | _headers of the site (lot 177): its lines, a policy on several lines refused |
 | `web/WebSite.test.ts` | What only the site has (lot 174): licence asked at the first visit, kept, asked again for a newer text or a damaged file; the browser of About from the user agent; a part of the site missing recognized |
 | `utils/HelpMarkdown.test.ts` | The small Markdown of the help files (lot 157): sections, paragraphs, lists, bold, links; HTML as text, no address |
 | `services/HelpService.test.ts` | The Help menu in the window (lot 157): bar "is installed", What's New, help files, components, licence, app:open, Copy Information |
@@ -1795,6 +1797,7 @@ Run with Playwright in Chromium (`npm run test:e2e:web`: builds the site, then s
 | File | Tests |
 |------|-------|
 | `site.spec.ts` | SlicyWeb opens with the shipped printers, an STL is imported with the file dialog of the browser, no console error; the language kept after a new load; Refresh Profiles (never refused), profiles kept; one tab, Use here; page of the supported browsers without WebGL 2, in French; page of a phone; lot 174: the licence at the first visit (refuse, read again, accept), About with the browser and no Electron, no Check For Updates, Reload the page |
+| `smoke.spec.ts` | Smoke set tagged @smoke (lot 177, Q38 A): licence then SlicyWeb; STL imported, Save As downloaded, notice, Open reads it back; Chromium (test:e2e:web), Firefox and WebKit (test:e2e:web:smoke) |
 | `siteFixtures.ts` | Opens the site and accepts the licence at the first visit (lot 174) |
 | `files.spec.ts` | The files in the site (lot 172; the notice of the first save without File System Access, lot 174): without File System Access, Save As and Save download, Open reads the file, no Recent Projects, no Exit, no Ctrl+N; with File System Access (private storage of the site), Save As and Save write the file, Recent Projects after a new load; export downloaded; copy of the automatic save in the next tab; only the question of the browser when a modified tab is closed |
 

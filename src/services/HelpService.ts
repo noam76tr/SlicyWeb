@@ -117,7 +117,7 @@ async function readText(
 
 /** Opens a target of app:open; false when it failed */
 async function openTarget(
-  target: "releases" | "chromiumLicenses",
+  target: "releases" | "chromiumLicenses" | "site",
 ): Promise<boolean> {
   const bridge = getBridge();
 
@@ -239,6 +239,11 @@ export const HelpService = {
 
   openChromiumLicenses(): Promise<boolean> {
     return openTarget("chromiumLicenses");
+  },
+
+  /** SlicyWeb online, from About of the Windows version (lot 177) */
+  openSitePage(): Promise<boolean> {
+    return openTarget("site");
   },
 
   /** The text copied by Copy Information (names of products only) */

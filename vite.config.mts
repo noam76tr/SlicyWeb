@@ -57,7 +57,10 @@
  * - Content Security Policy of the site: as the built application, and
  *   connect-src also allows the profile repository
  *   (https://raw.githubusercontent.com/noam76tr/slicyweb-profiles/) and
- *   nothing else (Q7 A).
+ *   nothing else (Q7 A);
+ * - _headers (lot 177, decision 183 Q36 A): the headers of the site for
+ *   Cloudflare Pages, with the same policy and frame-ancestors 'none'
+ *   (scripts/build/web-headers.mjs).
  *
  * Based on:
  * - DECISIONS.md (ADR-025)
@@ -75,6 +78,7 @@ import electron from "vite-plugin-electron";
 
 import { collectThirdPartyLicenses } from "./scripts/build/third-party-licenses.mjs";
 import { APP_DATA_FILE, buildAppData } from "./scripts/build/web-app-data.mjs";
+import { HEADERS_FILE, buildWebHeaders } from "./scripts/build/web-headers.mjs";
 
 const electronExternals = [
   "electron",
@@ -257,6 +261,21 @@ function webAppData(): Plugin {
   };
 }
 
+/** Online version: _headers for Cloudflare Pages (lot 177, Q36 A) */
+function webHeaders(): Plugin {
+  return {
+    name: "slicyweb-web-headers",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: HEADERS_FILE,
+        source: buildWebHeaders(WEB_CSP),
+      });
+    },
+  };
+}
+
 /**
  * Online version: the platform layer given to the code of the main
  * process under the names of Node.js and Electron (ADR-048)
@@ -313,6 +332,7 @@ const webConfig = defineConfig({
     contentSecurityPolicy(true),
     thirdPartyLicenses(true),
     webAppData(),
+    webHeaders(),
     react(),
     tailwindcss(),
   ],

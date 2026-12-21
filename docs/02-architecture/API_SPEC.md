@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.12.1
+Version: 2.13.0
 
 Status: Approved
 
@@ -375,7 +375,7 @@ The application itself (2.9.0, Phase 16 subject 4, lot 154, ADR-046; decision 16
 | `update:check` | `{ force }` | `{ result }`: the Update Check Result. force false (the start): skipped within 24 hours of the last search; force true (Help > Check For Updates): a search now |
 | `update:download` | `{}` | `{}`: the page of the version found by the last search (available) opens in the browser; no version found: an error. The window never gives an address |
 | `app:info` | `{}` | `{ version, electron, chrome, node, newlyInstalled }` (2.10.0, lot 157): the version of SlicyWeb and of Electron, Chromium and Node.js; newlyInstalled true at the first start of a version newer than the one written in last-version.json (read once at start, the same answer until the next start; no file or an unreadable file: false) |
-| `app:open` | `{ target }` | `{}` (2.10.0, lot 157): target `releases` opens https://github.com/noam76tr/slicyweb-releases/releases in the browser; `chromiumLicenses` opens LICENSES.chromium.html of the installation folder with its program (missing: an error). Only these two targets: the window never gives an address or a path |
+| `app:open` | `{ target }` | `{}` (2.10.0, lot 157): target `releases` opens https://github.com/noam76tr/slicyweb-releases/releases in the browser; `chromiumLicenses` opens LICENSES.chromium.html of the installation folder with its program (missing: an error). `site` (2.13.0, lot 177, decision 183 Q39 A) opens SlicyWeb online (https://slicyweb.pages.dev/, SITE_URL of HelpConstants.ts) in the browser. Only these three targets: the window never gives an address or a path |
 
 Receive channel (main process to the window, `on`): `app:openFile` with `{ filePath }`, the .wyproj of a second start of SlicyWeb (one SlicyWeb at a time, Q1 A); the window opens it like a recent project, after "Save the changes?" when the project is modified.
 
@@ -395,7 +395,7 @@ Answers proper to the site, subject 1 (src/web/WebAppIPC.ts):
 | `update:check` | `{ result: { status: "skipped", current } }`: no search for a new version on the site (Q20 A) |
 | `update:download` | an error |
 | `app:info` | `{ version, electron: "", chrome: "", node: "", newlyInstalled: false }`; Help > About and Copy Information read the browser and its version in the page (2.12.1, lot 174, Q29 A): no channel added |
-| `app:open` | `releases` opens the page of the releases in a new tab; `chromiumLicenses`: an error |
+| `app:open` | `releases` (and `site`, 2.13.0) opens its page in a new tab; `chromiumLicenses`: an error |
 
 Files of the computer, subject 2 (2.12.0, lot 172; decision 175 Q12 to Q17, Q23 A; src/web/WebFiles.ts): the handlers of Windows for projects (ProjectIPC), export (ExportIPC) and profile files (ProfileFileIPC) are registered in the site too, with the same channels, payloads and answers; every channel of the allow list has its handler. A file chosen by the user has a path of the file system of the page, /files/<id>/<name of the file> (the window sees it only in the recent list, never shown):
 

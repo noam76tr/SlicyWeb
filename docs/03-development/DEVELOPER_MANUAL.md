@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.5.0
+Version: 1.6.0
 
 Status: Approved
 
@@ -244,7 +244,7 @@ npm audit counts the alerts of the build tools of electron-builder (KI-038): the
 
 # Online Version
 
-The site of the online version is built on the PC of the developer, in PowerShell, in the project folder (1.5.0, lot 171, ADR-048). Its publication (host and address) is written in subject 4.
+The site of the online version is built on the PC of the developer, in PowerShell, in the project folder (1.5.0, lot 171, ADR-048). It is published on Cloudflare Pages, at https://slicyweb.pages.dev/ (1.6.0, lot 177, decision 183).
 
 ```text
 npm run dev:web      the site with hot reload, on the address shown (http://localhost:5173/)
@@ -257,4 +257,36 @@ Once: npx playwright install chromium (the browser of the tests of the site)
 npm run test:e2e:web  builds the site, then tests it in Chromium
 Open the site in Chrome or Edge (Firefox: with limits); it keeps its data in the browser,
 for this address only: http://localhost:4173/ and http://localhost:5173/ do not share them
+Once: npx playwright install firefox webkit (lot 177, Q38 A)
+npm run test:e2e:web:smoke  builds the site, then runs the tests tagged @smoke in Firefox and
+                            WebKit (the engine of Safari)
 ```
+
+## Create The Site On Cloudflare Pages (Once)
+
+Free Cloudflare account, no statistics of visits (decision 175 Q7 A; decision 183 Q34 A, Q35 B):
+
+```text
+1. https://dash.cloudflare.com/sign-up: create the account (e-mail and password), confirm the e-mail
+2. Workers & Pages > Create application > Pages > "Drag and drop your files" (Upload assets)
+3. Project name: slicyweb (the address becomes https://slicyweb.pages.dev/)
+   If Cloudflare gives another address (name taken), stop: SITE_URL of
+   src/constants/HelpConstants.ts and the help texts must change before the installer is built
+4. npm run build:web, then drag the folder dist\web into the frame, then Deploy site
+5. Do not turn on Web Analytics
+```
+
+## Publish The Site With A Version
+
+The site has the version of the Windows version and is published with it (decision 175 Q6 A), between the release and latest.json (decision 183 Q40 A):
+
+```text
+1. npm run build:web (after the version of package.json is written)
+2. Cloudflare > Workers & Pages > slicyweb > Create deployment > Production >
+   drag the folder dist\web > Save and Deploy
+3. Open https://slicyweb.pages.dev/: Help > About shows the new version "(online)"
+```
+
+dist\web holds _headers (scripts/build/web-headers.mjs): Cloudflare reads it and never serves it; it gives the Content Security Policy with frame-ancestors 'none' and the other headers of SECURITY_SPEC.md (Online Version Security). The whole folder replaces the previous version: old files are removed by Cloudflare.
+
+A later own domain (decision 183: possible later) gives a new address: the data that the users keep in their browser (preferences, own profiles, recovery copy, licence accepted) stay with the old address.
