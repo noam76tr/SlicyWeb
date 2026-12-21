@@ -9,7 +9,10 @@
  *    "already open in another tab" with "Use here";
  * 3. the data of the browser, the shipped profiles and the handlers
  *    (WebMain.ts); the user licence accepted at the first visit
- *    (LicenseGate.ts, lot 174, Q28 A); then window.slicyWeb (WebBridge.ts);
+ *    (LicenseGate.ts, lot 174, Q28 A); then the browser is asked to keep
+ *    the data (Q19 A), without waiting for the answer (lot 177 v3:
+ *    Firefox asks the user, who may refuse or never answer); then
+ *    window.slicyWeb (WebBridge.ts);
  * 4. the window of SlicyWeb, the same as in Windows (src/gui/main.tsx).
  * A part of the site that cannot be loaded later (new version online)
  * shows "Reload the page" (ReloadNotice.ts, lot 174, Q20 A).
@@ -34,7 +37,7 @@ import {
   type StartupLanguage,
 } from "./StartupPage";
 import { createWebBridge } from "./WebBridge";
-import { startWebMain } from "./WebMain";
+import { askPersistentStorage, startWebMain } from "./WebMain";
 import type { BrowserFileStore } from "./platform/BrowserFileStore";
 
 /** Version of package.json, written by the build (vite.config.mts) */
@@ -51,6 +54,8 @@ async function startSite(language: StartupLanguage): Promise<void> {
     await askLicense(language);
     await store.flush();
   }
+  // Never awaited: SlicyWeb starts whatever the answer, or without one
+  void askPersistentStorage();
   window.slicyWeb = createWebBridge({
     version: __SLICYWEB_VERSION__,
     files: site.files,

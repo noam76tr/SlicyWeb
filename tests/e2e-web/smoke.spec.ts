@@ -17,6 +17,11 @@
  * fails at once with the name of the page and its line "Missing: ...";
  * a failed test writes the errors of the console of the page in the
  * report, and attaches them.
+ * Lot 177 v3: WebKit of Playwright for Windows is not Safari and has no
+ * Ed25519 in Web Crypto; it runs only the test tagged @webkit: either
+ * SlicyWeb starts (WebKit with Ed25519, as Safari 17), or the page "This
+ * browser cannot run SlicyWeb" shows, with the link to the Windows
+ * version and the line "Missing: Ed25519 (Web Crypto)", nothing else.
  *
  * Based on:
  * - TEST_PLAN.md (Online Version)
@@ -165,6 +170,38 @@ test(
     await fileMenu(page, "project.open");
     await (await open).setFiles(projectFile);
     await objectCount(page, 1);
+    expect(errors).toEqual([]);
+  },
+);
+
+test(
+  "SlicyWeb, or the page of the supported browsers without Ed25519 only",
+  { tag: "@webkit" },
+  async ({ page }) => {
+    const errors = pageErrors(page);
+    await page.goto("./");
+    const license = page.getByRole("heading", {
+      name: en["web.license.title"],
+    });
+    const unsupported = page.locator("[data-startup-page='browser']");
+
+    await expect(license.or(unsupported)).toBeVisible();
+    if (await unsupported.isVisible()) {
+      await expect(
+        page.getByRole("heading", { name: en["web.browser.title"] }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: en["web.windowsVersion"] }),
+      ).toBeVisible();
+      await expect(page.locator("[data-startup-missing]")).toHaveText(
+        `${en["web.missing"]} Ed25519 (Web Crypto)`,
+      );
+    } else {
+      await page
+        .getByRole("button", { name: en["web.license.accept"] })
+        .click();
+      await expect(page.getByRole("menubar")).toBeVisible();
+    }
     expect(errors).toEqual([]);
   },
 );

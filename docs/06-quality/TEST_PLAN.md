@@ -2335,13 +2335,21 @@ smoke.spec.ts (2.19.0, lot 177, decision 183 Q38 A), tagged @smoke: the licence 
   WebKit with npm run test:e2e:web:smoke (npx playwright install firefox webkit, once).
   Lot 177 v2: a page other than the licence fails the test at once, with its name and
   its line "Missing: ..."; a failed test writes the errors of the console in the report;
-  Firefox gets WebGL forced (webgl.force-enabled); -- --headed shows the browsers
+  Firefox gets WebGL forced (webgl.force-enabled); -- --headed shows the browsers.
+  Lot 177 v3: Firefox answers "store data in persistent storage?" by Block at once
+  (dom.storageManager.prompt.testing, .allow false). WebKit of Playwright for Windows is
+  not Safari and has no Ed25519: it runs only the test tagged @webkit (SlicyWeb starts,
+  or the page "This browser cannot run SlicyWeb" with only "Missing: Ed25519 (Web
+  Crypto)"); Safari stays untested (Q9 A). npm run test:e2e:web:smoke: 3 tests
+site.spec.ts (2.19.0, lot 177 v3): the storage question never answered, then refused:
+  not asked before "I accept", asked once after, SlicyWeb starts
 site.spec.ts (2.19.0, lot 177 v2): without WebGL 2, the page shows "Il manque : WebGL 2"
 ```
 
 Unit tests (2.19.0, lot 177): tests/unit/build/WebHeaders.test.ts (_headers: the lines, a
 policy on several lines refused); AppIPC.test.ts and WebMain.test.ts: app:open "site"
-opens https://slicyweb.pages.dev/. End-to-end of Windows: help.spec.ts, About opens the site.
+opens https://slicyweb.pages.dev/; WebMain.test.ts (lot 177 v3): the storage question
+refused or failed never throws, its answer is kept, not asked again. End-to-end of Windows: help.spec.ts, About opens the site.
 
 Once on a computer: npx playwright install chromium (the tests of Windows use Electron, the tests of the site a browser). Firefox and WebKit: a smoke set at the closure of the phase (subject 4).
 

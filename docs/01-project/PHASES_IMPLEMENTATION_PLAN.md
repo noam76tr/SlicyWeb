@@ -2481,7 +2481,7 @@ npm run test:e2e:web passes in Chromium: the licence at the first visit only (I 
 
 ## Validation (subject 4)
 
-npm run test:e2e:web (16 tests, with _headers and the smoke set) and npm run test:e2e:web:smoke (the smoke set in Firefox and WebKit) pass; SlicyWeb 1.1.0 published (release v1.1.0, site on Cloudflare Pages, latest.json). The two checks of TEST_PLAN.md (Online Version Tests, subject 4): the published site in Edge; 1.0.1 updated to 1.1.0, About opens the site. Then Phase 18 Completed.
+npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, the storage question never answered or refused) and npm run test:e2e:web:smoke (3 tests: the smoke set in Firefox, the @webkit test in WebKit) pass; SlicyWeb 1.1.0 published (release v1.1.0, site on Cloudflare Pages, latest.json). The two checks of TEST_PLAN.md (Online Version Tests, subject 4): the published site in Edge; 1.0.1 updated to 1.1.0, About opens the site. Then Phase 18 Completed.
 
 ---
 

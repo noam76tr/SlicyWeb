@@ -12,6 +12,9 @@
  * written by the handlers go to the persistence and are read back at the
  * next start, as from IndexedDB in the browser. The web bridge calls the
  * handlers only for the channels of the allow list, and copies the data.
+ * Lot 177 v3: the question "keep the data of the site" (Q19 A) never
+ * throws; refused or failed, its answer is kept, and it is not asked
+ * again.
  *
  * Based on:
  * - DECISIONS.md (ADR-048, decision 175 Q18 to Q24)
@@ -43,13 +46,18 @@ vi.mock(
 import { DATA_FOLDER, readAppData } from "../../../src/web/AppData";
 import { createWebBridge } from "../../../src/web/WebBridge";
 import { WebFiles, type WebFileHandle } from "../../../src/web/WebFiles";
-import { registerWebHandlers } from "../../../src/web/WebMain";
+import {
+  askPersistentStorage,
+  registerWebHandlers,
+} from "../../../src/web/WebMain";
 import { resetHandlers } from "../../../src/web/platform/electron";
 import webPath from "../../../src/web/platform/node-path";
 import {
   PERSISTENT_ROOT,
+  existsSync,
   mkdirSync,
   mountFiles,
+  readFileSync,
   resetFileSystem,
   setPersistence,
 } from "../../../src/web/platform/node-fs";
@@ -456,5 +464,51 @@ describe("web bridge", () => {
     expect((second.data.printers as { model: string }[])[0].model).not.toBe(
       "Changed by the window",
     );
+  });
+});
+
+describe("keep the data of the site (Q19 A, lot 177 v3)", () => {
+  const ASKED = `${PERSISTENT_ROOT}/web-storage.json`;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function browser(persist: () => Promise<boolean>) {
+    const calls = { persist: 0 };
+    vi.stubGlobal("navigator", {
+      storage: {
+        persisted: () => Promise.resolve(false),
+        persist: () => {
+          calls.persist += 1;
+          return persist();
+        },
+      },
+    });
+    return calls;
+  }
+
+  it("keeps a refusal and does not ask again", async () => {
+    const calls = browser(() => Promise.resolve(false));
+
+    await askPersistentStorage();
+    expect(
+      (
+        JSON.parse(readFileSync(ASKED, "utf8") as string) as {
+          persisted: boolean;
+        }
+      ).persisted,
+    ).toBe(false);
+    await askPersistentStorage();
+    expect(calls.persist).toBe(1);
+  });
+
+  it("does not throw when the browser fails", async () => {
+    browser(() => Promise.reject(new Error("refused")));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(askPersistentStorage()).resolves.toBeUndefined();
+    expect(existsSync(ASKED)).toBe(true);
+    warn.mockRestore();
   });
 });

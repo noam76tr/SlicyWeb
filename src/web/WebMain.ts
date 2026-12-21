@@ -10,7 +10,10 @@
  * - the profiles shipped with SlicyWeb (app-data.json) are put in
  *   /app/data/;
  * - the browser is asked once to keep the data of the site (Q19 A;
- *   Firefox asks the user);
+ *   Firefox asks the user): askPersistentStorage(), called by main.ts
+ *   after the licence is accepted and never awaited (lot 177 v3: Firefox
+ *   waits for the answer of the user; SlicyWeb starts without it, and
+ *   works the same when the user refuses or never answers);
  * - the handlers shared with Windows are registered (SharedHandlers.ts:
  *   profiles, Refresh Profiles, preferences, storage), then those of the
  *   application (WebAppIPC.ts);
@@ -52,8 +55,12 @@ import { WebFiles, WebRecentProjects, type WebFileHandle } from "./WebFiles";
 /** Written once the browser was asked to keep the data (Q19 A) */
 const PERSIST_ASKED_FILE = `${PERSISTENT_ROOT}/web-storage.json`;
 
-/** Asks the browser once to keep the data of the site */
-async function askPersistentStorage(): Promise<void> {
+/**
+ * Asks the browser once to keep the data of the site. Written in
+ * web-storage.json once the browser answered: a question never answered
+ * is asked again at the next visit. Never throws.
+ */
+export async function askPersistentStorage(): Promise<void> {
   const storage = (navigator as { storage?: StorageManager }).storage;
 
   if (!storage?.persist || existsSync(PERSIST_ASKED_FILE)) {
@@ -68,11 +75,15 @@ async function askPersistentStorage(): Promise<void> {
     console.warn("The browser was not asked to keep the data.", error);
   }
 
-  mkdirSync(PERSISTENT_ROOT, { recursive: true });
-  writeFileSync(
-    PERSIST_ASKED_FILE,
-    `${JSON.stringify({ askedAt: new Date().toISOString(), persisted }, null, 2)}\n`,
-  );
+  try {
+    mkdirSync(PERSISTENT_ROOT, { recursive: true });
+    writeFileSync(
+      PERSIST_ASKED_FILE,
+      `${JSON.stringify({ askedAt: new Date().toISOString(), persisted }, null, 2)}\n`,
+    );
+  } catch (error) {
+    console.warn("The answer of the browser was not kept.", error);
+  }
 }
 
 /** What the page keeps of the start */
@@ -131,7 +142,6 @@ export async function startWebMain(version: string): Promise<WebSite> {
   mkdirSync(PERSISTENT_ROOT, { recursive: true });
 
   await loadAppData();
-  await askPersistentStorage();
 
   const files = new WebFiles({
     handleStore: store,

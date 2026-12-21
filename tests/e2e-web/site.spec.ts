@@ -26,7 +26,10 @@
  *   refuse" then "Read the licence again" (Q28 A); Help > About names
  *   the browser, lists no Electron, links to the Windows version (Q29 A);
  *   no search for new versions in Help or Preferences, and "Reload the
- *   page" when a part of the site is missing (Q20 A).
+ *   page" when a part of the site is missing (Q20 A);
+ * - lot 177 v3: the browser is asked to keep the data only after "I
+ *   accept"; SlicyWeb starts when the question is never answered (as
+ *   Firefox, which waits for the user) or refused.
  *
  * Based on:
  * - TEST_PLAN.md (Online Version)
@@ -428,3 +431,39 @@ test.describe("a phone", () => {
     await expect(page.getByRole("menubar")).toHaveCount(0);
   });
 });
+
+for (const answer of ["never", "refused"] as const) {
+  test(`keep the data asked after the licence, ${answer === "never" ? "never answered" : "refused"}: SlicyWeb starts`, async ({
+    page,
+  }) => {
+    await page.addInitScript((kind) => {
+      const seen = { persist: 0 };
+      (window as unknown as { persistCalls: typeof seen }).persistCalls = seen;
+      Object.defineProperty(navigator.storage, "persisted", {
+        value: () => Promise.resolve(false),
+      });
+      Object.defineProperty(navigator.storage, "persist", {
+        value: () => {
+          seen.persist += 1;
+          return kind === "never"
+            ? new Promise<boolean>(() => undefined)
+            : Promise.resolve(false);
+        },
+      });
+    }, answer);
+    const calls = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { persistCalls: { persist: number } })
+            .persistCalls.persist,
+      );
+    await page.goto("./");
+
+    const accept = page.getByRole("button", { name: en["web.license.accept"] });
+    await expect(accept).toBeVisible();
+    expect(await calls()).toBe(0);
+    await accept.click();
+    await expect(page.getByRole("menubar")).toBeVisible();
+    expect(await calls()).toBe(1);
+  });
+}

@@ -5888,6 +5888,7 @@ Date:
 - dist/web/_headers for Cloudflare Pages (decision 183 Q36 A; scripts/build/web-headers.mjs): the Content Security Policy of the page with frame-ancestors 'none', X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy no-referrer, Permissions-Policy without camera, microphone and position
 - SITE_URL (src/constants/HelpConstants.ts): https://slicyweb.pages.dev/ (Q34 A, Q35 B); app:open target "site"; Help > About of the Windows version shows "SlicyWeb online: https://slicyweb.pages.dev/" (Q39 A); key about.online (866 keys)
 - Smoke set in Firefox and WebKit (Q38 A): tests/e2e-web/smoke.spec.ts (@smoke), projects firefox and webkit of playwright.web.config.mts, npm run test:e2e:web:smoke; npm run test:e2e:web runs the Chromium project only
+- v3 (results of Noam: Firefox headless showed no page, Firefox headed asked "Allow localhost:4173 to store data in persistent storage?" and Block failed the test; WebKit: "Missing: Ed25519 (Web Crypto)"): the site asked to keep its data before the licence and waited for the answer; now asked after "I accept", never awaited (src/web/WebMain.ts askPersistentStorage, src/web/main.ts; DATA_SCHEMA.md 3.29.1); Firefox of the tests answers Block at once; WebKit of Playwright for Windows (no Ed25519, not Safari) runs only the test tagged @webkit. The CSP message of WebKit about a stylesheet comes from Playwright itself (a style element "body {}" added before each screenshot in WebKit), not from the site
 - v2 (results of Noam: the 4 smoke tests showed "This browser cannot run SlicyWeb" in Firefox and WebKit, without saying why): the pages "This browser cannot run SlicyWeb" and "SlicyWeb needs a computer" show the line "Missing: ..." (key web.missing, 867 keys; GUI_SPEC.md); the smoke tests fail at once with that line and write the console of the page in the report; Firefox of the tests gets webgl.force-enabled
 - SlicyWeb 1.1.0: package.json, the section 1.1.0 of the release notes in English, French and Hebrew; files of slicyweb-releases (README.md with the site, licence/ in text version 2, latest.json 1.1.0) given by LOT177.md
 
@@ -5898,12 +5899,14 @@ Date:
 
 ## Tests
 
-- tests/unit/build/WebHeaders.test.ts (2); AppIPC.test.ts (+1 app:open "site"); WebMain.test.ts (app:open "site" in the site)
+- tests/unit/build/WebHeaders.test.ts (2); AppIPC.test.ts (+1 app:open "site"); WebMain.test.ts (app:open "site" in the site; v3: +2 storage question)
 - tests/e2e-web/smoke.spec.ts (2, @smoke); site.spec.ts (+1 _headers; v2: "Il manque : WebGL 2" on the page without WebGL 2); tests/e2e/help.spec.ts: About opens the site
 
 ## Validation Result
 
 - Noam (2026-12-20, Windows 11): 866 keys, 48 channels, 0 errors, npm test, test:e2e and test:e2e:web passed; test:e2e:web:smoke 4 failed of 4 (page "This browser cannot run SlicyWeb" in Firefox and WebKit)
+- Noam v2 (2026-12-21, Windows 11): 867 keys, 0 errors, npm test and test:e2e:web passed; test:e2e:web:smoke 4 failed (Firefox headless: no page, "WebGL context was lost"; Firefox headed passed with Allow, failed with Block; WebKit: Missing: Ed25519 (Web Crypto))
+- Linux v3 (2026-12-21): 867 keys, typecheck and lint 0 errors, 1082 unit tests, 19 e2e of the site in Chromium; the @webkit test tried in Chromium with Ed25519 taken away (page of the supported browsers, passed)
 - Linux v2 (2026-12-20): 867 keys, 48 channels, typecheck and lint 0 errors, 1080 unit tests, 16 e2e of the site in Chromium; the failure path of the smoke tests tried with WebGL 2 taken away ("SlicyWeb did not start in chromium: page "browser", Missing: WebGL 2")
 - Linux (2026-12-20): 866 keys, 48 channels, typecheck and lint 0 errors, 1080 unit tests, 116 e2e, 16 e2e of the site in Chromium (Firefox and WebKit not run here: their browsers of Playwright cannot be downloaded in this environment)
 ---

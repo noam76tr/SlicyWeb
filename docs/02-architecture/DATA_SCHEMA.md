@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.29.0
+Version: 3.29.1
 
 Status: Approved
 
@@ -3144,7 +3144,7 @@ web-storage.json: the browser was asked once to keep the data of the site (lot 1
 }
 ```
 
-A file that exists, whatever its content, means the browser is not asked again.
+A file that exists, whatever its content, means the browser is not asked again. The question is asked after "I accept" of the licence and never awaited (3.29.1, lot 177 v3): SlicyWeb starts whatever the answer; the file is written once the browser answered (persisted false when refused or failed), so a question never answered is asked again at the next visit.
 
 localStorage of the site, key slicyweb.downloadNotice: "hidden" once "Don't show again" of the notice "Save downloads the project" is checked (Firefox, Safari; Q11 A); any other value or no key: the notice is shown at the first save of a visit. Not a file: the window of SlicyWeb reads it, the handlers never do.
 

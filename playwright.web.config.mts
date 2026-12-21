@@ -16,6 +16,7 @@
  * npx playwright install firefox webkit (browsers of Playwright, apart
  * from those of the computer). Firefox gets WebGL forced (lot 177 v2);
  * npm run test:e2e:web:smoke -- --headed shows the browsers on screen.
+ * WebKit runs only the test tagged @webkit (lot 177 v3).
  *
  * Based on:
  * - TECH_STACK.md (Playwright)
@@ -65,15 +66,24 @@ export default defineConfig({
       use: {
         ...devices["Desktop Firefox"],
         launchOptions: {
-          // Lot 177 v2: WebGL even when Firefox refuses the graphics card
-          // of the machine (headless, no graphics card, driver blocked)
-          firefoxUserPrefs: { "webgl.force-enabled": true },
+          firefoxUserPrefs: {
+            // Lot 177 v2: WebGL even when Firefox refuses the graphics
+            // card of the machine (headless, no graphics card, driver
+            // blocked)
+            "webgl.force-enabled": true,
+            // Lot 177 v3: "Allow ... to store data in persistent storage?"
+            // answered at once, by Block (SlicyWeb must start anyway)
+            "dom.storageManager.prompt.testing": true,
+            "dom.storageManager.prompt.testing.allow": false,
+          },
         },
       },
     },
     {
       name: "webkit",
-      grep: /@smoke/,
+      // Lot 177 v3: WebKit of Playwright for Windows has no Ed25519
+      // (it is not Safari): the test of the page of the supported browsers
+      grep: /@webkit/,
       use: { ...devices["Desktop Safari"] },
     },
   ],
