@@ -5878,7 +5878,7 @@ Release Type:
 Feature and release (Phase 18, Online Version, subject 4: publication; SlicyWeb 1.1.0)
 
 Status:
-In Progress (waiting for the results of Noam, the publication of SlicyWeb 1.1.0 and the 2 checks of the subject)
+Completed (2026-12-21, decision 184: lot 177 with v2 and v3 validated by Noam, SlicyWeb 1.1.0 published, both checks passed; subject 4 of Phase 18 Completed)
 
 Date:
 2026-12-20
@@ -5905,10 +5905,34 @@ Date:
 ## Validation Result
 
 - Noam (2026-12-20, Windows 11): 866 keys, 48 channels, 0 errors, npm test, test:e2e and test:e2e:web passed; test:e2e:web:smoke 4 failed of 4 (page "This browser cannot run SlicyWeb" in Firefox and WebKit)
+- Noam v3 (2026-12-21, Windows 11, main 685a642): all tests passed, npm run test:e2e:web:smoke 3 passed; "Installer check passed" (SlicyWeb-Setup-1.1.0.exe); site published on Cloudflare Pages at https://slicyweb.pages.dev; release v1.1.0 and latest.json 1.1.0 in slicyweb-releases; check 1 (site in Edge) and check 2 (1.0.1 to 1.1.0) passed
 - Noam v2 (2026-12-21, Windows 11): 867 keys, 0 errors, npm test and test:e2e:web passed; test:e2e:web:smoke 4 failed (Firefox headless: no page, "WebGL context was lost"; Firefox headed passed with Allow, failed with Block; WebKit: Missing: Ed25519 (Web Crypto))
 - Linux v3 (2026-12-21): 867 keys, typecheck and lint 0 errors, 1082 unit tests, 19 e2e of the site in Chromium; the @webkit test tried in Chromium with Ed25519 taken away (page of the supported browsers, passed)
 - Linux v2 (2026-12-20): 867 keys, 48 channels, typecheck and lint 0 errors, 1080 unit tests, 16 e2e of the site in Chromium; the failure path of the smoke tests tried with WebGL 2 taken away ("SlicyWeb did not start in chromium: page "browser", Missing: WebGL 2")
 - Linux (2026-12-20): 866 keys, 48 channels, typecheck and lint 0 errors, 1080 unit tests, 116 e2e, 16 e2e of the site in Chromium (Firefox and WebKit not run here: their browsers of Playwright cannot be downloaded in this environment)
+---
+
+# VERSION 0.1.178
+
+Release Type:
+Documentation (closure of subject 4 and of Phase 18)
+
+Status:
+Completed
+
+Date:
+2026-12-21
+
+## Changed
+
+- 0.1.177 Completed with the results of Noam (decision 184); subject 4 and Phase 18, Online Version, Completed: SlicyWeb 1.1.0 published for Windows and online at https://slicyweb.pages.dev/
+- DEVELOPER_MANUAL.md 1.6.1: on Cloudflare, Create application shows first "Upload your static files", which creates a Worker; the Pages project is reached by the link at the bottom of the page (found by Noam)
+- PHASES_IMPLEMENTATION_PLAN.md 2.23.0, ROADMAP.md 2.6.1, TEST_PLAN.md 2.19.1 (results of the 2 checks); electron-builder 27 checked again (KI-038): not stable (latest 26.18.0, next 27.0.0-alpha.18)
+- No code
+
+## Validation Result
+
+- Noam (2026-12-21, main 685a642): lot 177, see 0.1.177
 ---
 
 # VERSION 0.2.0

@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.6.0
+Version: 1.6.1
 
 Status: Approved
 
@@ -268,7 +268,10 @@ Free Cloudflare account, no statistics of visits (decision 175 Q7 A; decision 18
 
 ```text
 1. https://dash.cloudflare.com/sign-up: create the account (e-mail and password), confirm the e-mail
-2. Workers & Pages > Create application > Pages > "Drag and drop your files" (Upload assets)
+2. Workers & Pages > Create application: do NOT take the choice shown first,
+   "Upload your static files" (it creates a Worker, not a Pages project); take the link to
+   Pages at the bottom of the page, then "Drag and drop your files" (Upload assets)
+   (1.6.1, lot 178: what Noam found on 2026-12-21)
 3. Project name: slicyweb (the address becomes https://slicyweb.pages.dev/)
    If Cloudflare gives another address (name taken), stop: SITE_URL of
    src/constants/HelpConstants.ts and the help texts must change before the installer is built

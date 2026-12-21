@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.19.0
+Version: 2.19.1
 
 Status: Approved
 
@@ -2414,6 +2414,8 @@ Check 2 (Windows, 1.0.1 to 1.1.0):
    site in the browser.
 Failure: no bar, another version, or no address of the site.
 ```
+
+Result (Noam, 2026-12-21, decision 184): lot 177 with v2 and v3, all tests passed (npm run test:e2e:web:smoke: 3 passed); SlicyWeb 1.1.0 published (site https://slicyweb.pages.dev/, release v1.1.0, latest.json 1.1.0); check 1 (the published site in Edge) and check 2 (1.0.1 updated to 1.1.0, About opens the site) passed.
 
 ---
 

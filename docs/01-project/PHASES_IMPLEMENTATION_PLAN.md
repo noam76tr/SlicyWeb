@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.22.0
+Version: 2.23.0
 
 Status: Approved
 
@@ -2440,7 +2440,7 @@ After Refresh Profiles, the recommendation for the 12 printers corrected no long
 
 # ONLINE VERSION
 
-Status: In Progress (2026-12-20, lot 177: subject 4 delivered with SlicyWeb 1.1.0; lot 176: subjects 1 to 3 Completed, decisions 178 to 182; subject 4: questions lot 175, all A except Q35 B, decision 183; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
+Status: Completed (2026-12-21, lot 178, decision 184: SlicyWeb 1.1.0 published, Windows and the site https://slicyweb.pages.dev/ on Cloudflare Pages, both closure checks of subject 4 passed; lot 177 with v2 and v3: subject 4; lot 176: subjects 1 to 3 Completed, decisions 178 to 182; subject 4: questions lot 175, all A except Q35 B, decision 183; questions lot 169, all A except Q3 and Q4, decision 175; lot 170: Q3, Q4 and Q33, decision 176)
 
 A site that runs SlicyWeb in the browser, beside the Windows version, with the same code (ADR-048). Nothing is sent to a server.
 
@@ -2449,9 +2449,9 @@ Subjects, in this order (Q31 A), with their manual checks (Q32 A):
 - Subject 1, foundations (Completed, lot 171 and v2): web bridge answering the same invoke channels, platform layer (file system in memory, kept in IndexedDB), shipped profiles and Refresh Profiles, npm run build:web and dev:web, Content Security Policy of the site, pages "needs a computer", "browser not supported", "already open in another tab" (one tab, Use here); no manual check
 - Subject 2, files (Completed, lots 172 to 173): open and save projects (File System Access API on Chrome and Edge, download elsewhere), recent projects on Chrome and Edge, automatic save and recovery in the browser, export to the slicers as downloads, profile files; 2 checks at the closure
 - Subject 3, what is proper to the site (Completed, lots 174 to 176): license amended and accepted at the first visit, About with the browser, help, Privacy section, notices of Firefox and Safari, message when a part of the site is missing after a publication; 1 check
-- Subject 4, publication (In Progress, lot 177): host and address chosen by Noam (decision 176), headers of the host, smoke tests on Firefox and WebKit, SlicyWeb 1.1.0 for Windows and the site; 2 checks. Answers (lot 175, decision 183): Cloudflare Pages, upload of dist/web by hand at each version (Q34 A); the free address of Cloudflare Pages for now, a domain may be bought later (Q35 B); a _headers file (Q36 A); the host named in the Privacy section only, the licence stays at version 2 (Q37 A); smoke tests in Firefox and WebKit, npm run test:e2e:web:smoke (Q38 A); the address of the site in About of Windows, the manual, the README of slicyweb-releases and the notes of 1.1.0 (Q39 A); one release lot: release v1.1.0, then the site, then latest.json (Q40 A); 2 checks at the closure (Q41 A)
+- Subject 4, publication (Completed, lots 177 to 178): host and address chosen by Noam (decision 176), headers of the host, smoke tests on Firefox and WebKit, SlicyWeb 1.1.0 for Windows and the site; 2 checks. Answers (lot 175, decision 183): Cloudflare Pages, upload of dist/web by hand at each version (Q34 A); the free address of Cloudflare Pages for now, a domain may be bought later (Q35 B); a _headers file (Q36 A); the host named in the Privacy section only, the licence stays at version 2 (Q37 A); smoke tests in Firefox and WebKit, npm run test:e2e:web:smoke (Q38 A); the address of the site in About of Windows, the manual, the README of slicyweb-releases and the notes of 1.1.0 (Q39 A); one release lot: release v1.1.0, then the site, then latest.json (Q40 A); 2 checks at the closure (Q41 A)
 
-electron-builder 27 is checked again at the start of each phase (KI-038): not stable on 2026-12-17 (latest 26.18.x).
+electron-builder 27 is checked again at the start of each phase (KI-038): not stable on 2026-12-17 (latest 26.18.x), nor on 2026-12-21 (latest 26.18.0, next 27.0.0-alpha.18).
 
 Lots:
 
@@ -2466,6 +2466,9 @@ Lots:
 - Lot 175 (2026-12-20): questions of subject 4, Q34 to Q41 (docs/lots/LOT175-QUESTIONS.md); decision 183
 - Lot 176 (2026-12-20, decision 182): closure of subject 3, documents only; subject 3 Completed
 - Lot 177 (2026-12-20, decision 183): subject 4, the whole subject: _headers, Cloudflare in the Privacy section, smoke set in Firefox and WebKit, the address of the site in About of Windows, SlicyWeb 1.1.0 (package.json, notes, files of slicyweb-releases, latest.json); 2 checks at the closure, after the publication
+- Lot 177 v2 (2026-12-20): the pages of a browser not supported and of a phone show "Missing: ..." (what the check found missing); the smoke tests give that line when they fail
+- Lot 177 v3 (2026-12-21): the browser is asked to keep the data after "I accept", never awaited (Firefox waited for the answer of the user before the licence); WebKit of Playwright for Windows (no Ed25519, not Safari) runs only the test tagged @webkit
+- Lot 178 (2026-12-21, decision 184): closure of subject 4 and of Phase 18, documents only; subject 4 and Phase 18 Completed
 
 ## Validation (subject 1)
 
@@ -2481,7 +2484,7 @@ npm run test:e2e:web passes in Chromium: the licence at the first visit only (I 
 
 ## Validation (subject 4)
 
-npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, the storage question never answered or refused) and npm run test:e2e:web:smoke (3 tests: the smoke set in Firefox, the @webkit test in WebKit) pass; SlicyWeb 1.1.0 published (release v1.1.0, site on Cloudflare Pages, latest.json). The two checks of TEST_PLAN.md (Online Version Tests, subject 4): the published site in Edge; 1.0.1 updated to 1.1.0, About opens the site. Then Phase 18 Completed.
+npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, the storage question never answered or refused) and npm run test:e2e:web:smoke (3 tests: the smoke set in Firefox, the @webkit test in WebKit) pass; SlicyWeb 1.1.0 published (release v1.1.0, site on Cloudflare Pages, latest.json). The two checks of TEST_PLAN.md (Online Version Tests, subject 4): the published site in Edge; 1.0.1 updated to 1.1.0, About opens the site. Then Phase 18 Completed: done (lot 178, decision 184).
 
 ---
 
