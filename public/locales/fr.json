@@ -850,6 +850,7 @@
   "web.device.text": "SlicyWeb s'utilise avec une souris et un clavier. Ouvrez cette page sur un ordinateur.",
   "web.browser.title": "Ce navigateur ne peut pas faire fonctionner SlicyWeb",
   "web.browser.text": "Utilisez une version récente de Chrome ou Edge (137 ou plus), Firefox (129 ou plus) ou Safari (17 ou plus).",
+  "web.missing": "Il manque :",
   "web.windowsVersion": "Télécharger SlicyWeb pour Windows",
   "web.otherTab.title": "SlicyWeb est déjà ouvert dans un autre onglet",
   "web.otherTab.text": "Un seul SlicyWeb peut être ouvert à la fois. Pour l'utiliser ici, l'autre onglet s'arrêtera.",

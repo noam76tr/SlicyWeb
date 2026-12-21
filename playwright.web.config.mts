@@ -14,7 +14,8 @@
  * in Firefox and WebKit (the engine of Safari) with
  * npm run test:e2e:web:smoke. Once on a computer:
  * npx playwright install firefox webkit (browsers of Playwright, apart
- * from those of the computer).
+ * from those of the computer). Firefox gets WebGL forced (lot 177 v2);
+ * npm run test:e2e:web:smoke -- --headed shows the browsers on screen.
  *
  * Based on:
  * - TECH_STACK.md (Playwright)
@@ -61,7 +62,14 @@ export default defineConfig({
     {
       name: "firefox",
       grep: /@smoke/,
-      use: { ...devices["Desktop Firefox"] },
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: {
+          // Lot 177 v2: WebGL even when Firefox refuses the graphics card
+          // of the machine (headless, no graphics card, driver blocked)
+          firefoxUserPrefs: { "webgl.force-enabled": true },
+        },
+      },
     },
     {
       name: "webkit",

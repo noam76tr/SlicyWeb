@@ -12,13 +12,18 @@
  *   Edge), Open reads it back.
  * Only the errors of the page fail a test (the messages of each browser
  * in its console differ).
+ * Lot 177 v2: when the site shows a page instead of the licence (this
+ * browser cannot run SlicyWeb, SlicyWeb could not start...), the test
+ * fails at once with the name of the page and its line "Missing: ...";
+ * a failed test writes the errors of the console of the page in the
+ * report, and attaches them.
  *
  * Based on:
  * - TEST_PLAN.md (Online Version)
  * - DECISIONS.md (ADR-048)
  */
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 import en from "../../public/locales/en.json";
 import { cubeStl } from "../e2e/fixtures";
@@ -30,6 +35,54 @@ function pageErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
+}
+
+/** Errors written to the console, for the report of a failed test */
+const consoleLog = new WeakMap<Page, string[]>();
+
+test.beforeEach(({ page }) => {
+  const lines: string[] = [];
+  consoleLog.set(page, lines);
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      lines.push(`[${message.type()}] ${message.text()}`);
+    }
+  });
+  page.on("pageerror", (error) => lines.push(`[pageerror] ${error.message}`));
+  page.on("crash", () => lines.push("[crash] the page crashed"));
+});
+
+test.afterEach(async ({ page }, testInfo: TestInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) {
+    return;
+  }
+  const lines = consoleLog.get(page) ?? [];
+  const text = lines.length > 0 ? lines.join("\n") : "(nothing)";
+  console.log(`Console of the page (${testInfo.project.name}):\n${text}`);
+  await testInfo.attach("console", { body: text, contentType: "text/plain" });
+});
+
+/**
+ * Opens the site and waits for the licence: fails at once, with what is
+ * missing, when the site shows another page
+ */
+async function openToLicense(page: Page, browserName: string): Promise<void> {
+  await page.goto("./");
+  const license = page.getByRole("heading", { name: en["web.license.title"] });
+  const other = page.locator(
+    "[data-startup-page]:not([data-startup-page='license'])",
+  );
+
+  await expect(license.or(other)).toBeVisible();
+  if (await other.isVisible()) {
+    const kind = await other.getAttribute("data-startup-page");
+    const missing = page.locator("[data-startup-missing]");
+    const detail =
+      (await missing.count()) > 0 ? await missing.innerText() : "(no list)";
+    throw new Error(
+      `SlicyWeb did not start in ${browserName}: page "${kind}", ${detail}`,
+    );
+  }
 }
 
 function objectCount(page: Page, count: number) {
@@ -51,13 +104,10 @@ test.use({ locale: "en-US" });
 test(
   "the licence at the first visit, then SlicyWeb",
   { tag: "@smoke" },
-  async ({ page }) => {
+  async ({ page, browserName }) => {
     const errors = pageErrors(page);
-    await page.goto("./");
+    await openToLicense(page, browserName);
 
-    await expect(
-      page.getByRole("heading", { name: en["web.license.title"] }),
-    ).toBeVisible();
     await page.getByRole("button", { name: en["web.license.accept"] }).click();
     await expect(page.getByRole("menubar")).toBeVisible();
     expect(errors).toEqual([]);
@@ -67,7 +117,7 @@ test(
 test(
   "imports an STL file, saves it (download) and opens it again",
   { tag: "@smoke" },
-  async ({ page }, testInfo) => {
+  async ({ page, browserName }, testInfo) => {
     const errors = pageErrors(page);
     // Chromium: as Firefox and Safari, without the Save window
     await page.addInitScript(() => {
@@ -78,7 +128,7 @@ test(
         });
       }
     });
-    await page.goto("./");
+    await openToLicense(page, browserName);
     await passLicense(page);
 
     const chooser = page.waitForEvent("filechooser");

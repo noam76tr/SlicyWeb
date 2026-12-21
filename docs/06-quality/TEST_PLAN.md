@@ -2332,7 +2332,11 @@ site.spec.ts (2.19.0, lot 177): _headers gives the policy of the page with frame
 smoke.spec.ts (2.19.0, lot 177, decision 183 Q38 A), tagged @smoke: the licence at the first
   visit then SlicyWeb; an STL imported, Save As downloaded, the notice, Open reads it back;
   only the errors of the page fail. In Chromium with npm run test:e2e:web, in Firefox and
-  WebKit with npm run test:e2e:web:smoke (npx playwright install firefox webkit, once)
+  WebKit with npm run test:e2e:web:smoke (npx playwright install firefox webkit, once).
+  Lot 177 v2: a page other than the licence fails the test at once, with its name and
+  its line "Missing: ..."; a failed test writes the errors of the console in the report;
+  Firefox gets WebGL forced (webgl.force-enabled); -- --headed shows the browsers
+site.spec.ts (2.19.0, lot 177 v2): without WebGL 2, the page shows "Il manque : WebGL 2"
 ```
 
 Unit tests (2.19.0, lot 177): tests/unit/build/WebHeaders.test.ts (_headers: the lines, a

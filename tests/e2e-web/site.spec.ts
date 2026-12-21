@@ -19,8 +19,9 @@
  * - one tab at a time (Q18 A): a second tab shows "already open", and
  *   "Use here" moves SlicyWeb to it;
  * - a browser without WebGL 2 gets the page "this browser cannot run
- *   SlicyWeb" in its language (Q10 A); a phone gets the page "SlicyWeb
- *   needs a computer" (Q2 A);
+ *   SlicyWeb" in its language (Q10 A), with the line "Missing: WebGL 2"
+ *   (lot 177 v2); a phone gets the page "SlicyWeb needs a computer"
+ *   (Q2 A);
  * - lot 174 (subject 3): the user licence at the first visit only, "I
  *   refuse" then "Read the licence again" (Q28 A); Help > About names
  *   the browser, lists no Electron, links to the Windows version (Q29 A);
@@ -404,6 +405,9 @@ test.describe("a browser without WebGL 2, in French", () => {
     await expect(
       page.getByRole("link", { name: fr["web.windowsVersion"] }),
     ).toBeVisible();
+    await expect(page.locator("[data-startup-missing]")).toHaveText(
+      `${fr["web.missing"]} WebGL 2`,
+    );
     await expect(page.getByRole("menubar")).toHaveCount(0);
   });
 });

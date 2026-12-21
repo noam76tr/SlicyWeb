@@ -850,6 +850,7 @@
   "web.device.text": "SlicyWeb עובד עם עכבר ומקלדת. פתחו את הדף הזה במחשב.",
   "web.browser.title": "הדפדפן הזה לא יכול להפעיל את SlicyWeb",
   "web.browser.text": "השתמשו בגרסה עדכנית של Chrome או Edge (137 ומעלה), Firefox (129 ומעלה) או Safari (17 ומעלה).",
+  "web.missing": "חסר:",
   "web.windowsVersion": "הורדת SlicyWeb ל-Windows",
   "web.otherTab.title": "SlicyWeb כבר פתוח בכרטיסייה אחרת",
   "web.otherTab.text": "אפשר לפתוח רק SlicyWeb אחד בכל פעם. כדי להשתמש בו כאן, הכרטיסייה האחרת תיעצר.",

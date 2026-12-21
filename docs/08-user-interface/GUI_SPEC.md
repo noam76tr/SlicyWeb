@@ -769,6 +769,8 @@ Read the licence. To use SlicyWeb, you must accept it.
 - I accept: the window of SlicyWeb opens; the licence is not asked again in this browser.
 - I refuse: "SlicyWeb cannot be used without the licence" / "You refused the user licence. To use SlicyWeb, read it again and accept it, or close this page." with "Read the licence again", which shows the licence page again.
 
+Pages "This browser cannot run SlicyWeb" and "SlicyWeb needs a computer" (2.14.0, lot 177 v2): under the link to the Windows version, a small line "Missing:" / "Il manque :" / "חסר:" (key web.missing) followed by what the browser check found missing, with its technical names in English, left to right (for example "Missing: WebGL 2, Ed25519 (Web Crypto)"). The same list is written in the console.
+
 ## Update Bar
 
 A small bar at the top of the window, under the Toolbar (2.10.0, lot 154; Q2 and Q4 A). Hidden while it has no message.

@@ -70,7 +70,9 @@ async function start(): Promise<void> {
 
     if (!check.ok) {
       console.error(`SlicyWeb cannot start here: ${check.missing.join(", ")}.`);
-      await showStartupPage(check.reason, language);
+      await showStartupPage(check.reason, language, {
+        missing: check.missing,
+      });
       return;
     }
 

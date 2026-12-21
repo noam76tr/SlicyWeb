@@ -850,6 +850,7 @@
   "web.device.text": "SlicyWeb works with a mouse and a keyboard. Open this page on a computer.",
   "web.browser.title": "This browser cannot run SlicyWeb",
   "web.browser.text": "Use a recent version of Chrome or Edge (137 or later), Firefox (129 or later) or Safari (17 or later).",
+  "web.missing": "Missing:",
   "web.windowsVersion": "Download SlicyWeb for Windows",
   "web.otherTab.title": "SlicyWeb is already open in another tab",
   "web.otherTab.text": "Only one SlicyWeb can be open at a time. To use it here, the other tab will stop.",

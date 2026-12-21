@@ -9,6 +9,10 @@
  * - "device": SlicyWeb needs a computer;
  * - "browser": this browser cannot run SlicyWeb, with the supported
  *   browsers and the link to the Windows version;
+ * - on "device" and "browser", a small line "Missing: ..." names what the
+ *   check found missing (lot 177 v2), for the user who reports a problem
+ *   and for the tests; the names are technical (WebGL 2, Web Locks...)
+ *   and stay in English, left to right;
  * - "otherTab": SlicyWeb is already open in another tab, button
  *   "Use here";
  * - "failed": SlicyWeb could not start (load the page again);
@@ -90,6 +94,8 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 export interface StartupPageOptions {
+  /** What the browser check found missing ("device" and "browser") */
+  missing?: readonly string[];
   /** "Use here" of the page "otherTab" */
   onUseHere?: () => void;
   /** The text of the licence of the page "license" */
@@ -157,6 +163,19 @@ export async function showStartupPage(
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     box.append(link);
+
+    if (options.missing && options.missing.length > 0) {
+      const missing = element(
+        "p",
+        "text-xs text-muted-foreground",
+        `${t("web.missing")} `,
+      );
+      missing.dataset.startupMissing = "";
+      const names = element("bdi", "", options.missing.join(", "));
+      names.dir = "ltr";
+      missing.append(names);
+      box.append(missing);
+    }
   }
 
   if (kind === "license") {
