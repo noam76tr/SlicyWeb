@@ -5967,6 +5967,24 @@ Date:
 - Linux (2026-12-21): 866 keys, 48 channels, typecheck and lint 0 errors, 1082 unit tests, 117 e2e passed, 20 e2e of the site in Chromium (Firefox and Edge not run here: not installed in this environment)
 ---
 
+# VERSION 0.1.180
+
+Release Type:
+Analysis (Phase 19: questions of the whole phase)
+
+Status:
+In Progress (waiting for the answers of Noam, decision 187)
+
+Date:
+2026-12-21
+
+## Added
+
+- docs/lots/LOT180-QUESTIONS.md: analysis of Phase 19 without code (supports only where needed, orientation and visible surfaces, expert settings, zero setting in the slicer, interface, subjects) with the sources read in OrcaSlicer 2.5.2, Bambu Studio master, PrusaSlicer 2.9.2 and Cura 5.13.0; 28 questions, option A recommended
+- No code
+
+---
+
 # VERSION 0.2.0
 
 Release Type:
