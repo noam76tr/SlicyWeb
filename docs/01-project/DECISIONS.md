@@ -3681,6 +3681,48 @@ Reason:
 ---
 
 
+# ADR-049
+
+Title: Targeted Supports, Expert Settings, Zero Setting In The Slicer (Phase 19)
+
+Status: Accepted
+
+Date: 2026-12-22
+
+## Context
+
+The aim of SlicyWeb, as Noam wrote it when he opened Phase 19 (2026-12-21): from an imported STL or 3MF (SlicyWeb designs no object), give the slicer every piece of information so that each part comes out as precise and smooth as possible; SlicyWeb makes no G-code, and in the slicer only "slice" should remain, with nothing to set. Subject 1 (File > Import…, Ctrl+I) was delivered in lot 179 (decisions 185 and 186). Analysis and questions: docs/lots/LOT180-QUESTIONS.md (Q1 to Q28, with the sources read on 2026-12-21: OrcaSlicer 2.5.2, Bambu Studio, PrusaSlicer 2.9.2, Cura 5.13). Answers of Noam: decision 187 (PASSATION.md, 2026-12-22), all A, with one precision on Q6 (islands).
+
+## Decision
+
+- Phase (Q1 to Q5): Phase 19 "Targeted supports, expert settings, zero setting in the slicer", subjects in this order: 1) File > Import… (lot 179), 2) zero setting, 3) targeted supports, 4) expert settings, 5) orientation. One version of SlicyWeb (1.2.0, Windows and the site) at the end of the phase. The project format becomes WYPROJ 3.1.0, fields added only, when a subject stores something in the project (a 3.0.0 project still opens; SlicyWeb 1.1.0 refuses a 3.1.0 project with its usual message). Bambu Studio gets the export of OrcaSlicer (same format, read in its code), without manual check.
+- Supports (Q6 to Q10, subject 3): the zones are the triangles facing down at more than 60 degrees that do not touch the plate; zones under 4 mm2 and bridges under 10 mm are left out; the red of the overhangs at 45 degrees does not change. Islands (precision of Noam on Q6): a zone that starts in the air (the lowest point of a part that rests on nothing, as the tip of a finger or a point turned down) is always supported, whatever its size: the thresholds of 4 mm2 and 10 mm never apply to it; a test uses a model with a small island. OrcaSlicer, Bambu Studio and PrusaSlicer: supports only on the painted zones (enforcers only), none elsewhere: the slicer catches no omission, hence the rule of the islands. Cura: automatic supports plus blockers (boxes) on the overhangs that need none. Type per part: tree for a figurine, a miniature, a vase and curved surfaces, normal for a mechanical part and large flat overhangs, changeable per part. When no zone lies above the part itself: supports on the plate only.
+- Orientation (Q11 to Q13, subject 5): a surface score Q is added (area touched by the supports, stair-stepped faces, large flat top, large flat face below), S, T and H stay, the weights tuned on the test models of Noam; no "visible face" question; a bonus for a mechanical part whose round holes are vertical.
+- Expert settings (Q14 to Q20, subject 4): seam aligned in a corner for a mechanical part, at the back for a figurine or a vase, scarf joint for vases and figurines; variable layer height computed per part and written in the 3MF for OrcaSlicer, Bambu Studio and PrusaSlicer (Cura: its adaptive layers only when every part asks for them); ironing of the highest top only, when a flat top covers at least 15 % of the footprint, never for a figurine; 2 more walls in height ranges where a thin wall or a narrow section is found (Cura: on the whole part); small parts (footprint under 15 x 15 mm or a very short layer): outer wall speed halved; "precise outer wall" in OrcaSlicer for mechanical parts only. SlicyWeb writes choices and its own computations, never a flow or a length taken from a profile of a slicer (decision 47).
+- Zero setting (Q21 to Q23, subject 2, lot 181): OrcaSlicer and Bambu Studio: no process profile; every setting of the process SlicyWeb computes goes with each object in the 3MF; travel speed and skirt are those of the process of the slicer chosen (named in the report); the vase mode of a plate of vases goes in a plate of model_settings.config; one file to import (the filament). Cura: one stable profile per printer, filament and layer height, imported once; only the 3MF changes; the report says when the values changed and the profile must be imported again (the window keeps the fingerprint of each profile exported, settings.json export.curaProfiles). PrusaSlicer: no values to copy by hand; the settings of the whole plate are those of the printer and filament profiles of PrusaSlicer; the report says which to choose; only the vase mode of a plate of vases stays to switch on.
+- Interface (Q24 to Q26, subject 3): a click on a zone adds or removes it, "Reset" returns to the computation of SlicyWeb; after a rotation or a scale, the zones are computed again and the corrections of the user are cleared, with a message; green = will be supported, red = overhang without support, a two-line legend under the buttons when the preview is on.
+- Checks and cleaning (Q27, Q28): at the closure of each subject, 2 checks at most (OrcaSlicer and Cura), of 2 short steps each, with the method "3MF + profiles to import"; the filters "STL only" and "3MF only" (IMPORT_ACCEPT.stl and .threeMf) are removed in the lot of subject 2.
+
+## Consequences
+
+- Lot 181: SLICER_EXPORT_SPEC.md 2.6.0, DATA_SCHEMA.md 3.30.0 (export.curaProfiles), API_SPEC.md 2.14.0, USER_SETTINGS_SPEC.md 2.8.0, GUI_SPEC.md 2.16.0, ERROR_CODES_SPEC.md 2.18.0; the mapping files do not change (format 1): the entries of the process of the Bambu Family stay, unused
+- A Cura profile whose values change (support type, adhesion, vase mode of the plate) must be imported again: the report says it; a known limit of a profile per printer, filament and layer height
+- The plate written for a plate of vases in OrcaSlicer and Bambu Studio is Verified (source) only; the closure checks of subject 2 use a plate without vase
+
+## Alternatives Considered
+
+- Keeping the two profiles of the Bambu Family, a profile per export for Cura, the list of values for PrusaSlicer (B of Q21 to Q23): more steps in the slicer
+- A complete project of the slicer in the 3MF (project_settings.config, Slic3r_PE.config, the Cura/ folder): the slicer would fill every setting missing with its factory values, or it would describe the whole machine; refused (decision 47 and lots 117, 119)
+
+## Related Documents
+
+- LOT180-QUESTIONS.md, LOT181.md (docs/lots/), decisions 185 to 187 (PASSATION.md)
+- PHASES_IMPLEMENTATION_PLAN.md 2.25.0 (Phase 19), ROADMAP.md 2.7.0
+- SLICER_EXPORT_SPEC.md 2.6.0, DATA_SCHEMA.md 3.30.0
+- ADR-040 (export to the target slicer), ADR-046 (mapping files), ADR-048 (online version)
+
+---
+
 # Future Decision Template
 
 Copy and complete:

@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.17.1
+Version: 2.18.0
 
 Status: Approved
 
@@ -1097,7 +1097,7 @@ tests/
 │   ├── schemas/
 │   │   └── AnalysisSchema.test.ts = Complete Analysis Schema, classification null (Phase 9)
 │   ├── storage/
-│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117), updates (lot 154)
+│   │   └── SettingsStorage.test.ts = settings.json, printer, material and gui settings (Phases 7 and 8, lot 93), cost (Phase 12), layout (lot 114), export (lot 117), updates (lot 154), export.curaProfiles (lot 181)
 │   ├── services/
 │   │   ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
 │   │   ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
@@ -1110,6 +1110,7 @@ tests/
 │   │   ├── PrinterSelection.test.ts = printers of the window, last printer, profiles (Phase 7)
 │   │   ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
 │   │   ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
+│   │   ├── SlicerExportProfile.test.ts = stable profile of Cura: new, unchanged, changed, 50 at most (lot 181)
 │   │   ├── TransformService.test.ts = transform changes, object on the plate, gesture state
 │   │   ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
 │   │   ├── HelpService.test.ts = bar "is installed", help files, components, licence, app:open (lot 157)

@@ -290,12 +290,12 @@ describe("files written by the handlers", () => {
     expect(result.filePath).toBe("/files/id1/Plate.3mf");
     writeFileSync("/files/id1/.Plate.3mf.x.tmp", "model");
     renameSync("/files/id1/.Plate.3mf.x.tmp", "/files/id1/Plate.3mf");
-    writeFileSync("/files/id1/Plate - process.json", "{}");
+    writeFileSync("/files/id1/Plate - filament.json", "{}");
     await files.after("export:slicer", ok("export:slicer"));
 
     expect(downloads.map((file) => file.name)).toEqual([
       "Plate.3mf",
-      "Plate - process.json",
+      "Plate - filament.json",
     ]);
     expect(() => files.exportShell.showItemInFolder("/files/x")).not.toThrow();
   });

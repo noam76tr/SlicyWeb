@@ -15,7 +15,10 @@
  * - the report in the same window: the files written, their folder and
  *   "Show in folder", what was exported, the warnings, what to do in the
  *   slicer (the steps of Cura differ: printer, profile, Open File(s); for
- *   PrusaSlicer, the values to set by hand, then Import, lot 119); the
+ *   PrusaSlicer, the profiles to choose, then Import, lot 119); since
+ *   lot 181 (decision 187), one filament file for OrcaSlicer and Bambu
+ *   Studio, the stable profile of Cura imported again only when its
+ *   values changed, no values to copy for PrusaSlicer; the
  *   preset of each object, by the name of the preset of the user (lot
  *   126, ADR-042, Q19 A).
  *
@@ -341,6 +344,7 @@ function CriticalWarnings(): JSX.Element | null {
 function Report(): JSX.Element | null {
   const { t, language } = useTranslation();
   const report = useExportStore((state) => state.report);
+  const profileStatus = useExportStore((state) => state.profileStatus);
 
   if (!report) {
     return null;
@@ -351,9 +355,15 @@ function Report(): JSX.Element | null {
   const steps: string[] = [];
 
   if (report.slicer === "prusaslicer") {
-    // PrusaSlicer (lot 119): the profiles of the user, the values by
-    // hand, then the 3MF imported (not opened as a project)
-    steps.push(t("export.step.prusaChoose"));
+    // PrusaSlicer (lot 119): the profiles of PrusaSlicer, then the 3MF
+    // imported (not opened as a project). Lot 181 (decision 187, Q23 A):
+    // no values to copy, only the vase mode when every object is a vase
+    steps.push(
+      t("export.step.prusaChoose", {
+        printer: report.printer,
+        material: report.material,
+      }),
+    );
 
     if (report.manualSettings.length > 0) {
       steps.push(t("export.step.prusaManual"));
@@ -371,26 +381,44 @@ function Report(): JSX.Element | null {
     }
 
     if (report.presetName && report.files.length > 1) {
-      steps.push(
-        t("export.step.curaImportProfile", { file: report.files[1] }),
-        t("export.step.curaSelectProfile", { name: report.presetName }),
-      );
+      // Lot 181 (Q22 A): the stable profile, imported again only when
+      // its values changed
+      const profile = { name: report.presetName, file: report.files[1] };
+
+      if (profileStatus === "unchanged") {
+        steps.push(t("export.step.curaProfileUnchanged", profile));
+      } else if (profileStatus === "changed") {
+        steps.push(t("export.step.curaProfileChanged", profile));
+      } else {
+        steps.push(t("export.step.curaImportProfile", profile));
+      }
+
+      steps.push(t("export.step.curaSelectProfile", profile));
     }
 
     steps.push(t("export.step.curaOpenFile", { file: model }));
   } else {
+    // OrcaSlicer, Bambu Studio. Lot 181 (decision 187, Q21 A): one file to
+    // import (the filament), a process of the slicer chosen
+    const process = report.processProfile ?? "";
+
     if (report.presetName && report.printerProfile) {
       steps.push(
         t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
-        t("export.step.importConfigs", { count: report.files.length - 1 }),
+        t("export.step.importConfig", { file: report.files[1] }),
         t("export.step.selectProfiles", {
           printer: report.printerProfile,
           name: report.presetName,
+          process,
         }),
       );
     } else if (report.printerProfile) {
       steps.push(
         t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+        t("export.step.selectProcess", {
+          printer: report.printerProfile,
+          process,
+        }),
       );
     } else {
       steps.push(t("export.step.choosePrinter"));

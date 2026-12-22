@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.17.0
+Version: 2.18.0
 
 Status: Approved
 
@@ -1033,6 +1033,8 @@ Severity: Warning, non-blocking. A setting of SlicyWeb has no equivalent in the 
 
 Since 2.12.0 (lot 119): PrusaSlicer: the settings of the whole plate (temperatures, fan, minimum layer time, retraction, travel, skirt, vase mode) are not written in a file, because PrusaSlicer fills every setting missing from an imported profile with its factory values (message export.issue.manualSettings); the report lists them with their values, to set by hand. EXP_015 and EXP_009 apply to this list as to a profile; EXP_016 is never given for PrusaSlicer (no profile of PrusaSlicer is named).
 
+Since 2.18.0 (lot 181, ADR-049, decision 187 Q23 A): PrusaSlicer keeps the settings of the whole plate of its own printer and filament profiles, named in the report; the message export.issue.manualSettings is removed, no value is listed except the vase mode when every object is a vase. EXP_009 and the common values of EXP_015 are no longer given for PrusaSlicer.
+
 
 ## EXP_008
 
@@ -1119,7 +1121,7 @@ Common Value Different Between Objects
 
 ```
 
-Severity: Warning, non-blocking (lot 115 Q11 A). The target slicer accepts one value for the whole plate and the objects differ: the smallest layer height, the strongest adhesion (raft, brim, skirt, none) and the tree supports when an object with supports uses them are exported; the report names the objects that do not get their own value. Since 2.10.0 (lot 117): also the skirt (on for the whole plate when one object has it), the vase mode (off unless every object is a vase) and the common values (temperatures, fan, minimum layer time, retraction, travel), taken from the first object when the objects differ. Since 2.11.0 (lot 118): written for Cura, the only slicer where the layer height, the adhesion and the support type are for the whole plate (messages export.issue.plateLayer, plateAdhesion, plateSupport); the raft is never exported (EXP_007), the strongest adhesion is taken among the other objects.
+Severity: Warning, non-blocking (lot 115 Q11 A). The target slicer accepts one value for the whole plate and the objects differ: the smallest layer height, the strongest adhesion (raft, brim, skirt, none) and the tree supports when an object with supports uses them are exported; the report names the objects that do not get their own value. Since 2.10.0 (lot 117): also the skirt (on for the whole plate when one object has it), the vase mode (off unless every object is a vase) and the common values (temperatures, fan, minimum layer time, retraction, travel), taken from the first object when the objects differ. Since 2.11.0 (lot 118): written for Cura, the only slicer where the layer height, the adhesion and the support type are for the whole plate (messages export.issue.plateLayer, plateAdhesion, plateSupport); the raft is never exported (EXP_007), the strongest adhesion is taken among the other objects. Since 2.18.0 (lot 181, decision 187 Q21 A, Q23 A): the skirt is no longer exported to OrcaSlicer, Bambu Studio and PrusaSlicer (the process of the slicer gives it): the message export.issue.plateSkirt is removed; for OrcaSlicer and Bambu Studio the common values no longer include the travel (not exported).
 
 
 ## EXP_016
@@ -1132,7 +1134,7 @@ Printer Or Filament Without Equivalent In The Slicer
 
 Severity: Warning, non-blocking (lot 115 Q6 A). The printer has no known equivalent in the target slicer (always for a printer of the user): the objects and their own settings are exported, the common settings are not; the report says to choose the printer in the slicer.
 
-Since 2.10.0 (lot 117): also a material family without a generic filament of the slicer for that printer (for example ABS on the Bambu Lab A1 mini in Bambu Studio): the process profile is exported, the filament profile is not; the report says to choose the filament in the slicer.
+Since 2.10.0 (lot 117): also a material family without a generic filament of the slicer for that printer (for example ABS on the Bambu Lab A1 mini in Bambu Studio): the process profile is exported, the filament profile is not; the report says to choose the filament in the slicer. Since 2.18.0 (lot 181): no process profile is written; the report names the process of the printer to choose.
 
 Since 2.11.0 (lot 118): Cura: a printer without a definition in Cura (cura_family/mapping.json): only the 3MF is written, without the profile of Cura; the report says to choose the printer in Cura. Cura has no filament profile: this warning is never given for the filament in Cura.
 

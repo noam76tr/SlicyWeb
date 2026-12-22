@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.6.1
+Version: 2.7.0
 
 Status: Approved
 
@@ -1655,6 +1655,8 @@ Update System
 
 2.6.1 (technical Phase 18, lot 178, decision 184): Phase 18, Online Version, Completed (2026-12-21): SlicyWeb 1.1.0 published for Windows and online at https://slicyweb.pages.dev/ (Cloudflare Pages, decision 183).
 
+2.7.0 (ADR-049, technical Phase 19, lot 181, decisions 185 to 187): targeted supports, expert settings, zero setting in the slicer. From an imported STL or 3MF, the slicer receives everything for the most precise and smooth part; in the slicer only "slice" remains. Five subjects, in this order: File > Import… (lot 179), zero setting (lot 181: one file to import for OrcaSlicer and Bambu Studio, a Cura profile imported once, nothing to copy for PrusaSlicer), targeted supports (only where needed, islands always supported), expert settings (seam, variable layer height, ironing, stronger walls, small parts), orientation (quality of the surfaces). Then SlicyWeb 1.2.0 for Windows and the site.
+
 
 
 ---
@@ -1830,6 +1832,14 @@ v1.0
 Target Slicer Export
 
 Stable Release
+
+v1.1
+
+Online Version
+
+v1.2
+
+Targeted Supports, Expert Settings, Zero Setting In The Slicer
 
 ```
 

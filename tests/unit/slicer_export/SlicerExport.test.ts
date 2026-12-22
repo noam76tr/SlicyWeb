@@ -140,7 +140,6 @@ describe("Conversions", () => {
     expect(bambuFileNames("Support")).toEqual({
       model: "Support.3mf",
       filament: "Support - filament.json",
-      process: "Support - process.json",
     });
     expect(presetName("Support")).toBe("Support - SlicyWeb");
   });
@@ -255,14 +254,16 @@ describe("Settings mapper", () => {
       }),
     );
 
-    expect(plate.process).not.toBeNull();
+    // Lot 181 (Q21 A): no process profile, the process of the slicer named
+    expect(plate.process).toBeNull();
+    expect(plate.processProfile).not.toBeNull();
     expect(plate.filament).toBeNull();
     expect(plate.warnings.map((issue) => issue.key)).toContain(
       "export.issue.noFilament",
     );
   });
 
-  it("gives the skirt to the whole plate and names the others (EXP_015)", () => {
+  it("leaves the skirt and the travel to the process of the slicer (lot 181, Q21 A)", () => {
     const two = request({
       boxes: [
         { name: "A", size: 20, x: -40, y: 0 },
@@ -279,12 +280,18 @@ describe("Settings mapper", () => {
       },
     );
     const plate = mapper.map(value);
-    const skirt = plate.warnings.find(
-      (issue) => issue.key === "export.issue.plateSkirt",
-    );
 
-    expect(plate.process!.skirt_loops).toBe("1");
-    expect(skirt?.params.objects).toBe("B");
+    expect(plate.process).toBeNull();
+    expect(JSON.stringify(plate)).not.toContain("skirt_loops");
+    expect(JSON.stringify(plate)).not.toContain("travel_speed");
+    expect(codes(plate.warnings)).not.toContain("EXP_015");
+
+    // Only the travel differs: no warning, the travel is not exported
+    const travel = withProfile(two, 1, (profile) => {
+      profile.speed.travel += 50;
+    });
+
+    expect(codes(mapper.map(travel).warnings)).not.toContain("EXP_015");
   });
 
   it("turns the vase mode on only when every object is a vase", () => {
@@ -299,7 +306,7 @@ describe("Settings mapper", () => {
     });
     const plate = mapper.map(oneVase);
 
-    expect(plate.process!.spiral_mode).toBe("0");
+    expect(plate.vaseMode).toBe(false);
     expect(
       plate.warnings.find((issue) => issue.key === "export.issue.plateVase")
         ?.params.objects,
@@ -309,7 +316,7 @@ describe("Settings mapper", () => {
       profile.vaseMode = true;
     });
 
-    expect(mapper.map(allVases).process!.spiral_mode).toBe("1");
+    expect(mapper.map(allVases).vaseMode).toBe(true);
   });
 
   it("takes the common values of the first object and names the others", () => {
@@ -434,10 +441,10 @@ describe("Bambu family exporter", () => {
       "Plate",
     );
 
+    // Lot 181 (Q21 A): no process profile
     expect(files.map((file) => file.name)).toEqual([
       "Plate.3mf",
       "Plate - filament.json",
-      "Plate - process.json",
     ]);
 
     const model = unzip(files[0].bytes);
@@ -480,9 +487,52 @@ describe("Bambu family exporter", () => {
       plate.objects[1].settings.layer_height,
     );
     expect(config).toContain('<part id="2" subtype="normal_part">');
+    // No vase: no plate of the slicer in the 3MF
+    expect(config).not.toContain("<plate>");
   });
 
-  it("writes the two profiles to import, inheriting the profiles of the slicer", () => {
+  it("writes the vase mode of the whole plate in the 3MF (lot 181, Q21 A)", () => {
+    const two = request({
+      boxes: [
+        { name: "A", size: 20, x: -40, y: 0 },
+        { name: "B", size: 20, x: 40, y: 0 },
+      ],
+    });
+    const vases = withProfile(
+      withProfile(two, 0, (profile) => {
+        profile.vaseMode = true;
+      }),
+      1,
+      (profile) => {
+        profile.vaseMode = true;
+      },
+    );
+    const files = new BambuFamilyExporter(MAPPING.slicers.orcaslicer).build(
+      vases,
+      mapper.map(vases),
+      "Plate",
+    );
+    const config = unzip(files[0].bytes)["Metadata/model_settings.config"];
+    const plate = config.split("<plate>")[1].split("</plate>")[0];
+
+    expect(files.map((file) => file.name)).toEqual([
+      "Plate.3mf",
+      "Plate - filament.json",
+    ]);
+    // As OrcaSlicer writes its plates (bbs_3mf.cpp): plate 1, the vase
+    // mode read with std::boolalpha ("true"), each object of the plate
+    expect(plate).toContain('<metadata key="plater_id" value="1"/>');
+    expect(plate).toContain('<metadata key="spiral_mode" value="true"/>');
+    expect(plate.match(/<model_instance>/g)).toHaveLength(2);
+    expect(plate).toContain('<metadata key="object_id" value="2"/>');
+    expect(config.indexOf("<plate>")).toBeGreaterThan(
+      config.lastIndexOf("</object>"),
+    );
+    // The settings of the objects stay the same
+    expect(objectSettings(config, 1).layer_height).toBeDefined();
+  });
+
+  it("writes the filament profile to import, inheriting the filament of the slicer", () => {
     const value = request();
     const plate = mapper.map(value);
     const files = new BambuFamilyExporter(MAPPING.slicers.orcaslicer).build(
@@ -491,7 +541,6 @@ describe("Bambu family exporter", () => {
       "Plate",
     );
     const filament = JSON.parse(strFromU8(files[1].bytes));
-    const process = JSON.parse(strFromU8(files[2].bytes));
 
     expect(filament).toMatchObject({
       type: "filament",
@@ -502,13 +551,7 @@ describe("Bambu family exporter", () => {
       filament_settings_id: ["Plate - SlicyWeb"],
       nozzle_temperature: plate.filament!.nozzle_temperature,
     });
-    expect(process).toMatchObject({
-      type: "process",
-      name: "Plate - SlicyWeb",
-      inherits: "0.20mm Standard @Creality K1 (0.4 nozzle)",
-      print_settings_id: "Plate - SlicyWeb",
-      skirt_loops: plate.process!.skirt_loops,
-    });
+    expect(files).toHaveLength(2);
   });
 
   it("writes the Bambu Studio version in the 3MF and in the profiles", () => {
@@ -526,7 +569,7 @@ describe("Bambu family exporter", () => {
     expect(unzip(files[0].bytes)["3D/3dmodel.model"]).not.toContain(
       'name="OrcaSlicer"',
     );
-    expect(JSON.parse(strFromU8(files[2].bytes)).version).toBe("2.0.0.0");
+    expect(JSON.parse(strFromU8(files[1].bytes)).version).toBe("2.0.0.0");
   });
 
   it("gives the version of the mark of OrcaSlicer from its Application mark (lot 142)", () => {
@@ -583,7 +626,7 @@ describe("Slicer export manager", () => {
     expect(fs.readdirSync(folder)).toEqual([]);
   });
 
-  it("writes the 3 files and gives the report", async () => {
+  it("writes the 2 files and gives the report", async () => {
     const result = await new SlicerExportManager(TEMPLATES).export(
       request(),
       path.join(folder, "Support.3mf"),
@@ -595,16 +638,17 @@ describe("Slicer export manager", () => {
 
     expect(fs.readdirSync(folder).sort()).toEqual([
       "Support - filament.json",
-      "Support - process.json",
       "Support.3mf",
     ]);
-    expect(report.files).toEqual([
-      "Support.3mf",
-      "Support - filament.json",
-      "Support - process.json",
-    ]);
+    expect(report.files).toEqual(["Support.3mf", "Support - filament.json"]);
     expect(report.folder).toBe(folder);
     expect(report.presetName).toBe("Support - SlicyWeb");
+    // Lot 181 (Q21 A): the process of the slicer to choose
+    expect(report.processProfile).toBe("0.20mm Standard @Creality K1 (0.4 nozzle)");
+    expect(report.profileFingerprint).toBeNull();
+    expect(report.printer).toBe(
+      `${request().printer.brand} ${request().printer.model}`,
+    );
     expect(report.objects[0].name).toBe("Cube");
     // Lot 126 (Q19 A): the preset of each object, no preset of the user
     expect(report.objects[0].userPresetName).toBeNull();

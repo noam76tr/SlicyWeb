@@ -95,9 +95,9 @@ SlicyWeb does not slice the models: it prepares the work for your slicer. File >
 
 What is written:
 
-- **Cura**: a 3MF file with the objects and their own settings, and a Cura profile with the settings of the whole plate, to import into Cura.
-- **OrcaSlicer** and **Bambu Studio**: a 3MF file, and next to it the filament and settings profiles, to import into the slicer.
-- **PrusaSlicer**: a 3MF file with the objects and their own settings. The settings of the whole plate are listed: set them by hand in PrusaSlicer.
+- **Cura**: a 3MF file with the objects and their own settings, and the Cura profile of this printer, this filament and this layer height (for example “SlicyWeb BIQU B1 PLA 0.20”), with the settings of the whole plate. Import it once; the report says when its values changed and it must be imported again.
+- **OrcaSlicer** and **Bambu Studio**: a 3MF file with the objects and their own settings, and next to it a filament profile, the only file to import. Choose the process named in the report (or another process of the printer): each object brings its own layer height, walls, infill and supports.
+- **PrusaSlicer**: a 3MF file with the objects and their own settings. The settings of the whole plate (temperatures, fan, retraction, travel, skirt) are those of the printer and filament profiles of PrusaSlicer named in the report: nothing to copy by hand.
 
 Hidden objects are not exported. When objects of the same plate have different settings that apply to the whole plate (temperature, layer height in Cura…), SlicyWeb says so and gives the value used.
 

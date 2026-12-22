@@ -95,9 +95,9 @@ SlicyWeb ne tranche pas les modèles : il prépare le travail pour votre slicer.
 
 Ce qui est écrit :
 
-- **Cura** : un fichier 3MF avec les objets et leurs propres réglages, et un profil Cura avec les réglages de tout le plateau, à importer dans Cura.
-- **OrcaSlicer** et **Bambu Studio** : un fichier 3MF, et à côté les profils de filament et de réglages, à importer dans le slicer.
-- **PrusaSlicer** : un fichier 3MF avec les objets et leurs propres réglages. Les réglages de tout le plateau sont listés : réglez-les à la main dans PrusaSlicer.
+- **Cura** : un fichier 3MF avec les objets et leurs propres réglages, et le profil Cura de cette imprimante, ce filament et cette hauteur de couche (par exemple « SlicyWeb BIQU B1 PLA 0.20 »), avec les réglages de tout le plateau. Importez-le une fois ; le rapport dit quand ses valeurs ont changé et qu'il faut l'importer de nouveau.
+- **OrcaSlicer** et **Bambu Studio** : un fichier 3MF avec les objets et leurs propres réglages, et à côté un profil de filament, le seul fichier à importer. Choisissez les réglages nommés dans le rapport (ou d'autres réglages de l'imprimante) : chaque objet apporte sa hauteur de couche, ses parois, son remplissage et ses supports.
+- **PrusaSlicer** : un fichier 3MF avec les objets et leurs propres réglages. Les réglages de tout le plateau (températures, ventilateur, rétraction, déplacement, jupe) sont ceux des profils d'imprimante et de filament de PrusaSlicer nommés dans le rapport : rien à recopier à la main.
 
 Les objets masqués ne sont pas exportés. Quand des objets du même plateau ont des réglages différents qui valent pour tout le plateau (température, hauteur de couche dans Cura…), SlicyWeb le dit et indique la valeur choisie.
 

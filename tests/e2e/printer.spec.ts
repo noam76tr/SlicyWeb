@@ -175,7 +175,8 @@ test("keeps the language of a settings.json without printer", async ({
     project: { autoSave: true, autoSaveInterval: 300 },
     files: { recentProjects: [] },
     layout: { objectGap: 10 },
-    export: { lastSlicer: null },
+    // Lot 181: the stable profiles of Cura exported, none yet
+    export: { lastSlicer: null, curaProfiles: [] },
     updates: { autoCheck: false },
   });
   expect(errors).toEqual([]);

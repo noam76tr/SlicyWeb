@@ -63,7 +63,7 @@ beforeEach(() => {
     },
     project: { autoSave: true, autoSaveInterval: 90 },
     layout: { objectGap: 7.5 },
-    export: { lastSlicer: null },
+    export: { lastSlicer: null, curaProfiles: [] },
     updates: { autoCheck: true },
   };
   invoke = vi.fn((channel: string, payload?: unknown) => {

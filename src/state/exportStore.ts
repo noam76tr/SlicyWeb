@@ -18,6 +18,7 @@ import { create } from "zustand";
 
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
 import type { ExportIssue, ExportReport } from "../types/SlicerExport";
+import type { CuraProfileRecord } from "../types/UserPreferences";
 
 /** Result of the check of the main process (export:slicer, check) */
 export interface ExportCheckResult {
@@ -56,6 +57,13 @@ interface ExportState {
   exportId: string | null;
   /** Code of the failure (EXP_005, EXP_006) */
   failure: string | null;
+  /**
+   * Stable profiles of Cura exported (export.curaProfiles, lot 181) and,
+   * after an export to Cura, the state of the profile of the report: new,
+   * unchanged since its last export, or changed (to import again)
+   */
+  curaProfiles: CuraProfileRecord[];
+  profileStatus: "new" | "unchanged" | "changed" | null;
 
   set: (state: Partial<Omit<ExportState, "set">>) => void;
 }
@@ -69,6 +77,8 @@ export const useExportStore = create<ExportState>((set) => ({
   report: null,
   exportId: null,
   failure: null,
+  curaProfiles: [],
+  profileStatus: null,
 
   set: (state) => set(state),
 }));

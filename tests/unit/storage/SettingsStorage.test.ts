@@ -79,7 +79,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
-      export: { lastSlicer: null },
+      export: { lastSlicer: null, curaProfiles: [] },
       updates: { autoCheck: true },
     });
   });
@@ -157,7 +157,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
-      export: { lastSlicer: null },
+      export: { lastSlicer: null, curaProfiles: [] },
       updates: { autoCheck: true },
     };
 
@@ -236,7 +236,7 @@ describe("Settings storage", () => {
       project: { autoSave: true, autoSaveInterval: 300 },
       files: { recentProjects: [] },
       layout: { objectGap: 10 },
-      export: { lastSlicer: null },
+      export: { lastSlicer: null, curaProfiles: [] },
       updates: { autoCheck: true },
     };
     const storage = new SettingsStorage(filePath);
@@ -388,11 +388,15 @@ describe("Settings storage", () => {
     });
     const storage = new SettingsStorage(filePath);
 
-    expect(storage.load().export).toEqual({ lastSlicer: null });
+    expect(storage.load().export).toEqual({ lastSlicer: null, curaProfiles: [] });
 
-    storage.save({ ...storage.load(), export: { lastSlicer: "bambustudio" } });
+    storage.save({
+      ...storage.load(),
+      export: { lastSlicer: "bambustudio", curaProfiles: [] },
+    });
     expect(new SettingsStorage(filePath).load().export).toEqual({
       lastSlicer: "bambustudio",
+      curaProfiles: [],
     });
 
     writeSettings({
@@ -405,8 +409,55 @@ describe("Settings storage", () => {
     });
     const loaded = new SettingsStorage(filePath).load();
 
-    expect(loaded.export).toEqual({ lastSlicer: null });
+    expect(loaded.export).toEqual({ lastSlicer: null, curaProfiles: [] });
     expect(loaded.language).toBe("fr");
+  });
+
+  it("keeps the stable profiles of Cura exported, each entry on its own (lot 181)", () => {
+    const good = { name: "SlicyWeb BIQU B1 PLA 0.20", fingerprint: "0a1b2c3d" };
+
+    writeSettings({
+      preferences: {
+        theme: "dark",
+        language: "fr",
+        units: "metric",
+        export: {
+          lastSlicer: "cura",
+          curaProfiles: [
+            good,
+            { name: "Bad", fingerprint: "XYZ" },
+            { name: good.name, fingerprint: "ffffffff" },
+            "nothing",
+          ],
+        },
+      },
+    });
+
+    const storage = new SettingsStorage(filePath);
+
+    // Invalid entries and the repeated name are left out
+    expect(storage.load().export).toEqual({
+      lastSlicer: "cura",
+      curaProfiles: [good],
+    });
+
+    // 50 at most
+    const many = Array.from({ length: 51 }, (_, index) => ({
+      name: `P${index}`,
+      fingerprint: "00000000",
+    }));
+
+    expect(() =>
+      storage.save({
+        ...storage.load(),
+        export: { lastSlicer: "cura", curaProfiles: many },
+      }),
+    ).toThrow();
+    storage.save({
+      ...storage.load(),
+      export: { lastSlicer: "cura", curaProfiles: many.slice(0, 50) },
+    });
+    expect(new SettingsStorage(filePath).load().export.curaProfiles).toHaveLength(50);
   });
 
   it("searches for a new version by default, keeps the choice, ignores an invalid value (lot 154)", () => {

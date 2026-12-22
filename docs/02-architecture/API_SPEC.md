@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.13.0
+Version: 2.14.0
 
 Status: Approved
 
@@ -353,9 +353,11 @@ request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, m
 | `export:slicer` | `{ action: "export", request, projectToken, dialog: { title, filterName } }` | the plate is checked again; a rule failed: `{ blocked: true, errors }` and no dialog; dialog cancelled: `{ cancelled: true }`; otherwise `{ report, exportId }` (the Export Report: files, folder, objects, profiles, warnings, manualSettings) |
 | `export:showInFolder` | `{ exportId }` | `{}`: the folder window of Windows opens with the 3MF selected; an unknown id: EXP_006 |
 
-projectToken is the token of the project opened or saved (ProjectIPC Channels), or null: the folder proposed is the folder of the last export of the session, otherwise the folder of the project, otherwise Documents. .3mf is added when missing; the two profiles are written next to the 3MF.
+projectToken is the token of the project opened or saved (ProjectIPC Channels), or null: the folder proposed is the folder of the last export of the session, otherwise the folder of the project, otherwise Documents. .3mf is added when missing; the profiles are written next to the 3MF (2.14.0, lot 181: one filament profile for OrcaSlicer and Bambu Studio, the stable profile for Cura).
 
-manualSettings (2.4.0, lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): the settings of the whole plate to set by hand in the slicer, each `{ setting, value }`: setting one of nozzleTemperature, bedTemperature, fanSpeed, minimumLayerTime, retractionDistance, retractionSpeed, travelSpeed (value a number, in °C, %, s, mm or mm/s) or skirt, vaseMode (value true or false). Empty for every slicer but PrusaSlicer. The window validates the report with Zod (SlicerExportService).
+manualSettings (2.4.0, lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): the settings of the whole plate to set by hand in the slicer, each `{ setting, value }`: setting one of nozzleTemperature, bedTemperature, fanSpeed, minimumLayerTime, retractionDistance, retractionSpeed, travelSpeed (value a number, in °C, %, s, mm or mm/s) or skirt, vaseMode (value true or false). Empty for every slicer but PrusaSlicer. The window validates the report with Zod (SlicerExportService). Since 2.14.0 (lot 181, decision 187 Q23 A): for PrusaSlicer, only `{ setting: "vaseMode", value: true }` when every object is a vase, otherwise empty; the other settings stay in the union for compatibility, unused.
+
+Zero setting (2.14.0, lot 181, ADR-049; SLICER_EXPORT_SPEC.md 2.6.0), fields added to the Export Report: profileFingerprint, for Cura the fingerprint of the values of the stable profile (8 hexadecimal digits), null for the other slicers or without profile; printer, the brand and model of the printer of SlicyWeb; material, the brand and name of the filament, or the name of the material without filament (both shown in the steps of PrusaSlicer). presetName: for Cura, the name of the stable profile of the printer, the filament and the layer height (its file is "<presetName>.curaprofile"); otherwise "<name> - SlicyWeb". processProfile: for OrcaSlicer and Bambu Studio, the name of the process of the slicer to choose (no process profile is written any more); null for Cura and PrusaSlicer. The window compares profileFingerprint with export.curaProfiles (DATA_SCHEMA.md 3.30.0) and saves the list with settings:update.
 
 cutDepth (2.7.0, lot 139, ADR-045; SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects): in each object of the report, the depth in mm cut from an object sunk under the plate, or null for an object on the plate. A sunk object whose cut cannot be closed blocks the export: EXP_018 in errors (check and export).
 

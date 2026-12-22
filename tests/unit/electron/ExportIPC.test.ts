@@ -136,7 +136,6 @@ describe("Export IPC", () => {
     expect(response.data.report.files).toEqual([
       "Support.3mf",
       "Support - filament.json",
-      "Support - process.json",
     ]);
     expect(fs.existsSync(path.join(folder, "Support.3mf"))).toBe(true);
 

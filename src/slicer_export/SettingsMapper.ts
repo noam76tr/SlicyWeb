@@ -7,10 +7,15 @@
  * Settings Mapping, Settings Of Several Objects, Slicer Profile Names):
  * - the settings of each object (layer height, walls, top and bottom
  *   layers, infill, supports, brim, speeds of the walls and of the infill);
- * - the common settings of the process profile (travel, skirt, vase mode)
- *   and of the filament profile (temperatures of every plate type, fan,
- *   minimum layer time, retraction);
- * - the names of the profiles of the slicer they inherit from.
+ * - the common settings of the filament profile (temperatures of every
+ *   plate type, fan, minimum layer time, retraction);
+ * - the vase mode of the whole plate, written in the 3MF (lot 181);
+ * - the names of the profiles of the slicer they inherit from, and of the
+ *   process of the slicer to choose.
+ *
+ * Lot 181 (decision 187, Q21 A): no process profile. The travel speed and
+ * the skirt are those of the process of the slicer; every other setting
+ * of the process goes with each object.
  *
  * Values never guessed: a value of a list without translation is not
  * exported (EXP_008), a setting without equivalent is not exported
@@ -83,7 +88,10 @@ export function materialFamily(category: string): string {
 }
 
 /** The common values of a recommendation (the same for every object) */
-export function commonValues(profile: RecommendedProfile): string {
+export function commonValues(
+  profile: RecommendedProfile,
+  travel = true,
+): string {
   return JSON.stringify([
     profile.temperature.nozzle,
     profile.temperature.bed,
@@ -91,7 +99,8 @@ export function commonValues(profile: RecommendedProfile): string {
     profile.cooling.minimumLayerTime,
     profile.retraction.distance,
     profile.retraction.speed,
-    profile.speed.travel,
+    // Lot 181: the travel speed is exported to Cura only
+    ...(travel ? [profile.speed.travel] : []),
   ]);
 }
 
@@ -117,22 +126,10 @@ export class SettingsMapper {
     const profiles = request.objects.map(profileOf);
     const first = profiles[0];
 
-    // Values of the whole plate (Settings Of Several Objects)
-    const skirt = request.objects.some(
-      (object) => profileOf(object).adhesion === "skirt",
-    );
-    const withoutSkirt = request.objects.filter(
-      (object) => profileOf(object).adhesion === "none",
-    );
-
-    if (skirt && withoutSkirt.length > 0) {
-      warnings.push(
-        warning("EXP_015", "export.issue.plateSkirt", {
-          objects: names(withoutSkirt),
-        }),
-      );
-    }
-
+    // Values of the whole plate (Settings Of Several Objects). Lot 181
+    // (decision 187, Q21 A): no process profile; the skirt and the travel
+    // speed are those of the process of the slicer; the vase mode goes in
+    // the plate of the 3MF
     const vase = profiles.every((profile) => profile.vaseMode);
     const vaseObjects = request.objects.filter(
       (object) => profileOf(object).vaseMode,
@@ -147,7 +144,8 @@ export class SettingsMapper {
     }
 
     const different = request.objects.filter(
-      (object) => commonValues(profileOf(object)) !== commonValues(first),
+      (object) =>
+        commonValues(profileOf(object), false) !== commonValues(first, false),
     );
 
     if (different.length > 0) {
@@ -184,13 +182,6 @@ export class SettingsMapper {
     }
 
     const settings = this.mapping.settings;
-    const process: Record<string, string> | null = printerNames
-      ? {
-          [settings.process.travelSpeed]: slicerNumber(first.speed.travel),
-          [settings.process.skirtLoops]: skirt ? "1" : "0",
-          [settings.process.vaseMode]: this.boolean(vase),
-        }
-      : null;
 
     let filament: Record<string, string[]> | null = null;
 
@@ -218,11 +209,12 @@ export class SettingsMapper {
 
     return {
       objects,
-      process,
+      process: null,
       filament,
       printerProfile: printerNames?.printer ?? null,
       processProfile: printerNames?.process ?? null,
       filamentProfile,
+      vaseMode: vase,
       warnings,
     };
   }

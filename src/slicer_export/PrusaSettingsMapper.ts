@@ -14,11 +14,15 @@
  * retraction, travel, skirt, vase mode) are not written in a file:
  * PrusaSlicer fills every setting missing from an imported profile with
  * its factory value, never with the value of the printer
- * (PresetBundle.cpp). They are given to the report, to be set by hand
- * (decision 131), with the rules of the plate (EXP_015).
+ * (PresetBundle.cpp). Lot 181 (decision 187, Q23 A): they are those of
+ * the printer and filament profiles of PrusaSlicer chosen (made by Prusa
+ * or the maker), no longer given to set by hand (decision 131 until lot
+ * 180). The report names the printer and the filament family to choose;
+ * only the vase mode, on when every object is a vase, stays to set by
+ * hand (a switch of the whole plate, no value).
  *
  * Values never guessed, as SettingsMapper: EXP_007 (print speed, raft),
- * EXP_008, EXP_009. No profile name: EXP_016 is never given.
+ * EXP_008. No profile name: EXP_016 is never given.
  *
  * Without Electron (KI-024 B).
  *
@@ -39,7 +43,6 @@ import type {
 } from "../types/SlicerExport";
 
 import {
-  commonValues,
   names,
   profileOf,
   slicerNumber,
@@ -63,27 +66,10 @@ export class PrusaSettingsMapper {
 
     // speed.print has no single equivalent (SLICER_EXPORT_SPEC.md)
     warnings.push(warning("EXP_007", "export.issue.printSpeed"));
-    // The settings of the whole plate are set by hand (decision 131)
-    warnings.push(warning("EXP_007", "export.issue.manualSettings"));
 
-    const first = profileOf(request.objects[0]);
-
-    // Skirt: on when one object has it (Settings Of Several Objects)
-    const skirt = request.objects.some(
-      (object) => profileOf(object).adhesion === "skirt",
-    );
-    const withoutSkirt = request.objects.filter(
-      (object) => profileOf(object).adhesion === "none",
-    );
-
-    if (skirt && withoutSkirt.length > 0) {
-      warnings.push(
-        warning("EXP_015", "export.issue.plateSkirt", {
-          objects: names(withoutSkirt),
-        }),
-      );
-    }
-
+    // Lot 181 (decision 187, Q23 A): the settings of the whole plate are
+    // those of the profiles of PrusaSlicer; only the vase mode is set by
+    // hand, when every object is a vase
     const vase = request.objects.every((object) => profileOf(object).vaseMode);
     const vaseObjects = request.objects.filter(
       (object) => profileOf(object).vaseMode,
@@ -97,40 +83,9 @@ export class PrusaSettingsMapper {
       );
     }
 
-    const different = request.objects.filter(
-      (object) => commonValues(profileOf(object)) !== commonValues(first),
-    );
-
-    if (different.length > 0) {
-      warnings.push(
-        warning("EXP_015", "export.issue.plateCommon", {
-          object: request.objects[0].name,
-          objects: names(different),
-        }),
-      );
-    }
-
-    const manual: ManualSetting[] = [
-      { setting: "nozzleTemperature", value: first.temperature.nozzle },
-      { setting: "bedTemperature", value: first.temperature.bed },
-      { setting: "fanSpeed", value: first.cooling.fanSpeed },
-      { setting: "minimumLayerTime", value: first.cooling.minimumLayerTime },
-    ];
-
-    if (request.printer.extruder.type === "unknown") {
-      warnings.push(warning("EXP_009", "export.issue.retraction"));
-    } else {
-      manual.push(
-        { setting: "retractionDistance", value: first.retraction.distance },
-        { setting: "retractionSpeed", value: first.retraction.speed },
-      );
-    }
-
-    manual.push(
-      { setting: "travelSpeed", value: first.speed.travel },
-      { setting: "skirt", value: skirt },
-      { setting: "vaseMode", value: vase },
-    );
+    const manual: ManualSetting[] = vase
+      ? [{ setting: "vaseMode", value: true }]
+      : [];
 
     return {
       objects,

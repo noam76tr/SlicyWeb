@@ -124,12 +124,8 @@ describe("Prusa settings mapper", () => {
     expect(plate.filament).toBeNull();
     expect(plate.printerProfile).toBeNull();
     expect(codes(plate.warnings)).not.toContain("EXP_016");
-    expect(keys(plate.warnings)).toEqual(
-      expect.arrayContaining([
-        "export.issue.printSpeed",
-        "export.issue.manualSettings",
-      ]),
-    );
+    // Lot 181 (Q23 A): no value of the plate to set by hand
+    expect(keys(plate.warnings)).toEqual(["export.issue.printSpeed"]);
   });
 
   it("writes the supports and the brim of each object", () => {
@@ -173,24 +169,17 @@ describe("Prusa settings mapper", () => {
     ]);
   });
 
-  it("gives the settings of the whole plate to set by hand", () => {
-    const value = prusa();
-    const profile = value.objects[0].recommendation!.recommendedProfile;
+  it("gives no value of the plate to copy by hand (lot 181, decision 187, Q23 A)", () => {
+    const value = withProfile(prusa(), 0, (profile) => {
+      profile.adhesion = "skirt";
+    });
 
-    expect(mapper.map(value).manual).toEqual([
-      { setting: "nozzleTemperature", value: profile.temperature.nozzle },
-      { setting: "bedTemperature", value: profile.temperature.bed },
-      { setting: "fanSpeed", value: profile.cooling.fanSpeed },
-      { setting: "minimumLayerTime", value: profile.cooling.minimumLayerTime },
-      { setting: "retractionDistance", value: profile.retraction.distance },
-      { setting: "retractionSpeed", value: profile.retraction.speed },
-      { setting: "travelSpeed", value: profile.speed.travel },
-      { setting: "skirt", value: profile.adhesion === "skirt" },
-      { setting: "vaseMode", value: profile.vaseMode },
-    ]);
+    // The temperatures, fan, retraction, travel and skirt are those of the
+    // printer and filament profiles of PrusaSlicer
+    expect(mapper.map(value).manual).toEqual([]);
   });
 
-  it("applies the rules of the plate (EXP_015)", () => {
+  it("asks only the vase mode, when every object is a vase (EXP_015)", () => {
     let value = prusa({
       boxes: [
         { name: "Vase", size: 20, x: -30, y: 0 },
@@ -209,31 +198,25 @@ describe("Prusa settings mapper", () => {
     });
 
     const plate = mapper.map(value);
-    const manual = Object.fromEntries(
-      plate.manual!.map((item) => [item.setting, item.value]),
-    );
 
-    expect(manual.skirt).toBe(true);
-    expect(manual.vaseMode).toBe(false);
-    expect(manual.nozzleTemperature).toBe(215);
-    expect(plate.warnings).toContainEqual(
-      expect.objectContaining({
-        key: "export.issue.plateSkirt",
-        params: { objects: "Cube" },
-      }),
-    );
+    expect(plate.manual).toEqual([]);
     expect(plate.warnings).toContainEqual(
       expect.objectContaining({
         key: "export.issue.plateVase",
         params: { objects: "Vase" },
       }),
     );
-    expect(plate.warnings).toContainEqual(
-      expect.objectContaining({
-        key: "export.issue.plateCommon",
-        params: { object: "Vase", objects: "Cube" },
-      }),
-    );
+    // Skirt and temperatures: no longer exported, no warning
+    expect(keys(plate.warnings)).not.toContain("export.issue.plateCommon");
+
+    const vases = withProfile(value, 1, (profile) => {
+      profile.vaseMode = true;
+    });
+
+    expect(mapper.map(vases).manual).toEqual([
+      { setting: "vaseMode", value: true },
+    ]);
+    expect(codes(mapper.map(vases).warnings)).not.toContain("EXP_015");
   });
 
   it("does not export a raft (EXP_007) nor a pattern without name (EXP_008)", () => {
@@ -250,13 +233,11 @@ describe("Prusa settings mapper", () => {
     );
   });
 
-  it("does not give the retraction of an unknown extruder (EXP_009)", () => {
+  it("leaves the retraction to PrusaSlicer, even for an unknown extruder (lot 181)", () => {
     const plate = mapper.map(prusa({ printerId: "biqu_b1" }));
-    const settings = plate.manual!.map((item) => item.setting);
 
-    expect(settings).not.toContain("retractionDistance");
-    expect(settings).not.toContain("retractionSpeed");
-    expect(codes(plate.warnings)).toContain("EXP_009");
+    expect(plate.manual).toEqual([]);
+    expect(codes(plate.warnings)).not.toContain("EXP_009");
   });
 });
 
@@ -331,7 +312,7 @@ describe("Prusa export manager", () => {
     expect(check.filamentProfile).toBeNull();
   });
 
-  it("writes the 3MF and gives the report with the values by hand", async () => {
+  it("writes the 3MF and gives the report with the printer and filament to choose", async () => {
     const manager = new SlicerExportManager(TEMPLATES);
     const value = prusa();
     const result = await manager.export(value, path.join(folder, "Support.3mf"));
@@ -342,7 +323,12 @@ describe("Prusa export manager", () => {
     expect(report.versions).toEqual(["2.9"]);
     expect(report.files).toEqual(["Support.3mf"]);
     expect(report.printerProfile).toBeNull();
-    expect(report.manualSettings).toEqual(mapper.map(value).manual);
+    expect(report.manualSettings).toEqual([]);
+    // Lot 181 (Q23 A): what to choose in PrusaSlicer
+    expect(report.printer).toBe(`${value.printer.brand} ${value.printer.model}`);
+    expect(report.material).toBe(
+      `${value.filament!.brand} ${value.filament!.name}`,
+    );
     expect(manager.fileNames(path.join(folder, "Support.3mf"), "prusaslicer")).toEqual(
       report.files,
     );

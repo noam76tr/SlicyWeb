@@ -38,6 +38,8 @@
  *   updates), or with an invalid autoCheck, searches at the start.
  * - export (3.18.0, lot 117): a settings.json written before 3.18.0 (no
  *   export), or with an invalid lastSlicer, loads with null.
+ *   curaProfiles (3.30.0, lot 181): none before 3.30.0; each entry read
+ *   on its own (an invalid one, or a repeated name, is left out).
  * - layout (3.17.0, lot 114, Q4 A): a settings.json written before 3.17.0
  *   (no layout) takes a space of 10 mm between the objects; an invalid
  *   objectGap takes 10 mm.
@@ -67,11 +69,13 @@ import { MAX_RECENT_PROJECTS } from "../constants/ApplicationConstants";
 import {
   CostPreferencesSchema,
   CostPriceSchema,
+  CuraProfileRecordSchema,
   defaultCostPreferences,
   DEFAULT_USER_PREFERENCES,
   ExportPreferencesSchema,
   UpdatePreferencesSchema,
   LayoutPreferencesSchema,
+  MAX_CURA_PROFILES,
   MaterialPreferencesSchema,
   PrinterPowerSchema,
   PrinterPreferencesSchema,
@@ -179,7 +183,7 @@ export class SettingsStorage {
       project: { ...DEFAULT_USER_PREFERENCES.project },
       files: { recentProjects: [] },
       layout: { ...DEFAULT_USER_PREFERENCES.layout },
-      export: { ...DEFAULT_USER_PREFERENCES.export },
+      export: { lastSlicer: null, curaProfiles: [] },
       updates: { ...DEFAULT_USER_PREFERENCES.updates },
     });
   }
@@ -342,13 +346,45 @@ function readExport(value: unknown): UserPreferences["export"] {
     return { ...fallback };
   }
 
+  const entries = value as Record<string, unknown>;
+
   return {
     lastSlicer: readField(
       ExportPreferencesSchema.shape.lastSlicer,
-      (value as Record<string, unknown>).lastSlicer,
+      entries.lastSlicer,
       fallback.lastSlicer,
     ),
+    curaProfiles: readCuraProfiles(entries.curaProfiles),
   };
+}
+
+/**
+ * The stable profiles of Cura exported (3.30.0, lot 181): each entry on
+ * its own (an invalid one, or a repeated name, is left out); none for a
+ * settings.json written before 3.30.0
+ */
+function readCuraProfiles(
+  value: unknown,
+): UserPreferences["export"]["curaProfiles"] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const records: UserPreferences["export"]["curaProfiles"] = [];
+
+  for (const entry of value) {
+    const record = CuraProfileRecordSchema.safeParse(entry);
+
+    if (
+      record.success &&
+      records.length < MAX_CURA_PROFILES &&
+      !records.some((known) => known.name === record.data.name)
+    ) {
+      records.push(record.data);
+    }
+  }
+
+  return records;
 }
 
 /**

@@ -260,7 +260,8 @@ test("export: the files are downloaded, no folder to show", async ({
   ).toHaveCount(0);
   await expect
     .poll(() => [...names].sort())
-    .toEqual(["cube - filament.json", "cube - process.json", "cube.3mf"]);
+    // Lot 181 (decision 187, Q21 A): no process profile
+    .toEqual(["cube - filament.json", "cube.3mf"]);
 
   expect(errors).toEqual([]);
 });

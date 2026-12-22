@@ -32,7 +32,11 @@ import {
   CuraFamilyExporter,
   curaFileNames,
 } from "../../../src/slicer_export/CuraFamilyExporter";
-import { CuraSettingsMapper } from "../../../src/slicer_export/CuraSettingsMapper";
+import {
+  CuraSettingsMapper,
+  curaProfileName,
+  fingerprint,
+} from "../../../src/slicer_export/CuraSettingsMapper";
 import { ExportValidator } from "../../../src/slicer_export/ExportValidator";
 import { slicerNumber } from "../../../src/slicer_export/SettingsMapper";
 import { SlicerExportManager } from "../../../src/slicer_export/SlicerExportManager";
@@ -407,11 +411,55 @@ describe("Cura validation", () => {
 describe("Cura family exporter", () => {
   const exporter = new CuraFamilyExporter(MAPPING.slicers.cura);
 
-  it("names the files: the profile is named after the export", () => {
-    expect(curaFileNames("Support")).toEqual({
+  /** Name of the stable profile of the plate of cura() (lot 181) */
+  const STABLE = "SlicyWeb Creality Ender-3 V2 Bambu Lab PLA Basic 0.20";
+
+  it("names the files: the stable profile of the printer, filament and layer (lot 181, Q22 A)", () => {
+    expect(curaFileNames("Support", STABLE)).toEqual({
       model: "Support.3mf",
-      profile: "Support - SlicyWeb.curaprofile",
+      profile: `${STABLE}.curaprofile`,
     });
+    expect(curaProfileName(cura(), 0.2)).toBe(STABLE);
+    // Without a filament: the material; the layer height with 2 decimals
+    expect(curaProfileName(cura({ filamentId: null }), 0.12)).toBe(
+      `SlicyWeb Creality Ender-3 V2 ${cura({ filamentId: null }).material.name} 0.12`,
+    );
+
+    // A name of Windows: no forbidden character, no final point
+    const odd = cura();
+
+    odd.printer = { ...odd.printer, brand: 'A<b>:c"d/e\\f|g?h*', model: "M\tN." };
+    expect(curaProfileName(odd, 0.2)).toBe(
+      "SlicyWeb A-b--c-d-e-f-g-h- M N. Bambu Lab PLA Basic 0.20",
+    );
+  });
+
+  it("gives the profile a fingerprint that changes only with its values (lot 181, Q22 A)", () => {
+    const value = cura();
+    const plate = mapper.map(value);
+
+    expect(plate.profileName).toBe(STABLE);
+    expect(plate.profileFingerprint).toMatch(/^[0-9a-f]{8}$/);
+
+    // Other objects, other names, same values: the same profile
+    const other = cura({
+      boxes: [
+        { name: "Autre", size: 30, x: 10, y: 10 },
+        { name: "Encore", size: 10, x: -40, y: 0 },
+      ],
+    });
+
+    expect(mapper.map(other).profileFingerprint).toBe(plate.profileFingerprint);
+
+    // A value of the plate changed: the same name, another fingerprint
+    const brim = withProfile(value, 0, (profile) => {
+      profile.adhesion = profile.adhesion === "brim" ? "skirt" : "brim";
+    });
+
+    expect(mapper.map(brim).profileName).toBe(STABLE);
+    expect(mapper.map(brim).profileFingerprint).not.toBe(plate.profileFingerprint);
+    expect(fingerprint(["a"])).not.toBe(fingerprint(["b"]));
+    expect(fingerprint([])).toBe("811c9dc5");
   });
 
   it("writes a 3MF with the settings of each object for Cura", () => {
@@ -426,7 +474,7 @@ describe("Cura family exporter", () => {
 
     expect(files.map((file) => file.name)).toEqual([
       "Plate.3mf",
-      "Plate - SlicyWeb.curaprofile",
+      `${STABLE}.curaprofile`,
     ]);
 
     const model = unzip(files[0].bytes);
@@ -465,7 +513,7 @@ describe("Cura family exporter", () => {
 
     expect(sections.general).toEqual({
       version: "4",
-      name: "Plate - SlicyWeb",
+      name: STABLE,
       definition: "creality_base",
     });
     expect(sections.metadata).toEqual({
@@ -513,20 +561,25 @@ describe("Cura export manager", () => {
     const result = await manager.export(cura(), path.join(folder, "Support.3mf"));
     const report = (result as Extract<typeof result, { report: unknown }>).report;
 
+    const stable = "SlicyWeb Creality Ender-3 V2 Bambu Lab PLA Basic 0.20";
+
     expect(fs.readdirSync(folder).sort()).toEqual([
-      "Support - SlicyWeb.curaprofile",
+      `${stable}.curaprofile`,
       "Support.3mf",
     ]);
     expect(report.slicer).toBe("cura");
     expect(report.versions).toEqual(["5.13"]);
-    expect(report.files).toEqual(["Support.3mf", "Support - SlicyWeb.curaprofile"]);
-    expect(report.presetName).toBe("Support - SlicyWeb");
+    expect(report.files).toEqual(["Support.3mf", `${stable}.curaprofile`]);
+    // Lot 181 (Q22 A): the stable profile and the fingerprint of its values
+    expect(report.presetName).toBe(stable);
+    expect(report.profileFingerprint).toBe(mapper.map(cura()).profileFingerprint);
     expect(report.printerProfile).toBe("Creality Ender-3 / Ender-3 v2");
     expect(report.processProfile).toBeNull();
     expect(report.filamentProfile).toBeNull();
-    expect(manager.fileNames(path.join(folder, "Support.3mf"), "cura")).toEqual(
-      report.files,
-    );
+    expect(report.material).toBe("Bambu Lab PLA Basic");
+    expect(manager.fileNames(path.join(folder, "Support.3mf"), "cura")).toEqual([
+      report.files[0],
+    ]);
   });
 
   it("gives EXP_005 for a damaged Cura mapping file", () => {

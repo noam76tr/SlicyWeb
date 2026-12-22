@@ -111,9 +111,21 @@ export interface LayoutPreferences {
  * Export to the target slicer (DATA_SCHEMA.md 3.19.0, User Preferences
  * Schema: export; lot 115, Q27 A)
  */
+export interface CuraProfileRecord {
+  /** Name of the stable profile in Cura */
+  name: string;
+  /** Fingerprint of its values at the last export (8 hexadecimal digits) */
+  fingerprint: string;
+}
+
 export interface ExportPreferences {
   /** Last target slicer chosen in the Export window, or null */
   lastSlicer: TargetSlicer | null;
+  /**
+   * Stable profiles of Cura exported, the last one first, 50 at most
+   * (DATA_SCHEMA.md 3.30.0; lot 181, Q22 A)
+   */
+  curaProfiles: CuraProfileRecord[];
 }
 
 export interface UpdatePreferences {

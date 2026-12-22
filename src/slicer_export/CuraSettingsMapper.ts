@@ -23,6 +23,12 @@
  * another size, the objects are shifted in Cura (decision 130). Cura has no filament profile: the material is
  * chosen in Cura, the temperatures of SlicyWeb are in the profile.
  *
+ * Lot 181 (decision 187, Q22 A): the profile is stable, one per printer,
+ * filament and layer height (curaProfileName), imported once; its
+ * fingerprint (values, definition, quality type, setting version) lets
+ * the window say when the values changed and the profile must be
+ * imported again.
+ *
  * Without Electron (KI-024 B).
  *
  * Based on:
@@ -61,6 +67,62 @@ function supported(object: ExportObject): boolean {
   const profile = profileOf(object);
 
   return profile.supports.enabled && profile.supports.type !== "none";
+}
+
+/** Characters a file name of Windows cannot hold (and control characters) */
+const FILE_NAME_FORBIDDEN = /[<>:"/\\|?*]/g;
+
+/** Longest name of the stable profile (a file name of Windows) */
+const PROFILE_NAME_MAX = 120;
+
+/**
+ * Name of the stable profile of Cura (lot 181, decision 187, Q22 A):
+ * "SlicyWeb <printer> <filament> <layer height>", for example "SlicyWeb
+ * BIQU B1 PLA 0.20". The filament is the one chosen (brand and name), or
+ * else the material. Cura names an imported profile after its file name
+ * (CuraContainerRegistry.importProfile): the name is also a file name.
+ * Language-neutral: names of the profiles and a number with a point.
+ */
+export function curaProfileName(
+  request: ExportRequest,
+  layerHeight: number,
+): string {
+  const filament = request.filament
+    ? `${request.filament.brand} ${request.filament.name}`
+    : request.material.name;
+  const name = [
+    "SlicyWeb",
+    request.printer.brand,
+    request.printer.model,
+    filament,
+    layerHeight.toFixed(2),
+  ]
+    .join(" ")
+    .replace(FILE_NAME_FORBIDDEN, "-")
+    // Control characters: a space
+    .split("")
+    .map((char) => (char.charCodeAt(0) < 32 ? " " : char))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, PROFILE_NAME_MAX)
+    .replace(/[. ]+$/, "");
+
+  return name;
+}
+
+/** Fingerprint of a list of texts: FNV-1a, 32 bits, 8 hexadecimal digits */
+export function fingerprint(parts: string[]): string {
+  let hash = 0x811c9dc5;
+
+  for (const char of parts.join("\n")) {
+    const code = char.codePointAt(0) ?? 0;
+
+    hash ^= code;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+
+  return hash.toString(16).padStart(8, "0");
 }
 
 export class CuraSettingsMapper {
@@ -249,6 +311,18 @@ export class CuraSettingsMapper {
       printerProfile: printer.printer,
       processProfile: null,
       filamentProfile: null,
+      // Lot 181 (decision 187, Q22 A): one profile per printer, filament
+      // and layer height, imported once; its fingerprint tells the window
+      // when its values changed
+      profileName: curaProfileName(request, layer),
+      profileFingerprint: fingerprint([
+        printer.definition,
+        printer.qualityType,
+        String(target.settingVersion),
+        ...Object.entries(process)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+          .map(([key, value]) => `${key}=${value}`),
+      ]),
       warnings,
     };
   }

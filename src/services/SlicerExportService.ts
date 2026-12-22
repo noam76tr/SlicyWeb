@@ -18,6 +18,10 @@
  *   opens the Save dialog and writes the files; the report is shown in the
  *   window (not stored, Q25 A);
  * - showInFolder(): export:showInFolder.
+ * - Cura (lot 181, decision 187, Q22 A): the stable profile of the report
+ *   is compared with the last export of the same profile
+ *   (export.curaProfiles): new, unchanged or changed (to import again);
+ *   the window shows the steps that follow from it.
  *
  * The window never writes a file and never sends a path (SECURITY_SPEC.md,
  * Slicer Export Security). The visible objects are sent with their
@@ -31,6 +35,7 @@
  * - SLICER_EXPORT_SPEC.md 2.1.0
  * - API_SPEC.md (ExportIPC Channels)
  * - DATA_SCHEMA.md 3.19.0 (targetSlicer, export.lastSlicer)
+ * - DATA_SCHEMA.md 3.30.0 (export.curaProfiles)
  */
 
 import { z } from "zod";
@@ -42,6 +47,10 @@ import {
 import { PRESET_CATEGORIES } from "../constants/PresetConstants";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
+import {
+  CuraProfileRecordSchema,
+  MAX_CURA_PROFILES,
+} from "../schemas/UserPreferencesSchema";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
 import { useExportStore } from "../state/exportStore";
 import { useFilamentStore } from "../state/filamentStore";
@@ -50,8 +59,13 @@ import { useObjectStore } from "../state/objectStore";
 import { usePrinterStore } from "../state/printerStore";
 import { useProjectStore } from "../state/projectStore";
 import { useRecommendationStore } from "../state/recommendationStore";
+import type { CuraProfileRecord } from "../types/UserPreferences";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
+
+type ProfileStatus = NonNullable<
+  ReturnType<typeof useExportStore.getState>["profileStatus"]
+>;
 
 /** Names shown in the Object Panel, by objectId */
 export type NameOf = (objectId: string) => string;
@@ -105,6 +119,10 @@ const ReportSchema = z.object({
   processProfile: z.string().nullable(),
   filamentProfile: z.string().nullable(),
   presetName: z.string().nullable(),
+  // Stable profile of Cura, printer and filament of SlicyWeb (lot 181)
+  profileFingerprint: z.string().nullable(),
+  printer: z.string(),
+  material: z.string(),
   warnings: z.array(IssueSchema),
   // Settings of the whole plate to set by hand (PrusaSlicer, lot 119)
   manualSettings: z.array(
@@ -134,7 +152,13 @@ const SettingsSchema = z.object({
   success: z.literal(true),
   data: z.object({
     settings: z.object({
-      export: z.object({ lastSlicer: TargetSlicerSchema.nullable() }),
+      export: z.object({
+        lastSlicer: TargetSlicerSchema.nullable(),
+        curaProfiles: z
+          .array(CuraProfileRecordSchema)
+          .max(MAX_CURA_PROFILES)
+          .catch([]),
+      }),
     }),
   }),
 });
@@ -351,9 +375,42 @@ function watch(): () => void {
   };
 }
 
+/** Saves export as a whole: the last slicer and the profiles of Cura */
+async function saveExportPreferences(): Promise<void> {
+  const { lastSlicer, curaProfiles } = useExportStore.getState();
+
+  await invoke("settings:update", { export: { lastSlicer, curaProfiles } });
+}
+
 async function saveLastSlicer(slicer: TargetSlicer): Promise<void> {
   useExportStore.getState().set({ lastSlicer: slicer });
-  await invoke("settings:update", { export: { lastSlicer: slicer } });
+  await saveExportPreferences();
+}
+
+/**
+ * The stable profile of Cura of a report (lot 181, Q22 A): new, unchanged
+ * or changed since the last export of the same profile; the record of the
+ * profile becomes the first one (50 at most)
+ */
+export function profileStatusOf(
+  records: CuraProfileRecord[],
+  name: string,
+  fingerprint: string,
+): { status: ProfileStatus; records: CuraProfileRecord[] } {
+  const known = records.find((record) => record.name === name);
+  const status: ProfileStatus = !known
+    ? "new"
+    : known.fingerprint === fingerprint
+      ? "unchanged"
+      : "changed";
+
+  return {
+    status,
+    records: [
+      { name, fingerprint },
+      ...records.filter((record) => record.name !== name),
+    ].slice(0, MAX_CURA_PROFILES),
+  };
 }
 
 export const SlicerExportService = {
@@ -380,11 +437,12 @@ export const SlicerExportService = {
         return;
       }
 
-      const lastSlicer = result.data.data.settings.export.lastSlicer;
+      const { lastSlicer, curaProfiles } = result.data.data.settings.export;
       const store = useExportStore.getState();
 
       store.set({
         lastSlicer,
+        curaProfiles,
         targetSlicer:
           store.targetSlicer === null &&
           useProjectStore.getState().token === null
@@ -534,14 +592,34 @@ export const SlicerExportService = {
       markChanged();
     }
 
+    // Lot 181 (Q22 A): the stable profile of Cura, new or changed
+    const { presetName, profileFingerprint } = report.data;
+    let profileStatus: ProfileStatus | null = null;
+    let profilesChanged = false;
+
+    if (slicer === "cura" && presetName && profileFingerprint) {
+      const result = profileStatusOf(
+        useExportStore.getState().curaProfiles,
+        presetName,
+        profileFingerprint,
+      );
+
+      profileStatus = result.status;
+      profilesChanged = true;
+      useExportStore.getState().set({ curaProfiles: result.records });
+    }
+
     useExportStore.getState().set({
       step: "done",
       report: report.data as never,
       exportId: data.exportId,
+      profileStatus,
     });
 
     if (useExportStore.getState().lastSlicer !== slicer) {
       await saveLastSlicer(slicer);
+    } else if (profilesChanged) {
+      await saveExportPreferences();
     }
   },
 

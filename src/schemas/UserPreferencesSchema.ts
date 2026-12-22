@@ -145,9 +145,24 @@ export const LayoutPreferencesSchema = z
  * Export to the target slicer (DATA_SCHEMA.md 3.19.0, User Preferences
  * Schema: export; lot 117)
  */
+/**
+ * Stable profiles of Cura exported (DATA_SCHEMA.md 3.30.0; lot 181,
+ * decision 187, Q22 A): the name of the profile and the fingerprint of
+ * its values at the last export, the last one first
+ */
+export const MAX_CURA_PROFILES = 50;
+
+export const CuraProfileRecordSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    fingerprint: z.string().regex(/^[0-9a-f]{8}$/),
+  })
+  .strict();
+
 export const ExportPreferencesSchema = z
   .object({
     lastSlicer: TargetSlicerSchema.nullable(),
+    curaProfiles: z.array(CuraProfileRecordSchema).max(MAX_CURA_PROFILES),
   })
   .strict();
 
@@ -232,6 +247,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   },
   export: {
     lastSlicer: null,
+    curaProfiles: [],
   },
   updates: {
     autoCheck: true,

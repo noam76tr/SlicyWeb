@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved
 
@@ -2428,6 +2428,29 @@ Import": Ctrl+I, then File > Import… (with "Ctrl+I" shown), open the dialog wi
 and several files; an STL and a 3MF imported together. No manual check. Note: the title of
 an e2e test is used in the path of the files it writes; a title with "…" gave a path that
 Electron did not read (the import did nothing).
+
+Result (Noam, 2026-12-22, decision 187): lot 179 applied; npm run check:locales 866 keys,
+check:ipc 48 channels, typecheck and lint 0 error; npm test 1081 passed and 1 skipped,
+npm run test:e2e 117 passed, npm run test:e2e:web 20 passed, npm run test:e2e:web:smoke 7
+passed. At the first run of the whole series some tests failed; run again one by one, every
+test passed (which ones failed is not known: to watch at the next lots).
+
+Phase 19, subject 2 (2.21.0, lot 181, ADR-049, decision 187 Q21 to Q23 A, Q28 A):
+- Unit: SlicerExport.test.ts (OrcaSlicer: 2 files, no process profile, the skirt and the
+  travel left to the slicer without warning; the plate with spiral_mode "true" and one
+  model_instance per object only when every object is a vase), CuraExport.test.ts (the name
+  of the stable profile, its file, the characters refused by Windows; the fingerprint the
+  same for other objects with the same values, another one when the adhesion changes; the
+  report with profileFingerprint and material), PrusaExport.test.ts (no value to copy, the
+  vase mode only for a plate of vases, no EXP_009, the printer and the filament in the
+  report), SettingsStorage.test.ts (export.curaProfiles: each entry on its own, 50 at
+  most), SlicerExportProfile.test.ts (new, unchanged, changed; the last profile first, 50
+  at most).
+- End-to-end: export.spec.ts (OrcaSlicer: 2 files, the step Import Configs of one file, the
+  process named; Cura: the stable profile, then the same plate exported again gives the step
+  "unchanged"; PrusaSlicer: 2 steps, the printer and the filament named, no list of
+  values); e2e-web files.spec.ts (the downloads of an export to OrcaSlicer: 2 files).
+- Closure of the subject (Q27 A): 2 manual checks, OrcaSlicer and Cura, in LOT181.md.
 ---
 
 # PERFORMANCE TESTS

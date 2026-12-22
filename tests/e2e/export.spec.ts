@@ -94,7 +94,7 @@ async function cubeOnK1(window: Page, files: (name: string, content: string) => 
     .selectOption("bambu_pla_basic");
 }
 
-test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
+test("exports the plate to OrcaSlicer: 3MF, filament profile, report", async ({
   started,
   files,
 }) => {
@@ -121,12 +121,18 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
   const report = dialog.locator("[data-export-report]");
 
   await expect(report).toBeVisible();
+  // Lot 181 (decision 187, Q21 A): no process profile, one file to import
   await expect(report.locator("[data-export-file]")).toHaveText([
     "Support.3mf",
     "Support - filament.json",
-    "Support - process.json",
   ]);
   await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
+  await expect(report.locator("[data-export-steps] li").nth(1)).toHaveText(
+    en["export.step.importConfig"].replace("{file}", "Support - filament.json"),
+  );
+  await expect(report.locator("[data-export-steps] li").nth(2)).toContainText(
+    "0.20mm Standard @Creality K1 (0.4 nozzle)",
+  );
   // The name of the object without the extension of its file (lot 121)
   expect(await proposedNames(app)).toEqual(["cube.3mf"]);
 
@@ -134,7 +140,6 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
 
   expect(fs.readdirSync(folder).sort()).toEqual([
     "Support - filament.json",
-    "Support - process.json",
     "Support.3mf",
   ]);
 
@@ -149,11 +154,11 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
     '<metadata key="layer_height" value="0.2"/>',
   );
 
-  const process = JSON.parse(
-    fs.readFileSync(path.join(folder, "Support - process.json"), "utf8"),
+  const filament = JSON.parse(
+    fs.readFileSync(path.join(folder, "Support - filament.json"), "utf8"),
   );
 
-  expect(process.inherits).toBe("0.20mm Standard @Creality K1 (0.4 nozzle)");
+  expect(filament.inherits).toBe("Generic PLA @Creality");
 
   await report.getByRole("button", { name: en["export.showInFolder"] }).click();
   await expect.poll(() => shownFiles(app)).toEqual([target]);
@@ -177,7 +182,7 @@ test("exports the plate to OrcaSlicer: 3MF, two profiles, report", async ({
   expect(errors).toEqual([]);
 });
 
-test("exports the plate to Cura: 3MF and profile, report", async ({
+test("exports the plate to Cura: 3MF and the stable profile, imported once", async ({
   started,
   files,
 }) => {
@@ -211,19 +216,23 @@ test("exports the plate to Cura: 3MF and profile, report", async ({
 
   const report = dialog.locator("[data-export-report]");
 
+  // Lot 181 (decision 187, Q22 A): the stable profile of the printer,
+  // the filament and the layer height
+  const stable = "SlicyWeb Creality Ender-3 V2 Bambu Lab PLA Basic 0.20";
+
   await expect(report.locator("[data-export-file]")).toHaveText([
     "Vase.3mf",
-    "Vase - SlicyWeb.curaprofile",
+    `${stable}.curaprofile`,
   ]);
   await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
-  await expect(report.locator("[data-export-steps]")).toContainText(
-    "Vase - SlicyWeb.curaprofile",
+  await expect(report.locator("[data-export-steps] li").nth(1)).toHaveText(
+    en["export.step.curaImportProfile"].replace("{file}", `${stable}.curaprofile`),
   );
 
   const folder = path.dirname(target);
 
   expect(fs.readdirSync(folder).sort()).toEqual([
-    "Vase - SlicyWeb.curaprofile",
+    `${stable}.curaprofile`,
     "Vase.3mf",
   ]);
 
@@ -237,18 +246,30 @@ test("exports the plate to Cura: 3MF and profile, report", async ({
   expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 110 110 10"');
 
   const profile = unzipSync(
-    fs.readFileSync(path.join(folder, "Vase - SlicyWeb.curaprofile")),
+    fs.readFileSync(path.join(folder, `${stable}.curaprofile`)),
   );
   const text = strFromU8(profile.creality_base_slicyweb);
 
   expect(text).toContain("definition = creality_base");
   expect(text).toContain("type = quality_changes");
   expect(text).toContain("layer_height = 0.2");
+  expect(text).toContain(`name = ${stable}`);
+
+  // The same plate again: the profile has not changed, nothing to import
+  await dialog.getByRole("button", { name: en["export.again"] }).click();
+  await answerSave(app, target);
+  await dialog.locator("[data-export-confirm]").click();
+  await expect(report.locator("[data-export-steps] li")).toHaveCount(4);
+  await expect(report.locator("[data-export-steps] li").nth(1)).toHaveText(
+    en["export.step.curaProfileUnchanged"]
+      .replace("{name}", stable)
+      .replace("{file}", `${stable}.curaprofile`),
+  );
 
   expect(errors).toEqual([]);
 });
 
-test("exports the plate to PrusaSlicer: 3MF and values to set by hand", async ({
+test("exports the plate to PrusaSlicer: 3MF, the profiles of PrusaSlicer to choose", async ({
   started,
   files,
 }) => {
@@ -271,7 +292,6 @@ test("exports the plate to PrusaSlicer: 3MF and values to set by hand", async ({
 
   await dialog.locator('[data-export-slicer="prusaslicer"]').check();
   await expect(dialog).toContainText(en["export.filesInfoPrusa"]);
-  await expect(dialog).toContainText(en["export.issue.manualSettings"]);
   await expect(dialog.locator('[data-export-issue="EXP_016"]')).toHaveCount(0);
 
   await answerSave(app, target);
@@ -280,12 +300,16 @@ test("exports the plate to PrusaSlicer: 3MF and values to set by hand", async ({
   const report = dialog.locator("[data-export-report]");
 
   await expect(report.locator("[data-export-file]")).toHaveText(["Vase.3mf"]);
-  await expect(report.locator("[data-export-steps] li")).toHaveCount(3);
+  // Lot 181 (decision 187, Q23 A): no value to copy by hand, the printer
+  // and the filament to choose in PrusaSlicer
+  await expect(report.locator("[data-export-steps] li")).toHaveCount(2);
+  await expect(report.locator("[data-export-steps] li").first()).toHaveText(
+    en["export.step.prusaChoose"]
+      .replace("{printer}", "Creality Ender-3 V2")
+      .replace("{material}", "Bambu Lab PLA Basic"),
+  );
   await expect(report.locator("[data-export-steps]")).toContainText("Vase.3mf");
-  await expect(report.locator("[data-export-manual] li")).toHaveCount(9);
-  await expect(
-    report.locator('[data-export-manual-setting="vaseMode"]'),
-  ).toHaveText(`${en["export.vaseMode"]}: ${en["export.no"]}`);
+  await expect(report.locator("[data-export-manual]")).toHaveCount(0);
 
   expect(fs.readdirSync(path.dirname(target))).toEqual(["Vase.3mf"]);
 

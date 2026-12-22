@@ -9,11 +9,14 @@
  *   the settings of each object, as metadata of the object in the
  *   namespace of Cura (<metadatagroup>, name "cura:<setting>"); Cura reads
  *   them from any 3MF, with File > Open File(s);
- * - <name> - SlicyWeb.curaprofile: the settings of the whole plate, a
- *   custom profile of Cura (a zip with one quality_changes container)
- *   imported with Preferences > Configure Cura > Profiles > Import. Cura
- *   names it after the file: "<name> - SlicyWeb". Not written when the
- *   printer has no definition in Cura (EXP_016).
+ * - <profile>.curaprofile: the settings of the whole plate, a custom
+ *   profile of Cura (a zip with one quality_changes container) imported
+ *   with Preferences > Configure Cura > Profiles > Import. Cura names it
+ *   after the file. Lot 181 (decision 187, Q22 A): a stable profile, one
+ *   per printer, filament and layer height ("SlicyWeb BIQU B1 PLA 0.20",
+ *   CuraSettingsMapper.curaProfileName), imported once; "<name> -
+ *   SlicyWeb" until lot 180. Not written when the printer has no
+ *   definition in Cura (EXP_016).
  *
  * The profile names the quality definition and the quality type of the
  * printer in Cura (decision 47: names only, never the values of a profile
@@ -41,7 +44,6 @@ import {
   RELATIONSHIPS,
   meshXml,
   modelNumber,
-  presetName,
   xmlText,
 } from "./BambuFamilyExporter";
 
@@ -53,13 +55,17 @@ export const CURA_NAMESPACE =
 const PROFILE_FORMAT_VERSION = 4;
 
 /** Names of the files of an export of base name <name> */
-export function curaFileNames(name: string): {
+export function curaFileNames(
+  name: string,
+  profileName: string,
+): {
   model: string;
   profile: string;
 } {
   return {
     model: `${name}.3mf`,
-    profile: `${presetName(name)}.curaprofile`,
+    // Lot 181 (Q22 A): the stable profile; Cura names it after the file
+    profile: `${profileName}.curaprofile`,
   };
 }
 
@@ -82,16 +88,17 @@ export class CuraFamilyExporter {
     plate: MappedPlate,
     name: string,
   ): ExportFile[] {
-    const fileNames = curaFileNames(name);
+    const profileName = plate.profileName ?? "";
+    const fileNames = curaFileNames(name, profileName);
     const printer = this.printerOf(request);
     const files: ExportFile[] = [
       { name: fileNames.model, bytes: this.model(request, plate, name) },
     ];
 
-    if (printer && plate.process) {
+    if (printer && plate.process && profileName) {
       files.push({
         name: fileNames.profile,
-        bytes: this.profile(printer, plate.process, presetName(name)),
+        bytes: this.profile(printer, plate.process, profileName),
       });
     }
 

@@ -323,9 +323,9 @@ export class SlicerExportManager {
   /** The names of the files an export to this path writes */
   public fileNames(filePath: string, slicer?: ExportRequest["slicer"]): string[] {
     if (slicer === "cura") {
-      const names = curaFileNames(exportBaseName(filePath));
-
-      return [names.model, names.profile];
+      // Lot 181 (Q22 A): the name of the profile depends on the plate
+      // (curaProfileName), not on the path
+      return [curaFileNames(exportBaseName(filePath), "").model];
     }
 
     if (slicer === "prusaslicer") {
@@ -334,7 +334,8 @@ export class SlicerExportManager {
 
     const names = bambuFileNames(exportBaseName(filePath));
 
-    return [names.model, names.filament, names.process];
+    // Lot 181 (Q21 A): no process profile
+    return [names.model, names.filament];
   }
 
   /**

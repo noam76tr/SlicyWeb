@@ -36,6 +36,11 @@ export const ExportReportBuilder = {
     cutDepths: ReadonlyMap<string, number> = new Map(),
   ): ExportReport {
     const hasProfiles = files.length > 1;
+    // Lot 181 (Q22 A): the stable profile of Cura
+    const preset = plate.profileName ?? presetName;
+    const material = request.filament
+      ? `${request.filament.brand} ${request.filament.name}`
+      : request.material.name;
 
     return {
       slicer: request.slicer,
@@ -68,9 +73,16 @@ export const ExportReportBuilder = {
       }),
       hiddenCount: request.hiddenCount,
       printerProfile: plate.printerProfile,
-      processProfile: plate.process ? plate.processProfile : null,
+      // Lot 181 (Q21 A): for OrcaSlicer and Bambu Studio, the process of
+      // the slicer to choose (no process profile is written)
+      processProfile: plate.processProfile,
       filamentProfile: plate.filament ? plate.filamentProfile : null,
-      presetName: hasProfiles ? presetName : null,
+      presetName: hasProfiles ? preset : null,
+      profileFingerprint:
+        hasProfiles && plate.profileFingerprint ? plate.profileFingerprint : null,
+      // Lot 181 (Q23 A): what to choose in PrusaSlicer
+      printer: `${request.printer.brand} ${request.printer.model}`,
+      material,
       manualSettings: plate.manual ? [...plate.manual] : [],
       warnings: plate.warnings,
     };

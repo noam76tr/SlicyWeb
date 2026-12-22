@@ -108,15 +108,38 @@ export interface ManualSetting {
 /** The settings of the plate, mapped to the names of the slicer */
 export interface MappedPlate {
   objects: MappedObject[];
-  /** Common settings of the process profile (null: not exported) */
+  /**
+   * Common settings of the process profile (null: not exported). Cura
+   * only since lot 181 (decision 187, Q21 A): OrcaSlicer and Bambu Studio
+   * no longer have a process profile
+   */
   process: Record<string, string> | null;
   /** Common settings of the filament profile (null: not exported) */
   filament: Record<string, string[]> | null;
-  /** Names of the profiles of the slicer the profiles inherit from */
+  /**
+   * Names of the profiles of the slicer: those the profiles inherit from;
+   * processProfile, for OrcaSlicer and Bambu Studio, the process of the
+   * slicer to choose (lot 181)
+   */
   printerProfile: string | null;
   processProfile: string | null;
   filamentProfile: string | null;
-  /** Settings of the whole plate to set by hand (PrusaSlicer, lot 119) */
+  /**
+   * Spiral vase mode of the whole plate, written in the 3MF (OrcaSlicer
+   * and Bambu Studio, lot 181: plate of Metadata/model_settings.config)
+   */
+  vaseMode?: boolean;
+  /**
+   * Cura (lot 181, decision 187, Q22 A): name of the stable profile of the
+   * printer, the filament and the layer height, and the fingerprint of
+   * its values
+   */
+  profileName?: string;
+  profileFingerprint?: string;
+  /**
+   * Settings of the whole plate to set by hand (PrusaSlicer, lot 119);
+   * since lot 181 (decision 187, Q23 A), only the vase mode
+   */
   manual?: ManualSetting[];
   warnings: ExportIssue[];
 }
@@ -167,8 +190,24 @@ export interface ExportReport {
   printerProfile: string | null;
   processProfile: string | null;
   filamentProfile: string | null;
-  /** Names given to the two profiles in the slicer */
+  /**
+   * Name given to the profiles in the slicer; for Cura, the stable
+   * profile of the printer, the filament and the layer height (lot 181,
+   * decision 187, Q22 A)
+   */
   presetName: string | null;
+  /**
+   * Cura (lot 181, Q22 A): fingerprint of the values of the profile; the
+   * window compares it with the one of the last export of the same
+   * profile (re-import or not). null for the other slicers
+   */
+  profileFingerprint: string | null;
+  /**
+   * Printer and filament (or material family) of SlicyWeb, to choose in
+   * PrusaSlicer (lot 181, Q23 A)
+   */
+  printer: string;
+  material: string;
   /** Settings of the whole plate to set by hand (PrusaSlicer, lot 119) */
   manualSettings: ManualSetting[];
   warnings: ExportIssue[];

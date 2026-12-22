@@ -5941,7 +5941,7 @@ Release Type:
 Feature (Phase 19, subject 1: one line File > Import…)
 
 Status:
-In Progress (waiting for the results of Noam)
+Completed (results of Noam on 2026-12-22, decision 187)
 
 Date:
 2026-12-21
@@ -5965,6 +5965,7 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-21): 866 keys, 48 channels, typecheck and lint 0 errors, 1082 unit tests, 117 e2e passed, 20 e2e of the site in Chromium (Firefox and Edge not run here: not installed in this environment)
+- Noam (Windows, 2026-12-22, decision 187): 866 keys, 48 channels, 0 errors; 1081 passed and 1 skipped, 117 e2e, 20 e2e of the site, 7 smoke (Firefox, WebKit, Edge). Some tests failed at the first run of the whole series and passed when run again one by one (not known which)
 ---
 
 # VERSION 0.1.180
@@ -5973,7 +5974,7 @@ Release Type:
 Analysis (Phase 19: questions of the whole phase)
 
 Status:
-In Progress (waiting for the answers of Noam, decision 187)
+Completed (answers of Noam on 2026-12-22: decision 187, all A, with the islands on Q6)
 
 Date:
 2026-12-21
@@ -5982,6 +5983,44 @@ Date:
 
 - docs/lots/LOT180-QUESTIONS.md: analysis of Phase 19 without code (supports only where needed, orientation and visible surfaces, expert settings, zero setting in the slicer, interface, subjects) with the sources read in OrcaSlicer 2.5.2, Bambu Studio master, PrusaSlicer 2.9.2 and Cura 5.13.0; 28 questions, option A recommended
 - No code
+
+---
+
+# VERSION 0.1.181
+
+Release Type:
+Feature (Phase 19, subject 2: zero setting in the slicer)
+
+Status:
+In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+
+Date:
+2026-12-22
+
+## Changed
+
+- Export to OrcaSlicer and Bambu Studio (ADR-049, decision 187 Q21 A): no process profile any more ("<name> - process.json" removed); one file to import, the filament profile; the report names the process of the printer in the slicer to choose (or another process of this printer); the travel speed and the skirt are those of that process; the vase mode of a plate of vases is written in a plate of Metadata/model_settings.config (spiral_mode, as the slicer writes its projects); src/slicer_export/SettingsMapper.ts, BambuFamilyExporter.ts
+- Export to Cura (Q22 A): one stable profile per printer, filament and layer height ("SlicyWeb BIQU B1 PLA 0.20", file "<profile>.curaprofile"), imported once; the fingerprint of its values is in the report and the window keeps the profiles exported in settings.json (export.curaProfiles, 50 at most): the report says new (import it), unchanged (nothing to import when it is in Cura) or changed (remove it in Cura, then import it again); src/slicer_export/CuraSettingsMapper.ts, CuraFamilyExporter.ts, ExportReportBuilder.ts, src/services/SlicerExportService.ts, src/state/exportStore.ts
+- Export to PrusaSlicer (Q23 A): no values to copy by hand; the settings of the whole plate are those of the printer and filament profiles of PrusaSlicer, named in the report (the printer and the filament of SlicyWeb); only the vase mode stays to switch on for a plate of vases; src/slicer_export/PrusaSettingsMapper.ts
+- Export Report (API_SPEC.md 2.14.0): profileFingerprint, printer and material added; processProfile is the process to choose; the steps of the window follow (src/gui/dialogs/ExportDialog.tsx)
+- Preferences (DATA_SCHEMA.md 3.30.0, USER_SETTINGS_SPEC.md 2.8.0): export.curaProfiles, each entry read on its own (src/schemas/UserPreferencesSchema.ts, src/types/UserPreferences.ts, src/storage/SettingsStorage.ts); lastSlicer and curaProfiles saved together
+- Keys: export.step.importConfig, selectProcess, curaProfileUnchanged, curaProfileChanged added; export.step.importConfigs, export.issue.manualSettings and export.issue.plateSkirt removed; export.filesInfo, filesInfoCura, filesInfoPrusa, export.step.selectProfiles, curaImportProfile, prusaChoose, prusaManual changed; 867 keys
+- Manual (English, French, Hebrew): "What is written" of the export
+- Removed (Q28 A): IMPORT_ACCEPT.stl and IMPORT_ACCEPT.threeMf (src/gui/import/openImportDialog.ts)
+- Documents: ADR-049 (DECISIONS.md, the whole Phase 19, Q1 A), ADM-044 (ARCHITECTURE_DECISION_MATRIX.md 2.24.0), ROADMAP.md 2.7.0, PHASES_IMPLEMENTATION_PLAN.md 2.25.0, SLICER_EXPORT_SPEC.md 2.6.0, DATA_SCHEMA.md 3.30.0, API_SPEC.md 2.14.0, USER_SETTINGS_SPEC.md 2.8.0, GUI_SPEC.md 2.16.0, ERROR_CODES_SPEC.md 2.18.0, TEST_PLAN.md 2.21.0, FILE_STRUCTURE.md 2.18.0, DIRECTORY_PURPOSES.md 2.18.0; PASSATION.md (decision 187 with the islands)
+- The mapping files do not change (format 1): no new version of slicyweb-profiles
+
+## Tests
+
+- tests/unit/slicer_export/SlicerExport.test.ts: 2 files, no process profile, skirt and travel left to the slicer, the plate of vases (+1)
+- tests/unit/slicer_export/CuraExport.test.ts: the name and the file of the stable profile, the fingerprint (+1)
+- tests/unit/slicer_export/PrusaExport.test.ts: no value to copy, the vase mode only, no EXP_009, the printer and the filament of the report (+1)
+- tests/unit/storage/SettingsStorage.test.ts: export.curaProfiles (+1); tests/unit/services/SlicerExportProfile.test.ts (new, 2 tests)
+- tests/e2e/export.spec.ts: the 3 reports, Cura exported twice (unchanged); tests/e2e-web/files.spec.ts: 2 files downloaded
+
+## Validation Result
+
+- Linux (2026-12-22): see docs/lots/LOT181.md
 
 ---
 

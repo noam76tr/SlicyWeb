@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.23.2
+Version: 2.24.0
 
 Status: Approved
 
@@ -1222,6 +1222,31 @@ Benefits:
 
 - A change of a handler reaches Windows and the site at once
 - No dependency added between domains: the platform layer stands in for Node.js and Electron only
+
+---
+
+ADM-044
+
+Title:
+
+Zero Setting In The Slicer (Phase 19, Subject 2)
+
+Decision:
+
+Lot 181 (ADR-049, decision 187 Q21 to Q23 A). The Export Domain (src/slicer_export/) decides where each value goes: with each object in the 3MF whenever the slicer accepts it for one object; otherwise from the profiles of the slicer itself, named in the report (OrcaSlicer and Bambu Studio: their process; PrusaSlicer: their printer and filament profiles), or from one stable Cura profile per printer, filament and layer height. The mappers give the plate what is left (MappedPlate: the vase mode of the plate for the Bambu Family, the name and the fingerprint of the stable profile of Cura); the exporters write it. The record of the profiles of Cura exported is a user preference (settings.json, export.curaProfiles), read and written by SlicerExportService in the window through settings:update, compared with the fingerprint of the report: the main process keeps no state between two exports. The mapping files and their format do not change.
+
+Rationale:
+
+Fewer steps in the slicer without writing a partial configuration of the slicer (its missing settings would take factory values) and without copying a value of a slicer profile (decision 47).
+
+Reference:
+
+ADR-049 (DECISIONS.md), SLICER_EXPORT_SPEC.md 2.6.0, DATA_SCHEMA.md 3.30.0, API_SPEC.md 2.14.0
+
+Benefits:
+
+- One file to import for OrcaSlicer and Bambu Studio, a Cura profile imported once, nothing to copy for PrusaSlicer
+- The same code for Windows and the site (the preference is stored by the shared settings handlers)
 
 ---
 

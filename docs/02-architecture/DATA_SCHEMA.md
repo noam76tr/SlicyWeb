@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.29.1
+Version: 3.30.0
 
 Status: Approved
 
@@ -2838,7 +2838,7 @@ family is "bambu" (the files of the Cura and Prusa families: Cura Mapping File a
 format is the format of the file (3.26.0, lot 148, ADR-046 Q11 A): a whole number; this version of the application reads only the format 1, in the three families
 version is the version of the file format: three numbers
 settings.object: the names of the settings of each object (Settings Of Each Object)
-settings.process: the names of the common settings of the process profile
+settings.process: the names of the common settings of the process profile; since 3.30.0 (lot 181, decision 187 Q21 A) no process profile is written: the entries stay in the file (format 1 unchanged) and are not used; the vase mode of the whole plate is written in the 3MF instead (SLICER_EXPORT_SPEC.md 2.6.0)
 settings.filament: the names of the common settings of the filament profile; one value of SlicyWeb is written in every name of its list
 values.infillPattern: the infill patterns of SlicyWeb (Print Preset Schema) and their names in the slicer; a pattern missing is not exported (EXP_008)
 values.supportType, values.brim, values.boolean: the names of these values in the slicer
@@ -2849,7 +2849,7 @@ application: the Application mark written in the 3MF, "OrcaSlicer-" or "BambuStu
 presetVersion: the version written in the profiles, four numbers
 bedTemperature: the names of the bed temperature of every plate type of the slicer, at least one
 printers: by id of a printer of SlicyWeb (Printer Schema); a printer missing has no profile name (EXP_016)
-printer, process: the names of the system printer profile and of the process profile of the slicer, 1 to 200 characters, without control character, " < > or &
+printer, process: the names of the system printer profile and of the process profile of the slicer (since 3.30.0, the process the report asks to choose), 1 to 200 characters, without control character, " < > or &
 filaments: by material family (PLA, PETG, ABS, ASA, TPU: the category of the material in capitals); a family missing has no generic filament (EXP_016)
 ```
 
@@ -2992,7 +2992,10 @@ settings.object: the settings PrusaSlicer accepts for one object
   (PrintObjectConfig and PrintRegionConfig of PrusaSlicer 2.9.2), written
   in Metadata/Slic3r_PE_model.config of the 3MF; there is no
   settings.plate: the settings of the whole plate are not written, they
-  are listed in the report (manualSettings of the Export Report)
+  are those of the profiles of PrusaSlicer chosen (3.30.0, lot 181,
+  decision 187 Q23 A; until lot 180 they were listed in the report,
+  manualSettings of the Export Report, which now holds at most the vase
+  mode)
 values.brim: the brim of each object for the adhesion of SlicyWeb (none,
   skirt: no brim; the skirt is for the whole plate); raft is never
   exported (EXP_007)
@@ -3220,7 +3223,9 @@ localStorage of the site, key slicyweb.downloadNotice: "hidden" once "Don't show
 
    "export": {
 
-     "lastSlicer": null
+     "lastSlicer": null,
+
+     "curaProfiles": []
 
    },
 
@@ -3241,6 +3246,8 @@ project (3.16.0, lot 111, ADR-038, Q18 A; USER_SETTINGS_SPEC.md Project Settings
 layout (3.17.0, lot 114, ADR-039; PASSATION.md decision 123 of Noam, Q4 to Q6 A; USER_SETTINGS_SPEC.md Layout Settings): objectGap is the space kept between two objects placed by SlicyWeb (Arrange, Duplicate, the move to a free place after Optimize, the import), in millimeters, a number from 0 to 50 (decimals allowed), 10 by default; no space is kept from the edge of the plate. It is a setting of the user, for every project: it is not stored in the project file (WYPROJ 3.0.0 unchanged). A settings.json without layout (written before 3.17.0), or with an invalid objectGap, loads with 10. The objects already placed never move when it changes.
 
 export (3.18.0, lot 116, ADR-040; PASSATION.md decision 126 of Noam, Q27 A): lastSlicer is the last target slicer chosen in the Export window (Target Slicer Values of the Project Schema), or null when none was chosen; a new project starts with it. A settings.json without export (written before 3.18.0), or with an invalid lastSlicer, loads with null. The last folder of an export is kept for the session only, as the folder of Save As (not stored).
+
+curaProfiles (3.30.0, lot 181, Phase 19 subject 2, ADR-049; decision 187 of Noam, Q22 A; SLICER_EXPORT_SPEC.md 2.6.0, Cura Family): the stable profiles of Cura exported, the last one first, 50 at most, each `{ "name": text of 1 to 200 characters, "fingerprint": 8 hexadecimal digits in small letters }` (the fingerprint of the values of the profile at its last export), without two entries of the same name. The window compares the profile of an export to Cura with it (new, unchanged, changed) and writes the list after the export. A settings.json written before 3.30.0 loads with an empty list; each entry is read on its own (an invalid one, or a repeated name, is left out). settings:update replaces export as a whole: lastSlicer and curaProfiles are sent together. Not language-dependent; never in the project file (WYPROJ unchanged). A SlicyWeb older than 3.30.0 ignores the field at reading and removes it at its next write (the next export to Cura asks to import the profile as new).
 
 updates (3.27.0, lot 154, ADR-046; decision 160 of Noam, Q3 A; USER_SETTINGS_SPEC.md Update Settings): autoCheck is a boolean, true by default: SlicyWeb searches for a new version of itself at start, at most once in 24 hours (Application Update Schema). Help > Check For Updates searches whatever its value. A settings.json without updates (written before 3.27.0), or with an invalid autoCheck, loads with true. settings:update replaces updates as a whole.
 

@@ -12,11 +12,18 @@
  *   KI-035): OrcaSlicer knows its own files by it (Plater::load_files of
  *   OrcaSlicer 2.5.2); without it, a file of a version above 2.3.2 is
  *   loaded as a file of Bambu Studio, geometry only;
- * - <name> - filament.json and <name> - process.json: two profiles of the
- *   user, imported with File > Import > Import Configs; each inherits from
- *   a profile of the slicer named by its name (decision 47: names only,
- *   never the values of a slicer profile). Not written when the printer
- *   (or the filament family) has no profile name in the slicer (EXP_016).
+ * - <name> - filament.json: a filament profile of the user, imported with
+ *   File > Import > Import Configs; it inherits from a profile of the
+ *   slicer named by its name (decision 47: names only, never the values
+ *   of a slicer profile). Not written when the printer (or the filament
+ *   family) has no profile name in the slicer (EXP_016).
+ * - Lot 181 (decision 187, Q21 A): no process profile any more (<name> -
+ *   process.json until lot 180). Every setting of the process goes with
+ *   each object; the travel speed and the skirt are those of the process
+ *   of the slicer chosen; the vase mode of the whole plate is written in
+ *   a plate of Metadata/model_settings.config (metadata "spiral_mode",
+ *   read by OrcaSlicer 2.5.2 and Bambu Studio in bbs_3mf.cpp, applied as
+ *   the plate setting of Open Project), only when it is on.
  *
  * No Metadata/project_settings.config: a partial one would give the
  * settings it does not hold the factory values of the slicer.
@@ -38,6 +45,12 @@ import type {
   MappedPlate,
 } from "../types/SlicerExport";
 
+/**
+ * Key of the vase mode of a plate (lot 181; SPIRAL_VASE_MODE of bbs_3mf.cpp,
+ * read with std::boolalpha: "true")
+ */
+export const PLATE_VASE_KEY = "spiral_mode";
+
 /** Prefix of the Application mark of OrcaSlicer */
 const ORCA_APPLICATION_PREFIX = "OrcaSlicer-";
 
@@ -55,16 +68,14 @@ export function orcaSlicerVersion(application: string): string | null {
 export function bambuFileNames(name: string): {
   model: string;
   filament: string;
-  process: string;
 } {
   return {
     model: `${name}.3mf`,
     filament: `${name} - filament.json`,
-    process: `${name} - process.json`,
   };
 }
 
-/** Name of the two profiles in the slicer */
+/** Name of the profiles of the user in the slicer */
 export function presetName(name: string): string {
   return `${name} - SlicyWeb`;
 }
@@ -172,21 +183,6 @@ export class BambuFamilyExporter {
       });
     }
 
-    if (plate.process && plate.processProfile) {
-      files.push({
-        name: fileNames.process,
-        bytes: json({
-          type: "process",
-          name: preset,
-          inherits: plate.processProfile,
-          from: "User",
-          version: this.target.presetVersion,
-          print_settings_id: preset,
-          ...plate.process,
-        }),
-      });
-    }
-
     return files;
   }
 
@@ -260,6 +256,28 @@ export class BambuFamilyExporter {
       config += `      <metadata key="name" value="${xmlText(object.name)}"/>\n`;
       config += "    </part>\n  </object>\n";
     });
+
+    // Lot 181 (Q21 A): the vase mode of the whole plate, as the slicer
+    // writes it in its own projects (plate 1, its objects)
+    if (plate.vaseMode) {
+      config += "  <plate>\n";
+      config += '    <metadata key="plater_id" value="1"/>\n';
+      config += '    <metadata key="plater_name" value=""/>\n';
+      config += '    <metadata key="locked" value="false"/>\n';
+      config += `    <metadata key="${PLATE_VASE_KEY}" value="true"/>\n`;
+
+      plate.objects.forEach((_object, index) => {
+        const id = index + 1;
+
+        config += "    <model_instance>\n";
+        config += `      <metadata key="object_id" value="${id}"/>\n`;
+        config += '      <metadata key="instance_id" value="0"/>\n';
+        config += `      <metadata key="identify_id" value="${id}"/>\n`;
+        config += "    </model_instance>\n";
+      });
+
+      config += "  </plate>\n";
+    }
 
     config += "</config>\n";
 

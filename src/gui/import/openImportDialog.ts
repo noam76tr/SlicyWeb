@@ -14,10 +14,12 @@
 
 import { ImportService } from "../../services/ImportService";
 
-/** File extensions accepted by the dialog of each import action */
+/**
+ * File extensions accepted by the dialog: STL and 3MF together (lot 179;
+ * the filters "STL only" and "3MF only" removed at lot 181, decision 187,
+ * Q28 A)
+ */
 export const IMPORT_ACCEPT = {
-  stl: ".stl",
-  threeMf: ".3mf",
   all: ".stl,.3mf",
 } as const;
 

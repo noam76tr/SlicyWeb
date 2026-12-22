@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.17.1
+Version: 2.18.0
 
 Status: Approved  
 
@@ -1702,6 +1702,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `services/PrinterSelection.test.ts` | Printers of the window: sorted by brand and model, last printer chosen again, autoload off, last printer no longer loaded ignored, invalid response refused, nothing outside Electron; choice saved, autoloadLastPrinter kept, "No printer", unknown printer ignored; printers of the user added, updated (selected printer follows) and removed (selection and saved choice cleared), refused change; profiles checked in the background at start without a message (not when autoCheckProfiles is off), setting saved with the other printer settings, updated profiles read again (printer no longer listed cleared), result of Refresh Profiles (no version published included), failure in the background silent; materials and filaments updated read again, combined message |
 | `services/ProfileSync.test.ts` | Check of the profile repository: new index.json written then printers reloaded, once a day unless forced (also after a restart), damaged cache rebuilt, profiles older than the application never kept, failed download keeps the profiles (SYNC_002), repository without a published version (notPublished), cache not written (SYNC_001), one check at a time; cache used only when complete and unchanged, file name with a folder refused, tag of data/printers/index.json |
 | `services/PropertiesTab.test.ts` | Open tab of the Properties Panel (lot 95): Printer at start, tab chosen opened and never saved |
+| `services/SlicerExportProfile.test.ts` | Stable profile of Cura (lot 181, ADR-049, Q22 A): new the first time, unchanged with the same fingerprint, changed with another; the last profile first, 50 at most |
 | `services/UndoRedo.test.ts` | Undo and redo: one action per change and per gesture, redo cleared by a new action, 50 actions at most, object selected, object removed, no action when a field is left after an undo |
 | `services/TransformService.test.ts` | Transform changes: object always on the plate, scale with and without the lock, size in mm, Center On Bed, Reset actions, refused values; gesture state (isGestureActive, onGestureEnd); sunk object (lot 139): Position Z, limits, kept by a move, reset by a rotation or a scale, undo, locked, limits at the opening of a project |
 | `storage/SettingsStorage.test.ts` | settings.json without printer: language kept, default printer; invalid field of printer; missing or damaged file; settings.json of lot 93 with gui read without losing any setting, gui no longer written; damaged gui ignored (lot 95); settings.json without layout: 10 mm; space chosen kept, 0 allowed; invalid space: 10 mm, other settings kept; above 50 mm refused (lot 114) |

@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.5.0
+Version: 2.6.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -45,6 +45,8 @@ Version 2.4.0 (lot 139, ADR-045, PASSATION.md decision 148): an object sunk unde
 Version 2.4.1 (lot 142, KI-035, PASSATION.md decision 150): the 3MF for OrcaSlicer carries the metadata "OrcaSlicer" with its version, so that OrcaSlicer 2.5.2 does not load it as a file of Bambu Studio, geometry only (Export Files, Bambu Family).
 
 Version 2.5.0 (lot 148, ADR-046 Q11 A, question of Noam, decision 151): the mapping files carry a format number and are also published in templates/ of the profile repository; an export reads the downloaded file of the format of the application first (Template And Mapping Data, Downloaded Mapping Files).
+
+Version 2.6.0 (lot 181, Phase 19 subject 2 "zero setting in the slicer", ADR-049, PASSATION.md decision 187, Q21 to Q23 A): fewer steps in the slicer. OrcaSlicer and Bambu Studio: no process profile any more; one filament profile to import; the process of the slicer is chosen by its name; the travel speed and the skirt are those of that process; the vase mode of the whole plate goes in a plate of Metadata/model_settings.config. Cura: one stable profile per printer, filament and layer height ("SlicyWeb BIQU B1 PLA 0.20"), imported once; the window remembers the fingerprint of its values (export.curaProfiles) and the report says when it must be imported again. PrusaSlicer: no values to copy by hand; the settings of the whole plate are those of the printer and filament profiles of PrusaSlicer named in the report; only the vase mode, when every object is a vase. The mapping files do not change (format 1): the entries of the process of the Bambu Family stay, unused.
 
 ---
 
@@ -131,6 +133,8 @@ Other settings     every setting SlicyWeb does not compute (first layer,
                    slicer profile; the report says it in one line (Q12 A)
 ```
 
+Zero setting (2.6.0, lot 181, ADR-049): what can go with each object goes in the 3MF; what belongs to the whole plate comes, as far as possible, from the profiles of the slicer itself (OrcaSlicer, Bambu Studio: travel and skirt of its process; PrusaSlicer: every common setting), or from one stable profile imported once (Cura). The filament profile of the Bambu Family stays: it carries the temperatures, fan and retraction of SlicyWeb.
+
 PrusaSlicer (2.3.0, lot 119): the common settings cannot arrive without typing. Every route that carries them (Import Config of an INI file, a config bundle, a 3MF with Metadata/Slic3r_PE.config) first takes the factory values of PrusaSlicer for every setting, then the settings of the file (read in PresetBundle.cpp and 3mf.cpp of PrusaSlicer 2.9.2): a partial file would replace the printer of the user (bed shape, G-Code, limits) with factory values. So only the objects and their own settings are exported, and the report lists the common settings with their values, to set by hand (Prusa Family).
 
 PROJECT_SPEC.md 4.7 ("3MF project with embedded print, filament and printer settings") means: the printer of the slicer named by its name, never copied, plus the values computed by SlicyWeb.
@@ -147,9 +151,9 @@ A partial settings file that replaces the whole configuration of the slicer is n
 <name>.3mf                        the objects and the settings of each object
 <name> - filament.json            the common settings of the filament
                                   (inherits the slicer's filament)
-<name> - process.json             the common settings of the plate
-                                  (inherits the slicer's process profile)
 ```
+
+Until lot 180, a third file "<name> - process.json" (travel speed, skirt, vase mode; inheriting the process profile of the printer) was written. Lot 181 (2.6.0, Q21 A) removes it: the user chooses the process of the slicer named in the report (or another process of the printer); every setting of the process that SlicyWeb computes goes with each object.
 
 3MF structure (read in bbs_3mf.cpp of OrcaSlicer 2.5.2):
 
@@ -160,8 +164,11 @@ _rels/.rels
                                   their transform
 Metadata/model_settings.config    one <object> per object: name and its
                                   own settings (<metadata key value>),
-                                  one <part> per volume
+                                  one <part> per volume; when every
+                                  object is a vase (2.6.0), one <plate>
 ```
+
+Plate (2.6.0, lot 181): when every object is a vase, model_settings.config ends with one <plate> written as OrcaSlicer and Bambu Studio write theirs (bbs_3mf.cpp of OrcaSlicer 2.5.2 and of Bambu Studio master, _BBS_3MF_Exporter::_add_model_config_file_to_archive): metadata plater_id = 1, plater_name = "", locked = false, spiral_mode = true (read with std::boolalpha: "true", not "1"), then one <model_instance> per object (object_id = the id of the object, instance_id = 0, identify_id = the id of the object). Open Project loads the plate and applies its config to plate 1 (PartPlateList::load_from_3mf_structure, LoadStrategy::LoadConfig of Plater::load_project): the vase mode of the plate, as Plate settings of the slicer. No plate is written otherwise: the plate of the slicer is created as for any 3MF. Verified (source); the closure checks of subject 2 open a 3MF without a plate.
 
 Metadata of 3D/3dmodel.model:
 
@@ -186,9 +193,9 @@ Designer                 SlicyWeb (the program that wrote the file)
 Title                    the name of the project
 ```
 
-The two profile files are JSON user presets (name, version, inherits, from "User", and the values of SlicyWeb). The user imports them with File > Import > Import Configs, then selects them. The importer of OrcaSlicer 2.5.2 builds such a preset from the preset it inherits plus the values of the file (PresetBundle::import_json_presets).
+The filament profile is a JSON user preset (name, version, inherits, from "User", and the values of SlicyWeb). The user imports it with File > Import > Import Configs, then selects it (one file since 2.6.0; two until lot 180). The importer of OrcaSlicer 2.5.2 builds such a preset from the preset it inherits plus the values of the file (PresetBundle::import_json_presets).
 
-Route kept by Noam (PASSATION.md decision 128, 2026-11-29): the 3MF plus the two profiles to import, as in the checks 1 and 2 of lot 116. No single-file 3MF, no project_settings.config: without it, OrcaSlicer and Bambu Studio keep their own configuration and read only the settings of each object (skip_project_config, read in Plater.cpp of OrcaSlicer 2.5.2 and of Bambu Studio master). With the mark OrcaSlicer (2.4.1), OrcaSlicer of the same version as the mark opens the file without a message; the settings of each object are read from model_settings.config whatever the message (bbs_3mf.cpp). A newer OrcaSlicer may say "generated by an old OrcaSlicer version" (Rule V2: the versions covered are those of the mapping file).
+Route kept by Noam (PASSATION.md decision 128, 2026-11-29; one profile since decision 187): the 3MF plus the profiles to import, as in the checks 1 and 2 of lot 116. No single-file 3MF, no project_settings.config: without it, OrcaSlicer and Bambu Studio keep their own configuration and read only the settings of each object (skip_project_config, read in Plater.cpp of OrcaSlicer 2.5.2 and of Bambu Studio master). With the mark OrcaSlicer (2.4.1), OrcaSlicer of the same version as the mark opens the file without a message; the settings of each object are read from model_settings.config whatever the message (bbs_3mf.cpp). A newer OrcaSlicer may say "generated by an old OrcaSlicer version" (Rule V2: the versions covered are those of the mapping file).
 
 Values written (2.1.0, lot 117):
 
@@ -198,13 +205,13 @@ Application        "OrcaSlicer-2.5.2" or "BambuStudio-02.00.00.00"; Bambu
                    newer than its own, and converts a file older than 2.0
                    as an old file
 version (profiles) "2.5.2.0" (OrcaSlicer), "2.0.0.0" (Bambu Studio)
-name (profiles)    "<name> - SlicyWeb", the same for the two profiles
+name (profile)     "<name> - SlicyWeb"
 filament profile   type "filament", inherits the generic filament,
                    filament_settings_id ["<name> - SlicyWeb"], each value
                    a list of one text (["215"])
-process profile    type "process", inherits the process profile of the
-                   printer, print_settings_id "<name> - SlicyWeb", each
-                   value a text ("150", "15%")
+process            not written since 2.6.0 (lot 181): the report names
+                   the process of the printer in the slicer to choose
+                   (Slicer Profile Names)
 ```
 
 A profile is written only when the profile it inherits from is known (Slicer Profile Names); otherwise only the 3MF is written (EXP_016). The slicer imports a profile only when the printer it is made for is installed: the report asks to add the printer first.
@@ -213,10 +220,14 @@ Steps in the slicer, shown by the report:
 
 ```text
 1. Add the printer named in the report, if it is not in the slicer yet
-2. File > Import > Import Configs…: choose the two .json files
-3. Select the printer, then the filament and the process "<name> - SlicyWeb"
+2. File > Import > Import Configs…: choose "<name> - filament.json"
+3. Select the printer, the filament "<name> - SlicyWeb" and the process
+   named in the report (or another process of this printer): each object
+   brings its own layer height, walls, infill, supports and speeds
 4. File > Open Project…: choose <name>.3mf
 ```
+
+Without a generic filament of the family (EXP_016, noFilament), step 2 is left out and step 3 says: choose the printer, your filament and the process named (2.6.0).
 
 Open Project, not Import: Bambu Studio drops the settings of each object of a 3MF imported as geometry only (Plater.cpp of Bambu Studio master); OrcaSlicer 2.5.2 keeps them in both cases. Without the profiles (printer without equivalent), the steps are: choose your printer and your filament, then Open Project.
 
@@ -229,7 +240,11 @@ Answer Q29 A:
 <name>.curaprofile    the common settings (a custom profile of Cura)
 ```
 
-Names of the files (2.2.0, lot 118): <name>.3mf and "<name> - SlicyWeb.curaprofile". Cura names an imported profile after its file, without the extension: the profile is "<name> - SlicyWeb" in Cura, as the profiles of the Bambu Family (a number is added by Cura when the name is already taken).
+Names of the files (2.2.0, lot 118): <name>.3mf and "<name> - SlicyWeb.curaprofile". Cura names an imported profile after its file, without the extension (name_seed of CuraContainerRegistry.importProfile): the profile is "<name> - SlicyWeb" in Cura, as the profiles of the Bambu Family (a number is added by Cura when the name is already taken: "#2").
+
+Stable profile (2.6.0, lot 181, Q22 A): the profile is named after the printer, the filament and the layer height of the plate, not after the export: "SlicyWeb <brand> <model> <filament> <layer height>", for example "SlicyWeb BIQU B1 PLA 0.20" (the filament: its brand and name, or the material when no filament is chosen; the layer height with two decimals and a point). The file is "<profile>.curaprofile", so that Cura gives the profile that name. Language-neutral; the characters a file name of Windows refuses (< > : " / \ | ? * and control characters) become "-" or a space; 120 characters at most. The user imports it once and chooses it again for the next exports; only the 3MF changes.
+
+Fingerprint (2.6.0): FNV-1a 32 bits (8 hexadecimal digits) of the definition, the quality type, the setting version and the values of the profile (key=value, in the order of the keys). The report gives it (profileFingerprint); the window compares it with the one of the last export of the same profile, kept in settings.json (export.curaProfiles, DATA_SCHEMA.md 3.30.0, 50 profiles at most, the last one first): new, unchanged or changed. The values change with the plate: support type, adhesion, vase mode, temperatures, travel (Settings Of Several Objects); then the report asks to remove the old profile in Cura and to import the file again (Cura would otherwise add "#2").
 
 3MF: the settings of an object are 3MF metadata of the object, in the namespace of Cura (xmlns:cura="http://software.ultimaker.com/xml/cura/3mf/2015/10"), in a metadatagroup, name "cura:<setting>" (read in libSavitar SceneNode.cpp and ThreeMFReader.py of Cura 5.13.0). Cura reads them from any 3MF.
 
@@ -247,7 +262,8 @@ Values written (2.2.0, lot 118):
 Application         "SlicyWeb" (Cura does not read it)
 profile             one container in the zip, named
                     "<definition>_slicyweb"; [general] version = 4,
-                    name = "<name> - SlicyWeb", definition = the quality
+                    name = the stable profile (2.6.0; "<name> -
+                    SlicyWeb" until lot 180), definition = the quality
                     definition of the printer in the mapping file;
                     [metadata] type = quality_changes, quality_type = a
                     quality of 0.2 mm of that printer in Cura (standard,
@@ -263,12 +279,19 @@ Steps in Cura, shown by the report:
 ```text
 1. Add the printer named in the report, if it is not in Cura yet
    (Settings > Printer > Add Printer…), and make it the active printer
-2. Preferences > Configure Cura… > Profiles > Import: choose
-   "<name> - SlicyWeb.curaprofile"
-3. In the print settings, choose the profile "<name> - SlicyWeb", then
-   the material of the filament
+2. The stable profile (2.6.0), by the state given by the window:
+   - new: Preferences > Configure Cura… > Profiles > Import: choose
+     "<profile>.curaprofile" (once for this printer, filament and layer)
+   - unchanged since the last export: if it is already in Cura, nothing
+     to import; otherwise, import it
+   - changed: Preferences > Configure Cura… > Profiles: remove the
+     profile, then Import: choose "<profile>.curaprofile"
+3. In the print settings, choose the profile "<profile>", then the
+   material of the filament
 4. File > Open File(s)…: choose <name>.3mf
 ```
+
+The window keeps the fingerprints, not Cura: a profile exported on another computer, or removed from Cura, is not known; the step "unchanged" says what to do when it is not in Cura. In the online version, the browser may add " (1)" to the name of a file downloaded twice: the profile imported then takes that name (2.6.0).
 
 Without the profile (printer without definition), the steps are: choose your printer in Cura, then Open File(s).
 
@@ -293,17 +316,20 @@ Answer Q28 A: 3MF only in Phase 14 (no INI profile). Lot 119 (2.3.0, decision 13
 
 There is no Metadata/Slic3r_PE.config: PrusaSlicer would load it over its factory values. Without it the file is not a project: PrusaSlicer keeps the printer, filament and print profiles chosen by the user.
 
-No profile is written and no profile of PrusaSlicer is named: there is no printer table in prusa_family/mapping.json and EXP_016 is never given. The settings of the whole plate (Settings Of The Whole Plate) are given in the report, with their values, to set by hand; the warning EXP_007 (export.issue.manualSettings) says it before the export. The print speed is not exported (EXP_007), as for the Bambu Family.
+No profile is written and no profile of PrusaSlicer is named: there is no printer table in prusa_family/mapping.json and EXP_016 is never given. The print speed is not exported (EXP_007), as for the Bambu Family.
+
+Settings of the whole plate (2.6.0, lot 181, decision 187, Q23 A; until lot 180, decision 131: listed with their values, to set by hand): they are those of the printer and filament profiles of PrusaSlicer the user chooses (made by Prusa or by the maker of the printer). The report names the printer and the filament of SlicyWeb to choose; no value to copy. Only the vase mode, a switch of the whole plate, stays to set when every object is a vase (the list of the report then holds one line: vase mode, yes). The warning export.issue.manualSettings is removed.
 
 Steps in PrusaSlicer, written in the report:
 
 ```text
-1. Choose your printer, your filament and your print settings
-2. Set the values listed below (the settings of the whole plate)
+1. Choose the printer "<brand> <model>" (Configuration Wizard if needed),
+   a filament "<filament>" (or one of the same type) and print settings of
+   this printer: temperatures, fan, retraction, travel and skirt come from
+   these profiles of PrusaSlicer
+2. Only when every object is a vase: set the value listed below
 3. File > Import > Import STL/3MF/STEP/OBJ/AMF… (Ctrl+I): choose <name>.3mf
 ```
-
-The list of the report: nozzle temperature, bed temperature, fan, minimum layer time, retraction length and speed (not when the extruder is unknown, EXP_009), travel, skirt (yes or no), vase mode (yes or no), each value with its unit.
 
 ## Template And Mapping Data
 
@@ -424,7 +450,9 @@ Every entry below is Verified (source). An entry becomes Verified (file) after t
 
 These values come from the printer, the material and the filament. They are the same for every object of SlicyWeb (one printer, one material, one filament). When the recommendations of two objects still differ on one of them, the values of the first object (order of the Object Panel) are written, with the warning EXP_015 naming the others (2.1.0, lot 117).
 
-PrusaSlicer (2.3.0, lot 119): these values are not written in a file. The column gives the settings of PrusaSlicer the user sets by hand from the list of the report.
+PrusaSlicer (2.3.0, lot 119): these values are not written in a file. Since 2.6.0 (lot 181, Q23 A), they are those of the profiles of PrusaSlicer chosen; the column gives the names of the settings of PrusaSlicer, not exported.
+
+OrcaSlicer and Bambu Studio (2.6.0, lot 181, Q21 A): speed.travel and the skirt are no longer exported (the process of the slicer chosen gives them); the other rows stay in the filament profile. The vase mode is written in the plate of the 3MF (Bambu Family).
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura | Conversion |
 |----------|---------------------------|-------------|------|------------|
@@ -434,8 +462,8 @@ PrusaSlicer (2.3.0, lot 119): these values are not written in a file. The column
 | cooling.minimumLayerTime | slow_down_layer_time (filament) | slowdown_below_layer_time | cool_min_layer_time | s |
 | retraction.distance | filament_retraction_length (filament override) | retract_length | retraction_amount | mm (Retraction) |
 | retraction.speed | filament_retraction_speed (filament override) | retract_speed | retraction_speed | mm/s (Retraction) |
-| speed.travel | travel_speed (process) | travel_speed | speed_travel | mm/s |
-| adhesion = skirt | skirt_loops = 1 (process) | skirts = 1 | adhesion_type = skirt, skirt_line_count = 1 | RECOMMENDATION_RULES.md 1.2.0 (Q13 A) |
+| speed.travel | travel_speed (process; not exported since 2.6.0) | travel_speed (not exported) | speed_travel | mm/s |
+| adhesion = skirt | skirt_loops = 1 (process; not exported since 2.6.0) | skirts = 1 (not exported) | adhesion_type = skirt, skirt_line_count = 1 | RECOMMENDATION_RULES.md 1.2.0 (Q13 A) |
 
 ## Support Types
 
@@ -453,8 +481,8 @@ The values normal and tree of version 1.2.0 for OrcaSlicer and Bambu Studio were
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
 |----------|---------------------------|-------------|------|
-| none | brim_type = no_brim, skirt_loops = 0 | brim_type = no_brim (object); skirt: no (by hand) | adhesion_type = none |
-| skirt | skirt_loops = 1, brim_type = no_brim | brim_type = no_brim (object); skirt: yes (by hand, skirts = 1) | adhesion_type = skirt |
+| none | brim_type = no_brim (skirt: the process of the slicer, 2.6.0) | brim_type = no_brim (object); skirt: the print settings of PrusaSlicer (2.6.0) | adhesion_type = none |
+| skirt | brim_type = no_brim (skirt: the process of the slicer, 2.6.0) | brim_type = no_brim (object); skirt: the print settings of PrusaSlicer (2.6.0) | adhesion_type = skirt |
 | brim | brim_type = outer_only (width of the slicer, Q14 A) | brim_type = outer_only (width of the slicer) | adhesion_type = brim |
 | raft | raft_layers: not exported in Phase 14 (no raft is recommended, RECOMMENDATION_RULES.md) | idem | idem |
 
@@ -491,6 +519,8 @@ Cura (2.2.0, lot 118): the raft is never exported (EXP_007), so the strongest ad
 
 PrusaSlicer (2.3.0, lot 119): the layer height, the supports (support_material, and support_material_style when the object has supports) and the brim are settings of each object. The skirt, the vase mode and the common values follow the same rules, in the list of values to set by hand, with the same warnings EXP_015 (plateSkirt, plateVase, plateCommon).
 
+Lot 181 (2.6.0, decision 187): the skirt is no longer exported to OrcaSlicer, Bambu Studio and PrusaSlicer (the profiles of the slicer give it): the warning plateSkirt is removed. PrusaSlicer: the common values are no longer exported either, so plateCommon and EXP_009 are no longer given for it; plateVase stays (the vase mode is on only when every object is a vase). OrcaSlicer and Bambu Studio: plateCommon compares the values of the filament profile only (the travel is not exported).
+
 ---
 
 # Slicer Profile Names
@@ -509,7 +539,9 @@ Material without filament (Q7 A): the profile inherits from the generic filament
 
 Printer without equivalent (Q6 A): the export is done with the objects and their own settings; the common settings are not exported; warning EXP_016 "Choose your printer in the slicer". A printer of the user (Local Custom) is always in this case.
 
-Material family without a generic filament for the printer in the slicer (2.1.0): the process profile is written, the filament profile is not; warning EXP_016 "Choose your filament in the slicer". The family is the category of the material (PLA, PETG, ABS, ASA, TPU).
+Material family without a generic filament for the printer in the slicer (2.1.0): the process profile is written, the filament profile is not; warning EXP_016 "Choose your filament in the slicer". Since 2.6.0 (lot 181), no profile is written then: the report names the printer and its process to choose.
+
+Process (2.6.0, lot 181, Q21 A): the name of the process stays in the table; it is no longer inherited, it is the process the report asks to choose in OrcaSlicer and Bambu Studio (any other process of the printer works: each object brings its own settings). The family is the category of the material (PLA, PETG, ABS, ASA, TPU).
 
 How a name is chosen (2.1.0, lot 117; read in the profiles of OrcaSlicer 2.5.2 and of Bambu Studio master on 2026-11-29):
 
@@ -608,7 +640,9 @@ Save         the Save dialog of Windows; name: the name of the project,
 Report       in the same window: the files written (name, folder, button
              "Show in folder"), what was exported, what was not (with the
              reason), the warnings, what to do in the slicer; for
-             PrusaSlicer, the values to set by hand (2.3.0); the preset
+             PrusaSlicer, the profiles to choose (2.6.0; the values to
+             set by hand until lot 180, 2.3.0); for Cura, the state of
+             the stable profile: new, unchanged or changed (2.6.0); the preset
              of each object, by the name of the preset of the user when
              it uses one (2.3.3, lot 126, ADR-042, Q19 A); the depth
              cut from each sunk object (2.4.0, lot 139, Q17 A)
@@ -644,7 +678,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_004 | Error | Value outside the printer or material limits |
 | EXP_005 | Error | Invalid or unsupported mapping file |
 | EXP_006 | Error | Export file could not be written |
-| EXP_007 | Warning | Setting without equivalent in the target slicer (not exported); PrusaSlicer: the settings of the whole plate, to set by hand (2.3.0) |
+| EXP_007 | Warning | Setting without equivalent in the target slicer (not exported); PrusaSlicer: the settings of the whole plate, to set by hand (2.3.0; removed in 2.6.0, lot 181: the profiles of PrusaSlicer give them) |
 | EXP_008 | Warning | Value of a list without translation (slicer value kept) |
 | EXP_009 | Warning | Value missing from the data of SlicyWeb (slicer value kept) |
 | EXP_010 | Warning | Target slicer version not covered by the mapping file |
@@ -706,8 +740,8 @@ src/slicer_export/
 │                                          conversions, the plate rules
 ├── CuraSettingsMapper.ts                  the same for Cura (lot 118)
 ├── PrusaSettingsMapper.ts                 the same for PrusaSlicer, and
-│                                          the values to set by hand
-│                                          (lot 119)
+│                                          the vase mode to set by hand
+│                                          (lot 119; lot 181)
 ├── ExportValidator.ts                     Validation Rules
 ├── ExportReportBuilder.ts                 the export report
 ├── ExportError.ts                         EXP_001, EXP_005, EXP_006
@@ -740,7 +774,8 @@ Unit tests:
 - The plate rules (Settings Of Several Objects)
 - Each validation rule
 - The placement (a cube at x = -20 mm on a plate of 235 mm is at 97.5 mm in the slicer)
-- PrusaSlicer: the settings of each object in Metadata/Slic3r_PE_model.config, one volume with every triangle, no Slic3r_PE.config, the values to set by hand in the report
+- PrusaSlicer: the settings of each object in Metadata/Slic3r_PE_model.config, one volume with every triangle, no Slic3r_PE.config, no value to set by hand except the vase mode of a plate of vases, the printer and the filament to choose in the report (2.6.0)
+- Zero setting (2.6.0, lot 181): no process profile for the Bambu Family, the plate with spiral_mode only for a plate of vases; the stable profile of Cura (name, file, fingerprint that changes only with its values); the record of the profiles of Cura in settings.json (each entry read on its own, 50 at most); new, unchanged, changed
 - The files written: structure of the zip, XML and JSON read back
 - Sunk objects (2.4.0, lot 139): the cut at Z = 0 (volume, face on the plate, closed mesh, damaged mesh), the depth in the report, EXP_018
 
@@ -748,6 +783,9 @@ End-to-end tests:
 
 - File > Export To Slicer, the window, a file written in a temporary folder, the report
 - A sunk object exported to OrcaSlicer: the 3MF read back holds only the part above the plate; the line of the report (2.4.0, lot 139)
+- Zero setting (2.6.0, lot 181): OrcaSlicer, 2 files and the step "Import Configs" of one file; Cura, the stable profile, then the same plate exported again: the step "unchanged"; PrusaSlicer, 2 steps, the printer and the filament named, no list of values
+
+Manual checks of Phase 19 subject 2 (decision 187, Q27 A; lot 181): at the closure of the subject, 2 checks of 2 short steps, with OrcaSlicer and Cura (Bambu Studio has the same files and is not checked, Q5 A): the files imported and opened, then sliced without changing any setting.
 
 Manual checks (Noam, 2026-12-01, decision 133; replaces the rule of 2026-11-29): no manual check during the phase; at the closure (lot 120) only, at most 5 important checks of what the end-to-end tests cannot check (opening the files in the slicers, Windows dialogs): the profile imported in Cura, the 3MF opened in Cura with the settings of each model, the duration and weight of Cura against the estimation of SlicyWeb (KI-032), the profiles and the 3MF in OrcaSlicer, the 3MF imported in PrusaSlicer (optional). They replace the checks of lots 117 to 119, not done. A mapping entry becomes Verified (file) after its check.
 
@@ -786,13 +824,15 @@ Lot 119   PrusaSlicer
 Lot 120   closure: the 5 manual checks of the phase (KI-032 measured with Cura)
 ```
 
+Phase 19 of PHASES_IMPLEMENTATION_PLAN.md, subject 2 "zero setting in the slicer" (ADR-049, decision 187): lot 181, version 2.6.0.
+
 ---
 
 # Related Documents
 
 ```text
 PROJECT_SPEC.md
-DECISIONS.md (ADR-024, ADR-040, ADR-045)
+DECISIONS.md (ADR-024, ADR-040, ADR-045, ADR-049)
 IMPORT_EXPORT_SPEC.md
 PRINT_SETTINGS_SPEC.md
 PRINT_PRESETS_SPEC.md
