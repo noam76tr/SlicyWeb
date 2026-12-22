@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.17.0
+Version: 2.17.1
 
 Status: Approved  
 
@@ -410,7 +410,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 
 | File | Role |
 |------|------|
-| `openImportDialog.ts` | Opens the system file dialog (File > Import STL, File > Import 3MF, toolbar Import) and sends the chosen files to ImportService |
+| `openImportDialog.ts` | Opens the system file dialog (File > Import… and Ctrl+I since lot 179, toolbar Import, Import… of the menu of the scene; STL and 3MF together) and sends the chosen files to ImportService |
 | `ImportDropZone.tsx` | Drag and drop of files in the viewport (GUI_SPEC.md, Drag And Drop); place of the messages over the viewport (imports, then analysis) |
 | `ImportStatus.tsx` | Progress bar and Cancel button, confirmation and translated error message of each import, over the viewport |
 
@@ -1797,7 +1797,7 @@ Run with Playwright in Chromium (`npm run test:e2e:web`: builds the site, then s
 | File | Tests |
 |------|-------|
 | `site.spec.ts` | SlicyWeb opens with the shipped printers, an STL is imported with the file dialog of the browser, no console error; the language kept after a new load; Refresh Profiles (never refused), profiles kept; one tab, Use here; page of the supported browsers without WebGL 2, in French; page of a phone; lot 174: the licence at the first visit (refuse, read again, accept), About with the browser and no Electron, no Check For Updates, Reload the page |
-| `smoke.spec.ts` | Smoke set tagged @smoke (lot 177, Q38 A): licence then SlicyWeb; STL imported, Save As downloaded, notice, Open reads it back; Chromium (test:e2e:web), Firefox and WebKit (test:e2e:web:smoke) |
+| `smoke.spec.ts` | Smoke set tagged @smoke (lot 177, Q38 A): licence then SlicyWeb; STL imported, Save As downloaded, notice, Open reads it back; Chromium (test:e2e:web), Firefox and WebKit (test:e2e:web:smoke); lot 179: Ctrl+I taken by the page, also in Edge |
 | `siteFixtures.ts` | Opens the site and accepts the licence at the first visit (lot 174) |
 | `files.spec.ts` | The files in the site (lot 172; the notice of the first save without File System Access, lot 174): without File System Access, Save As and Save download, Open reads the file, no Recent Projects, no Exit, no Ctrl+N; with File System Access (private storage of the site), Save As and Save write the file, Recent Projects after a new load; export downloaded; copy of the automatic save in the next tab; only the question of the browser when a modified tab is closed |
 

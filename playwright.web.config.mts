@@ -17,6 +17,9 @@
  * from those of the computer). Firefox gets WebGL forced (lot 177 v2);
  * npm run test:e2e:web:smoke -- --headed shows the browsers on screen.
  * WebKit runs only the test tagged @webkit (lot 177 v3).
+ * Edge (lot 179): the tests tagged @smoke also run in the Microsoft Edge
+ * of the computer (channel msedge, nothing to install on Windows 11),
+ * among them Ctrl+I left to the page.
  *
  * Based on:
  * - TECH_STACK.md (Playwright)
@@ -76,6 +79,20 @@ export default defineConfig({
             "dom.storageManager.prompt.testing": true,
             "dom.storageManager.prompt.testing.allow": false,
           },
+        },
+      },
+    },
+    {
+      // Lot 179 (Phase 19 subject 1): Microsoft Edge installed on the PC
+      // (Windows 11), the tests @smoke, as Firefox; Ctrl+I is left to
+      // the page
+      name: "edge",
+      grep: /@smoke/,
+      use: {
+        ...devices["Desktop Edge"],
+        channel: "msedge",
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         },
       },
     },

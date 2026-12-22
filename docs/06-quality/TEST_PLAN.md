@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.19.1
+Version: 2.20.0
 
 Status: Approved
 
@@ -2344,6 +2344,11 @@ smoke.spec.ts (2.19.0, lot 177, decision 183 Q38 A), tagged @smoke: the licence 
 site.spec.ts (2.19.0, lot 177 v3): the storage question never answered, then refused:
   not asked before "I accept", asked once after, SlicyWeb starts
 site.spec.ts (2.19.0, lot 177 v2): without WebGL 2, the page shows "Il manque : WebGL 2"
+smoke.spec.ts (2.20.0, lot 179, Phase 19 subject 1), tagged @smoke: Ctrl+I opens the file
+  dialog of SlicyWeb (.stl,.3mf), the key is taken by the page (defaultPrevented: no Page
+  Info in Firefox), no other tab or window, the STL chosen is imported. The smoke set also
+  runs in the Microsoft Edge of the computer (project edge, channel msedge):
+  npm run test:e2e:web:smoke = Firefox 3, WebKit 1, Edge 3 = 7 tests
 ```
 
 Unit tests (2.19.0, lot 177): tests/unit/build/WebHeaders.test.ts (_headers: the lines, a
@@ -2417,6 +2422,12 @@ Failure: no bar, another version, or no address of the site.
 
 Result (Noam, 2026-12-21, decision 184): lot 177 with v2 and v3, all tests passed (npm run test:e2e:web:smoke: 3 passed); SlicyWeb 1.1.0 published (site https://slicyweb.pages.dev/, release v1.1.0, latest.json 1.1.0); check 1 (the published site in Edge) and check 2 (1.0.1 updated to 1.1.0, About opens the site) passed.
 
+
+Phase 19, subject 1 (2.20.0, lot 179): tests/e2e/import.spec.ts "Ctrl+I and the File menu
+Import": Ctrl+I, then File > Import… (with "Ctrl+I" shown), open the dialog with .stl,.3mf
+and several files; an STL and a 3MF imported together. No manual check. Note: the title of
+an e2e test is used in the path of the files it writes; a title with "…" gave a path that
+Electron did not read (the import did nothing).
 ---
 
 # PERFORMANCE TESTS

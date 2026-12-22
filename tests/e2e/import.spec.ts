@@ -15,6 +15,7 @@
  * - IMPORT_EXPORT_SPEC.md
  */
 
+import type { FileChooser } from "@playwright/test";
 import { strToU8, zipSync } from "fflate";
 
 import en from "../../public/locales/en.json";
@@ -110,6 +111,46 @@ test("imports a 3MF file", async ({ window, files }) => {
 
   await expectObjectCount(window, 1);
   await expect(transformField(window, "position", "z")).toHaveValue("5");
+});
+
+// Lot 179 (Phase 19 subject 1): one line File > Import… (Ctrl+I), the
+// STL and 3MF files together, as the Import button of the toolbar.
+// The title has no "…": a file path with it is not read by Electron
+test("Ctrl+I and the File menu Import: the STL and 3MF files together", async ({
+  window,
+  files,
+}) => {
+  /** The file dialog: STL and 3MF together, several files */
+  const expectAll = async (dialog: FileChooser): Promise<void> => {
+    expect(
+      await dialog
+        .element()
+        .evaluate((input) => (input as HTMLInputElement).accept),
+    ).toBe(".stl,.3mf");
+    expect(dialog.isMultiple()).toBe(true);
+  };
+
+  let chooser = window.waitForEvent("filechooser");
+  await window.keyboard.press("Control+i");
+  let dialog = await chooser;
+  await expectAll(dialog);
+  await dialog.setFiles([
+    files("cube.stl", cubeStl("cube", 20)),
+    files("box.3mf", cube3mf()),
+  ]);
+  await expectObjectCount(window, 2);
+
+  await window
+    .getByRole("menuitem", { name: en["menu.file"], exact: true })
+    .click();
+  const item = window.getByRole("menuitem", { name: en["project.import"] });
+  await expect(item).toContainText("Ctrl+I");
+  chooser = window.waitForEvent("filechooser");
+  await item.click();
+  dialog = await chooser;
+  await expectAll(dialog);
+  await dialog.setFiles([files("small.stl", cubeStl("small", 10))]);
+  await expectObjectCount(window, 3);
 });
 
 test("refuses an unsupported file with its message", async ({

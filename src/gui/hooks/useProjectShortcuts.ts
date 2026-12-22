@@ -4,7 +4,8 @@
  *
  * Keyboard shortcuts of the File menu (GUI_SPEC.md, Keyboard Shortcuts;
  * lot 111, decision 119 of Noam, Q8 and Q10 A): Ctrl+N New Project,
- * Ctrl+O Open Project, Ctrl+S Save, Ctrl+Shift+S Save As. They work in
+ * Ctrl+O Open Project, Ctrl+S Save, Ctrl+Shift+S Save As; Ctrl+I Import…
+ * (Phase 19 subject 1, lot 179). They work in
  * the text fields too (as in other applications), and when the focus is
  * on a title of the menu bar (read first, in the capture phase: the menu
  * bar uses the letters to move between its titles); not while a window or
@@ -23,6 +24,7 @@ import { useEffect } from "react";
 import { ProjectService } from "../../services/ProjectService";
 import { isWeb } from "../../utils/Platform";
 import { openExport } from "../dialogs/ExportDialog";
+import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
 
 /** Element of an open window or menu */
 function isIgnoredTarget(target: EventTarget | null): boolean {
@@ -67,6 +69,10 @@ export function useProjectShortcuts(): void {
       } else if (!event.shiftKey && letter === "o") {
         event.preventDefault();
         void ProjectService.open();
+      } else if (!event.shiftKey && letter === "i") {
+        // File > Import… (lot 179): STL and 3MF together
+        event.preventDefault();
+        openImportDialog(IMPORT_ACCEPT.all);
       } else if (!event.shiftKey && letter === "e") {
         // File > Export To Slicer (lot 117); nothing when it is disabled
         event.preventDefault();

@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.14.0
+Version: 2.15.0
 
 Status: Approved
 
@@ -352,9 +352,7 @@ Save Project
 
 Save As
 
-Import STL
-
-Import 3MF
+Import…
 
 Export To Slicer…
 
@@ -377,8 +375,10 @@ Phase 13 (lot 111; DECISIONS.md, ADR-038; decision 119 of Noam, Q8 to Q19 A):
 - Open WYPROJ and Export WYPROJ are removed (Q8 A): WYPROJ is the only project format.
 - Exit (and the close button of the window) asks "Save the changes?" first when the project is modified.
 - Before New, Open, a recent project, a .wyproj dropped, Close and Exit, the Unsaved Changes Dialog is shown when the project is modified.
-- Export To Slicer… (Ctrl+E; Phase 14, lot 117, ADR-040; decision 126 of Noam, Q23 A), in its own group after Import 3MF, opens the Export Window. Disabled while no object is visible, or no printer or no material is selected; Ctrl+E then does nothing.
+- Export To Slicer… (Ctrl+E; Phase 14, lot 117, ADR-040; decision 126 of Noam, Q23 A), in its own group after Import…, opens the Export Window. Disabled while no object is visible, or no printer or no material is selected; Ctrl+E then does nothing.
 - Import Profiles… and Export Profiles… (Phase 15, lot 131, ADR-043; decision 142 of Noam, Q7 and Q9 A), in their own group after Export To Slicer…: Import Profiles… opens the Open dialog of Windows, filtered on .wyprofiles, then the Import Profiles Window; Export Profiles… opens the Export Profiles Window. Always enabled.
+
+- Import… (Ctrl+I; 2.15.0, lot 179, Phase 19 subject 1; Noam, 2026-12-21) replaces Import STL and Import 3MF: one line, in its own group after Save As, which opens the same file dialog as the Import button of the Toolbar, with the STL and 3MF files together (several files at once). Ctrl+I is read like Ctrl+O (in a text field too, not while a window or a menu is open), in Windows and in the site. The Menu Of The Scene keeps "Import…" without a shortcut shown.
 
 Modified (Q11 A): the project is modified by every change written in the file: import, delete, duplicate, move, rotate, scale, rename, hide, lock, arrange, optimize, a change of printer, material or filament, a type of object chosen. The selection, the camera, the tab, the overhang display, the costs and the language do not count. Undo or Redo back to the state saved removes the mark (the place of the history at the save is kept). An empty project never saved is never modified.
 
@@ -2542,6 +2542,8 @@ CTRL + S     Save Project
 CTRL + SHIFT + S     Save As
 
 CTRL + E     Export To Slicer (lot 117)
+
+CTRL + I     Import… (lot 179)
 
 ```
 

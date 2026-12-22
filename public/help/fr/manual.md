@@ -43,7 +43,7 @@ SlicyWeb peut choisir de nouveau la dernière imprimante et le dernier filament 
 Trois façons d'importer un fichier **STL** ou **3MF** :
 
 - le bouton **Importer** de la barre d'outils ;
-- Fichier > Importer STL ou Importer 3MF ;
+- Fichier > Importer… (Ctrl+I), qui montre ensemble les fichiers STL et 3MF ;
 - un glisser-déposer des fichiers sur la vue 3D.
 
 Plusieurs fichiers peuvent être importés ensemble. Chaque nouvel objet est posé à une place libre du plateau, à distance des autres (Édition > Préférences > Plateau). Les objets déjà placés ne bougent pas.
@@ -151,6 +151,7 @@ Chaque valeur est gardée dès qu'elle est changée. Le menu Langue change aussi
 
 - **Ctrl+N** : nouveau projet
 - **Ctrl+O** : ouvrir un projet
+- **Ctrl+I** : importer des modèles
 - **Ctrl+S** : enregistrer ; **Ctrl+Maj+S** : enregistrer sous
 - **Ctrl+E** : exporter vers le slicer
 

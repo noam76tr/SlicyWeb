@@ -174,6 +174,49 @@ test(
   },
 );
 
+// Lot 179 (Phase 19 subject 1; Noam, 2026-12-21): Ctrl+I is left to the
+// page in Chrome, Edge and Firefox: SlicyWeb opens its own file dialog
+// (STL and 3MF), the browser does nothing of its own (no Page Info in
+// Firefox, no other tab or window)
+test(
+  "Ctrl+I opens the import of SlicyWeb, not a window of the browser",
+  { tag: "@smoke" },
+  async ({ page, context, browserName }) => {
+    const errors = pageErrors(page);
+    await openToLicense(page, browserName);
+    await passLicense(page);
+    await expect(page.getByRole("menubar")).toBeVisible();
+
+    // Read after SlicyWeb, at the end of the way of the key
+    await page.evaluate(() => {
+      window.addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.code === "KeyI") {
+          document.body.dataset.ctrlI = String(event.defaultPrevented);
+        }
+      });
+    });
+
+    const chooser = page.waitForEvent("filechooser");
+    await page.keyboard.press("Control+i");
+    const dialog = await chooser;
+    expect(
+      await dialog
+        .element()
+        .evaluate((input) => (input as HTMLInputElement).accept),
+    ).toBe(".stl,.3mf");
+    await expect(page.locator("body")).toHaveAttribute("data-ctrl-i", "true");
+
+    await dialog.setFiles({
+      name: "cube.stl",
+      mimeType: "model/stl",
+      buffer: Buffer.from(cubeStl("cube", 20)),
+    });
+    await objectCount(page, 1);
+    expect(context.pages()).toHaveLength(1);
+    expect(errors).toEqual([]);
+  },
+);
+
 test(
   "SlicyWeb, or the page of the supported browsers without Ed25519 only",
   { tag: "@webkit" },

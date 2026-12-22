@@ -5935,6 +5935,38 @@ Date:
 - Noam (2026-12-21, main 685a642): lot 177, see 0.1.177
 ---
 
+# VERSION 0.1.179
+
+Release Type:
+Feature (Phase 19, subject 1: one line File > Import…)
+
+Status:
+In Progress (waiting for the results of Noam)
+
+Date:
+2026-12-21
+
+## Changed
+
+- File menu (Phase 19 subject 1; Noam, 2026-12-21; decision 186: Ctrl+I, A): Import STL and Import 3MF replaced by one line Import… (Ctrl+I), which opens the file dialog with the STL and 3MF files together, as the Import button of the toolbar (IMPORT_ACCEPT.all); src/gui/menus/MenuBar.tsx
+- Ctrl+I (src/gui/hooks/useProjectShortcuts.ts): opens the same dialog, as Ctrl+O, in Windows and in the site (the page takes the key: Page Info of Firefox is not opened); the menu of the scene keeps Import… without a shortcut shown
+- Keys: project.importStl and project.import3mf removed, project.import added (Import… / Importer… / ייבוא…), 866 keys
+- Manual (English, French, Hebrew): Import models and Keyboard Shortcuts (Ctrl+I)
+- Smoke set of the site also in Microsoft Edge (project edge of playwright.web.config.mts, channel msedge, the Edge of the computer; npm run test:e2e:web:smoke)
+- Documents: GUI_SPEC.md 2.15.0 (File Menu, Keyboard Shortcuts), TEST_PLAN.md 2.20.0, PHASES_IMPLEMENTATION_PLAN.md 2.24.0 (Phase 19 In Progress), FILE_STRUCTURE.md 2.17.1, DIRECTORY_PURPOSES.md 2.17.1, DEVELOPER_MANUAL.md 1.6.2 and TECH_STACK.md 2.4.1 (smoke set in Edge); PASSATION.md section 1: the rule of Noam on lots without action (decision 185)
+- electron-builder 27 checked again at the start of Phase 19 (KI-038): not stable (latest 26.18.0, next 27.0.0-alpha.18)
+- Not removed: IMPORT_ACCEPT.stl and IMPORT_ACCEPT.threeMf are no longer used; their removal is asked first (lot 180, Q28)
+
+## Tests
+
+- tests/e2e/import.spec.ts (+1): Ctrl+I, then File > Import…: the dialog accepts .stl,.3mf, several files; STL and 3MF imported together
+- tests/e2e-web/smoke.spec.ts (+1, @smoke): Ctrl+I in the site opens the dialog of SlicyWeb, the key is taken by the page (defaultPrevented), no other tab; run in Chromium (test:e2e:web), Firefox and Edge (test:e2e:web:smoke)
+
+## Validation Result
+
+- Linux (2026-12-21): 866 keys, 48 channels, typecheck and lint 0 errors, 1082 unit tests, 117 e2e passed, 20 e2e of the site in Chromium (Firefox and Edge not run here: not installed in this environment)
+---
+
 # VERSION 0.2.0
 
 Release Type:

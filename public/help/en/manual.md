@@ -43,7 +43,7 @@ SlicyWeb can choose the last printer and the last filament again at start (Edit 
 Three ways to import an **STL** or **3MF** file:
 
 - the **Import** button of the toolbar;
-- File > Import STL or Import 3MF;
+- File > Import… (Ctrl+I), which shows the STL and 3MF files together;
 - a drag and drop of the files onto the 3D view.
 
 Several files can be imported together. Each new object is placed on a free place of the plate, away from the others (Edit > Preferences > Plate). The objects already placed do not move.
@@ -151,6 +151,7 @@ Each value is kept as soon as it is changed. The Language menu also changes the 
 
 - **Ctrl+N**: new project
 - **Ctrl+O**: open a project
+- **Ctrl+I**: import models
 - **Ctrl+S**: save; **Ctrl+Shift+S**: save as
 - **Ctrl+E**: export to the slicer
 

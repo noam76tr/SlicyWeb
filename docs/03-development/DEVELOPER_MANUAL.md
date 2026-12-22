@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.6.1
+Version: 1.6.2
 
 Status: Approved
 
@@ -258,8 +258,9 @@ npm run test:e2e:web  builds the site, then tests it in Chromium
 Open the site in Chrome or Edge (Firefox: with limits); it keeps its data in the browser,
 for this address only: http://localhost:4173/ and http://localhost:5173/ do not share them
 Once: npx playwright install firefox webkit (lot 177, Q38 A)
-npm run test:e2e:web:smoke  builds the site, then runs the tests tagged @smoke in Firefox and
-                            WebKit (the engine of Safari)
+npm run test:e2e:web:smoke  builds the site, then runs the tests tagged @smoke in Firefox,
+                            WebKit (the engine of Safari) and the Microsoft Edge of the
+                            computer (lot 179; nothing to install on Windows 11)
 ```
 
 ## Create The Site On Cloudflare Pages (Once)

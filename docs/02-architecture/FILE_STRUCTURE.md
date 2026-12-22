@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.17.0
+Version: 2.17.1
 
 Status: Approved
 
@@ -440,7 +440,7 @@ src/gui/
 │   ├── objectNames.ts         = display names of the objects: name given or file name, "cube (1)" (lot 106)
 │   └── renameStore.ts         = object whose name is edited in its row, F2 (lot 106)
 ├── import/
-│   ├── openImportDialog.ts    = system file dialog for File > Import STL and the toolbar
+│   ├── openImportDialog.ts    = system file dialog for File > Import… (Ctrl+I) and the toolbar
 │   ├── ImportDropZone.tsx     = drag and drop of files in the viewport
 │   └── ImportStatus.tsx       = progress, Cancel, confirmation and errors of the imports
 ├── analysis/

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.23.0
+Version: 2.24.0
 
 Status: Approved
 
@@ -105,6 +105,7 @@ The technical phases are organized to provide the capabilities required by the f
 | Phase 16        | Production Validation and Release        | Phase 14 - Production Release                              |
 | Phase 17        | After 1.0                                | After Phase 14 (maintenance of 1.0)                        |
 | Phase 18        | Online Version                           | After Phase 14 (a site beside the Windows version)         |
+| Phase 19        | Targeted Supports And Expert Settings    | After Phase 14 (nothing left to set in the slicer)         |
 |-----------------|------------------------------------------|------------------------------------------------------------|
 
 ### Mapping Rules
@@ -2485,6 +2486,31 @@ npm run test:e2e:web passes in Chromium: the licence at the first visit only (I 
 ## Validation (subject 4)
 
 npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, the storage question never answered or refused) and npm run test:e2e:web:smoke (3 tests: the smoke set in Firefox, the @webkit test in WebKit) pass; SlicyWeb 1.1.0 published (release v1.1.0, site on Cloudflare Pages, latest.json). The two checks of TEST_PLAN.md (Online Version Tests, subject 4): the published site in Edge; 1.0.1 updated to 1.1.0, About opens the site. Then Phase 18 Completed: done (lot 178, decision 184).
+
+---
+
+# PHASE 19
+
+# TARGETED SUPPORTS, EXPERT SETTINGS, ZERO SETTING IN THE SLICER
+
+Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187)
+
+Goal (Noam, 2026-12-21): from an STL or 3MF file imported (no design of objects), give the slicer everything it needs so that each part comes out as precise and smooth as possible. SlicyWeb makes no G-code; in the slicer, only slicing is left, without any setting.
+
+Subjects (order and contents asked at lot 180, Q2):
+
+- Subject 1, one line File > Import… (In Progress, lot 179): Import STL and Import 3MF replaced by Import… (Ctrl+I, decision 186), the STL and 3MF files together, as the Import button of the toolbar; in Windows and in the site
+- Supports only where needed, expert settings, zero setting in the slicer, orientation with the quality of the surfaces: after the answers of lot 180
+
+electron-builder 27 checked again at the start of the phase (KI-038): not stable on 2026-12-21 (latest 26.18.0, next 27.0.0-alpha.18).
+
+Lots:
+
+- Lot 179 (2026-12-21, decisions 185 and 186): subject 1
+
+## Validation (subject 1)
+
+npm run test:e2e passes (Ctrl+I and File > Import…: STL and 3MF together); npm run test:e2e:web passes in Chromium and npm run test:e2e:web:smoke in Firefox and Edge (Ctrl+I taken by the page, the dialog of SlicyWeb opened). No manual check.
 
 ---
 

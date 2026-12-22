@@ -7,7 +7,8 @@
  * (ADR-029). Several files can be chosen at once.
  *
  * Based on:
- * - GUI_SPEC.md (File Menu: Import STL, Import 3MF; Toolbar: Import)
+ * - GUI_SPEC.md (File Menu: Import…; Toolbar: Import; Context Menu:
+ *   Import…)
  * - DECISIONS.md (ADR-029)
  */
 

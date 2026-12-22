@@ -21,8 +21,10 @@
  *   the viewport, disabled while the scene has no object; Show All
  *   (Alt+H, lot 106): every hidden object shown, disabled while none is
  *   hidden;
- * - File > Import STL and File > Import 3MF (Phase 5): system file
- *   dialog, import (openImportDialog, ImportService);
+ * - File > Import… (Ctrl+I; Phase 19 subject 1, lot 179; Import STL and
+ *   Import 3MF of Phase 5 before): system file dialog with the STL and
+ *   3MF files together, as the Import button of the toolbar, import
+ *   (openImportDialog, ImportService);
  * - Edit > Select All, Edit > Deselect All (Phase 6): selects all the
  *   objects, clears the object selection;
  * - Edit > Undo, Edit > Redo (Phase 6): last change of transform
@@ -263,13 +265,11 @@ const MENUS: MenuDefinition[] = [
         },
       ],
       [
+        // Lot 179 (Phase 19 subject 1): one line, STL and 3MF together
         {
-          key: "project.importStl",
-          action: () => openImportDialog(IMPORT_ACCEPT.stl),
-        },
-        {
-          key: "project.import3mf",
-          action: () => openImportDialog(IMPORT_ACCEPT.threeMf),
+          key: "project.import",
+          shortcut: "Ctrl+I",
+          action: () => openImportDialog(IMPORT_ACCEPT.all),
         },
       ],
       [

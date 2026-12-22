@@ -28,7 +28,7 @@
     "test": "vitest run",
     "test:e2e": "vite build && playwright test",
     "test:e2e:web": "vite build --mode web && playwright test --config playwright.web.config.mts --project=chromium",
-    "test:e2e:web:smoke": "vite build --mode web && playwright test --config playwright.web.config.mts --project=firefox --project=webkit",
+    "test:e2e:web:smoke": "vite build --mode web && playwright test --config playwright.web.config.mts --project=firefox --project=webkit --project=edge",
     "test:perf": "vite build && playwright test --config playwright.perf.config.mts",
     "profiles:keygen": "node scripts/build/profiles-keygen.mjs",
     "profiles:sign": "node scripts/build/profiles-sign.mjs",
