@@ -47,8 +47,18 @@ import {
   profileOf,
   slicerNumber,
   slicerPercent,
+  supportsOf,
   warning,
 } from "./SettingsMapper";
+
+/**
+ * Lot 182 (Q7 A, Q10 A): supports in the painted zones only
+ * ("support_material_auto" off: "supports will be generated inside the
+ * Support Enforcer volumes only", PrusaSlicer 2.9.2 PrintConfig.cpp) and
+ * on the plate only. Names of PrusaSlicer, not in mapping.json.
+ */
+export const PRUSA_SUPPORT_AUTO_KEY = "support_material_auto";
+export const PRUSA_BUILD_PLATE_ONLY_KEY = "support_material_buildplate_only";
 
 export class PrusaSettingsMapper {
   public constructor(private readonly mapping: PrusaMapping) {}
@@ -131,14 +141,18 @@ export class PrusaSettingsMapper {
       );
     }
 
-    const supported =
-      profile.supports.enabled && profile.supports.type !== "none";
+    const supports = supportsOf(object);
 
-    settings[keys.supportEnabled] = this.boolean(supported);
+    settings[keys.supportEnabled] = this.boolean(supports.enabled);
 
-    if (supported) {
-      settings[keys.supportType] =
-        values.supportType[profile.supports.type as "tree" | "standard"];
+    if (supports.enabled) {
+      settings[keys.supportType] = values.supportType[supports.type];
+    }
+
+    if (supports.zones) {
+      // Lot 182 (Q7 A, Q10 A): supports in the painted zones only
+      settings[PRUSA_SUPPORT_AUTO_KEY] = this.boolean(false);
+      settings[PRUSA_BUILD_PLATE_ONLY_KEY] = this.boolean(!supports.onPart);
     }
 
     if (profile.adhesion === "raft") {

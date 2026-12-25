@@ -336,7 +336,7 @@ export function analyzeBridges(
  * The triangle p, q, r leaves the edge p-q downwards: the direction from
  * the edge to r, across the edge, goes down.
  */
-function goesDown(
+export function goesDown(
   placed: Float64Array,
   p: number,
   q: number,
@@ -366,7 +366,7 @@ function goesDown(
  * joined by a vertex belong to the same support. Each group: pairs of
  * vertices.
  */
-function separateSupports(edges: number[]): number[][] {
+export function separateSupports(edges: number[]): number[][] {
   const vertices = [...new Set(edges)].sort((x, y) => x - y);
   const position = new Map<number, number>();
 
@@ -403,7 +403,7 @@ function separateSupports(edges: number[]): number[][] {
  * Shortest distance between two supports (pairs of vertices), at most
  * best: pairs of edges whose boxes are already farther are skipped.
  */
-function supportDistance(
+export function supportDistance(
   placed: Float64Array,
   first: number[],
   second: number[],
@@ -520,7 +520,7 @@ function edgeKey(a: number, b: number, vertexCount: number): number {
 }
 
 /** Disjoint sets with path halving */
-class UnionFind {
+export class UnionFind {
   private readonly parent: Int32Array;
 
   constructor(size: number) {

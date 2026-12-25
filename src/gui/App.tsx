@@ -107,6 +107,7 @@ import { ProfileFileService } from "../services/ProfileFileService";
 import { ProjectService } from "../services/ProjectService";
 import { RecommendationService } from "../services/RecommendationService";
 import { SlicerExportService } from "../services/SlicerExportService";
+import { SupportZoneService } from "../services/SupportZoneService";
 import { TransformService } from "../services/TransformService";
 import { UpdateService } from "../services/UpdateService";
 import { usePrinterStore } from "../state/printerStore";
@@ -267,6 +268,10 @@ export default function App(): JSX.Element {
               onTransformObjects={(transforms, live) =>
                 TransformService.applyMany(transforms, { live })
               }
+              supportPlanOf={(objectId) => SupportZoneService.planOf(objectId)}
+              onSupportZoneClick={(objectId, triangle) => {
+                SupportZoneService.toggle(objectId, triangle);
+              }}
               onTransformGesture={(objectIds, phase) =>
                 phase === "start"
                   ? TransformService.beginGesture(objectIds)

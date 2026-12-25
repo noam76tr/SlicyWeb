@@ -301,8 +301,15 @@ export class DecisionEngine {
   /**
    * True when the geometry requires supports: largest overhang above 60
    * degrees, or longest bridge above 50 mm (Supports And Adhesion).
+   * Since lot 182 (decision 187, Q6 A), a zone of support chosen by the
+   * analysis (supportZones: zones beyond 60 degrees, islands always);
+   * the rule above for an analysis made before.
    */
   public requiresSupports(analysis: Analysis): boolean {
+    if (analysis.supportZones) {
+      return analysis.supportZones.count > 0;
+    }
+
     return (
       analysis.overhangs.maxAngle > SUPPORT_THRESHOLDS.OVERHANG_ANGLE ||
       analysis.bridges.longestBridge > SUPPORT_THRESHOLDS.BRIDGE_LENGTH

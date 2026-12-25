@@ -313,6 +313,8 @@ export function collectContent(): Record<string, unknown> {
       visible: object.visible,
       locked: object.locked,
       printSettings: object.printSettings,
+      // Lot 182: only when the user changed a zone of support
+      ...(object.supportEdits ? { supportEdits: object.supportEdits } : {}),
       transform: object.transform,
       geometry: object.geometry,
       mesh: object.mesh,
@@ -427,6 +429,7 @@ function clearScene(): void {
     ...task.nonManifoldObjectIds,
     ...Object.keys(task.overhangTriangles),
     ...Object.keys(task.faceAreas),
+    ...Object.keys(task.supportZones),
   ])) {
     useAnalysisTaskStore.getState().forgetObject(objectId);
   }

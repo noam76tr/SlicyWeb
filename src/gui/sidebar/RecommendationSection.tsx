@@ -10,6 +10,7 @@
  *   classification), Preset, Warnings (translated text of each code, the
  *   most severe first, with the color of their severity: critical in
  *   red), Recommendation confidence (score out of 100 and its level);
+ * - the zones of support (lot 182, SupportZonesRow);
  * - under "Details" (folded by default): quality, infill, supports,
  *   adhesion, temperatures, cooling, speeds, retraction.
  *
@@ -57,6 +58,7 @@ import type { WarningSeverity } from "../../types/Warning";
 import { useTranslation } from "../hooks/useTranslation";
 
 import SettingsDetails from "./SettingsDetails";
+import SupportZonesRow from "./SupportZonesRow";
 import { presetText } from "./userPresets";
 import { ProfileRow, SELECT_CLASS } from "./profileRows";
 
@@ -274,6 +276,13 @@ export default function RecommendationSection({
           value={presetLabel}
         />
       </dl>
+
+      {/* Lot 182: the zones of support, as they will be exported */}
+      <SupportZonesRow
+        objectId={objectId}
+        recommendation={recommendation}
+        disabled={recommendation.status !== "generated"}
+      />
 
       {custom && (
         <p className="text-muted-foreground" data-user-settings="">

@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.30.0
+Version: 3.31.0
 
 Status: Approved
 
@@ -946,6 +946,8 @@ WYPROJ Version Rule:
 
 The WYPROJ format version is 3.0.0 (format and project.version).
 
+Since 3.31.0 (lot 182, Phase 19 subject 3, ADR-049, decision 187 Q4 A): SlicyWeb writes WYPROJ 3.1.0 and opens 3.0.0 and 3.1.0. 3.1.0 only adds fields (Object.supportEdits, Analysis.supportZones): a 3.0.0 file opens as it is, without conversion, and is written as 3.1.0 at its next save. A SlicyWeb older than lot 182 refuses a 3.1.0 file with PROJ_003 ("created by a newer version of SlicyWeb"); a version above 3.1.0 is refused the same way. The error message gives the version of the file and 3.1.0.
+
 A file with another version, or without a version, is refused at load (ERROR_CODES_SPEC.md, PROJ_003 Project Version Mismatch). The error message gives the version of the file and the supported version.
 
 No migration exists from WYPROJ 2.0.0: no 2.0.0 file was distributed.
@@ -1456,6 +1458,33 @@ answers to lot 138, Q1, Q3 to Q7, Q15 A):
                 (SLICER_EXPORT_SPEC.md, Sunk Objects)
 ```
 
+supportEdits (3.31.0, lot 182, Phase 19 subject 3, ADR-049; decision 187 of Noam, Q24 and Q25 A; SUPPORT_GENERATION_SPEC.md 1.2.0, Support Zones): the corrections of the user to the zones of support of the object, optional, written only when the user changed a zone.
+
+```text
+supportEdits {
+  added     keys of the zones left out by SlicyWeb that the user wants
+            supported; integers from 0 to 3 x 20 000 000 (the key of a
+            zone is its smallest triangle index), 10 000 at most
+  removed   keys of the zones chosen by SlicyWeb that the user does not
+            want supported; same limits
+  basis {   the placement of the object when the corrections were made
+    rotation  { x, y, z } in degrees (as transform.rotation)
+    scale     { x, y, z } (as transform.scale)
+    z         position.z (as transform.position.z: a sunk object)
+  }
+}
+rule: the corrections apply only while rotation, scale and position.z of
+      the object are those of basis; otherwise the zones of SlicyWeb apply
+      and the window says the corrections no longer apply (Q25 A). They
+      are not removed, so that Undo gives them back; "Back to the zones of
+      SlicyWeb" removes the field
+kept by: a move along X or Y, Arrange, Duplicate (a copy)
+strict: any other field refuses the project (PROJ_002)
+not language-dependent
+```
+
+The WYPROJ format becomes 3.1.0 (WYPROJ Version Rule, 3.31.0): the field is added.
+
 Conversion at export (3MF build item, transform attribute, row vectors of the 3MF Core Specification: point of the plate = point of the object · M):
 
 ```text
@@ -1815,6 +1844,18 @@ Mesh not closed: when an edge is shared by an odd number of triangles (1 or 3…
 Validation: AnalysisSchema (Zod) refuses any field that is not in this schema, in the analysis and in each of its parts.
 
 Compatibility: a WYPROJ 3.0.0 file whose analysis has a classification object stays valid. No version of the application before 3.9.0 computed an analysis.
+
+supportZones (3.31.0, lot 182, Phase 19 subject 3, ADR-049; SUPPORT_GENERATION_SPEC.md 1.2.0, Support Zones), optional:
+
+```text
+supportZones {
+  count     number of zones chosen by SlicyWeb (integer >= 0)
+  area      their area, in mm2 (>= 0)
+  islands   among them, the zones that start in the air (integer >= 0)
+}
+```
+
+The summary of the zones chosen by SlicyWeb, without the corrections of the user (Object.supportEdits); the triangles of each zone are computed again with the analysis and never stored. An analysis without supportZones (a project written before lot 182) is valid: the recommendation then uses the rule of RECOMMENDATION_RULES.md before 1.4.0. Strict: any other field refuses the analysis. Written in WYPROJ 3.1.0.
 
 ---
 

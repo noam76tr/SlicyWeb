@@ -17,7 +17,10 @@
  *   analysis is up to date (GUI_SPEC.md, Overhang Display, lot 82);
  * - faceAreas: areas of the faces turned up, turned down and of the side
  *   found by the last analysis of each object, for the estimation of
- *   Phase 12 (ADR-037), used while that analysis is up to date.
+ *   Phase 12 (ADR-037), used while that analysis is up to date;
+ * - supportZones: zones that may need a support found by the last
+ *   analysis of each object (Phase 19, lot 182, SupportZoneAnalyzer),
+ *   drawn in green and red by the Support Display and exported.
  *
  * No business logic.
  *
@@ -30,6 +33,7 @@
 
 import { create } from "zustand";
 
+import type { SupportZone } from "../types/Analysis";
 import type { FaceAreas } from "../types/CostEstimation";
 
 export type AnalysisMessageCode = "ANA_001" | "ANA_002";
@@ -69,6 +73,9 @@ interface AnalysisTaskState {
   /** Areas of the faces of the last analysis, by objectId (Phase 12) */
   faceAreas: Record<string, FaceAreas>;
 
+  /** Zones of support of the last analysis, by objectId (lot 182) */
+  supportZones: Record<string, SupportZone[]>;
+
   setPending: (objectIds: string[]) => void;
 
   /** Keeps (true) or clears (false) the warning ANA_002 of an object */
@@ -82,6 +89,9 @@ interface AnalysisTaskState {
 
   /** Keeps the areas of the faces of the last analysis */
   setFaceAreas: (objectId: string, areas: FaceAreas) => void;
+
+  /** Keeps the zones of support of the last analysis (lot 182) */
+  setSupportZones: (objectId: string, zones: SupportZone[]) => void;
 
   addMessage: (message: AnalysisMessage) => void;
 
@@ -103,6 +113,8 @@ export const useAnalysisTaskStore = create<AnalysisTaskState>((set) => ({
   overhangTriangles: {},
 
   faceAreas: {},
+
+  supportZones: {},
 
   setPending: (objectIds) =>
     set({
@@ -143,6 +155,14 @@ export const useAnalysisTaskStore = create<AnalysisTaskState>((set) => ({
       },
     })),
 
+  setSupportZones: (objectId, zones) =>
+    set((state) => ({
+      supportZones: {
+        ...state.supportZones,
+        [objectId]: zones,
+      },
+    })),
+
   addMessage: (message) =>
     set((state) => ({
       messages: [...state.messages, message],
@@ -165,6 +185,10 @@ export const useAnalysisTaskStore = create<AnalysisTaskState>((set) => ({
 
       delete faceAreas[objectId];
 
+      const supportZones = { ...state.supportZones };
+
+      delete supportZones[objectId];
+
       return {
         pendingObjectIds: state.pendingObjectIds.filter(
           (id) => id !== objectId,
@@ -177,6 +201,7 @@ export const useAnalysisTaskStore = create<AnalysisTaskState>((set) => ({
         ),
         overhangTriangles,
         faceAreas,
+        supportZones,
       };
     }),
 }));

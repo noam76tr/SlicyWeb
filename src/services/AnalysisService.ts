@@ -157,7 +157,11 @@ function isUpToDate(objectId: string): boolean {
 function needsExtras(objectId: string): boolean {
   const task = useAnalysisTaskStore.getState();
 
-  return !task.overhangTriangles[objectId] || !task.faceAreas[objectId];
+  return (
+    !task.overhangTriangles[objectId] ||
+    !task.faceAreas[objectId] ||
+    !task.supportZones[objectId]
+  );
 }
 
 export function createAnalysisService(
@@ -260,6 +264,8 @@ export function createAnalysisService(
       ...task.nonManifoldObjectIds,
       ...Object.keys(task.overhangTriangles),
       ...Object.keys(task.faceAreas),
+      ...Object.keys(task.supportZones),
+    ...Object.keys(task.supportZones),
     ])) {
       if (!ids.has(objectId)) {
         useAnalysisTaskStore.getState().forgetObject(objectId);
@@ -390,6 +396,7 @@ export function createAnalysisService(
     const task = useAnalysisTaskStore.getState();
 
     task.setOverhangTriangles(object.objectId, result.overhangTriangles);
+    task.setSupportZones(object.objectId, result.supportZones);
     task.setFaceAreas(object.objectId, result.faceAreas);
     task.setOpenMesh(object.objectId, !result.meshClosed);
     task.setNonManifold(
@@ -412,6 +419,7 @@ export function createAnalysisService(
       overhangs: result.overhangs,
       bridges: result.bridges,
       thinWalls: result.thinWalls,
+      supportZones: result.supportZoneSummary,
       classification: result.classification
         ? ClassificationEngine.keepUserChoice(
             previous?.classification,
@@ -433,6 +441,9 @@ export function createAnalysisService(
     useAnalysisTaskStore
       .getState()
       .setOverhangTriangles(object.objectId, result.overhangTriangles);
+    useAnalysisTaskStore
+      .getState()
+      .setSupportZones(object.objectId, result.supportZones);
     useAnalysisTaskStore
       .getState()
       .setFaceAreas(object.objectId, result.faceAreas);

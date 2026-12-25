@@ -68,6 +68,41 @@ export interface ThinWalls {
 }
 
 /**
+ * A zone of the object that may need a support (Phase 19, lot 182,
+ * SupportZoneAnalyzer). Found with the analysis, never stored.
+ */
+export interface SupportZone {
+  /** Its smallest triangle: the same at each analysis of the same object */
+  key: number;
+
+  /** Its triangles, in increasing order (triangles of the object) */
+  triangles: Uint32Array;
+
+  /** Area of its triangles, mm² */
+  area: number;
+
+  /** It holds an island: always supported (Q6 precision) */
+  island: boolean;
+
+  /** Supported when the user changes nothing (Q6 A) */
+  selected: boolean;
+
+  /** A support under it would stand on the object (Q10 A) */
+  onPart: boolean;
+}
+
+/**
+ * Zones of support chosen by SlicyWeb (Phase 19, lot 182, DATA_SCHEMA.md
+ * 3.31.0; decision 187, Q6 A): how many, their area in mm², and how many
+ * hold an island (always supported)
+ */
+export interface SupportZoneSummary {
+  count: number;
+  area: number;
+  islands: number;
+}
+
+/**
  * Status of an analysis or a recommendation (DATA_SCHEMA.md,
  * Analysis Status Values and Recommendation Status Values).
  */
@@ -95,6 +130,13 @@ export interface Analysis {
   bridges: Bridges;
 
   thinWalls: ThinWalls;
+
+  /**
+   * Zones of support chosen by SlicyWeb (lot 182, DATA_SCHEMA.md 3.31.0);
+   * missing in an analysis made before (the supports then follow the
+   * largest overhang, as before)
+   */
+  supportZones?: SupportZoneSummary;
 
   /**
    * null = not yet classified (Phase 10, ADR-034 D1).

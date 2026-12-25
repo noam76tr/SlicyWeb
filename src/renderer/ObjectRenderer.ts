@@ -35,6 +35,7 @@ import {
   OUTSIDE_OBJECT_COLOR,
   OUTSIDE_SELECTED_OBJECT_COLOR,
   OVERHANG_COLOR,
+  SUPPORT_ZONE_COLOR,
   SELECTED_OBJECT_COLOR,
   SINK_CUT_COLOR,
   SINK_CUT_LIFT_MM,
@@ -225,6 +226,22 @@ export class ObjectRenderer {
     clippingPlanes: PLATE_CLIP,
   });
 
+  /** Green triangles of each object (zones supported, lot 182) */
+  private readonly supports = new Map<
+    string,
+    { triangles: Uint32Array; mesh: THREE.Mesh }
+  >();
+
+  private readonly supportMaterial = new THREE.MeshStandardMaterial({
+    color: SUPPORT_ZONE_COLOR,
+    roughness: 0.6,
+    metalness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+    clippingPlanes: PLATE_CLIP,
+  });
+
   constructor(scene: THREE.Scene) {
     this.scene = scene;
   }
@@ -389,6 +406,58 @@ export class ObjectRenderer {
     return count;
   }
 
+  /**
+   * Draws in green the triangles given for each object (zones that will
+   * be supported, Support Display, lot 182), and nothing on the other
+   * objects. Call after sync(). Returns the number of green triangles.
+   */
+  public syncSupports(trianglesById: Map<string, Uint32Array>): number {
+    let count = 0;
+
+    for (const [objectId, entry] of this.supports) {
+      const mesh = this.meshes.get(objectId);
+
+      if (
+        entry.triangles !== trianglesById.get(objectId) ||
+        entry.mesh.parent !== mesh
+      ) {
+        this.removeSupport(objectId);
+      }
+    }
+
+    for (const [objectId, triangles] of trianglesById) {
+      const mesh = this.meshes.get(objectId);
+
+      if (!mesh || triangles.length === 0) {
+        continue;
+      }
+
+      if (!this.supports.has(objectId)) {
+        const green = new THREE.Mesh(
+          overhangGeometry(mesh.geometry, triangles),
+          this.supportMaterial,
+        );
+        green.name = `supports-${objectId}`;
+        mesh.add(green);
+        this.supports.set(objectId, { triangles, mesh: green });
+      }
+
+      count += triangles.length;
+    }
+
+    return count;
+  }
+
+  private removeSupport(objectId: string): void {
+    const entry = this.supports.get(objectId);
+
+    if (entry) {
+      entry.mesh.removeFromParent();
+      entry.mesh.geometry.dispose();
+      this.supports.delete(objectId);
+    }
+  }
+
   private removeOverhang(objectId: string): void {
     const entry = this.overhangs.get(objectId);
 
@@ -397,6 +466,21 @@ export class ObjectRenderer {
       entry.mesh.geometry.dispose();
       this.overhangs.delete(objectId);
     }
+  }
+
+  /**
+   * Visible object under the ray (nearest) and the triangle hit (index in
+   * its triangle data; lot 182), or null.
+   */
+  public pickTriangle(
+    raycaster: THREE.Raycaster,
+  ): { objectId: string; triangle: number } | null {
+    const visible = [...this.meshes.values()].filter((mesh) => mesh.visible);
+    const hit = raycaster.intersectObjects(visible, false)[0];
+
+    return hit && hit.faceIndex != null
+      ? { objectId: hit.object.userData.objectId as string, triangle: hit.faceIndex }
+      : null;
   }
 
   /**
@@ -457,6 +541,10 @@ export class ObjectRenderer {
       this.removeOverhang(objectId);
     }
 
+    for (const objectId of [...this.supports.keys()]) {
+      this.removeSupport(objectId);
+    }
+
     for (const mesh of this.meshes.values()) {
       this.scene.remove(mesh);
     }
@@ -472,5 +560,6 @@ export class ObjectRenderer {
     this.outsideMaterial.dispose();
     this.outsideSelectedMaterial.dispose();
     this.overhangMaterial.dispose();
+    this.supportMaterial.dispose();
   }
 }

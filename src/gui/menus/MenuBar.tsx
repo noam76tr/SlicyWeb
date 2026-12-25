@@ -523,6 +523,9 @@ export default function MenuBar(): JSX.Element {
   const setProjection = useViewportStore((state) => state.setProjection);
   const showOverhangs = useViewportStore((state) => state.showOverhangs);
   const setShowOverhangs = useViewportStore((state) => state.setShowOverhangs);
+  // Lot 182: View > Show Supports (Support Display)
+  const showSupports = useViewportStore((state) => state.showSupports);
+  const setShowSupports = useViewportStore((state) => state.setShowSupports);
   const canUndo = useHistoryStore((state) => state.undoStack.length > 0);
   const canRedo = useHistoryStore((state) => state.redoStack.length > 0);
   const hasObjects = useObjectStore((state) => state.objects.length > 0);
@@ -682,6 +685,7 @@ export default function MenuBar(): JSX.Element {
             </MenubarRadioItem>
           ))}
         </MenubarRadioGroup>,
+        <>
         <MenubarCheckboxItem
           checked={showOverhangs}
           disabled={!hasObjects}
@@ -691,7 +695,18 @@ export default function MenuBar(): JSX.Element {
           closeOnClick
         >
           {t("view.showOverhangs")}
-        </MenubarCheckboxItem>,
+        </MenubarCheckboxItem>
+        <MenubarCheckboxItem
+          checked={showSupports}
+          disabled={!hasObjects}
+          onCheckedChange={(checked: boolean) => {
+            setShowSupports(checked);
+          }}
+          closeOnClick
+        >
+          {t("view.showSupports")}
+        </MenubarCheckboxItem>
+        </>,
       )}
 
       {/* Printer, Material, Filament, Tools */}

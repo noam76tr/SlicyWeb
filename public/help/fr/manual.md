@@ -77,6 +77,10 @@ Après l'import, SlicyWeb analyse chaque objet. Sélectionnez un objet pour voir
 - **Recommandations** : hauteur de couche, parois, remplissage, supports, adhérence, températures, ventilateur, vitesses et rétraction, avec les avertissements utiles. Chaque valeur peut être changée ; la valeur changée est marquée et peut être remise.
 - **Estimation** : durée, poids et longueur de filament, coût. Ce sont des estimations indicatives (signe ≈) : le slicer donne les valeurs finales.
 
+### Supports
+
+SlicyWeb choisit où vont les supports : les faces penchées de plus de 60 degrés et, toujours, les points qui commencent en l'air (le bout d'un doigt, une pointe tournée vers le bas). Le bouton **Supports** au-dessus de la vue 3D (ou Affichage > Afficher les supports) les montre : en vert ce qui sera supporté, en rouge un surplomb laissé sans support. Cliquez une zone sur la pièce pour ajouter ou retirer son support ; **Revenir aux zones de SlicyWeb** (onglet Réglages, Recommandations) annule vos corrections. Après une rotation ou une mise à l'échelle, les zones sont recalculées et vos corrections ne s'appliquent plus. L'export donne ces zones au slicer : OrcaSlicer, Bambu Studio et PrusaSlicer mettent des supports seulement là ; Cura utilise ses propres supports, avec des bloqueurs sur les zones laissées sans support.
+
 ### Optimiser
 
 - Outils > Optimiser l'orientation : cherche la position qui demande le moins de supports et reste stable. Un objet verrouillé ne bouge pas.

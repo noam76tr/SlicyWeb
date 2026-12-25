@@ -14,9 +14,16 @@ export const APPLICATION_VERSION = "1.0.0";
 
 /**
  * WYPROJ format version (DATA_SCHEMA.md, Project File Schema,
- * WYPROJ Version Rule). Files of any other version are refused at load.
+ * WYPROJ Version Rule): the version written. 3.1.0 since lot 182
+ * (decision 187, Q4 A: fields added only, supportEdits).
  */
-export const WYPROJ_FORMAT_VERSION = "3.0.0";
+export const WYPROJ_FORMAT_VERSION = "3.1.0";
+
+/**
+ * WYPROJ format versions opened (lot 182, Q4 A): 3.0.0 has the same
+ * fields without supportEdits. Files of any other version are refused.
+ */
+export const WYPROJ_READ_VERSIONS: readonly string[] = ["3.0.0", "3.1.0"];
 
 export const DEFAULT_LANGUAGE = "en";
 

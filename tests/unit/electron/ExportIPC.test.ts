@@ -235,4 +235,39 @@ describe("Export IPC", () => {
     expect(unknown.success).toBe(false);
     expect(shown).toEqual([]);
   });
+  // Lot 182: the zones of support name triangles of the object only
+  it("refuses zones of support outside the triangles of the object", async () => {
+    const good = request();
+    const count = good.objects[0].positions.length / 9;
+
+    good.objects[0].supports = {
+      enabled: true,
+      zones: [Uint32Array.of(0, count - 1)],
+      blocked: [],
+      onPart: false,
+    };
+
+    const bad = request();
+
+    bad.objects[0].supports = {
+      enabled: true,
+      zones: [],
+      blocked: [Uint32Array.of(count)],
+      onPart: false,
+    };
+
+    const accepted = await invoke("export:slicer", {
+      action: "check",
+      request: good,
+      projectToken: null,
+    });
+    const refused = await invoke("export:slicer", {
+      action: "check",
+      request: bad,
+      projectToken: null,
+    });
+
+    expect(accepted.success).toBe(true);
+    expect(refused.success).toBe(false);
+  });
 });

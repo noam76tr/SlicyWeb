@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.16.0
+Version: 2.17.0
 
 Status: Approved
 
@@ -536,7 +536,11 @@ Unhide All
 
 Show Overhangs
 
+Show Supports
+
 ```
+
+Show Supports (2.17.0, lot 182) is a check item: it turns the Support Display on and off, like the button Supports over the 3D viewport; disabled while the scene has no object.
 
 Show Overhangs (lot 82) is a check item: it turns the Overhang Display on and off, like the button Overhangs over the 3D viewport; disabled while the scene has no object.
 
@@ -1318,6 +1322,24 @@ Decision of Noam (2026-11-01, ADR-034 D8 option B), lot 82; choices of Noam (202
 - Turned on and off with the button Overhangs over the viewport and View > Show Overhangs; off at each start, not saved (no setting, nothing in a project).
 
 Sunk objects (2.9.0, lot 139, ADR-045, Q9 A): the part of an object under the build plate is not drawn (the objects and their red faces are cut at Z = 0), and a yellow line (#FFD23F) shows the cut, on the plate, around the object. The line follows the object; a hidden object shows no line.
+
+
+
+---
+
+
+
+# Support Display
+
+Version 2.17.0 (lot 182, Phase 19 subject 3, ADR-049; decision 187 of Noam, Q24 to Q26 A; SUPPORT_GENERATION_SPEC.md 1.2.0, Support Zones).
+
+- Button "Supports" (life buoy icon) next to Overhangs over the viewport, and View > Show Supports. Only one of the two displays is on at a time: turning one on turns the other off. Off at each start, not saved.
+- Green (#30A46C): the triangles of the zones that will be supported (the zones of SlicyWeb with the corrections of the user). Red (#E5484D): the overhangs beyond 45 degrees and the zones left without support, minus the green; with the supports of the object off (preset without support, a vase, Supports set to No), every zone is red.
+- Legend, under the buttons, while the display is on (Q26 A), named "Support colors" for a screen reader: "Will be supported" (green dot), "Overhang without support" (red dot).
+- A click on the object (no drag, no Ctrl) while the display is on selects it and adds or removes the support of the zone under the pointer (Q24 A): a zone left out becomes green, a zone chosen becomes red. Only zones beyond 60 degrees and islands react; one action of the history (UNDO_REDO_SPEC.md, Support Zone Actions). Refused during a gesture.
+- Shown only while the analysis of the object is up to date, as the Overhang Display.
+
+Recommendation section (2.17.0): the line "Supports", after Preset, visible without opening Details: "No", or "Yes (<type>), zones: <count>, <area>". Under it, while the display is on: "Click a zone on the object to add or remove its support." When the user changed a zone: the button "Back to the zones of SlicyWeb". After a rotation, a scale or a sink of an object with corrections (Q25 A): "Your changes to the support zones no longer apply: the object was turned, scaled or sunk." with the same button.
 
 
 
@@ -2889,7 +2911,7 @@ Texts in the three languages. A search dropped (object removed or turned meanwhi
 
 The import messages shown over the 3D viewport (progress, confirmation, error) never stop the clicks in the viewport under them: only their Cancel and Close buttons receive the pointer (decision of Noam, lot 55).
 
-Messages Over The Viewport (lot 104, remark of Noam on lot 98, Q1 A): the buttons over the viewport (Move, Rotate, Scale, Overhangs) and the messages (import, plate, analysis, optimization, in this order) share the top row of the 3D viewport: the buttons on the start side, the messages on the end side, 320 pixels wide (less in a narrower viewport). When the viewport is too narrow for both (window of 1280 pixels, its minimum width, in French or in Hebrew; side panel widened), the messages go just under the buttons, still on the end side. They never pass under a button; the buttons never move.
+Messages Over The Viewport (lot 104, remark of Noam on lot 98, Q1 A): the buttons over the viewport (Move, Rotate, Scale, Overhangs, Supports since 2.17.0, with the legend of the Support Display under Overhangs and Supports) and the messages (import, plate, analysis, optimization, in this order) share the top row of the 3D viewport: the buttons on the start side, the messages on the end side, 320 pixels wide (less in a narrower viewport). When the viewport is too narrow for both (window of 1280 pixels, its minimum width, in French or in Hebrew; side panel widened), the messages go just under the buttons, still on the end side. They never pass under a button; the buttons never move.
 
 Print settings messages (2.5.0, ADR-041, Q11 and Q25 A): "Temperatures, fan and retraction set again for the new material: <names>." after another material or filament, and "<name>: <proposal> applied: −47 % time, −31 % material." after Apply in the Time And Material Window; each with a Close button, under the other messages, three at most.
 

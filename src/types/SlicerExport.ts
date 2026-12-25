@@ -25,6 +25,24 @@ import type { Recommendation } from "./Recommendation";
 
 export type { TargetSlicer };
 
+/**
+ * Zones of support of an object (Phase 19, lot 182, decision 187, Q7, Q8,
+ * Q10 A; SupportZoneService): triangles numbered as in positions
+ */
+export interface ExportSupports {
+  /** Supports in the slicer (the zones decide; the user's "No" wins) */
+  enabled: boolean;
+  /**
+   * Triangles of each zone supported (painted for OrcaSlicer, Bambu Studio
+   * and PrusaSlicer)
+   */
+  zones: Uint32Array[];
+  /** Triangles of each zone left without support (blockers of Cura) */
+  blocked: Uint32Array[];
+  /** A zone supported is above the object: supports on it too (Q10 A) */
+  onPart: boolean;
+}
+
 /** A visible object of the plate, as the window sends it */
 export interface ExportObject {
   objectId: string;
@@ -35,6 +53,11 @@ export interface ExportObject {
   positions: Float32Array;
   /** The recommendation of the object, or null when it has none */
   recommendation: Recommendation | null;
+  /**
+   * Zones of support (lot 182); missing while the analysis has not found
+   * them: the slicer then places the supports itself, as before
+   */
+  supports?: ExportSupports;
 }
 
 /** What the window sends to export the plate (export:slicer) */

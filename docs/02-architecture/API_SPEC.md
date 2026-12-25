@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.14.0
+Version: 2.15.0
 
 Status: Approved
 
@@ -346,6 +346,8 @@ Errors: `success: false`, `errors: [message]`, `data: { code, params }` with cod
 Export to a target slicer (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0; DECISIONS.md, ADR-040; src/electron/ipc/ExportIPC.ts). The mapping file is read and validated, the Save dialog is opened and the files are written by the main process only. The window never sends a path: the main process gives an export id (random UUID) for the 3MF written.
 
 request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, material, filament }`: slicer a Target Slicer Value; name the name proposed for the files (the project, otherwise the first object, at most 200 characters; the main process removes the extension .stl or .3mf of the file of an object, 2.4.1, lot 121); objects the visible objects, 1 to 500, each `{ objectId, name, transform, positions, recommendation }` with positions the triangles as a Float32Array (9 finite numbers per triangle, 20 000 000 triangles at most in all) and recommendation the Recommendation Schema or null; hiddenCount the number of hidden objects; printer, material (Printer Schema, Complete Material Schema) and filament (Filament Schema or null) selected. Each object is validated strictly.
+
+supports (2.15.0, lot 182, Phase 19 subject 3, ADR-049; SLICER_EXPORT_SPEC.md 2.7.0, Support Zones): each object may carry `supports: { enabled, zones, blocked, onPart }`: enabled true when the supports of the object are on and at least one zone is kept; zones the zones kept (chosen by SlicyWeb with the corrections of the user), blocked the zones left without support, each zone a Uint32Array of triangle indices; onPart true when a zone kept is on the part itself. 100 000 zones at most in each list; every index must be below the number of triangles of positions, otherwise the request is refused as any invalid request. Without the field (an older window), the export uses the automatic supports of the slicer, as before. No channel is added (48).
 
 | Channel | Payload | Response data |
 |---|---|---|

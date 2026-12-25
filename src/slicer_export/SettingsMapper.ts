@@ -73,6 +73,48 @@ export function names(objects: ExportObject[]): string {
   return objects.map((object) => object.name).join(", ");
 }
 
+/**
+ * Supports of an object in the slicer (lot 182, decision 187, Q7 A):
+ * enabled from its zones of support when the window sent them (the zones
+ * decide, the "No" of the user wins), from its recommendation otherwise;
+ * never with the vase mode or the type "none". zones: the zones supported
+ * (painted), null when the window sent none (the slicer places them).
+ */
+export function supportsOf(object: ExportObject): {
+  enabled: boolean;
+  type: "tree" | "standard";
+  zones: Uint32Array[] | null;
+  onPart: boolean;
+} {
+  const profile = profileOf(object);
+  const type = profile.supports.type;
+  const wanted = object.supports
+    ? object.supports.enabled
+    : profile.supports.enabled;
+  const enabled = wanted && type !== "none" && !profile.vaseMode;
+
+  return {
+    enabled,
+    type: type === "standard" ? "standard" : "tree",
+    zones: enabled && object.supports ? object.supports.zones : null,
+    onPart: object.supports?.onPart ?? true,
+  };
+}
+
+/**
+ * Supports of one object for OrcaSlicer and Bambu Studio (lot 182, Q7 A,
+ * Q10 A): with zones, "only the painted zones" (support_type manual: only
+ * the enforcers are generated, OrcaSlicer 2.5.2 PrintConfig.cpp) and on
+ * the plate only when no zone is above the object. Names of the slicer,
+ * not in mapping.json (its signature stays the same, as PLATE_VASE_KEY).
+ */
+export const BAMBU_MANUAL_SUPPORT_TYPES = {
+  tree: "tree(manual)",
+  standard: "normal(manual)",
+} as const;
+
+export const BAMBU_BUILD_PLATE_ONLY_KEY = "support_on_build_plate_only";
+
 export function profileOf(object: ExportObject): RecommendedProfile {
   if (!object.recommendation) {
     // Checked before (ExportValidator, EXP_003)
@@ -251,15 +293,16 @@ export class SettingsMapper {
       );
     }
 
-    const supported =
-      profile.supports.enabled && profile.supports.type !== "none";
+    const supports = supportsOf(object);
 
-    settings[names.supportEnabled] = this.boolean(supported);
+    settings[names.supportEnabled] = this.boolean(supports.enabled);
 
-    if (supported) {
-      const type = profile.supports.type as "tree" | "standard";
-
-      settings[names.supportType] = values.supportType[type];
+    if (supports.zones) {
+      // Lot 182 (Q7 A, Q10 A): only the zones painted
+      settings[names.supportType] = BAMBU_MANUAL_SUPPORT_TYPES[supports.type];
+      settings[BAMBU_BUILD_PLATE_ONLY_KEY] = this.boolean(!supports.onPart);
+    } else if (supports.enabled) {
+      settings[names.supportType] = values.supportType[supports.type];
     }
 
     if (profile.adhesion === "raft") {

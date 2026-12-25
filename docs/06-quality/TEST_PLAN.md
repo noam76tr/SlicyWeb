@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.21.0
+Version: 2.22.0
 
 Status: Approved
 
@@ -2451,6 +2451,38 @@ Phase 19, subject 2 (2.21.0, lot 181, ADR-049, decision 187 Q21 to Q23 A, Q28 A)
   "unchanged"; PrusaSlicer: 2 steps, the printer and the filament named, no list of
   values); e2e-web files.spec.ts (the downloads of an export to OrcaSlicer: 2 files).
 - Closure of the subject (Q27 A): 2 manual checks, OrcaSlicer and Cura, in LOT181.md.
+
+Result (Noam, 2026-12-22, decision 188): lot 181 applied; npm run check:locales 867 keys,
+check:ipc 48 channels, typecheck and lint 0 error; npm test 1086 passed and 1 skipped,
+npm run test:e2e 117 passed, npm run test:e2e:web 20 passed, npm run test:e2e:web:smoke 7
+passed. Check 1 (OrcaSlicer, export from npm start): passed, one .json file, sliced without
+changing anything, the settings of SlicyWeb under the object. Check 2 (Cura): passed, the
+profile "SlicyWeb BIQU B1 … 0.20" accepted, sliced; a second export gives the profile
+unchanged. Subject 2 Completed. Remark of Noam: OrcaSlicer and Cura do not place the
+supports at the same places (each computes them alone): the aim of subject 3.
+
+Phase 19, subject 3 (2.22.0, lot 182, ADR-049, decision 187 Q4, Q6 to Q10, Q24 to Q26 A):
+- Unit: SupportZones.test.ts (a cube has no zone; a small island in the air, 4 faces under
+  4 mm2, always kept, on the part when it hangs over the object, not on it beside the
+  object; a small ledge left out, a large one kept; a bridge of 5 mm left out, of 10 mm
+  kept; a floor between walls is not an island; the same keys at each computation; zones of
+  a sunk object given back on its triangles; summary), SupportZoneService.test.ts (zones of
+  SlicyWeb; a zone added and a zone removed; the corrections no longer apply after a
+  rotation, a scale or a sink; supports off; the zone of a triangle; click, second click,
+  click after a rotation; undo, redo and reset; a click outside every zone),
+  SupportExport.test.ts (the zones decide the supports; the vase mode; OrcaSlicer, Bambu
+  Studio and PrusaSlicer: manual type, build plate only, triangles painted; a zone on the
+  part; supports set to No; without zones the automatic supports; Cura: support_angle 60,
+  a blocker per zone left without support, its box, none over a zone supported; the zones
+  of a sunk object), ExportIPC.test.ts (zones outside the triangles of the object refused),
+  RecommendationEngine.test.ts (supports from the zones), ProjectFile.test.ts and
+  ProjectService.test.ts (WYPROJ 3.1.0 written, 3.0.0 and 3.1.0 opened, 3.2.0 refused,
+  supportEdits kept, refused when invalid).
+- End-to-end: supports.spec.ts (a mushroom with a small island: 6 triangles in green, the
+  legend, Overhangs turned off; the line Supports with 2 zones; seen from below, a click on
+  the cap removes its zone, Ctrl+Z and Ctrl+Y, Back to the zones of SlicyWeb; View > Show
+  Supports; the export to OrcaSlicer: 6 triangles painted, manual type, build plate only).
+- Closure of the subject (Q27 A): 2 manual checks, OrcaSlicer and Cura, in LOT182.md.
 ---
 
 # PERFORMANCE TESTS

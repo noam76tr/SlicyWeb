@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.18.0
+Version: 2.19.0
 
 Status: Approved
 
@@ -431,6 +431,7 @@ src/gui/
 │   ├── RecommendationSection.tsx = Recommendation section of the Properties Panel (Phase 10)
 │   ├── PresetSection.tsx      = Print Preset section: list Automatic and the 11 presets (Phase 15)
 │   ├── SettingsDetails.tsx    = "Details" with the values that can be changed (Phase 15)
+│   ├── SupportZonesRow.tsx    = line Supports of the Recommendation section: zones, message, Back to the zones of SlicyWeb (lot 182)
 │   ├── ValueField.tsx         = one value of "Details": field or list, ↺, "Lowered to" (Phase 15)
 │   ├── EstimationSection.tsx  = Estimation section of the Settings tab (Phase 12)
 │   ├── estimationFormat.ts    = values of the estimation with "≈" and their unit (Phase 12)
@@ -736,6 +737,7 @@ src/model_analysis/
 ├── ModelAnalyzer.ts           = analysis of one object, messages of the worker
 ├── PrintabilityAnalyzer.ts    = overhangs, bridges and thin walls (three-mesh-bvh)
 ├── StabilityAnalyzer.ts       = contact area, contact hull, height ratio, tip risk (ADR-034 D4)
+├── SupportZoneAnalyzer.ts     = zones of support: beyond 60 degrees, islands, small zones and short bridges left out, on the part (lot 182)
 └── workers/
     └── modelAnalysis.worker.ts = Web Worker of the analysis (ADR-034 D7)
 ```
@@ -881,6 +883,7 @@ src/services/
 ├── PresetLibraryService.ts    = save as preset, update, rename, delete a preset of the user (Phase 15, ADR-042)
 ├── PrintSettingsService.ts    = preset chosen, values of the user, proposals of time and material, one history action each (Phase 15)
 ├── SlicerExportService.ts     = Export window: slicer of the project and last slicer, check of the plate, export through export:slicer (Phase 14)
+├── SupportZoneService.ts      = zones of support of an object with the corrections of the user, click on a zone, Back to the zones of SlicyWeb, one history action each (lot 182)
 ├── ImportService.ts           = import queue, progress, cancel and errors for the GUI (ADR-029)
 ├── ObjectEditService.ts       = Edit > Delete and Edit > Duplicate, one history action each (lot 100), copy inside the plate (lot 101)
 ├── ObjectStateService.ts      = Rename, Hide and Show, Lock and Unlock, one history action each (lot 106)
@@ -1065,7 +1068,8 @@ tests/
 │   │   ├── MaterialProfiles.test.ts = the profiles of data/materials/ and data/filaments/ (Phase 8)
 │   │   └── UserFilaments.test.ts = filaments entered by the user (Phase 8)
 │   ├── model_analysis/
-│   │   └── ModelAnalyzer.test.ts = base of the model analysis, stability, overhangs, bridges, thin walls, worker (Phase 9)
+│   │   ├── ModelAnalyzer.test.ts = base of the model analysis, stability, overhangs, bridges, thin walls, worker (Phase 9)
+│   │   └── SupportZones.test.ts = zones of support: a small island always kept, small zones and short bridges left out, on the part, sunk object (lot 182)
 │   ├── preset_engine/
 │   │   └── PresetLoading.test.ts = presets of data/presets/, PresetSchema, preset:getAll (Phase 10)
 │   ├── printer_database/
@@ -1092,6 +1096,7 @@ tests/
 │   │   ├── CuraExport.test.ts = Cura: mapping file, plate rules, 3MF and profile read back, placement, EXP_017 (lot 118)
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
 │   │   ├── SinkExport.test.ts = sunk object cut at the export, depth in the report, EXP_018 (lot 139)
+│   │   ├── SupportExport.test.ts = zones of support painted for OrcaSlicer and PrusaSlicer, manual type, build plate only, blockers of Cura (lot 182)
 │   │   ├── PrusaExport.test.ts = PrusaSlicer: mapping file, settings of each object, values by hand, 3MF read back, placement (lot 119)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/
@@ -1111,6 +1116,7 @@ tests/
 │   │   ├── ProfileSync.test.ts = check of the profile repository, cache (Phase 7)
 │   │   ├── PropertiesTab.test.ts = open tab of the Properties Panel (lot 95)
 │   │   ├── SlicerExportProfile.test.ts = stable profile of Cura: new, unchanged, changed, 50 at most (lot 181)
+│   │   ├── SupportZoneService.test.ts = corrections of the zones, placement changed, click, Back to the zones of SlicyWeb, undo (lot 182)
 │   │   ├── TransformService.test.ts = transform changes, object on the plate, gesture state
 │   │   ├── UpdateService.test.ts = search at start and by the Help menu, bar, setting (lot 154)
 │   │   ├── HelpService.test.ts = bar "is installed", help files, components, licence, app:open (lot 157)
@@ -1140,6 +1146,7 @@ tests/
     ├── import-plates.spec.ts = plates of a 3MF file: one plate, both plates, Cancel, MF_005 (lot 135)
     ├── object-state.spec.ts = Rename, Hide, Unhide All (Alt+H in three languages), Lock, click in the empty part of the Object Panel (lot 106)
     ├── sink.spec.ts = sunk object: Position Z, limits, undo, project, export read back (lot 139)
+    ├── supports.spec.ts = Support Display, a small island, a click on a zone, undo, export painted for OrcaSlicer (lot 182)
     ├── plate.spec.ts = warning out of the plate, Arrange, Ctrl+D near the edge (lot 101)
     ├── material.spec.ts = materials and filaments served by the main process (Phase 8)
     ├── preferences.spec.ts = Preferences window: menu and Ctrl+, pages, space between objects, start and automatic save, Hebrew (lot 114)

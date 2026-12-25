@@ -5992,7 +5992,7 @@ Release Type:
 Feature (Phase 19, subject 2: zero setting in the slicer)
 
 Status:
-In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+Completed (results and 2 checks of Noam on 2026-12-22, decision 188; subject 2 closed)
 
 Date:
 2026-12-22
@@ -6021,6 +6021,49 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-22): see docs/lots/LOT181.md
+- Noam (Windows, 2026-12-22, decision 188): 867 keys, 48 channels, 0 errors; 1086 passed and 1 skipped, 117 e2e, 20 e2e of the site, 7 smoke. Check 1 (OrcaSlicer): passed, one .json file, sliced without changing anything, the settings of SlicyWeb under the object. Check 2 (Cura): passed, profile "SlicyWeb BIQU B1 … 0.20" accepted, sliced; second export: profile unchanged
+
+---
+
+# VERSION 0.1.182
+
+Release Type:
+Feature (Phase 19, subject 3: targeted supports; with the closure of subject 2)
+
+Status:
+In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+
+Date:
+2026-12-22
+
+## Added
+
+- Zones of support (ADR-049, decision 187 Q6 A with the islands; SUPPORT_GENERATION_SPEC.md 1.2.0): computed with the analysis, in its Web Worker; the triangles facing down beyond 60 degrees and the islands (points that start in the air), joined by their edges; zones under 4 mm2 and bridges under 10 mm left out, never an island; a zone is on the part when a ray down from it meets the object; src/model_analysis/SupportZoneAnalyzer.ts (new), PrintabilityAnalyzer.ts, ModelAnalyzer.ts; the zones of a sunk object given back on its triangles
+- Support Display (Q24 to Q26 A; GUI_SPEC.md 2.17.0): button Supports over the viewport and View > Show Supports; green = will be supported, red = overhang without support, a legend of two lines; a click on a zone adds or removes it (one action SUPPORT_ZONES, UNDO_REDO_SPEC.md 2.9.0); src/gui/toolbars/TransformModeBar.tsx, src/gui/menus/MenuBar.tsx, src/gui/viewport/Viewport.tsx, src/renderer/ObjectRenderer.ts, ObjectInteraction.ts, src/state/viewportStore.ts, src/constants/ViewportConstants.ts
+- Line Supports of the Recommendation section: "Yes (type), zones: count, area", the message when the corrections no longer apply (Q25 A), "Back to the zones of SlicyWeb"; src/gui/sidebar/SupportZonesRow.tsx (new), RecommendationSection.tsx
+- Corrections of the user (Q24, Q25 A): src/services/SupportZoneService.ts (new), Object.supportEdits (DATA_SCHEMA.md 3.31.0), kept by Duplicate, ignored after a rotation, a scale or a sink
+- Export (Q7, Q8, Q10 A; SLICER_EXPORT_SPEC.md 2.7.0, API_SPEC.md 2.15.0): OrcaSlicer and Bambu Studio: paint_supports="4" on the triangles of the zones kept, tree(manual) or normal(manual), support_on_build_plate_only when no zone is on the part; PrusaSlicer: slic3rpe:custom_supports="4", support_material_auto 0, support_material_buildplate_only; Cura: support_angle 60 for the object and one blocker (anti_overhang_mesh) per zone left without support; src/slicer_export/SettingsMapper.ts, PrusaSettingsMapper.ts, CuraSettingsMapper.ts, BambuFamilyExporter.ts, PrusaFamilyExporter.ts, CuraFamilyExporter.ts, SlicerExportManager.ts, ExportReportBuilder.ts, src/services/SlicerExportService.ts, src/electron/ipc/ExportIPC.ts, src/types/SlicerExport.ts
+
+## Changed
+
+- Project format WYPROJ 3.1.0 (Q4 A, IMPORT_EXPORT_SPEC.md 3.12.0): written as 3.1.0, 3.0.0 and 3.1.0 opened; src/constants/ApplicationConstants.ts, src/project/ProjectValidator.ts, ProjectSerializer.ts, ProjectManager.ts, src/schemas/ProjectSchema.ts, src/services/ProjectService.ts
+- Analysis.supportZones (count, area, islands; DATA_SCHEMA.md 3.31.0): src/types/Analysis.ts, src/schemas/AnalysisSchema.ts, src/services/AnalysisService.ts, src/state/analysisTaskStore.ts, src/scene/ObjectSnapshots.ts, src/state/historyStore.ts
+- Recommendation (RECOMMENDATION_RULES.md 1.4.0): supports enabled when at least one zone is chosen; src/recommendation_engine/DecisionEngine.ts
+- Keys: view.supports, view.showSupports, view.supportsLegend, view.supportsLegendSupported, view.supportsLegendUnsupported, supports.summary, supports.stale, supports.hint, supports.reset (+9, 876 keys)
+- Manual (English, French, Hebrew): section Supports
+- Documents: ADR-049 amendment (DECISIONS.md), ADM-045 (ARCHITECTURE_DECISION_MATRIX.md 2.25.0), SUPPORT_GENERATION_SPEC.md 1.2.0, RECOMMENDATION_RULES.md 1.4.0, SLICER_EXPORT_SPEC.md 2.7.0, DATA_SCHEMA.md 3.31.0, API_SPEC.md 2.15.0, IMPORT_EXPORT_SPEC.md 3.12.0, GUI_SPEC.md 2.17.0, UNDO_REDO_SPEC.md 2.9.0, TEST_PLAN.md 2.22.0, PHASES_IMPLEMENTATION_PLAN.md 2.26.0, FILE_STRUCTURE.md 2.19.0, DIRECTORY_PURPOSES.md 2.19.0; PASSATION.md (decision 188)
+- Closure of subject 2 (decision 185): 0.1.181 Completed, results of Noam in TEST_PLAN.md and the plan
+- The mapping files do not change (format 1): no new version of slicyweb-profiles
+
+## Tests
+
+- tests/unit/model_analysis/SupportZones.test.ts (new, 10 tests, with a small island), tests/unit/services/SupportZoneService.test.ts (new, 9), tests/unit/slicer_export/SupportExport.test.ts (new, 13)
+- tests/unit/electron/ExportIPC.test.ts (+1), tests/unit/recommendation_engine/RecommendationEngine.test.ts (+1), tests/unit/project/ProjectFile.test.ts (+3, WYPROJ 3.1.0), tests/unit/services/ProjectService.test.ts (3.1.0)
+- tests/e2e/supports.spec.ts (new, 2 tests)
+
+## Validation Result
+
+- Linux (2026-12-22): see docs/lots/LOT182.md
 
 ---
 

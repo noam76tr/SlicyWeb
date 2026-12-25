@@ -3,8 +3,9 @@
  * Project Validator
  *
  * Responsible for:
- * - WYPROJ format version (WYPROJ Version Rule): only the version of
- *   SlicyWeb (3.0.0) is opened; a newer file is refused with PROJ_003
+ * - WYPROJ format version (WYPROJ Version Rule): the versions of
+ *   SlicyWeb (3.0.0 and 3.1.0 since lot 182) are opened; a newer file is
+ *   refused with PROJ_003
  *   "made by a newer version of SlicyWeb", an older one with PROJ_003 too
  *   while no conversion exists (lot 111, decision 119 of Noam, Q5 A)
  * - Project structure validation (Project Schema, objects in full,
@@ -28,7 +29,10 @@
  * - SECURITY_SPEC.md (Project Validation, Project Rejection Conditions)
  */
 
-import { WYPROJ_FORMAT_VERSION } from "../constants/ApplicationConstants";
+import {
+  WYPROJ_FORMAT_VERSION,
+  WYPROJ_READ_VERSIONS,
+} from "../constants/ApplicationConstants";
 import { ProjectSchema } from "../schemas/ProjectSchema";
 import type { Project } from "../types/Project";
 
@@ -66,11 +70,12 @@ export class ProjectValidator {
 
   /**
    * WYPROJ Version Rule (DATA_SCHEMA.md 3.16.0, Project File Schema):
-   * only the current WYPROJ format version is accepted. A newer version
-   * says so (params.newer); a version older than 3.0.0 has no conversion.
+   * only the WYPROJ format versions of SlicyWeb are accepted (3.0.0 and
+   * 3.1.0, lot 182). A newer version says so (params.newer); a version
+   * older than 3.0.0 has no conversion.
    */
   public validateFormatVersion(version: unknown): void {
-    if (version === WYPROJ_FORMAT_VERSION) {
+    if (typeof version === "string" && WYPROJ_READ_VERSIONS.includes(version)) {
       return;
     }
 
@@ -88,7 +93,7 @@ export class ProjectValidator {
         text
           ? `WYPROJ format version "${text}" is not supported`
           : "The WYPROJ format version is missing"
-      }. This version of SlicyWeb opens WYPROJ format version ${WYPROJ_FORMAT_VERSION} only.`,
+      }. This version of SlicyWeb opens WYPROJ format versions ${WYPROJ_READ_VERSIONS.join(", ")} only.`,
       {
         fileVersion: text ?? "",
         supportedVersion: WYPROJ_FORMAT_VERSION,

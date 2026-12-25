@@ -65,7 +65,8 @@ function opened(
   const imported = new ProjectManager().openText(
     JSON.stringify({
       format: "WYPROJ",
-      version: "3.0.0",
+      // Lot 182 (Q4 A): the version written is 3.1.0
+      version: "3.1.0",
       project: new ProjectManager().createProject(saved, null, projectName),
       metadata: { application: "SlicyWeb Smart Slicer" },
     }),
@@ -384,7 +385,7 @@ describe("Save the changes? (Q13 A)", () => {
       success: false,
       data: {
         code: "PROJ_003",
-        params: { fileVersion: "2.0.0", supportedVersion: "3.0.0", newer: false },
+        params: { fileVersion: "2.0.0", supportedVersion: "3.1.0", newer: false },
       },
     };
     useProjectStore.getState().set({ changed: false, savedActionId: "move-1" });

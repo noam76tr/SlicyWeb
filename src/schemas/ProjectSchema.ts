@@ -134,6 +134,32 @@ export function base64Length(bytes: number): number {
   return Math.ceil(bytes / 3) * 4;
 }
 
+/** Keys of zones of support changed by the user, at most (lot 182) */
+export const MAX_SUPPORT_EDITS = 10_000;
+
+const ZoneKeysSchema = z
+  .array(z.number().int().min(0).max(3 * MAX_PROJECT_TRIANGLES))
+  .max(MAX_SUPPORT_EDITS);
+
+/**
+ * Zones of support changed by the user (DATA_SCHEMA.md 3.31.0, lot 182):
+ * keys added and removed, and the rotation, scale and height they were
+ * found with
+ */
+export const SupportEditsSchema = z
+  .object({
+    added: ZoneKeysSchema,
+    removed: ZoneKeysSchema,
+    basis: z
+      .object({
+        rotation: VectorSchema,
+        scale: ScaleSchema,
+        z: finite,
+      })
+      .strict(),
+  })
+  .strict();
+
 /**
  * Object of the scene (DATA_SCHEMA.md 3.16.0, Object Schema): its
  * fields, its transform, its geometry and its mesh statistics (the object
@@ -158,6 +184,9 @@ export const ProjectObjectFieldsSchema = z
     // DATA_SCHEMA.md 3.22.0 (lot 123, ADR-041): optional (a project
     // written before has none: read as Automatic, no value changed)
     printSettings: PrintSettingsSchema.optional(),
+    // DATA_SCHEMA.md 3.31.0 (lot 182, ADR-049): zones of support changed
+    // by the user; optional
+    supportEdits: SupportEditsSchema.optional(),
     transform: TransformSchema,
     geometry: GeometrySchema,
     mesh: MeshStatisticsSchema,

@@ -38,9 +38,13 @@ import {
   CONTENT_TYPES,
   RELATIONSHIPS,
   meshXml,
+  paintedTriangles,
   modelNumber,
   xmlText,
 } from "./BambuFamilyExporter";
+
+/** Painting of the zones of support for PrusaSlicer (3mf.cpp, lot 182) */
+export const PRUSA_PAINT_SUPPORTS_ATTRIBUTE = "slic3rpe:custom_supports";
 
 /** Namespace of the metadata of PrusaSlicer in a 3MF */
 export const SLIC3RPE_NAMESPACE = "http://schemas.slic3r.org/3mf/2017/06";
@@ -96,7 +100,11 @@ export class PrusaFamilyExporter {
       const transform = toThreeMfTransform(object.transform, offset)
         .map(modelNumber)
         .join(" ");
-      const mesh = meshXml(object.positions);
+      // Lot 182 (Q7 A): the zones of support painted
+      const mesh = meshXml(object.positions, {
+        attribute: PRUSA_PAINT_SUPPORTS_ATTRIBUTE,
+        triangles: paintedTriangles(object),
+      });
       const triangles = mesh.split("<triangle ").length - 1;
       const settings = plate.objects[index]?.settings ?? {};
 

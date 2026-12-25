@@ -14,6 +14,8 @@
  * 8. open edges: meshClosed false = warning ANA_002 (non-blocking);
  *    non-manifold edges: meshManifold false = information ANA_005;
  * 9. the triangles beyond 45 degrees, for the display in red (lot 82);
+ *    the zones that need a support and their summary (Phase 19,
+ *    lot 182, SupportZoneAnalyzer);
  *    the areas of the faces turned up, turned down and of the side, for
  *    the estimation of Phase 12 (ADR-037);
  * 10. the classification (Phase 10 lot 85), on the same placed mesh, by
@@ -45,6 +47,7 @@ import type {
   MeshStatistics,
   Overhangs,
   Stability,
+  SupportZoneSummary,
   ThinWalls,
 } from "../types/Analysis";
 import type { Classification } from "../types/Classification";
@@ -74,6 +77,12 @@ import {
   type PlacedBVH,
 } from "./PrintabilityAnalyzer";
 import { analyzeStability } from "./StabilityAnalyzer";
+import {
+  analyzeSupportZones,
+  mapSupportZones,
+  summarizeSupportZones,
+  type SupportZone,
+} from "./SupportZoneAnalyzer";
 import {
   cutMesh,
   placedTriangles,
@@ -144,6 +153,16 @@ export interface ModelAnalysisResult {
   overhangTriangles: Uint32Array;
 
   /**
+   * Zones that may need a support, in the triangle data of the object
+   * (Phase 19, lot 182, SupportZoneAnalyzer). Never stored in a project:
+   * only their summary (supportZoneSummary) is part of the analysis.
+   */
+  supportZones: SupportZone[];
+
+  /** Summary of the zones chosen by SlicyWeb (Analysis.supportZones) */
+  supportZoneSummary: SupportZoneSummary;
+
+  /**
    * Areas of the faces turned up, turned down and of the side, for the
    * estimation of Phase 12 (ADR-037, Q2 A). Not part of the analysis
    * (DATA_SCHEMA.md): never stored in a project.
@@ -190,6 +209,7 @@ export function analyzeModel(
           .filter((index) => index >= 0),
       ),
     ).sort();
+    result.supportZones = mapSupportZones(result.supportZones, sunk.source);
 
     return result;
   }
@@ -212,6 +232,15 @@ export function analyzeModel(
   const edgeTable = buildEdgeTable(welded.corners, welded.vertexCount);
   const placedBVH = buildPlacedBVH(placed, welded.corners);
   const edges = countEdgeDefects(welded.corners, welded.vertexCount, edgeTable);
+  const supportZones = analyzeSupportZones(
+    placed,
+    welded.corners,
+    welded.vertexCount,
+    down,
+    edgeTable,
+    lowestZ,
+    placedBVH,
+  );
 
   const result: ModelAnalysisResult = {
     dimensions,
@@ -230,6 +259,8 @@ export function analyzeModel(
     meshClosed: edges.open === 0,
     meshManifold: edges.nonManifold === 0,
     overhangTriangles: overhangTriangles(down),
+    supportZones,
+    supportZoneSummary: summarizeSupportZones(supportZones),
     faceAreas: analyzeFaceAreas(placed, welded.corners),
     classification: null,
   };

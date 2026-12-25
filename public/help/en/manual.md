@@ -77,6 +77,10 @@ After the import, SlicyWeb analyzes each object. Select an object to see the res
 - **Recommendations**: layer height, walls, infill, supports, adhesion, temperatures, fan, speeds and retraction, with the useful warnings. Each value can be changed; a changed value is marked and can be reset.
 - **Estimation**: time, weight and length of filament, cost. These are indicative estimates (sign ≈): the slicer gives the final values.
 
+### Supports
+
+SlicyWeb chooses where the supports go: the faces that lean more than 60 degrees and the points that start in the air (the tip of a finger, a point turned down), always. The **Supports** button above the 3D view (or View > Show Supports) shows them: green will be supported, red is an overhang left without support. Click a zone on the object to add or remove its support; **Back to the zones of SlicyWeb** (Settings tab, Recommendations) cancels your changes. After a rotation or a scale, the zones are computed again and your changes no longer apply. The export gives these zones to the slicer: OrcaSlicer, Bambu Studio and PrusaSlicer put supports only there; Cura uses its own supports, with blockers on the zones left without support.
+
 ### Optimize
 
 - Tools > Optimize Orientation: looks for the position that needs the fewest supports and stays stable. A locked object does not move.

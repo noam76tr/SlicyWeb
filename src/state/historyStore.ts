@@ -36,7 +36,7 @@ import { MAX_HISTORY_SIZE } from "../constants/HistoryConstants";
 
 import type { BufferGeometry } from "three";
 
-import type { Analysis } from "../types/Analysis";
+import type { Analysis, SupportZone } from "../types/Analysis";
 import type { FaceAreas } from "../types/CostEstimation";
 import type { Object3D, Transform } from "../types/Object3D";
 
@@ -63,15 +63,22 @@ export type SceneActionType = "DELETE" | "DUPLICATE";
  * ADR-041, decision 135 Q14 A: a preset chosen, a value changed, the
  * values reset, an optimization applied)
  */
+/**
+ * SUPPORT_ZONES (Phase 19, lot 182, decision 187, Q24 A): a zone of
+ * support added or removed by a click, or the zones reset
+ */
 export type ObjectStateActionType =
-  "RENAME" | "VISIBILITY" | "LOCK" | "PRINT_SETTINGS";
+  "RENAME" | "VISIBILITY" | "LOCK" | "PRINT_SETTINGS" | "SUPPORT_ZONES";
 
 export type HistoryActionType =
   TransformActionType | SceneActionType | ObjectStateActionType;
 
 /** Name, visibility and lock of an object (the fields an action changes) */
 export type ObjectState = Partial<
-  Pick<Object3D, "name" | "visible" | "locked" | "printSettings">
+  Pick<
+    Object3D,
+    "name" | "visible" | "locked" | "printSettings" | "supportEdits"
+  >
 >;
 
 /**
@@ -93,6 +100,9 @@ export interface ObjectSnapshot {
 
   /** Triangles beyond 45 degrees of its analysis, or null */
   overhangTriangles: Uint32Array | null;
+
+  /** Zones of support of its analysis (lot 182), or null */
+  supportZones: SupportZone[] | null;
 
   /** Areas of the faces of its analysis (Phase 12), or null */
   faceAreas: FaceAreas | null;
@@ -175,7 +185,8 @@ export function isObjectStateEntry(
     entry.type === "RENAME" ||
     entry.type === "VISIBILITY" ||
     entry.type === "LOCK" ||
-    entry.type === "PRINT_SETTINGS"
+    entry.type === "PRINT_SETTINGS" ||
+    entry.type === "SUPPORT_ZONES"
   );
 }
 

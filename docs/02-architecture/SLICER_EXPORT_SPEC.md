@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.6.0
+Version: 2.7.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -47,6 +47,8 @@ Version 2.4.1 (lot 142, KI-035, PASSATION.md decision 150): the 3MF for OrcaSlic
 Version 2.5.0 (lot 148, ADR-046 Q11 A, question of Noam, decision 151): the mapping files carry a format number and are also published in templates/ of the profile repository; an export reads the downloaded file of the format of the application first (Template And Mapping Data, Downloaded Mapping Files).
 
 Version 2.6.0 (lot 181, Phase 19 subject 2 "zero setting in the slicer", ADR-049, PASSATION.md decision 187, Q21 to Q23 A): fewer steps in the slicer. OrcaSlicer and Bambu Studio: no process profile any more; one filament profile to import; the process of the slicer is chosen by its name; the travel speed and the skirt are those of that process; the vase mode of the whole plate goes in a plate of Metadata/model_settings.config. Cura: one stable profile per printer, filament and layer height ("SlicyWeb BIQU B1 PLA 0.20"), imported once; the window remembers the fingerprint of its values (export.curaProfiles) and the report says when it must be imported again. PrusaSlicer: no values to copy by hand; the settings of the whole plate are those of the printer and filament profiles of PrusaSlicer named in the report; only the vase mode, when every object is a vase. The mapping files do not change (format 1): the entries of the process of the Bambu Family stay, unused.
+
+Version 2.7.0 (lot 182, Phase 19 subject 3 "targeted supports", ADR-049, PASSATION.md decision 187, Q6 to Q10 A): the zones of support computed by SlicyWeb go to the slicer (Settings Mapping, Support Zones). OrcaSlicer, Bambu Studio and PrusaSlicer: the triangles of the zones painted as enforcers in the 3MF, supports only there, on the build plate only when no zone is on the part. Cura: its own supports at the angle of SlicyWeb, with blockers on the zones left without support. The mapping files do not change (format 1): the new keys are constants of the code.
 
 ---
 
@@ -476,6 +478,23 @@ Answer Q17 A (resolves KI-012): the supports are the automatic supports of the s
 | standard | support_type = normal(auto) | support_material_style = grid | support_structure = normal |
 
 The values normal and tree of version 1.2.0 for OrcaSlicer and Bambu Studio were wrong: the slicer only accepts normal(auto), tree(auto), normal(manual), tree(manual).
+
+## Support Zones
+
+Version 2.7.0 (lot 182, ADR-049, decision 187 Q7 to Q10 A; SUPPORT_GENERATION_SPEC.md 1.2.0, Support Zones). The request of the export carries, for each object whose supports are enabled, the triangles of the zones kept (chosen by SlicyWeb and the corrections of the user) and of the zones left without support (API_SPEC.md 2.15.0); a sunk object gives them on its cut mesh (Sunk Objects). Supports disabled (by the user, a vase, the type none): nothing of this section is written.
+
+| | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
+|-|---------------------------|-------------|------|
+| zones kept | attribute paint_supports="4" on each triangle (enforcer) | attribute slic3rpe:custom_supports="4" | supports of Cura, support_angle = 60 for the object |
+| supports only there | support_type = tree(manual) or normal(manual) | support_material_auto = 0 | — |
+| build plate only | support_on_build_plate_only = 1 when no zone is on the part, otherwise 0 | support_material_buildplate_only = 1 or 0 | — (a setting of the whole plate in Cura) |
+| zones left out | not painted: no support | not painted | blockers (anti_overhang_mesh) |
+
+- "4" is a whole triangle in the state enforcer, as the slicers write it (TriangleSelector::serialize of OrcaSlicer 2.5.2 and PrusaSlicer 2.9.2: two bits of split 0, then the state 1 on two bits, read as a hexadecimal digit from the end). normal(manual) and tree(manual) generate only the enforcers (PrintConfig.cpp of OrcaSlicer 2.5.2); support_material_auto = 0 does the same in PrusaSlicer (PrintConfig.cpp of PrusaSlicer 2.9.2). Verified (source); the closure check 1 opens such a file in OrcaSlicer.
+- Without any zone kept, the supports are disabled for the object (enable_support = 0, support_material = 0, support_enable = False), even when the preset asks for them.
+- Cura (Q8 A): Cura has no enforcer per triangle in a 3MF. The object keeps the automatic supports of Cura with support_angle = 60 (the angle of SlicyWeb) as its own setting; each zone left without support (a zone under 4 mm2, a short bridge, a zone removed by the user) gets one blocker: a box around the zone, 1 mm wider on each side, written as one more object of the 3MF, named "SlicyWeb support blocker", with the settings anti_overhang_mesh = True and drop_to_buildplate = False (read by ThreeMFReader of Cura 5.13). A box that meets the box of a zone kept is not written (it would remove a support needed); 500 blockers at most per export. The tree or normal choice stays a setting of the whole plate (Settings Of The Whole Plate).
+- Islands are always among the zones kept (SUPPORT_GENERATION_SPEC.md 1.2.0); in Cura, their first layer floats, so Cura supports them at any angle.
+- The objects and the settings of each object stay as above; the mapping files do not change (format 1): the keys of this section are constants of the code (src/slicer_export/).
 
 ## Adhesion
 

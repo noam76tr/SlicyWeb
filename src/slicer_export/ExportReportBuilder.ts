@@ -22,6 +22,8 @@ import type {
   MappedPlate,
 } from "../types/SlicerExport";
 
+import { supportsOf } from "./SettingsMapper";
+
 /** Name of the Custom preset without a preset of the user */
 const CUSTOM_PRESET_NAME = "Custom";
 
@@ -49,16 +51,14 @@ export const ExportReportBuilder = {
       folder,
       objects: request.objects.map((object) => {
         const profile = object.recommendation!.recommendedProfile;
+        const supports = supportsOf(object);
 
         return {
           name: object.name,
           layerHeight: profile.quality.layerHeight,
           wallCount: profile.quality.wallCount,
           infillDensity: profile.infillDensity,
-          supports:
-            profile.supports.enabled && profile.supports.type !== "none"
-              ? profile.supports.type
-              : "none",
+          supports: supports.enabled ? supports.type : "none",
           adhesion: profile.adhesion,
           // Lot 126 (Q19 A): the preset of each object
           presetCategory: profile.preset.category,

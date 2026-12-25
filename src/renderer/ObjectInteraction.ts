@@ -44,6 +44,10 @@
  * are never under the pointer (ObjectRenderer); a group with a hidden
  * object selected moves nothing either (decision 114, Q28 A).
  *
+ * Zones of support (Phase 19, lot 182, decision 187, Q24 A): while the
+ * Support Display is on, a real click on an object also gives the
+ * triangle under the pointer to onTriangleClick (its zone is added or
+ * removed).
  * Moves are sent to onMove, which applies them through TransformService
  * (given by the GUI: the Viewport Domain does not depend on the Service
  * Domain); onGesture marks the start and the end of a drag, recorded as
@@ -86,6 +90,15 @@ export interface ObjectInteractionOptions {
   select: (objectId: string | null) => void;
   /** Ctrl+click: adds the object to the selection, or removes it */
   toggle: (objectId: string) => void;
+  /** Object and triangle under the ray, or null (lot 182) */
+  pickTriangle?: (
+    raycaster: THREE.Raycaster,
+  ) => { objectId: string; triangle: number } | null;
+  /**
+   * Real click on a triangle of an object, after its selection (lot 182);
+   * does nothing unless the Support Display is on
+   */
+  onTriangleClick?: (objectId: string, triangle: number) => void;
   /** Moves objects on the plate: their new transforms, by objectId */
   onMove: (transforms: Record<string, Transform>) => void;
   /** Start and end of a drag: one action of the history (undo, redo) */
@@ -373,6 +386,17 @@ export class ObjectInteraction {
       }
     } else {
       this.options.select(press.objectId);
+
+      // Lot 182 (Q24 A): the zone of support under the pointer
+      if (press.objectId && this.options.pickTriangle && this.options.onTriangleClick) {
+        this.setRay(event.clientX, event.clientY);
+
+        const hit = this.options.pickTriangle(this.raycaster);
+
+        if (hit && hit.objectId === press.objectId) {
+          this.options.onTriangleClick(hit.objectId, hit.triangle);
+        }
+      }
     }
   };
 

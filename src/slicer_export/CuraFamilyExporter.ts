@@ -31,10 +31,12 @@
 
 import { strToU8, zipSync } from "fflate";
 
+import { placedTriangles } from "../scene/MeshCut";
 import { toThreeMfTransform } from "../scene/ObjectTransform";
 import type { CuraPrinter, CuraTarget } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
+  ExportObject,
   ExportRequest,
   MappedPlate,
 } from "../types/SlicerExport";
@@ -46,10 +48,104 @@ import {
   modelNumber,
   xmlText,
 } from "./BambuFamilyExporter";
+import { supportsOf } from "./SettingsMapper";
 
 /** Namespace of the settings of Cura in a 3MF (libSavitar, Cura 5.13.0) */
 export const CURA_NAMESPACE =
   "http://software.ultimaker.com/xml/cura/3mf/2015/10";
+
+/**
+ * Blockers of Cura (lot 182, decision 187, Q8 A): a box over each zone
+ * left without support of an object with supports, a part that is not
+ * printed and where Cura places no support ("anti_overhang_mesh", settable
+ * per object; read from a 3MF by ThreeMFReader.py of Cura 5.13.0). Not
+ * dropped on the plate ("drop_to_buildplate", read by ThreeMFReader.py).
+ * Margin around the zone (mm) and largest number of blockers of a plate.
+ */
+export const CURA_BLOCKER_SETTINGS: Readonly<Record<string, string>> = {
+  anti_overhang_mesh: "True",
+  drop_to_buildplate: "False",
+};
+export const BLOCKER_MARGIN_MM = 1;
+export const MAX_BLOCKERS = 500;
+
+/** Name of a blocker in Cura (a file stays language-neutral) */
+export const BLOCKER_NAME = "SlicyWeb support blocker";
+
+interface Box {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+/** Box on the plate of these triangles of the object, with the margin */
+function zoneBox(placed: Float64Array, triangles: Uint32Array): Box {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+
+  for (const t of triangles) {
+    for (let corner = 0; corner < 9; corner += 3) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        const value = placed[t * 9 + corner + axis];
+
+        min[axis] = Math.min(min[axis], value);
+        max[axis] = Math.max(max[axis], value);
+      }
+    }
+  }
+
+  for (let axis = 0; axis < 3; axis += 1) {
+    min[axis] -= BLOCKER_MARGIN_MM;
+    max[axis] += BLOCKER_MARGIN_MM;
+  }
+
+  return { min, max };
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return [0, 1, 2].every(
+    (axis) => a.min[axis] < b.max[axis] && b.min[axis] < a.max[axis],
+  );
+}
+
+/**
+ * Boxes of the blockers of an object: one per zone left without support,
+ * except a box that would cover a zone supported (the support stays)
+ */
+export function blockerBoxes(object: ExportObject): Box[] {
+  const supports = supportsOf(object);
+
+  if (!supports.zones || !object.supports || object.supports.blocked.length === 0) {
+    return [];
+  }
+
+  const placed = placedTriangles(object.transform, object.positions);
+  const kept = supports.zones.map((zone) => zoneBox(placed, zone));
+
+  return object.supports.blocked
+    .map((zone) => zoneBox(placed, zone))
+    .filter((box) => !kept.some((other) => overlaps(box, other)));
+}
+
+/** The 12 triangles of a box, faces outwards */
+function boxPositions({ min, max }: Box): Float32Array {
+  const [x0, y0, z0] = min;
+  const [x1, y1, z1] = max;
+  const quads = [
+    [[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]],
+    [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
+    [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
+    [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]],
+    [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
+    [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]],
+  ];
+  const triangles: number[] = [];
+
+  for (const [a, b, c, d] of quads) {
+    triangles.push(...a, ...b, ...c, ...a, ...c, ...d);
+  }
+
+  return Float32Array.from(triangles);
+}
 
 /** Version of the profile format of Cura 5.13.0 ([general] version) */
 const PROFILE_FORMAT_VERSION = 4;
@@ -177,6 +273,38 @@ export class CuraFamilyExporter {
       objects += meshXml(object.positions);
       objects += "  </object>\n";
       items += `  <item objectid="${id}" transform="${transform}" printable="1"/>\n`;
+    });
+
+    // Lot 182 (Q8 A): blockers on the zones left without support, placed
+    // on the plate (the box is drawn where it stands)
+    const place = toThreeMfTransform(
+      {
+        position: { x: 0, y: 0, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
+      },
+      offset,
+    )
+      .map(modelNumber)
+      .join(" ");
+    const boxes = request.objects
+      .flatMap((object) => blockerBoxes(object))
+      .slice(0, MAX_BLOCKERS);
+
+    boxes.forEach((box, index) => {
+      const id = request.objects.length + index + 1;
+
+      objects += `  <object id="${id}" name="${xmlText(BLOCKER_NAME)}" type="model">\n`;
+      objects += "   <metadatagroup>\n";
+
+      for (const [key, value] of Object.entries(CURA_BLOCKER_SETTINGS)) {
+        objects += `    <metadata name="cura:${key}" preserve="true" type="xs:string">${value}</metadata>\n`;
+      }
+
+      objects += "   </metadatagroup>\n";
+      objects += meshXml(boxPositions(box));
+      objects += "  </object>\n";
+      items += `  <item objectid="${id}" transform="${place}" printable="1"/>\n`;
     });
 
     const model =

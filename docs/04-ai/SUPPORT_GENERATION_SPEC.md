@@ -2,7 +2,7 @@
 
 # SUPPORT GENERATION SPECIFICATION
 
-Version: 1.1.0
+Version: 1.2.0
 
 Status: Approved
 
@@ -1409,6 +1409,8 @@ Build Plate
 
 ```
 
+Since 1.2.0 (lot 182, Q10 A): build plate only when no zone of support of the object is on the part itself (Support Zones).
+
 
 
 ---
@@ -1794,6 +1796,42 @@ Orientation Could Reduce Supports
 ---
 
 
+
+# Support Zones
+
+Version 1.2.0 (lot 182, Phase 19 subject 3, ADR-049; decision 187 of Noam, Q6 to Q10 and Q24 to Q26 A, with the islands). SlicyWeb decides where the supports go; the slicer generates them only there (OrcaSlicer, Bambu Studio, PrusaSlicer) or with blockers elsewhere (Cura). Computed in the Web Worker of the analysis (src/model_analysis/SupportZoneAnalyzer.ts), on the object placed (rotation, scale, Z of a sunk object: the object cut at Z = 0, its zones given back on the triangles of the object).
+
+```text
+candidate      a triangle facing down at more than 60 degrees from the
+               vertical (SUPPORT_THRESHOLDS.OVERHANG_ANGLE), not lying on
+               the build plate; the red of the overhangs at 45 degrees
+               does not change (Overhang Display)
+island         a point that starts in the air: a vertex, or a flat group
+               of vertices at the same height, with no neighbour below it,
+               above the build plate (the tip of a finger, a point turned
+               down); the triangles facing down around it belong to the
+               island, whatever their angle
+zone           candidates and island triangles joined by their edges; key
+               = its smallest triangle index (the same at each computation)
+left out       a zone under 4 mm2; a short bridge: a flat zone (every
+               triangle beyond 80 degrees) carried by at least two
+               separate walls whose span is under 10 mm
+islands        ALWAYS supported, whatever their size: the thresholds of
+               4 mm2 and 10 mm never apply to them (precision of Noam on
+               Q6: with supports only on the painted zones, the slicer
+               catches nothing that SlicyWeb forgot)
+on the part    a zone is on the part when a ray down from it meets the
+               object; the supports go on the build plate only when no
+               zone of the object is on the part (Q10 A)
+```
+
+Support type (Q9 A): the type of the preset of the object (tree for figurines, miniatures, decorative parts; standard for mechanical parts; none for vases), changed per object under Details; no new rule.
+
+Corrections of the user (Q24, Q25 A): a click on a zone (Support Display on) adds a zone left out or removes a zone chosen; "Back to the zones of SlicyWeb" clears the corrections. They are stored with the rotation, scale and Z of the object when they were made (Object.supportEdits, DATA_SCHEMA.md 3.31.0): after a rotation, a scale or a sink, the zones are computed again and the corrections no longer apply, with a message (they are not deleted, so that Undo gives them back). Only candidate zones and islands can be clicked.
+
+Export: SLICER_EXPORT_SPEC.md 2.7.0, Support Zones.
+
+---
 
 # Future Features
 

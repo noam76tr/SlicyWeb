@@ -95,6 +95,9 @@ type IPCResponse = z.infer<typeof IPCResponseSchema>;
 /** Characters a file name of Windows cannot hold (and control characters) */
 const FORBIDDEN_FILE_CHARACTERS = /[<>:"/\\|?*]/g;
 
+/** Zones of support of one object, at most (lot 182) */
+const MAX_SUPPORT_ZONES = 100_000;
+
 const ExportObjectSchema = z
   .object({
     objectId: z.string().min(1).max(200),
@@ -110,8 +113,26 @@ const ExportObjectSchema = z
         "The triangles are not valid.",
       ),
     recommendation: RecommendationSchema.nullable(),
+    // Lot 182: zones of support, triangles of positions
+    supports: z
+      .object({
+        enabled: z.boolean(),
+        zones: z.array(z.instanceof(Uint32Array)).max(MAX_SUPPORT_ZONES),
+        blocked: z.array(z.instanceof(Uint32Array)).max(MAX_SUPPORT_ZONES),
+        onPart: z.boolean(),
+      })
+      .strict()
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (object) =>
+      !object.supports ||
+      [...object.supports.zones, ...object.supports.blocked].every(
+        (triangles) => triangles.every((t) => t < object.positions.length / 9),
+      ),
+    "The triangles of the supports are not valid.",
+  );
 
 export const ExportRequestSchema = z
   .object({

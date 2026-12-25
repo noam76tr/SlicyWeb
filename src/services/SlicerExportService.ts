@@ -60,6 +60,7 @@ import { usePrinterStore } from "../state/printerStore";
 import { useProjectStore } from "../state/projectStore";
 import { useRecommendationStore } from "../state/recommendationStore";
 import type { CuraProfileRecord } from "../types/UserPreferences";
+import { SupportZoneService } from "./SupportZoneService";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
 
@@ -230,12 +231,25 @@ function buildRequest(): Record<string, unknown> | null {
       return null;
     }
 
+    const plan = SupportZoneService.planOf(object.objectId);
+
     objects.push({
       objectId: object.objectId,
       name: nameOf(object.objectId),
       transform: object.transform,
       positions,
       recommendation: recommendations[object.objectId] ?? null,
+      // Lot 182 (decision 187, Q7 A): the zones of support decide
+      ...(plan
+        ? {
+            supports: {
+              enabled: plan.enabled,
+              zones: plan.kept.map((zone) => zone.triangles),
+              blocked: plan.left.map((zone) => zone.triangles),
+              onPart: plan.onPart,
+            },
+          }
+        : {}),
     });
   }
 

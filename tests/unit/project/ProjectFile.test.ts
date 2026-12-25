@@ -154,7 +154,8 @@ describe("ProjectManager (save and open, Q6 A)", { timeout: FILE_TEST_TIMEOUT_MS
     expect(opened.project.filament).toEqual(saved.filament);
     expect(opened.project.preset).toBeNull();
     expect(opened.project.settings).toEqual({});
-    expect(opened.project.version).toBe("3.0.0");
+    // Lot 182 (Q4 A): WYPROJ 3.1.0
+    expect(opened.project.version).toBe("3.1.0");
   });
 
   it("keeps projectId and createdAt at each save; updatedAt changes", async () => {
@@ -330,7 +331,7 @@ describe("Files refused (Q16 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
     const manager = new ProjectManager();
 
     for (const [version, newer] of [
-      ["3.1.0", true],
+      ["3.2.0", true],
       ["4.0.0", true],
       ["2.0.0", false],
     ] as const) {
@@ -347,7 +348,7 @@ describe("Files refused (Q16 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
         expect((error as ProjectError).code).toBe("PROJ_003");
         expect((error as ProjectError).params).toEqual({
           fileVersion: version,
-          supportedVersion: "3.0.0",
+          supportedVersion: "3.1.0",
           newer,
         });
       }
@@ -539,5 +540,57 @@ describe("Presets of the user in a project (Phase 15, lot 126)", { timeout: FILE
     expect(await codeOf(new ProjectManager().open(twice))).toBe("PROJ_002");
     expect(await codeOf(new ProjectManager().open(custom))).toBe("PROJ_002");
     expect(await codeOf(new ProjectManager().open(noBase))).toBe("PROJ_002");
+  });
+});
+
+describe("Zones of support changed by the user (Phase 19, lot 182, Q4 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
+  const edits = {
+    added: [3],
+    removed: [0, 7],
+    basis: {
+      rotation: { x: 0, y: 0, z: 90 },
+      scale: { x: 1, y: 1, z: 1 },
+      z: 0,
+    },
+  };
+
+  it("writes WYPROJ 3.1.0 and keeps the zones changed of each object", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "cube.wyproj");
+    const saved = content();
+    saved.objects[0] = { ...saved.objects[0], supportEdits: edits };
+
+    await manager.save(filePath, saved, null);
+
+    const file = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const opened = await manager.open(filePath);
+
+    expect(file.version).toBe("3.1.0");
+    expect(opened.project.scene.objects[0].supportEdits).toEqual(edits);
+    expect(opened.project.scene.objects[1].supportEdits).toBeUndefined();
+    expect("supportEdits" in file.project.scene.objects[1]).toBe(false);
+  });
+
+  it("opens a project of WYPROJ 3.0.0 (lot 181 or before)", async () => {
+    const filePath = await changedFile((file) => {
+      file.version = "3.0.0";
+      file.project.version = "3.0.0";
+    });
+    const opened = await new ProjectManager().open(filePath);
+
+    expect(opened.project.version).toBe("3.0.0");
+    expect(opened.project.scene.objects[0].supportEdits).toBeUndefined();
+  });
+
+  it("refuses zones changed not valid (PROJ_002): a key not a whole number, a field unknown", async () => {
+    const key = await changedFile((file) => {
+      file.project.scene.objects[0].supportEdits = { ...edits, added: [1.5] };
+    });
+    const field = await changedFile((file) => {
+      file.project.scene.objects[0].supportEdits = { ...edits, painted: [] };
+    });
+
+    expect(await codeOf(new ProjectManager().open(key))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(field))).toBe("PROJ_002");
   });
 });

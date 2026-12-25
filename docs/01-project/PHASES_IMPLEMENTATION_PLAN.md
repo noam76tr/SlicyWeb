@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.25.0
+Version: 2.26.0
 
 Status: Approved
 
@@ -2493,15 +2493,15 @@ npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, th
 
 # TARGETED SUPPORTS, EXPERT SETTINGS, ZERO SETTING IN THE SLICER
 
-Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181)
+Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181, Completed (decision 188); subject 3 at lot 182)
 
 Goal (Noam, 2026-12-21): from an STL or 3MF file imported (no design of objects), give the slicer everything it needs so that each part comes out as precise and smooth as possible. SlicyWeb makes no G-code; in the slicer, only slicing is left, without any setting.
 
 Subjects (order and contents asked at lot 180, Q2):
 
 - Subject 1, one line File > Import… (Completed, lot 179; tests of Noam on 2026-12-22, decision 187): Import STL and Import 3MF replaced by Import… (Ctrl+I, decision 186), the STL and 3MF files together, as the Import button of the toolbar; in Windows and in the site
-- Subject 2, zero setting in the slicer (In Progress, lot 181; Q21 to Q23 A, SLICER_EXPORT_SPEC.md 2.6.0): OrcaSlicer and Bambu Studio without process profile (one filament file to import, the process of the slicer named in the report, the vase mode of a plate of vases in the 3MF); Cura with one stable profile per printer, filament and layer height, imported once (the report says when to import it again, settings.json export.curaProfiles); PrusaSlicer without values to copy (its printer and filament profiles, named in the report); the filters "STL only" and "3MF only" removed (Q28 A)
-- Subject 3, targeted supports (Q6 to Q10, Q24 to Q26): the zones of support computed by SlicyWeb (more than 60 degrees, not on the plate, zones under 4 mm2 and bridges under 10 mm left out), the islands always supported whatever their size (precision of Noam, decision 187; a test with a model with a small island), enforcers only in OrcaSlicer, Bambu Studio and PrusaSlicer, blockers in Cura, type per part, supports on the plate only when no zone is above the part, the preview in green and the correction by a click; WYPROJ 3.1.0 (fields added, Q4 A)
+- Subject 2, zero setting in the slicer (Completed, lot 181; tests and 2 checks of Noam on 2026-12-22, decision 188; Q21 to Q23 A, SLICER_EXPORT_SPEC.md 2.6.0): OrcaSlicer and Bambu Studio without process profile (one filament file to import, the process of the slicer named in the report, the vase mode of a plate of vases in the 3MF); Cura with one stable profile per printer, filament and layer height, imported once (the report says when to import it again, settings.json export.curaProfiles); PrusaSlicer without values to copy (its printer and filament profiles, named in the report); the filters "STL only" and "3MF only" removed (Q28 A)
+- Subject 3, targeted supports (In Progress, lot 182; Q6 to Q10, Q24 to Q26; SUPPORT_GENERATION_SPEC.md 1.2.0, SLICER_EXPORT_SPEC.md 2.7.0): the zones of support computed by SlicyWeb (more than 60 degrees, not on the plate, zones under 4 mm2 and bridges under 10 mm left out), the islands always supported whatever their size (precision of Noam, decision 187; a test with a model with a small island), enforcers only in OrcaSlicer, Bambu Studio and PrusaSlicer, blockers in Cura, type per part, supports on the plate only when no zone is above the part, the preview in green and the correction by a click; WYPROJ 3.1.0 (fields added, Q4 A)
 - Subject 4, expert settings (Q14 to Q20): seam, variable layer height, ironing, stronger walls in the fragile zones, small parts, precise outer wall
 - Subject 5, orientation (Q11 to Q13): a surface score Q, vertical round holes of a mechanical part
 - Then SlicyWeb 1.2.0 for Windows and the site (Q3 A). At the closure of each subject: 2 checks at most, with OrcaSlicer and Cura, of 2 short steps each (Q27 A)
@@ -2512,7 +2512,8 @@ Lots:
 
 - Lot 179 (2026-12-21, decisions 185 and 186): subject 1
 - Lot 180 (2026-12-21): analysis and questions Q1 to Q28; answers of Noam = decision 187 (2026-12-22), all A, with the islands on Q6
-- Lot 181 (2026-12-22, decision 187): subject 2, with ADR-049, ROADMAP.md 2.7.0 and this plan 2.25.0 (Q1 A)
+- Lot 181 (2026-12-22, decision 187): subject 2, with ADR-049, ROADMAP.md 2.7.0 and this plan 2.25.0 (Q1 A); validated by Noam (decision 188)
+- Lot 182 (2026-12-22, decision 188): subject 3, with the closure of subject 2 (decision 185)
 
 ## Validation (subject 1)
 
@@ -2521,6 +2522,11 @@ npm run test:e2e passes (Ctrl+I and File > Import…: STL and 3MF together); npm
 ## Validation (subject 2)
 
 npm test passes (no process profile, the plate of vases, the stable profile of Cura and its fingerprint, the record of the profiles in settings.json, PrusaSlicer without values to copy); npm run test:e2e passes (the reports of OrcaSlicer, Cura with a second export "unchanged", PrusaSlicer); npm run test:e2e:web passes (the downloads of an export to OrcaSlicer). At the closure of the subject, 2 checks (Q27 A): OrcaSlicer, one file imported, the project opened and sliced without changing any setting; Cura, the profile imported, the 3MF opened and sliced without changing any setting.
+Result (Noam, 2026-12-22, decision 188): passed (TEST_PLAN.md 2.22.0).
+
+## Validation (subject 3)
+
+npm test passes (the zones of support with a small island, the corrections of the user, the paint of the Bambu and Prusa Families, the blockers of Cura, WYPROJ 3.1.0); npm run test:e2e passes (Support Display, a click on a zone with Ctrl+Z, the export to OrcaSlicer painted). At the closure of the subject, 2 checks (Q27 A): OrcaSlicer, the supports generated only on the green zones, the small island included; Cura, the blockers seen and no support under the zones left without one.
 
 ---
 

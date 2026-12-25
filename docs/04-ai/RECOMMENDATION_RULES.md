@@ -2,7 +2,7 @@
 
 # RECOMMENDATION RULES
 
-Version: 1.3.0
+Version: 1.4.0
 
 Status: Approved
 
@@ -429,6 +429,12 @@ ADR-035 D8 (SUPPORT_GENERATION_SPEC.md 1.1.0).
 supports.enabled: true when overhangs.maxAngle is above 60 degrees
   (start of High Risk; 46 to 60 degrees is Moderate, without support),
   or when bridges.longestBridge is above 50 mm (Critical bridge)
+supports.enabled (1.4.0, lot 182, ADR-049, Q6 A): when the analysis has
+  its zones of support (Analysis.supportZones, DATA_SCHEMA.md 3.31.0),
+  true when at least one zone is chosen (SUPPORT_GENERATION_SPEC.md 1.2.0,
+  Support Zones: beyond 60 degrees, 4 mm2 and bridges of 10 mm, islands
+  always); the rule above stays for an analysis without zones (a project
+  written before lot 182)
 supports.type: the support type of the preset (tree, standard or none)
 Vase preset: supports never enabled; warning VASE_SUPPORTS_IGNORED when
   the geometry would require them

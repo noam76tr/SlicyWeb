@@ -2,7 +2,7 @@
 
 # UNDO REDO SPECIFICATION
 
-Version: 2.8.2
+Version: 2.9.0
 
 Status: Approved
 
@@ -783,6 +783,16 @@ Restore Previous Values
 Phase 15 (2.8.0, ADR-041, Q14 A; PrintSettingsService): choosing a preset (Print Preset section or the Preset submenu of the context menu, for all the objects selected), changing a value of "Details", ↺ of a value, "Back to the recommendation" and Apply in the Time And Material Window are each one action PRINT_SETTINGS. before and after hold the printSettings of each object changed (DATA_SCHEMA.md 3.22.0), by objectId; nothing is recorded when nothing changes, nor during a gesture. Undo and redo write the printSettings back; the objects of the action become the selection; their recommendation is generated again. The values removed by another material or filament are not an action (the change of the selection is not undoable). The choice of the object type stays outside Undo / Redo.
 
 Phase 15 (2.8.1, ADR-042, Q11 A): choosing a preset of the user (list, Preset submenu) is one action PRINT_SETTINGS, as a shipped preset; "Save as preset…" links the object to the new preset outside the history. Saving, updating, renaming and deleting a preset of the user are not undoable (files of the user data folder, as the printers and the filaments of the user); the objects changed by an update or a delete are not an action, and the project is marked modified.
+
+
+
+---
+
+
+
+# Support Zone Actions
+
+Phase 19 (2.9.0, lot 182, ADR-049; decision 187 of Noam, Q24 A; SupportZoneService): a click on a zone of support (Support Display on) and "Back to the zones of SlicyWeb" are each one action SUPPORT_ZONES. before and after hold the supportEdits of the object (DATA_SCHEMA.md 3.31.0), as the other actions on the state of the objects; nothing is recorded when nothing changes, nor during a gesture. Undo and redo write the supportEdits back; the object becomes the selection. The zones computed by the analysis are not part of the history: an Undo of a rotation computes them again, and the corrections apply again when the object is back in their placement.
 
 
 

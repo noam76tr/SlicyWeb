@@ -102,6 +102,13 @@ export const OUTSIDE_OBJECT_COLOR = 0xa86a08;
 export const OVERHANG_COLOR = 0xe5484d;
 
 /**
+ * Zones that will be supported, drawn in green over the object by the
+ * Support Display (GUI_SPEC.md, Support Display; lot 182, decision 187,
+ * Q26 A)
+ */
+export const SUPPORT_ZONE_COLOR = 0x30a46c;
+
+/**
  * Line of the cut of a sunk object, at the level of the plate (lot 139,
  * ADR-045, Q9 A): yellow, seen on the plate and on the objects
  */

@@ -3,7 +3,8 @@
  * Object3D Type Definition
  *
  * Based on:
- * - DATA_SCHEMA.md (Object Schema, 3.14.0: name; 3.22.0: printSettings)
+ * - DATA_SCHEMA.md (Object Schema, 3.14.0: name; 3.22.0: printSettings;
+ *   3.31.0: supportEdits)
  */
 
 import type { PrintSettings } from "./PrintSettings";
@@ -47,6 +48,24 @@ export interface Mesh {
   triangles: number;
 }
 
+/**
+ * Zones of support changed by the user (Phase 19, lot 182, DATA_SCHEMA.md
+ * 3.31.0; decision 187, Q24 A, Q25 A): the keys of the zones added and of
+ * the zones removed (SupportZone.key), for the rotation, the scale and the
+ * height the zones were found with. Another rotation, scale or height:
+ * the zones are found again and these changes no longer apply.
+ */
+export interface SupportEdits {
+  added: number[];
+  removed: number[];
+  basis: {
+    rotation: Rotation;
+    scale: Scale;
+    /** position.z: the depth of a sunk object */
+    z: number;
+  };
+}
+
 export interface Object3D {
   objectId: string;
 
@@ -73,6 +92,9 @@ export interface Object3D {
    * values changed; { preset: null, values: {} } when none.
    */
   printSettings: PrintSettings;
+
+  /** Zones of support changed by the user (lot 182); missing: none */
+  supportEdits?: SupportEdits;
 
   transform: Transform;
 

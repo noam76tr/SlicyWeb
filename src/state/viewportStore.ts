@@ -62,6 +62,13 @@ interface ViewportState {
 
   showOverhangs: boolean;
 
+  /**
+   * Support Display (lot 182, decision 187, Q26 A): zones that will be
+   * supported in green, overhangs left without support in red; off at
+   * each start, never on with showOverhangs
+   */
+  showSupports: boolean;
+
   setProjection: (
     projection: ViewportProjection
   ) => void;
@@ -81,6 +88,10 @@ interface ViewportState {
   setShowOverhangs: (
     showOverhangs: boolean
   ) => void;
+
+  setShowSupports: (
+    showSupports: boolean
+  ) => void;
 }
 
 export const useViewportStore =
@@ -94,6 +105,8 @@ export const useViewportStore =
     keepProportions: true,
 
     showOverhangs: false,
+
+    showSupports: false,
 
     setProjection: (projection) =>
       set({ projection }),
@@ -112,6 +125,10 @@ export const useViewportStore =
     setKeepProportions: (keepProportions) =>
       set({ keepProportions }),
 
+    // One display at a time (lot 182): the Support Display has its own red
     setShowOverhangs: (showOverhangs) =>
-      set({ showOverhangs })
+      set(showOverhangs ? { showOverhangs, showSupports: false } : { showOverhangs }),
+
+    setShowSupports: (showSupports) =>
+      set(showSupports ? { showSupports, showOverhangs: false } : { showSupports })
   }));

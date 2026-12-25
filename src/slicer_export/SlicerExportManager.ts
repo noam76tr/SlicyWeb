@@ -126,10 +126,47 @@ export function cutSunkObjects(request: ExportRequest): {
 
     cutDepths.set(object.objectId, cut.depth);
 
-    return { ...object, transform: cut.transform, positions: cut.positions };
+    return {
+      ...object,
+      transform: cut.transform,
+      positions: cut.positions,
+      // Lot 182: the zones of support follow their triangles in the cut
+      ...(object.supports
+        ? {
+            supports: {
+              ...object.supports,
+              zones: cutZones(object.supports.zones, cut.source),
+              blocked: cutZones(object.supports.blocked, cut.source),
+            },
+          }
+        : {}),
+    };
   });
 
   return { request: { ...request, objects }, errors, cutDepths };
+}
+
+/**
+ * Zones of support of a cut object: each triangle of the cut that comes
+ * from a triangle of the zone (MeshCut.source); a zone left without
+ * triangle is dropped
+ */
+export function cutZones(
+  zones: Uint32Array[],
+  source: Int32Array,
+): Uint32Array[] {
+  return zones
+    .map((zone) => {
+      const wanted = new Set(zone);
+      const triangles: number[] = [];
+
+      source.forEach((from, index) => {
+        if (from >= 0 && wanted.has(from)) triangles.push(index);
+      });
+
+      return Uint32Array.from(triangles);
+    })
+    .filter((zone) => zone.length > 0);
 }
 
 /** Base name of the export: the file chosen without .3mf */

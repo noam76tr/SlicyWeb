@@ -37,6 +37,7 @@
  * - DATA_SCHEMA.md 3.20.0 (Slicer Mapping Schema)
  */
 
+import { SUPPORT_THRESHOLDS } from "../constants/RecommendationConstants";
 import { SLICER_NAMES } from "../constants/SlicerExportConstants";
 import type { CuraMapping } from "../schemas/SlicerMappingSchema";
 import type { AdhesionType } from "../types/Recommendation";
@@ -52,6 +53,7 @@ import {
   commonValues,
   names,
   profileOf,
+  supportsOf,
   slicerNumber,
   warning,
 } from "./SettingsMapper";
@@ -64,10 +66,17 @@ const ADHESION_STRENGTH: Record<Exclude<AdhesionType, "raft">, number> = {
 };
 
 function supported(object: ExportObject): boolean {
-  const profile = profileOf(object);
-
-  return profile.supports.enabled && profile.supports.type !== "none";
+  return supportsOf(object).enabled;
 }
+
+/**
+ * Lot 182 (decision 187, Q8 A): Cura places its supports itself beyond
+ * the angle of SlicyWeb (support_angle, settable per object in Cura
+ * 5.13.0), and blockers (anti_overhang_mesh) stand on the zones left
+ * without support (CuraFamilyExporter). Names of Cura, not in mapping.json.
+ */
+export const CURA_SUPPORT_ANGLE_KEY = "support_angle";
+
 
 /** Characters a file name of Windows cannot hold (and control characters) */
 const FILE_NAME_FORBIDDEN = /[<>:"/\\|?*]/g;
@@ -201,7 +210,7 @@ export class CuraSettingsMapper {
 
     if (withSupports.length > 0) {
       const tree = withSupports.some(
-        (object) => profileOf(object).supports.type === "tree",
+        (object) => supportsOf(object).type === "tree",
       );
 
       process[settings.supportType] = tree
@@ -209,7 +218,7 @@ export class CuraSettingsMapper {
         : values.supportType.standard;
 
       const standard = withSupports.filter(
-        (object) => profileOf(object).supports.type === "standard",
+        (object) => supportsOf(object).type === "standard",
       );
 
       if (tree && standard.length > 0) {
@@ -353,9 +362,16 @@ export class CuraSettingsMapper {
       );
     }
 
-    settings[keys.supportEnabled] = supported(object)
+    const supports = supportsOf(object);
+
+    settings[keys.supportEnabled] = supports.enabled
       ? values.boolean.true
       : values.boolean.false;
+
+    if (supports.zones) {
+      // Lot 182 (Q8 A): the angle of the zones of SlicyWeb (Q6 A)
+      settings[CURA_SUPPORT_ANGLE_KEY] = slicerNumber(SUPPORT_THRESHOLDS.OVERHANG_ANGLE);
+    }
 
     if (profile.adhesion === "raft") {
       warnings.push(

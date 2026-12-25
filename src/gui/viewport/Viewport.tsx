@@ -50,6 +50,12 @@
  * is up to date: nothing during a rotation or a scale, until the object is
  * analyzed again. The viewport only draws them: it computes nothing.
  *
+ * Support Display (Phase 19, lot 182, decision 187, Q24 A, Q26 A): when it
+ * is on (viewport store), the zones that will be supported are drawn in
+ * green and the overhangs left without support in red, from the plan of
+ * each object given by the GUI (SupportZoneService); a click on a zone of
+ * an object is given to onSupportZoneClick (added or removed).
+ *
  * Plate Check (lot 101): the objects out of the build volume, found by
  * PlateCheckService (plate check store), are drawn in orange, also during
  * a gesture; the viewport only draws them.
@@ -203,6 +209,29 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+/** What the Support Display needs of the plan of an object (lot 182) */
+export interface ViewportSupportPlan {
+  enabled: boolean;
+  kept: { triangles: Uint32Array }[];
+  left: { triangles: Uint32Array }[];
+}
+
+/** Union of sorted triangle lists, minus some, in increasing order */
+function mergeTriangles(
+  lists: Uint32Array[],
+  without: Set<number> = new Set(),
+): Uint32Array {
+  const all = new Set<number>();
+
+  for (const list of lists) {
+    for (const triangle of list) {
+      if (!without.has(triangle)) all.add(triangle);
+    }
+  }
+
+  return Uint32Array.from(all).sort();
+}
+
 interface ViewportProps {
   /** Accessible name of the viewport, already translated */
   label: string;
@@ -225,6 +254,15 @@ interface ViewportProps {
 
   /** Names of the faces of the navigation cube, already translated */
   cubeLabels: Record<CubeFace, string>;
+
+  /**
+   * Zones of support of an object, as they will be exported
+   * (SupportZoneService, lot 182); null while they are not found
+   */
+  supportPlanOf?: (objectId: string) => ViewportSupportPlan | null;
+
+  /** Click on a triangle of an object in the Support Display (lot 182) */
+  onSupportZoneClick?: (objectId: string, triangle: number) => void;
 
   /**
    * Applies transforms to one object or a group, by objectId
@@ -286,6 +324,8 @@ export default function Viewport({
   onTransformObjects,
   onTransformGesture,
   onContextMenu,
+  supportPlanOf,
+  onSupportZoneClick,
 }: ViewportProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -299,6 +339,10 @@ export default function Viewport({
   onTransformRef.current = onTransformObjects;
   const onGestureRef = useRef(onTransformGesture);
   onGestureRef.current = onTransformGesture;
+  const supportPlanRef = useRef(supportPlanOf);
+  supportPlanRef.current = supportPlanOf;
+  const onZoneClickRef = useRef(onSupportZoneClick);
+  onZoneClickRef.current = onSupportZoneClick;
   const onContextMenuRef = useRef(onContextMenu);
   onContextMenuRef.current = onContextMenu;
 
@@ -353,6 +397,12 @@ export default function Viewport({
       domElement: rendererManager.getCanvas(),
       getCamera: () => cameraManager.getCamera(),
       pick: (raycaster) => objectRenderer.pick(raycaster),
+      pickTriangle: (raycaster) => objectRenderer.pickTriangle(raycaster),
+      onTriangleClick: (objectId, triangle) => {
+        if (useViewportStore.getState().showSupports) {
+          onZoneClickRef.current?.(objectId, triangle);
+        }
+      },
       isGizmoActive: () => gizmo.isDragging(),
       getGizmoHover: () => gizmo.getHover(),
       getObject: findObject,
@@ -416,12 +466,92 @@ export default function Viewport({
     });
     resizeObserver.observe(container);
 
-    // Red triangles (Overhang Display); their number is read by the
-    // end-to-end tests
+    // Support Display (lot 182): green and red of each object, kept while
+    // its zones, its changes, its settings and its overhangs stay the same
+    const supportLayers = new Map<
+      string,
+      {
+        key: unknown[];
+        green: Uint32Array;
+        red: Uint32Array;
+      }
+    >();
+    const supportsToShow = (): {
+      green: Map<string, Uint32Array>;
+      red: Map<string, Uint32Array>;
+    } => {
+      const green = new Map<string, Uint32Array>();
+      const red = new Map<string, Uint32Array>();
+
+      if (!useViewportStore.getState().showSupports) {
+        supportLayers.clear();
+        return { green, red };
+      }
+
+      const { analysis } = useAnalysisStore.getState();
+      const task = useAnalysisTaskStore.getState();
+
+      for (const object of useObjectStore.getState().objects) {
+        const { objectId, transform } = object;
+        const overhang = task.overhangTriangles[objectId];
+        const zones = task.supportZones[objectId];
+
+        if (!overhang || !zones || analysis[objectId]?.status !== "generated") {
+          continue;
+        }
+
+        const key = [
+          zones,
+          overhang,
+          object.supportEdits,
+          object.printSettings,
+          transform.rotation.x,
+          transform.rotation.y,
+          transform.rotation.z,
+          transform.scale.x,
+          transform.scale.y,
+          transform.scale.z,
+          transform.position.z,
+        ];
+        let layer = supportLayers.get(objectId);
+
+        if (!layer || layer.key.some((value, index) => value !== key[index])) {
+          const plan = supportPlanRef.current?.(objectId) ?? null;
+          const kept = plan?.enabled ? plan.kept.map((zone) => zone.triangles) : [];
+          const greenTriangles = mergeTriangles(kept);
+          const left = plan
+            ? (plan.enabled ? plan.left : [...plan.kept, ...plan.left]).map(
+                (zone) => zone.triangles,
+              )
+            : [];
+
+          layer = {
+            key,
+            green: greenTriangles,
+            red: mergeTriangles([overhang, ...left], new Set(greenTriangles)),
+          };
+          supportLayers.set(objectId, layer);
+        }
+
+        green.set(objectId, layer.green);
+        red.set(objectId, layer.red);
+      }
+
+      return { green, red };
+    };
+
+    // Red triangles (Overhang Display), or green and red (Support
+    // Display); their numbers are read by the end-to-end tests
     const syncOverhangs = (): void => {
-      const count = objectRenderer.syncOverhangs(overhangsToShow());
+      const supports = supportsToShow();
+      const count = objectRenderer.syncOverhangs(
+        useViewportStore.getState().showSupports ? supports.red : overhangsToShow(),
+      );
 
       container.dataset.overhangTriangles = String(count);
+      container.dataset.supportTriangles = String(
+        objectRenderer.syncSupports(supports.green),
+      );
     };
 
     // Objects of the scene (imported models)
@@ -469,7 +599,10 @@ export default function Viewport({
     );
     const unsubscribeOverhangs = useAnalysisTaskStore.subscribe(
       (state, previous) => {
-        if (state.overhangTriangles !== previous.overhangTriangles) {
+        if (
+          state.overhangTriangles !== previous.overhangTriangles ||
+          state.supportZones !== previous.supportZones
+        ) {
           syncOverhangs();
         }
       },
@@ -499,7 +632,10 @@ export default function Viewport({
           gizmo.setUniform(state.keepProportions);
         }
 
-        if (state.showOverhangs !== previous.showOverhangs) {
+        if (
+          state.showOverhangs !== previous.showOverhangs ||
+          state.showSupports !== previous.showSupports
+        ) {
           syncOverhangs();
         }
 

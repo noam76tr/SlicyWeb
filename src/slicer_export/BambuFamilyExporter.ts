@@ -41,9 +41,12 @@ import { toThreeMfTransform } from "../scene/ObjectTransform";
 import type { SlicerTarget } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
+  ExportObject,
   ExportRequest,
   MappedPlate,
 } from "../types/SlicerExport";
+
+import { supportsOf } from "./SettingsMapper";
 
 /**
  * Key of the vase mode of a plate (lot 181; SPIRAL_VASE_MODE of bbs_3mf.cpp,
@@ -112,7 +115,36 @@ export const RELATIONSHIPS =
   "</Relationships>\n";
 
 /** Mesh of an object: shared vertices, then the triangles */
-export function meshXml(positions: Float32Array): string {
+/**
+ * Painting of the zones of support on whole triangles (lot 182, decision
+ * 187, Q7 A): the attribute of the triangle, "paint_supports" for
+ * OrcaSlicer and Bambu Studio (bbs_3mf.cpp), "slic3rpe:custom_supports"
+ * for PrusaSlicer (3mf.cpp). "4": a whole triangle (no split) in the state
+ * "enforcer" (TriangleSelector::serialize, then
+ * FacetsAnnotation::get_triangle_as_string of OrcaSlicer 2.5.2).
+ */
+export const PAINT_SUPPORTS_ATTRIBUTE = "paint_supports";
+export const PAINT_ENFORCER = "4";
+
+/** The triangles of the zones of support of an object, as a set */
+export function paintedTriangles(object: ExportObject): Set<number> | null {
+  const { zones } = supportsOf(object);
+
+  if (!zones || zones.length === 0) return null;
+
+  const painted = new Set<number>();
+
+  for (const zone of zones) {
+    for (const triangle of zone) painted.add(triangle);
+  }
+
+  return painted;
+}
+
+export function meshXml(
+  positions: Float32Array,
+  paint?: { attribute: string; triangles: Set<number> | null },
+): string {
   const index = new Map<string, number>();
   const vertices: string[] = [];
   const triangles: string[] = [];
@@ -140,7 +172,13 @@ export function meshXml(positions: Float32Array): string {
 
     // A triangle with two equal corners is not a triangle
     if (a !== b && b !== c && a !== c) {
-      triangles.push(`     <triangle v1="${a}" v2="${b}" v3="${c}"/>`);
+      const painted = paint?.triangles?.has(offset / 9)
+        ? ` ${paint.attribute}="${PAINT_ENFORCER}"`
+        : "";
+
+      triangles.push(
+        `     <triangle v1="${a}" v2="${b}" v3="${c}"${painted}/>`,
+      );
     }
   }
 
@@ -220,7 +258,10 @@ export class BambuFamilyExporter {
 
       objects +=
         `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
-        meshXml(object.positions) +
+        meshXml(object.positions, {
+          attribute: PAINT_SUPPORTS_ATTRIBUTE,
+          triangles: paintedTriangles(object),
+        }) +
         "  </object>\n";
       items += `  <item objectid="${id}" transform="${transform}" printable="1"/>\n`;
     });

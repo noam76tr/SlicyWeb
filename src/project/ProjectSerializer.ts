@@ -48,6 +48,7 @@ export class ProjectSerializer {
           visible: object.visible,
           locked: object.locked,
           printSettings: object.printSettings,
+          supportEdits: object.supportEdits,
           transform: object.transform,
           geometry: object.geometry,
           mesh: object.mesh,

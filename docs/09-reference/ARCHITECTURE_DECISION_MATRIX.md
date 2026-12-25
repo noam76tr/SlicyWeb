@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.24.0
+Version: 2.25.0
 
 Status: Approved
 
@@ -1247,6 +1247,31 @@ Benefits:
 
 - One file to import for OrcaSlicer and Bambu Studio, a Cura profile imported once, nothing to copy for PrusaSlicer
 - The same code for Windows and the site (the preference is stored by the shared settings handlers)
+
+---
+
+ADM-045
+
+Title:
+
+Targeted Supports (Phase 19, Subject 3)
+
+Decision:
+
+Lot 182 (ADR-049, decision 187 Q4, Q6 to Q10, Q24 to Q26 A). The Model Analysis Domain computes the zones of support in the Web Worker of the analysis (src/model_analysis/SupportZoneAnalyzer.ts, without Electron, KI-024); only their summary goes in the analysis (Analysis.supportZones), the triangles stay in the store of the analysis tasks (src/state/analysisTaskStore.ts) as the other results not saved. The Services layer (src/services/SupportZoneService.ts) joins the zones and the corrections of the user (Object.supportEdits, Project Management Domain, WYPROJ 3.1.0) into the plan of an object, used by the 3D viewport (presentation only: colors and the triangle under a click), the Recommendation section and the request of the export. The Export Domain writes the plan for each slicer (paint of the triangles for the Bambu and Prusa Families, blockers for Cura). The renderer reports the triangle clicked; it decides nothing.
+
+Rationale:
+
+One computation of the zones for the preview, the recommendation and the four slicers; the slicer supports exactly what the user saw in green (OrcaSlicer, Bambu Studio, PrusaSlicer).
+
+Reference:
+
+ADR-049 (DECISIONS.md), SUPPORT_GENERATION_SPEC.md 1.2.0, SLICER_EXPORT_SPEC.md 2.7.0, DATA_SCHEMA.md 3.31.0, API_SPEC.md 2.15.0, GUI_SPEC.md 2.17.0, UNDO_REDO_SPEC.md 2.9.0
+
+Benefits:
+
+- No dependency added between domains: the viewport and the export read the plan through the Services layer
+- The same code for Windows and the site; no channel added (48)
 
 ---
 

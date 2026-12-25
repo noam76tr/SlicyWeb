@@ -41,6 +41,11 @@ export class ObjectDuplicator {
       // and the values changed (Object Reference Rules, rule 7)
       printSettings: structuredClone(object.printSettings),
 
+      // Lot 182: the same triangles, turned the same way: the same zones
+      ...(object.supportEdits
+        ? { supportEdits: structuredClone(object.supportEdits) }
+        : {}),
+
       transform: {
         position: {
           ...object.transform.position

@@ -351,6 +351,25 @@ describe("Supports And Adhesion", () => {
     expect(warning(generate({ analysis: overhang(76) }), "OVERHANG_HIGH")?.severity).toBe("high");
   });
 
+  it("lot 182 (Q6 A): the zones of support of the analysis decide; an island alone needs supports", () => {
+    const zones = (count: number, islands: number) =>
+      analysis({
+        overhangs: { detected: false, maxAngle: 35, percentage: 0 },
+        supportZones: { count, area: 2, islands },
+      });
+
+    expect(generate({ analysis: zones(1, 1) }).recommendedProfile.supports.enabled).toBe(true);
+    expect(generate({ analysis: zones(0, 0) }).recommendedProfile.supports.enabled).toBe(false);
+
+    // A large overhang whose zones are all too small: no support
+    const small = analysis({
+      overhangs: { detected: true, maxAngle: 90, percentage: 1 },
+      supportZones: { count: 0, area: 0, islands: 0 },
+    });
+
+    expect(generate({ analysis: small }).recommendedProfile.supports.enabled).toBe(false);
+  });
+
   it("bridge of 51 mm: supports; 26 mm: LONG_BRIDGE medium without supports", () => {
     const bridge = (longestBridge: number) =>
       analysis({ bridges: { detected: true, count: 1, longestBridge } });

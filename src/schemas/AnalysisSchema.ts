@@ -137,6 +137,19 @@ export const AnalysisSchema = z.object({
   }).strict(),
 
   /**
+   * DATA_SCHEMA.md 3.31.0 (lot 182, ADR-049): zones of support chosen by
+   * SlicyWeb; optional (an analysis made before has none)
+   */
+  supportZones: z.object({
+    count: CountSchema,
+
+    /** mm² */
+    area: MeasureSchema,
+
+    islands: CountSchema
+  }).strict().optional(),
+
+  /**
    * null = not yet classified (Phase 10, ADR-034 D1). Strict here only:
    * RecommendationSchema keeps its own rule for its copy.
    */
