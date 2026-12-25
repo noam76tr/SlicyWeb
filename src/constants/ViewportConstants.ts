@@ -75,6 +75,22 @@ export const BUILD_VOLUME_EDGE_COLOR = 0x4fa3ff;
  * PLATE_NAME_TEXT_MIN_MM and PLATE_NAME_TEXT_MAX_MM.
  */
 export const PLATE_NAME_COLOR = "#8e8e96";
+
+/**
+ * Plate seen from below (Phase 19, subject 5, decision 191): when the
+ * camera is under the plane Z = 0, the sheet becomes transparent (as in
+ * OrcaSlicer and Cura), so that the face underneath the parts is seen;
+ * the grid stays, lighter; the name of the printer is hidden (it would be
+ * read backwards).
+ */
+export const BUILD_PLATE_BELOW_OPACITY = 0.2;
+export const GRID_BELOW_OPACITY = 0.35;
+
+/**
+ * The parts are cut at the plate (lot 139) 0.01 mm under Z = 0, so that
+ * a face lying on the plate is drawn whole when seen from below.
+ */
+export const PLATE_CLIP_TOLERANCE_MM = 0.01;
 export const PLATE_NAME_OPACITY = 0.5;
 export const PLATE_NAME_TEXT_RATIO = 0.04;
 export const PLATE_NAME_TEXT_MIN_MM = 5;

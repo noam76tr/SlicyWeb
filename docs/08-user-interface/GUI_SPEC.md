@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.18.0
+Version: 2.19.0
 
 Status: Approved
 
@@ -1152,7 +1152,28 @@ Boundary Limits
 
 Phase 7: Build Width and Build Depth of the selected printer are shown at the bottom of the 3D viewport, on the start side: "Plate: X × Y mm". The build plate and the status bar follow the printer chosen; nothing is shown when no printer is selected.
 
+---
 
+# Plate Seen From Below
+
+Version 2.19.0 (lot 184, Phase 19 subject 5; request of Noam, decision 191): as in OrcaSlicer and Cura, the plate becomes transparent when the camera looks at the parts from below, so that the face underneath the parts is seen. In Windows and in the site.
+
+```text
+From below: a perspective camera under the plane Z = 0; an orthographic
+  camera looking up (View > Bottom, the face Bottom of the navigation
+  cube, or the view turned by hand)
+
+Sheet of the plate: opacity 0.2 (1 from above), not written in the depth
+Grid: opacity 0.35 (1 from above)
+Rim and build volume limits: unchanged
+Name of the printer: hidden (it would be read backwards)
+
+The parts are cut at the plate 0.01 mm under Z = 0 (Sunk Objects, lot
+  139): a face lying on the plate is drawn whole from below
+
+Read by the end-to-end tests: data-plate-below="true" on the 3D viewport
+No text: nothing to translate
+```
 
 ---
 

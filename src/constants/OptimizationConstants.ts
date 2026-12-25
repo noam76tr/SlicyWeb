@@ -6,9 +6,14 @@
  * decisions of Noam, 2026-11-09). Each value comes from the section of
  * the document named beside it; none is chosen here.
  *
+ * Phase 19, subject 5 (ADR-049, decision 187, Q11 to Q13 A): the surface
+ * score Q and the round holes of a mechanical part.
+ *
  * Based on:
  * - AI_ENGINE_SPEC.md 1.1.0 (Rules Of Version 1.1.0: Orientation
  *   Candidates, Orientation Score, Reliability Rules)
+ * - AI_ENGINE_SPEC.md 1.3.0 (Rules Of Version 1.3.0: Surface Score,
+ *   Round Holes)
  * - PERFORMANCE_SPEC.md 1.4.0 (Optimization Performance)
  */
 
@@ -65,6 +70,86 @@ export const ORIENTATION_SCORE = {
   /** H: height ÷ largest dimension × 10, at most 10 */
   HEIGHT_FACTOR: 10,
   HEIGHT_MAX: 10,
+} as const;
+
+/**
+ * Surface Score Q (AI_ENGINE_SPEC.md 1.3.0, Q11 A): each area is a share
+ * of the surface of the object, in %; Q = C + E + B + U + R (R: Round
+ * Holes), 0 to 34, subtracted from the Orientation Score. Weights set on the test models of
+ * the phase (lot 184).
+ */
+export const SURFACE_SCORE = {
+  /**
+   * C, marks of the supports: the faces turned down more than 60 degrees
+   * from the vertical, not on the plate (the zones of support, lot 182)
+   */
+  CONTACT_ANGLE_DEG: 60,
+  CONTACT_FACTOR: 0.5,
+  CONTACT_MAX: 15,
+
+  /**
+   * E, stair steps: the faces turned up, between 5 and 25 degrees from
+   * the horizontal
+   */
+  STAIR_MIN_DEG: 5,
+  STAIR_MAX_DEG: 25,
+  STAIR_FACTOR: 0.25,
+  STAIR_MAX: 8,
+
+  /** A face within 1 degree of the horizontal is flat */
+  FLAT_DEG: 1,
+
+  /**
+   * B, large flat face on the plate (comes out smooth and straight):
+   * 4 × (1 − bottom % ÷ 15), at least 0: nothing from 15 % of the
+   * surface (a face of a cube is 16.7 %)
+   */
+  BOTTOM_FULL_SHARE: 15,
+  BOTTOM_MAX: 4,
+
+  /**
+   * U, large flat top (ironing, Q16): flat faces turned up, within
+   * 0.05 mm of the top of the object: 2 × (1 − top % ÷ 15), at least 0
+   */
+  TOP_BAND_MM: 0.05,
+  TOP_FULL_SHARE: 15,
+  TOP_MAX: 2,
+} as const;
+
+/**
+ * Round Holes (AI_ENGINE_SPEC.md 1.3.0, Q13 A): for a mechanical part, a
+ * bonus when its round holes are vertical (they come out round).
+ */
+export const ROUND_HOLES = {
+  /** Categories of a mechanical part */
+  CATEGORIES: [
+    "mechanical_part",
+    "gear",
+    "bracket",
+    "tool",
+    "structural_part",
+    "functional_part",
+  ],
+
+  /** A face is a wall of a hole of axis d when |n · d| ≤ sin 2 degrees */
+  WALL_ANGLE_DEG: 2,
+
+  /** A hole is vertical when its axis is within 5 degrees of Z */
+  VERTICAL_DEG: 5,
+
+  /** Radius of a hole, in mm */
+  MIN_RADIUS_MM: 0.5,
+  MAX_RADIUS_MM: 50,
+
+  /** At least 8 faces, around at least 300 degrees of the axis */
+  MIN_FACES: 8,
+  MIN_TURN_DEG: 300,
+
+  /** Distance of each face to the circle: at most 5 % of the radius */
+  MAX_ERROR_SHARE: 0.05,
+
+  /** R = 5 × share of the area of the walls of the holes not vertical */
+  BONUS: 5,
 } as const;
 
 /** Reliability Rules (AI_ENGINE_SPEC.md 1.1.0) */

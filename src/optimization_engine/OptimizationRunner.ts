@@ -22,6 +22,7 @@
  */
 
 import type { AnalysisTransform } from "../model_analysis/MeshAnalyzer";
+import type { ClassificationCategory } from "../types/Classification";
 import type { BuildVolume } from "../types/Printer";
 
 import type { OrientationResponse } from "./OptimizationEngine";
@@ -42,7 +43,8 @@ export function createOptimizationWorker(): Worker {
 /**
  * Orientation search of one object in a worker.
  * positions: triangle data of the object (not changed); transform: its
- * scale and rotation; buildVolume: of the selected printer, or null.
+ * scale and rotation; buildVolume: of the selected printer, or null;
+ * category: of the analysis of the object, or null.
  */
 export function runOrientationSearch(
   positions: Float32Array,
@@ -50,6 +52,7 @@ export function runOrientationSearch(
   buildVolume: BuildVolume | null,
   signal?: AbortSignal,
   createWorker: () => Worker = createOptimizationWorker,
+  category: ClassificationCategory | null = null,
 ): Promise<OrientationSearch> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -108,6 +111,7 @@ export function runOrientationSearch(
           scale: { ...transform.scale },
         },
         buildVolume: buildVolume ? { ...buildVolume } : null,
+        category,
       },
       [copy.buffer],
     );

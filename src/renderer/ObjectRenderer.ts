@@ -35,6 +35,7 @@ import {
   OUTSIDE_OBJECT_COLOR,
   OUTSIDE_SELECTED_OBJECT_COLOR,
   OVERHANG_COLOR,
+  PLATE_CLIP_TOLERANCE_MM,
   SUPPORT_ZONE_COLOR,
   SELECTED_OBJECT_COLOR,
   SINK_CUT_COLOR,
@@ -163,8 +164,14 @@ function overhangGeometry(
   return geometry;
 }
 
-/** Nothing under the plate is drawn (lot 139, Q9 A) */
-const PLATE_CLIP = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)];
+/**
+ * Nothing under the plate is drawn (lot 139, Q9 A). The plane is 0.01 mm
+ * under Z = 0: a face lying on the plate is not cut by chance, now that
+ * the plate seen from below is transparent (Phase 19, subject 5).
+ */
+const PLATE_CLIP = [
+  new THREE.Plane(new THREE.Vector3(0, 0, 1), PLATE_CLIP_TOLERANCE_MM),
+];
 
 export class ObjectRenderer {
   private readonly scene: THREE.Scene;

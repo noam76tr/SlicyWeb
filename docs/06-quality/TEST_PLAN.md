@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.23.0
+Version: 2.24.0
 
 Status: Approved
 
@@ -2528,6 +2528,33 @@ setting in Per Model Settings. The 3MF sent by Noam carries the 13 settings of t
 UltiMaker Cura 5.13.0 (Linux), run on that file, applies them to the part with the profile
 imported before or after the opening and shows them in Per Model Settings: no code changed
 (lot 183 v3, decision 191), check 2 written again (a new project, one part).
+
+Result (Noam, 2026-12-25, lot 183 v3 with lot 182, decision 192): all the tests passed; the
+export window (the green note, the box "In OrcaSlicer", the line of the expert settings) and
+the closed test model OK; check 1 (OrcaSlicer) passed: the line Layers under the part, sliced
+without error, the rounded edge of the cap thinner (0.12 to 0.16 mm), the rest at 0.20 mm,
+the ironing on the top (the tree supports at 0.28 to 0.31 mm, thicker layers of support of
+the slicer, no trouble); check 2 (Cura, a new project then the 3MF) passed: Wall Line Count
+5, Top 5, Bottom 4, Enable Ironing, Iron Only Highest Layer, Gyroid 15 %, speeds, Generate
+Support, angle 60 degrees. Subject 4 Completed.
+
+Phase 19, subject 5 (2.24.0, lot 184, ADR-049, decision 187 Q11 to Q13 A; request of Noam
+on the plate seen from below, decision 191):
+- Unit: OrientationOptimizer.test.ts (the 13 orientations of Phase 11 keep their choice
+  with the new scores; the surface score of a cube is 0; the undersides of the bar of a T
+  standing are marks of the supports, none once turned; a slope of 9.5 degrees gives stair
+  steps, a slope of 45 degrees none; the two round holes of a drilled block found, never its
+  outer walls nor a cube; a mechanical part gets R = 5 with its holes lying, and is laid
+  flat again with its holes vertical; another category gets no R);
+  OptimizationService.test.ts (the category of the analysis given to the search);
+  WorkspaceHelpers.test.ts (new: from below with a perspective camera under Z = 0, an
+  orthographic camera looking up; the grid lighter from below and solid again from above,
+  kept when the grid is rebuilt by the zoom); ObjectRenderer.test.ts (the parts cut 0.01 mm
+  under the plate).
+- End-to-end: viewport.spec.ts (View > Bottom: data-plate-below, View > Top: none);
+  site.spec.ts (the same in the site); optimization.spec.ts (the tower 62 then 98).
+- Closure of the subject: 2 manual checks, SlicyWeb (the plate from below) and OrcaSlicer
+  (the test model essai-orientation.stl optimized, its holes vertical), in LOT184.md.
 ---
 
 # PERFORMANCE TESTS

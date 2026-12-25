@@ -11,7 +11,10 @@
  *   on the front edge that shows the front of the printer; the grid
  *   stays inside the sheet; the name of the printer is written along
  *   the front edge. Without a selected printer, no plate is shown: the
- *   grid covers a default workspace.
+ *   grid covers a default workspace;
+ * - seen from below (the camera under the plane Z = 0), the sheet becomes
+ *   transparent and the grid lighter, the name hidden (Phase 19, subject
+ *   5, decision 191: as OrcaSlicer and Cura).
  *
  * The axes X, Y, Z are shown by the navigation cube (NavigationCube),
  * not at the center of the plate (GUI_SPEC.md, Axis Display).
@@ -22,13 +25,14 @@
  * No business logic.
  *
  * Based on:
- * - GUI_SPEC.md (3D Viewport, Build Plate, Plate Display, Axis Display, Coordinate Grid)
+ * - GUI_SPEC.md (3D Viewport, Build Plate, Plate Display, Plate Seen From Below, Axis Display, Coordinate Grid)
  * - DECISIONS.md (ADR-027)
  */
 
 import * as THREE from "three";
 
 import {
+  BUILD_PLATE_BELOW_OPACITY,
   BUILD_PLATE_COLOR,
   BUILD_PLATE_CORNER_MAX_MM,
   BUILD_PLATE_CORNER_MIN_MM,
@@ -45,6 +49,7 @@ import {
   BUILD_VOLUME_EDGE_COLOR,
   DEFAULT_WORKSPACE_HEIGHT_MM,
   DEFAULT_WORKSPACE_SIZE_MM,
+  GRID_BELOW_OPACITY,
   GRID_MAJOR_COLOR,
   GRID_MAJOR_EVERY,
   GRID_MIN_PIXEL_SPACING,
@@ -69,6 +74,21 @@ const NAME_RENDER_ORDER = 2;
 /** Pixels of the grain texture tile, and of a text line of the name */
 const GRAIN_TEXTURE_PX = 256;
 const NAME_TEXTURE_LINE_PX = 96;
+
+/**
+ * The camera looks at the plate from below: under the plane Z = 0 (a
+ * perspective camera), or looking up (an orthographic camera, whose
+ * position does not change what is seen).
+ */
+export function seenFromBelow(
+  camera: THREE.PerspectiveCamera | THREE.OrthographicCamera,
+): boolean {
+  if (camera instanceof THREE.OrthographicCamera) {
+    return camera.getWorldDirection(new THREE.Vector3()).z > 0;
+  }
+
+  return camera.position.z < 0;
+}
 
 /** Value between min and max */
 function clamp(value: number, min: number, max: number): number {
@@ -229,6 +249,12 @@ export class WorkspaceHelpers {
 
   private name: THREE.Mesh | null = null;
 
+  /** The sheet of the plate (inside this.plate) */
+  private sheet: THREE.Mesh | null = null;
+
+  /** The camera is under the plate: sheet transparent, name hidden */
+  private below = false;
+
   constructor(scene: THREE.Scene) {
     this.scene = scene;
     this.rebuild();
@@ -282,11 +308,58 @@ export class WorkspaceHelpers {
   }
 
   /** What is drawn on the plate, read by the end-to-end tests */
-  public getPlateState(): { plate: boolean; name: string | null } {
+  public getPlateState(): {
+    plate: boolean;
+    name: string | null;
+    below: boolean;
+  } {
     return {
       plate: this.plate !== null,
       name: this.name ? this.printerName : null,
+      below: this.below,
     };
+  }
+
+  /**
+   * Follows the side of the plate seen by the camera, at each frame:
+   * transparent from below (Plate Seen From Below). True when it changes.
+   */
+  public updateViewSide(
+    camera: THREE.PerspectiveCamera | THREE.OrthographicCamera,
+  ): boolean {
+    const below = seenFromBelow(camera);
+
+    if (below === this.below) {
+      return false;
+    }
+
+    this.below = below;
+    this.applyViewSide();
+    return true;
+  }
+
+  /** Opacity of the sheet and of the grid, name shown or hidden */
+  private applyViewSide(): void {
+    if (this.sheet) {
+      const material = this.sheet.material as THREE.MeshBasicMaterial;
+
+      material.transparent = this.below;
+      material.opacity = this.below ? BUILD_PLATE_BELOW_OPACITY : 1;
+      material.depthWrite = !this.below;
+      material.needsUpdate = true;
+    }
+
+    if (this.grid) {
+      const material = this.grid.material as THREE.LineBasicMaterial;
+
+      material.transparent = this.below;
+      material.opacity = this.below ? GRID_BELOW_OPACITY : 1;
+      material.needsUpdate = true;
+    }
+
+    if (this.name) {
+      this.name.visible = !this.below;
+    }
   }
 
   /**
@@ -430,6 +503,7 @@ export class WorkspaceHelpers {
     this.grid.name = "workspace-grid";
     this.grid.renderOrder = GRID_RENDER_ORDER;
     this.scene.add(this.grid);
+    this.applyViewSide();
   }
 
   private rebuildPlate(): void {
@@ -456,7 +530,9 @@ export class WorkspaceHelpers {
     );
     plate.position.z = -0.05;
     plate.renderOrder = PLATE_RENDER_ORDER;
+    plate.name = "workspace-plate-sheet";
     group.add(plate);
+    this.sheet = plate;
 
     // Rim of the sheet
     const rim = new THREE.LineLoop(
@@ -482,6 +558,7 @@ export class WorkspaceHelpers {
 
     this.plate = group;
     this.scene.add(group);
+    this.applyViewSide();
   }
 
   /** Printer name, inside the sheet along its front edge */
@@ -508,6 +585,7 @@ export class WorkspaceHelpers {
 
     this.name = name;
     this.scene.add(name);
+    this.applyViewSide();
   }
 
   private removeName(): void {
@@ -549,5 +627,6 @@ export class WorkspaceHelpers {
       }
     });
     this.plate = null;
+    this.sheet = null;
   }
 }

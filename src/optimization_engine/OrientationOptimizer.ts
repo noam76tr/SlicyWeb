@@ -14,7 +14,10 @@
  *   top (+Z) is brought down by a half turn around the X axis of the plate;
  * - each candidate is measured with the functions of the analysis
  *   (overhangs, stability, dimensions: DATA_SCHEMA.md, Analysis Rules) and
- *   gets the Orientation Score 100 − S − T − H;
+ *   gets the Orientation Score 100 − S − T − H − Q, Q the surface score of
+ *   Phase 19 (marks of the supports, stair steps, flat faces on the plate
+ *   and at the top; for a mechanical part, a bonus when its round holes
+ *   are vertical: AI_ENGINE_SPEC.md 1.3.0, Q11 and Q13 A);
  * - Reliability Rules: risk 100, an object larger than the build volume,
  *   or a risk above 60 (unless the current risk is above 60 too) exclude
  *   a candidate; the best is applied only with at least 5 points more than
@@ -31,7 +34,7 @@
  *
  * Based on:
  * - AI_ENGINE_SPEC.md (1.1.0: Orientation Candidates, Orientation Score,
- *   Reliability Rules)
+ *   Reliability Rules; 1.3.0: Surface Score, Round Holes)
  * - DATA_SCHEMA.md (3.13.0: Optimization Result Rules; Analysis Rules)
  * - DECISIONS.md (ADR-036 D2, D3)
  * - PERFORMANCE_SPEC.md (1.4.0: Optimization Performance)
@@ -45,13 +48,17 @@ import {
   ORIENTATION_CANDIDATES,
   ORIENTATION_SCORE,
   RELIABILITY,
+  ROUND_HOLES,
+  SURFACE_SCORE,
 } from "../constants/OptimizationConstants";
 import {
   analyzeOverhangs,
   downAngles,
 } from "../model_analysis/PrintabilityAnalyzer";
 import { analyzeStability } from "../model_analysis/StabilityAnalyzer";
+import { CONTACT_TOLERANCE_MM } from "../model_analysis/StabilityAnalyzer";
 import type { CenterOfGravity } from "../types/Analysis";
+import type { ClassificationCategory } from "../types/Classification";
 import type { BuildVolume } from "../types/Printer";
 import type { OptimizationResult } from "../types/Recommendation";
 
@@ -84,6 +91,47 @@ export interface CurrentMesh {
 
   /** geometry.surfaceArea, in mm² (does not change with a turn) */
   surfaceArea: number;
+
+  /**
+   * Category of the object (its analysis): a mechanical part gets the
+   * bonus of its vertical round holes (Q13 A); null or absent: none
+   */
+  category?: ClassificationCategory | null;
+}
+
+/** One round hole found in the object as placed now (Round Holes) */
+export interface RoundHole {
+  /** Direction of its axis, as placed now */
+  axis: Vec3;
+
+  radius: number;
+
+  /** Area of its wall, in mm² */
+  area: number;
+}
+
+/** Surface Score Q of one orientation (AI_ENGINE_SPEC.md 1.3.0) */
+export interface SurfaceMeasure {
+  /** Faces turned down more than 60 degrees, not on the plate, in mm² */
+  contactArea: number;
+
+  /** Faces turned up, 5 to 25 degrees from the horizontal, in mm² */
+  stairArea: number;
+
+  /** Flat faces lying on the plate, in mm² */
+  bottomArea: number;
+
+  /** Flat faces turned up at the top of the object, in mm² */
+  topArea: number;
+
+  /**
+   * Share of the walls of the round holes that are vertical, 0 to 1; null
+   * when the object is not a mechanical part or has no round hole
+   */
+  verticalHoles: number | null;
+
+  /** Q = C + E + B + U + R (not rounded), 0 to 34 */
+  score: number;
 }
 
 /** One orientation to try */
@@ -125,6 +173,9 @@ export interface OrientationMeasure {
 
   /** Inside the build volume; null without a printer (no control) */
   fits: boolean | null;
+
+  /** Surface Score Q and its measures (Phase 19) */
+  surface: SurfaceMeasure;
 }
 
 /** Result of the search for one object */
@@ -432,6 +483,7 @@ export function measureOrientation(
   turn: Turn,
   buildVolume: BuildVolume | null,
   buffer?: Float64Array,
+  holes: RoundHole[] = [],
 ): OrientationMeasure {
   const { corners, vertexCount } = mesh;
   const m = new THREE.Matrix4().makeRotationFromQuaternion(
@@ -481,9 +533,17 @@ export function measureOrientation(
     height,
     centerOfGravity,
   );
-  const overhangs = analyzeOverhangs(
-    downAngles(placed, corners, min[2]),
+  const angles = downAngles(placed, corners, min[2]);
+  const overhangs = analyzeOverhangs(angles, mesh.surfaceArea);
+  const surface = surfaceMeasure(
+    placed,
+    corners,
+    min[2],
+    max[2],
+    angles.angles,
+    angles.areas,
     mesh.surfaceArea,
+    verticalHoleShare(holes, turn),
   );
   const fits = buildVolume
     ? !(
@@ -502,6 +562,7 @@ export function measureOrientation(
       stability.riskScore,
       height,
       Math.max(width, depth, height),
+      surface.score,
     ),
     supportsNeeded,
     maxAngle: overhangs.maxAngle,
@@ -511,12 +572,403 @@ export function measureOrientation(
     depth,
     height,
     fits,
+    surface,
   };
 }
 
 /**
- * Orientation Score (AI_ENGINE_SPEC.md 1.1.0): 100 − S − T − H, rounded to
- * the nearest whole number, 0 to 100.
+ * Surface Score Q of the object turned (AI_ENGINE_SPEC.md 1.3.0, Q11 A):
+ * placed, the vertices turned; angles and areas, of downAngles; each area
+ * is a share of the surface, in %:
+ * C = contact % × 0.5 (at most 15), E = stairs % × 0.25 (at most 8),
+ * B = 4 × (1 − bottom % ÷ 15), U = 2 × (1 − top % ÷ 15) (at least 0),
+ * R = 5 × share of the walls of the round holes that are not vertical;
+ * Q = C + E + B + U + R, 0 to 34: a missing flat face costs points, so
+ * that no score goes above 100 and the comparison stays exact.
+ */
+export function surfaceMeasure(
+  placed: Float64Array,
+  corners: Uint32Array,
+  lowestZ: number,
+  highestZ: number,
+  angles: Float64Array,
+  areas: Float64Array,
+  surfaceArea: number,
+  verticalHoles: number | null,
+): SurfaceMeasure {
+  const plate = lowestZ + CONTACT_TOLERANCE_MM;
+  const top = highestZ - SURFACE_SCORE.TOP_BAND_MM;
+  const flatSin = Math.sin(SURFACE_SCORE.FLAT_DEG / DEGREES);
+  const stairLow = Math.sin(SURFACE_SCORE.STAIR_MIN_DEG / DEGREES);
+  const stairHigh = Math.sin(SURFACE_SCORE.STAIR_MAX_DEG / DEGREES);
+  let contactArea = 0;
+  let stairArea = 0;
+  let bottomArea = 0;
+  let topArea = 0;
+
+  for (let t = 0; t < angles.length; t += 1) {
+    const area = areas[t];
+
+    if (!(area > 0)) continue;
+
+    if (angles[t] > SURFACE_SCORE.CONTACT_ANGLE_DEG) {
+      contactArea += area;
+      continue;
+    }
+
+    const a = corners[t * 3] * 3;
+    const b = corners[t * 3 + 1] * 3;
+    const c = corners[t * 3 + 2] * 3;
+    const ux = placed[b] - placed[a];
+    const uy = placed[b + 1] - placed[a + 1];
+    const uz = placed[b + 2] - placed[a + 2];
+    const vx = placed[c] - placed[a];
+    const vy = placed[c + 1] - placed[a + 1];
+    const vz = placed[c + 2] - placed[a + 2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    // Sine of the angle between the face and the horizontal
+    const tilt = Math.sqrt(nx * nx + ny * ny) / (2 * area);
+    const za = placed[a + 2];
+    const zb = placed[b + 2];
+    const zc = placed[c + 2];
+
+    if (nz < 0) {
+      if (za <= plate && zb <= plate && zc <= plate && tilt <= flatSin) {
+        bottomArea += area;
+      }
+      continue;
+    }
+
+    if (nz <= 0) continue;
+
+    if (tilt <= flatSin) {
+      if (za >= top && zb >= top && zc >= top) topArea += area;
+    } else if (tilt >= stairLow && tilt <= stairHigh) {
+      stairArea += area;
+    }
+  }
+
+  const share = (area: number): number =>
+    surfaceArea > 0 ? (area / surfaceArea) * 100 : 0;
+  const score =
+    Math.min(
+      SURFACE_SCORE.CONTACT_MAX,
+      share(contactArea) * SURFACE_SCORE.CONTACT_FACTOR,
+    ) +
+    Math.min(
+      SURFACE_SCORE.STAIR_MAX,
+      share(stairArea) * SURFACE_SCORE.STAIR_FACTOR,
+    ) +
+    SURFACE_SCORE.BOTTOM_MAX *
+      Math.max(0, 1 - share(bottomArea) / SURFACE_SCORE.BOTTOM_FULL_SHARE) +
+    SURFACE_SCORE.TOP_MAX *
+      Math.max(0, 1 - share(topArea) / SURFACE_SCORE.TOP_FULL_SHARE) +
+    (verticalHoles === null ? 0 : (1 - verticalHoles) * ROUND_HOLES.BONUS);
+
+  return {
+    contactArea,
+    stairArea,
+    bottomArea,
+    topArea,
+    verticalHoles,
+    score,
+  };
+}
+
+/**
+ * Share of the area of the walls of the holes whose axis is vertical
+ * (within 5 degrees) after the turn; null without a hole.
+ */
+export function verticalHoleShare(
+  holes: RoundHole[],
+  turn: Turn,
+): number | null {
+  const total = holes.reduce((sum, hole) => sum + hole.area, 0);
+
+  if (!(total > 0)) return null;
+
+  const q = new THREE.Quaternion(turn.x, turn.y, turn.z, turn.w);
+  const cos = Math.cos(ROUND_HOLES.VERTICAL_DEG / DEGREES);
+  let vertical = 0;
+
+  for (const hole of holes) {
+    const axis = new THREE.Vector3(...hole.axis).normalize().applyQuaternion(q);
+
+    if (Math.abs(axis.z) >= cos) vertical += hole.area;
+  }
+
+  return vertical / total;
+}
+
+/**
+ * Round holes of the object as placed now (AI_ENGINE_SPEC.md 1.3.0, Round
+ * Holes), for the axes given (the directions of the candidates): for each
+ * axis d, the faces parallel to d (|n · d| ≤ sin 2 degrees) joined by
+ * their edges; a group of at least 8 faces is a hole when its faces lie on
+ * one circle around d, turned towards its center (a wall of a hole, not
+ * of a pin), radius 0.5 to 50 mm, error at most 5 % of the radius, around
+ * at least 300 degrees of the axis.
+ */
+export function findRoundHoles(
+  placed: Float64Array,
+  corners: Uint32Array,
+  axes: Vec3[],
+): RoundHole[] {
+  const triangleCount = corners.length / 3;
+  const normals = new Float64Array(triangleCount * 3);
+  const centers = new Float64Array(triangleCount * 3);
+  const areas = new Float64Array(triangleCount);
+
+  for (let t = 0; t < triangleCount; t += 1) {
+    const a = corners[t * 3] * 3;
+    const b = corners[t * 3 + 1] * 3;
+    const c = corners[t * 3 + 2] * 3;
+    const ux = placed[b] - placed[a];
+    const uy = placed[b + 1] - placed[a + 1];
+    const uz = placed[b + 2] - placed[a + 2];
+    const vx = placed[c] - placed[a];
+    const vy = placed[c + 1] - placed[a + 1];
+    const vz = placed[c + 2] - placed[a + 2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+
+    areas[t] = length / 2;
+
+    if (length > 0) {
+      normals[t * 3] = nx / length;
+      normals[t * 3 + 1] = ny / length;
+      normals[t * 3 + 2] = nz / length;
+    }
+
+    for (let axis = 0; axis < 3; axis += 1) {
+      centers[t * 3 + axis] =
+        (placed[a + axis] + placed[b + axis] + placed[c + axis]) / 3;
+    }
+  }
+
+  const neighbors = edgeNeighbors(corners);
+  const wallSin = Math.sin(ROUND_HOLES.WALL_ANGLE_DEG / DEGREES);
+  const sameCos = Math.cos(ORIENTATION_CANDIDATES.SAME_DIRECTION_DEG / DEGREES);
+  const tried: Vec3[] = [];
+  const holes: RoundHole[] = [];
+  const wall = new Uint8Array(triangleCount);
+  const seen = new Uint8Array(triangleCount);
+
+  for (const raw of axes) {
+    const d = normalized(raw);
+
+    if (tried.some((axis) => Math.abs(dot(axis, d)) >= sameCos)) continue;
+
+    tried.push(d);
+
+    for (let t = 0; t < triangleCount; t += 1) {
+      wall[t] =
+        areas[t] > 0 &&
+        Math.abs(
+          normals[t * 3] * d[0] +
+            normals[t * 3 + 1] * d[1] +
+            normals[t * 3 + 2] * d[2],
+        ) <= wallSin
+          ? 1
+          : 0;
+    }
+
+    seen.fill(0);
+
+    const [u, v] = planeBasis(d);
+
+    for (let start = 0; start < triangleCount; start += 1) {
+      if (!wall[start] || seen[start]) continue;
+
+      const group: number[] = [];
+      const stack = [start];
+
+      seen[start] = 1;
+
+      while (stack.length > 0) {
+        const t = stack.pop() as number;
+
+        group.push(t);
+
+        for (let k = 0; k < 3; k += 1) {
+          const n = neighbors[t * 3 + k];
+
+          if (n >= 0 && wall[n] && !seen[n]) {
+            seen[n] = 1;
+            stack.push(n);
+          }
+        }
+      }
+
+      const hole = roundHole(group, normals, centers, areas, u, v);
+
+      if (hole) holes.push({ axis: d, ...hole });
+    }
+  }
+
+  return holes;
+}
+
+/** Circle of the faces of a group around the axis; null: not a hole */
+function roundHole(
+  group: number[],
+  normals: Float64Array,
+  centers: Float64Array,
+  areas: Float64Array,
+  u: Vec3,
+  v: Vec3,
+): { radius: number; area: number } | null {
+  if (group.length < ROUND_HOLES.MIN_FACES) return null;
+
+  const points = group.map((t) => {
+    const n = [normals[t * 3], normals[t * 3 + 1], normals[t * 3 + 2]] as Vec3;
+    const c = [centers[t * 3], centers[t * 3 + 1], centers[t * 3 + 2]] as Vec3;
+    const mx = dot(n, u);
+    const my = dot(n, v);
+    const m = Math.hypot(mx, my) || 1;
+
+    return {
+      px: dot(c, u),
+      py: dot(c, v),
+      mx: mx / m,
+      my: my / m,
+      w: areas[t],
+    };
+  });
+
+  // Least squares: p + r m = center, unknowns cx, cy, r
+  let w = 0;
+  let smx = 0;
+  let smy = 0;
+  let spx = 0;
+  let spy = 0;
+  let smp = 0;
+
+  for (const p of points) {
+    w += p.w;
+    smx += p.w * p.mx;
+    smy += p.w * p.my;
+    spx += p.w * p.px;
+    spy += p.w * p.py;
+    smp += p.w * (p.mx * p.px + p.my * p.py);
+  }
+
+  if (!(w > 0)) return null;
+
+  // [[w, 0, -smx], [0, w, -smy], [-smx, -smy, w]] · [cx, cy, r] = [spx, spy, -smp]
+  const radius = solveRadius(w, smx, smy, spx, spy, smp);
+
+  if (!Number.isFinite(radius)) return null;
+
+  const cx = (spx + smx * radius) / w;
+  const cy = (spy + smy * radius) / w;
+
+  if (
+    radius < ROUND_HOLES.MIN_RADIUS_MM ||
+    radius > ROUND_HOLES.MAX_RADIUS_MM
+  ) {
+    return null;
+  }
+
+  const angles: number[] = [];
+  const maxError = ROUND_HOLES.MAX_ERROR_SHARE * radius;
+  let area = 0;
+
+  for (const p of points) {
+    // Each face on the circle, its normal towards the center
+    const ex = p.px + radius * p.mx - cx;
+    const ey = p.py + radius * p.my - cy;
+
+    if (Math.hypot(ex, ey) > maxError) return null;
+
+    angles.push(Math.atan2(-p.my, -p.mx));
+    area += p.w;
+  }
+
+  angles.sort((a, b) => a - b);
+
+  let gap = angles[0] + 2 * Math.PI - angles[angles.length - 1];
+
+  for (let i = 1; i < angles.length; i += 1) {
+    gap = Math.max(gap, angles[i] - angles[i - 1]);
+  }
+
+  if (2 * Math.PI - gap < ROUND_HOLES.MIN_TURN_DEG / DEGREES) return null;
+
+  return { radius, area };
+}
+
+/** r of the least squares of roundHole (Cramer's rule) */
+function solveRadius(
+  w: number,
+  smx: number,
+  smy: number,
+  spx: number,
+  spy: number,
+  smp: number,
+): number {
+  // Eliminating cx = (spx + smx r) / w and cy = (spy + smy r) / w from the
+  // third equation: -smx cx - smy cy + w r = -smp
+  const denominator = w - (smx * smx + smy * smy) / w;
+
+  if (!(Math.abs(denominator) > 1e-12 * w)) return NaN;
+
+  return (-smp + (smx * spx + smy * spy) / w) / denominator;
+}
+
+/** Two unit directions perpendicular to d and to each other */
+function planeBasis(d: Vec3): [Vec3, Vec3] {
+  const helper: Vec3 = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  const u = normalized(cross(helper, d));
+
+  return [u, cross(d, u)];
+}
+
+/**
+ * For each triangle, the triangle across each of its 3 edges (−1 when the
+ * edge has not exactly 2 triangles).
+ */
+function edgeNeighbors(corners: Uint32Array): Int32Array {
+  const triangleCount = corners.length / 3;
+  const neighbors = new Int32Array(triangleCount * 3).fill(-1);
+  const edges = new Map<number, number[]>();
+  let vertexCount = 0;
+
+  for (let i = 0; i < corners.length; i += 1) {
+    vertexCount = Math.max(vertexCount, corners[i] + 1);
+  }
+
+  for (let t = 0; t < triangleCount; t += 1) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = corners[t * 3 + k];
+      const b = corners[t * 3 + ((k + 1) % 3)];
+      const key = Math.min(a, b) * vertexCount + Math.max(a, b);
+      const list = edges.get(key);
+
+      if (list) list.push(t * 3 + k);
+      else edges.set(key, [t * 3 + k]);
+    }
+  }
+
+  for (const list of edges.values()) {
+    if (list.length !== 2) continue;
+
+    const [first, second] = list;
+
+    neighbors[first] = Math.floor(second / 3);
+    neighbors[second] = Math.floor(first / 3);
+  }
+
+  return neighbors;
+}
+
+/**
+ * Orientation Score (AI_ENGINE_SPEC.md 1.1.0, 1.3.0): 100 − S − T − H − Q,
+ * rounded to the nearest whole number, 0 to 100.
  * S = 30 when the supports would be enabled, + overhang % × 2 (at most 30);
  * T = risk × 0.3 (at most 30); H = height ÷ largest dimension × 10 (at
  * most 10).
@@ -527,6 +979,7 @@ export function orientationScore(
   riskScore: number,
   height: number,
   largestDimension: number,
+  surfaceScore = 0,
 ): number {
   const s =
     (supportsNeeded ? ORIENTATION_SCORE.SUPPORTS_PENALTY : 0) +
@@ -545,7 +998,7 @@ export function orientationScore(
           (height / largestDimension) * ORIENTATION_SCORE.HEIGHT_FACTOR,
         )
       : 0;
-  const score = Math.round(ORIENTATION_SCORE.MAX - s - t - h);
+  const score = Math.round(ORIENTATION_SCORE.MAX - s - t - h - surfaceScore);
 
   return Math.min(ORIENTATION_SCORE.MAX, Math.max(0, score)) + 0;
 }
@@ -580,7 +1033,17 @@ export function searchOrientation(
 ): OrientationSearch {
   const candidates = orientationCandidates(mesh.placed, mesh.vertexCount);
   const buffer = new Float64Array(mesh.vertexCount * 3);
-  const before = measureOrientation(mesh, NO_TURN, buildVolume, buffer);
+  const mechanical =
+    mesh.category != null &&
+    (ROUND_HOLES.CATEGORIES as readonly string[]).includes(mesh.category);
+  const holes = mechanical
+    ? findRoundHoles(
+        mesh.placed,
+        mesh.corners,
+        candidates.map((candidate) => candidate.down),
+      )
+    : [];
+  const before = measureOrientation(mesh, NO_TURN, buildVolume, buffer, holes);
   let best: {
     candidate: OrientationCandidate;
     measure: OrientationMeasure;
@@ -594,6 +1057,7 @@ export function searchOrientation(
       candidate.turn,
       buildVolume,
       buffer,
+      holes,
     );
 
     if (isExcluded(measure, before)) continue;
@@ -654,6 +1118,14 @@ export function optimizationResult(
 
 function dot(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function cross(a: Vec3, b: Vec3): Vec3 {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
 }
 
 function normalized(v: Vec3): Vec3 {

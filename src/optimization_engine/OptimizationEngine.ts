@@ -10,7 +10,9 @@
  * 2. welds the vertices and places the object as it is now (scale and
  *    rotation, as the analysis: DATA_SCHEMA.md, Analysis Rules);
  * 3. center of gravity and area of the surface (GeometryAnalyzer);
- * 4. searches the best orientation (OrientationOptimizer).
+ * 4. searches the best orientation (OrientationOptimizer); the category of
+ *    the object gives the bonus of the round holes of a mechanical part
+ *    (Phase 19, Q13 A).
  *
  * The result is a turn around the axes of the plate, applied by the
  * caller (TransformService, lot 98): the rotation of the object becomes
@@ -24,7 +26,8 @@
  *
  * Based on:
  * - DECISIONS.md (ADR-036 D1, D2, D3, D4, D5)
- * - AI_ENGINE_SPEC.md (1.1.0: Rules Of Version 1.1.0)
+ * - AI_ENGINE_SPEC.md (1.1.0: Rules Of Version 1.1.0; 1.3.0: Rules Of
+ *   Version 1.3.0)
  * - DATA_SCHEMA.md (3.13.0: Optimization Result Rules)
  * - ERROR_CODES_SPEC.md (OPT_002)
  */
@@ -36,6 +39,7 @@ import {
   type AnalysisTransform,
 } from "../model_analysis/MeshAnalyzer";
 import { checkMeshData } from "../model_analysis/MeshValidator";
+import type { ClassificationCategory } from "../types/Classification";
 import type { BuildVolume } from "../types/Printer";
 
 import { OptimizationError } from "./OptimizationError";
@@ -49,13 +53,14 @@ import {
  * positions: x, y, z of the 3 corners of each triangle, coordinates of the
  * object (GeometryRegistry); transform: its scale and rotation;
  * buildVolume: of the selected printer, null without a printer (no
- * control of the size).
+ * control of the size); category: of its analysis, or null.
  * Throws OptimizationError OPT_002 when the search cannot be made.
  */
 export function optimizeOrientation(
   positions: Float32Array,
   transform: AnalysisTransform,
   buildVolume: BuildVolume | null,
+  category: ClassificationCategory | null = null,
 ): OrientationSearch {
   try {
     checkMeshData(positions);
@@ -80,6 +85,7 @@ export function optimizeOrientation(
         vertexCount: welded.vertexCount,
         centerOfGravity,
         surfaceArea: geometry.surfaceArea,
+        category,
       },
       buildVolume,
     );
@@ -138,6 +144,9 @@ export interface OrientationRequest {
   transform: AnalysisTransform;
 
   buildVolume: BuildVolume | null;
+
+  /** Category of the object (its analysis); null or absent: unknown */
+  category?: ClassificationCategory | null;
 }
 
 /** Message returned by the Web Worker of the optimization */
@@ -166,6 +175,7 @@ export function runOrientationRequest(
         request.positions,
         request.transform,
         request.buildVolume ?? null,
+        request.category ?? null,
       ),
     };
   } catch (error) {

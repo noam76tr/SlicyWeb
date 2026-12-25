@@ -118,7 +118,7 @@ test("tower laid down by the button Optimize, one action, analysis and recommend
   await expect(message).toContainText(
     en["optimization.applied"]
       .replace("{name}", "tower.stl")
-      .replace("{before}", "66")
+      .replace("{before}", "62")
       .replace("{after}", "98"),
   );
   await expect(message).toContainText(

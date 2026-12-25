@@ -204,7 +204,8 @@ describe("Sunk object (lot 139, ADR-045, Q9 A)", () => {
     const mesh = scene.getObjectByName("object-s") as THREE.Mesh;
     const material = mesh.material as THREE.Material;
     expect(material.clippingPlanes?.[0].normal.z).toBe(1);
-    expect(material.clippingPlanes?.[0].constant).toBe(0);
+    // 0.01 mm under the plate (Phase 19, subject 5)
+    expect(material.clippingPlanes?.[0].constant).toBe(0.01);
     expect(sunkRenderer.cutLineCount()).toBe(1);
 
     const line = scene.getObjectByName("sink-cut-s") as THREE.LineSegments;

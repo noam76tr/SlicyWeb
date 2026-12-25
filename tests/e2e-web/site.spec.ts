@@ -29,7 +29,8 @@
  *   page" when a part of the site is missing (Q20 A);
  * - lot 177 v3: the browser is asked to keep the data only after "I
  *   accept"; SlicyWeb starts when the question is never answered (as
- *   Firefox, which waits for the user) or refused.
+ *   Firefox, which waits for the user) or refused;
+ * - Phase 19, subject 5: the plate seen from below is transparent.
  *
  * Based on:
  * - TEST_PLAN.md (Online Version)
@@ -467,3 +468,24 @@ for (const answer of ["never", "refused"] as const) {
     expect(await calls()).toBe(1);
   });
 }
+
+// Phase 19, subject 5 (decision 191): the plate seen from below is
+// transparent in the site too
+test("seen from below, the plate is transparent", async ({ page }) => {
+  const errors = consoleErrors(page);
+  await openSite(page);
+
+  const viewport = page.locator("#renderer-container");
+
+  await page
+    .getByLabel(en["printer.selector"])
+    .selectOption({ label: "X1 Carbon" });
+  await expect(viewport).toHaveAttribute("data-plate", "true");
+  await expect(viewport).not.toHaveAttribute("data-plate-below");
+
+  await page.getByRole("menuitem", { name: en["menu.view"] }).click();
+  await page.getByRole("menuitem", { name: en["view.bottom"] }).click();
+  await expect(viewport).toHaveAttribute("data-plate-below", "true");
+
+  expect(errors).toEqual([]);
+});

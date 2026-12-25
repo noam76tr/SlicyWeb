@@ -58,6 +58,8 @@ Un fichier 3MF qui contient **plusieurs plateaux** ouvre une fenêtre : cochez l
 - **A** (Édition > Ranger) range tous les objets sur le plateau.
 - Le clic droit sur un objet ouvre son menu : Renommer, Dupliquer, Supprimer, Masquer, Verrouiller, Préréglage…
 
+Quand la vue passe sous le plateau (Affichage > Dessous, ou en tournant la vue), le plateau devient transparent : on voit la face de dessous des pièces.
+
 Un objet qui dépasse du volume d'impression est signalé en bas de la fenêtre. Voir aussi [les raccourcis clavier](#shortcuts).
 
 ## Lire l'analyse et les recommandations {#analysis}
@@ -83,7 +85,7 @@ SlicyWeb choisit où vont les supports : les faces penchées de plus de 60 degr�
 
 ### Optimiser
 
-- Outils > Optimiser l'orientation : cherche la position qui demande le moins de supports et reste stable. Un objet verrouillé ne bouge pas.
+- Outils > Optimiser l'orientation : cherche la position qui demande le moins de supports et reste stable. Elle regarde aussi les surfaces : le moins de traces de support et de marches d'escalier sur les pentes douces, une grande face plate posée sur le plateau ou en haut. Pour une **Pièce mécanique** (Type d'objet), elle préfère les trous ronds verticaux : ils sortent ronds. Un objet verrouillé ne bouge pas.
 - Outils > Optimiser le temps et la matière : propose des réglages plus rapides ou plus économes, avec leurs chiffres estimés. Choisissez-en un, puis **Appliquer**.
 
 Toutes ces actions s'annulent avec Ctrl+Z.

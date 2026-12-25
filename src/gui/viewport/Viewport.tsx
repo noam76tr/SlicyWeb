@@ -459,6 +459,16 @@ export default function Viewport({
       workspace.updateGridSpacing(
         cameraManager.getPixelsPerMillimeter(rendererManager.getHeight()),
       );
+
+      // Plate seen from below: transparent (Phase 19, subject 5); read by
+      // the end-to-end tests
+      if (workspace.updateViewSide(cameraManager.getCamera())) {
+        if (workspace.getPlateState().below) {
+          container.dataset.plateBelow = "true";
+        } else {
+          delete container.dataset.plateBelow;
+        }
+      }
     });
 
     const resizeObserver = new ResizeObserver(() => {

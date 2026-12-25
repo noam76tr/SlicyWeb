@@ -13,6 +13,8 @@
  *   Classification lot 85)
  */
 
+import * as THREE from "three";
+
 export type Vec = [number, number, number];
 
 /** 12 triangles of a box, facing outwards */
@@ -249,4 +251,79 @@ export function cup(
   }
 
   return triangles;
+}
+
+/**
+ * Block from (0, 0, 0) to (width, depth, height) with round holes through
+ * it along Z (Phase 19, subject 5: round holes of a mechanical part):
+ * each hole a polygon of `sides` corners, centers and radii in holes.
+ */
+export function drilledBlock(
+  width: number,
+  depth: number,
+  height: number,
+  holes: { x: number; y: number; r: number }[],
+  sides = 32,
+): number[] {
+  const outline: [number, number][] = [
+    [0, 0],
+    [width, 0],
+    [width, depth],
+    [0, depth],
+  ];
+  // Holes clockwise seen from above (opposite to the outline)
+  const rings = holes.map(({ x, y, r }) =>
+    Array.from({ length: sides }, (_, i): [number, number] => {
+      const angle = (-2 * Math.PI * i) / sides;
+
+      return [x + r * Math.cos(angle), y + r * Math.sin(angle)];
+    }),
+  );
+  const points = [...outline, ...rings.flat()];
+  const caps = triangulate(outline, rings);
+  const triangles: number[] = [];
+  const push = (...corners: Vec[]): void => {
+    for (const corner of corners) triangles.push(...corner);
+  };
+
+  for (const [a, b, c] of caps) {
+    const [pa, pb, pc] = [points[a], points[b], points[c]];
+
+    // Top counterclockwise, bottom reversed
+    push(
+      [pa[0], pa[1], height],
+      [pb[0], pb[1], height],
+      [pc[0], pc[1], height],
+    );
+    push([pa[0], pa[1], 0], [pc[0], pc[1], 0], [pb[0], pb[1], 0]);
+  }
+
+  // Walls: the outline and each hole, facing out of the material
+  for (const ring of [outline, ...rings]) {
+    for (let i = 0; i < ring.length; i += 1) {
+      const p = ring[i];
+      const q = ring[(i + 1) % ring.length];
+
+      push([p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], height]);
+      push([p[0], p[1], 0], [q[0], q[1], height], [p[0], p[1], height]);
+    }
+  }
+
+  return triangles;
+}
+
+/**
+ * Triangles (indices of [...outline, ...holes]) of a polygon with holes,
+ * counterclockwise (three.js earcut).
+ */
+function triangulate(
+  outline: [number, number][],
+  holes: [number, number][][],
+): [number, number, number][] {
+  const vector = (p: [number, number]) => new THREE.Vector2(p[0], p[1]);
+
+  return THREE.ShapeUtils.triangulateShape(
+    outline.map(vector),
+    holes.map((hole) => hole.map(vector)),
+  ) as [number, number, number][];
 }

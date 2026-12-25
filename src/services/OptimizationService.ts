@@ -76,6 +76,7 @@ import { objectBounds } from "../scene/ObjectBounds";
 import { separateLayout, type LayoutItem } from "../scene/PlateLayout";
 import { rotateAroundPoint, type Bounds } from "../scene/ObjectTransform";
 import { OptimizationSchema } from "../schemas/RecommendationSchema";
+import { useAnalysisStore } from "../state/analysisStore";
 import { useObjectStore } from "../state/objectStore";
 import { currentObjectGap } from "../state/preferencesStore";
 import {
@@ -83,6 +84,7 @@ import {
   type OptimizationLine,
 } from "../state/optimizationTaskStore";
 import { usePrinterStore } from "../state/printerStore";
+import type { ClassificationCategory } from "../types/Classification";
 import type { Object3D, Transform } from "../types/Object3D";
 import type { BuildVolume } from "../types/Printer";
 
@@ -96,6 +98,7 @@ export interface OptimizationServiceDependencies {
     transform: AnalysisTransform,
     buildVolume: BuildVolume | null,
     signal: AbortSignal,
+    category: ClassificationCategory | null,
   ) => Promise<OrientationSearch>;
 
   /** Triangle data of an object; null when it has none */
@@ -103,6 +106,12 @@ export interface OptimizationServiceDependencies {
 
   /** Build volume of the selected printer; null without a printer */
   buildVolume: () => BuildVolume | null;
+
+  /**
+   * Category of an object, from its analysis (Phase 19, Q13 A: the round
+   * holes of a mechanical part); null without an analysis
+   */
+  category: (objectId: string) => ClassificationCategory | null;
 
   /** True during a gesture (drag, gizmo) */
   isGestureActive: () => boolean;
@@ -273,6 +282,7 @@ export function createOptimizationService(
         },
         dependencies.buildVolume(),
         controller.signal,
+        dependencies.category(objectId),
       );
 
       if (controller.signal.aborted) {
@@ -479,8 +489,15 @@ export function createOptimizationService(
 
 export const OptimizationService: OptimizationServiceInstance =
   createOptimizationService({
-    run: (positions, transform, buildVolume, signal) =>
-      runOrientationSearch(positions, transform, buildVolume, signal),
+    run: (positions, transform, buildVolume, signal, category) =>
+      runOrientationSearch(
+        positions,
+        transform,
+        buildVolume,
+        signal,
+        undefined,
+        category,
+      ),
     positions: (objectId) => {
       const array =
         GeometryRegistry.get(objectId)?.getAttribute("position")?.array;
@@ -489,6 +506,9 @@ export const OptimizationService: OptimizationServiceInstance =
     },
     buildVolume: () =>
       usePrinterStore.getState().selectedPrinter?.buildVolume ?? null,
+    category: (objectId) =>
+      useAnalysisStore.getState().analysis[objectId]?.classification
+        ?.category ?? null,
     isGestureActive: () => TransformService.isGestureActive(),
     onGestureEnd: (listener) => TransformService.onGestureEnd(listener),
     apply: (transforms) =>

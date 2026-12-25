@@ -21,6 +21,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 
+import { weldVertices } from "../../../src/model_analysis/MeshAnalyzer";
 import { analyzeModel } from "../../../src/model_analysis/ModelAnalyzer";
 import {
   optimizeOrientation,
@@ -33,6 +34,7 @@ import {
 } from "../../../src/optimization_engine/OptimizationError";
 import { runOrientationSearch } from "../../../src/optimization_engine/OptimizationRunner";
 import {
+  findRoundHoles,
   hullFaceDirections,
   isExcluded,
   orientationCandidates,
@@ -48,6 +50,7 @@ import {
   box,
   centered,
   cup,
+  drilledBlock,
   extruded,
   polygon,
   sphere,
@@ -153,9 +156,10 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
   it("tower 20 x 20 x 100 mm standing: lies on its left side (Noam)", () => {
     const result = search(box([0, 0, 0], [20, 20, 100]));
 
-    // Standing: risk 80 (High), score 100 - 0 - 24 - 10 = 66
+    // Standing: risk 80 (High), score 100 - 0 - 24 - 10 - Q = 62 (Q 4.2:
+    // its flat bottom and top are 4.5 % of the surface each, Phase 19)
     expect(result.before).toMatchObject({
-      score: 66,
+      score: 62,
       riskScore: 80,
       supportsNeeded: false,
       height: 100,
@@ -192,7 +196,7 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
 
     expect(result.before.fits).toBe(true);
     expect(result.turn).toBeNull();
-    expect(result.after.score).toBe(66);
+    expect(result.after.score).toBe(62);
   });
 
   it("cone tip down: turned onto its base", () => {
@@ -215,7 +219,7 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
   it("plate standing on its edge: laid flat", () => {
     const result = search(box([0, 0, 0], [100, 5, 60]));
 
-    expect(result.before.score).toBe(84);
+    expect(result.before.score).toBe(79);
     expect(result.after.score).toBe(100);
     expect(result.after.height).toBeCloseTo(5, 9);
   });
@@ -225,7 +229,7 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
       extruded(["#.....", "#.....", "#.....", "######"], 2),
     );
 
-    expect(result.before.score).toBe(92);
+    expect(result.before.score).toBe(91);
     expect(result.after.score).toBe(97);
     expect(result.after.height).toBeCloseTo(20, 9);
   });
@@ -254,9 +258,9 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
     const wide = search(cup(polygon(40, 64), polygon(38, 64), 2, 120));
 
     expect(narrow.turn).toBeNull();
-    expect(narrow.before).toMatchObject({ score: 74, riskScore: 55 });
+    expect(narrow.before).toMatchObject({ score: 69, riskScore: 55 });
     expect(wide.turn).toBeNull();
-    expect(wide.before).toMatchObject({ score: 86, riskScore: 14 });
+    expect(wide.before).toMatchObject({ score: 82, riskScore: 14 });
     // Faces of the hull tried too (sides of the vase), none better
     expect(narrow.measured).toBeGreaterThan(6);
   });
@@ -267,7 +271,7 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
       turned(90, 0, 0),
     );
 
-    expect(result.after).toMatchObject({ score: 86, riskScore: 14 });
+    expect(result.after).toMatchObject({ score: 82, riskScore: 14 });
     expect(result.after.supportsNeeded).toBe(false);
     // The bottom of the vase (-Z of the object, +Y once lying) goes down
     expect(moved(result, [0, 1, 0])).toEqual([0, 0, -1]);
@@ -278,12 +282,13 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
 
     // Standing: supports (arms and hands), overhangs 6.8 %, risk 15
     expect(result.before).toMatchObject({
-      score: 42,
+      score: 36,
       supportsNeeded: true,
       riskScore: 15,
     });
     expect(result.before.overhangPercentage).toBeCloseTo(6.82, 2);
-    // Lying on a side or on its face: 39 at best; on its back: risk 100
+    // Lying on a side or on its face: none gains 5 points; on its back:
+    // risk 100
     expect(result.turn).toBeNull();
     expect(result.measured).toBe(14);
   });
@@ -317,6 +322,131 @@ describe("Orientation search (ADR-036 D2, D3)", () => {
     );
     expect(analysis.stability.riskScore).toBe(result.after.riskScore);
     expect(analysis.dimensions.height).toBeCloseTo(result.after.height, 6);
+  });
+});
+
+/** Block 40 x 30 x 10 mm with two round holes of 3 mm along Z */
+const DRILLED = drilledBlock(40, 30, 10, [
+  { x: 10, y: 15, r: 3 },
+  { x: 30, y: 15, r: 3 },
+]);
+
+/** Prism 60 x 20 mm, its top sloping from 2 mm to 2 + rise mm along X */
+function wedge(rise: number): number[] {
+  const base = box([0, 0, 0], [60, 20, 2]);
+  const top: number[] = [];
+  const a: Vec = [0, 0, 2];
+  const b: Vec = [60, 0, 2];
+  const c: Vec = [60, 20, 2];
+  const d: Vec = [0, 20, 2];
+  const e: Vec = [60, 0, 2 + rise];
+  const f: Vec = [60, 20, 2 + rise];
+
+  // Slope, end wall, two sides (the base box gives its top under them)
+  top.push(...a, ...e, ...f, ...a, ...f, ...d);
+  top.push(...b, ...c, ...f, ...b, ...f, ...e);
+  top.push(...a, ...b, ...e, ...d, ...f, ...c);
+
+  // The top of the base box is under the wedge: replaced by the wedge
+  const triangles = base.slice();
+  const kept: number[] = [];
+
+  for (let i = 0; i < triangles.length; i += 9) {
+    const z = [triangles[i + 2], triangles[i + 5], triangles[i + 8]];
+
+    if (!z.every((value) => value === 2))
+      kept.push(...triangles.slice(i, i + 9));
+  }
+
+  return [...kept, ...top];
+}
+
+const searchAs = (
+  triangles: number[],
+  category: Parameters<typeof optimizeOrientation>[3],
+  transform = IDENTITY,
+): OrientationSearch =>
+  optimizeOrientation(centered(triangles), transform, null, category);
+
+describe("Surface score Q and round holes (Phase 19, Q11 to Q13 A)", () => {
+  it("cube: nothing to subtract (no support, no stair, flat bottom and top)", () => {
+    const { before } = search(box([0, 0, 0], [20, 20, 20]));
+
+    expect(before.surface).toEqual({
+      contactArea: 0,
+      stairArea: 0,
+      bottomArea: 400,
+      topArea: 400,
+      verticalHoles: null,
+      score: 0,
+    });
+  });
+
+  it("T standing on its foot: the undersides of the bar are marks of the supports", () => {
+    const standing = search(extruded(["#####", "..#..", "..#..", "..#.."], 1));
+
+    // Bar 50 x 10 mm, foot 10 mm: 2 undersides of 20 x 10 mm
+    expect(standing.before.surface.contactArea).toBeCloseTo(400, 6);
+    expect(standing.after.surface.contactArea).toBe(0);
+  });
+
+  it("slope of 9.5 degrees: stair steps; the same slope at 45 degrees is not", () => {
+    const gentle = search(wedge(10)).before.surface;
+    const steep = search(wedge(60)).before.surface;
+
+    expect(gentle.stairArea).toBeCloseTo(20 * Math.hypot(60, 10), 6);
+    expect(steep.stairArea).toBe(0);
+    expect(gentle.score).toBeGreaterThan(steep.score - 1e-9);
+  });
+
+  it("round holes: the two holes of 3 mm found, never the outer walls", () => {
+    const welded = weldVertices(centered(DRILLED));
+    const holes = findRoundHoles(
+      new Float64Array(welded.vertices),
+      welded.corners,
+      [
+        [0, 0, -1],
+        [1, 0, 0],
+        [0, 1, 0],
+      ],
+    );
+
+    expect(holes).toHaveLength(2);
+    for (const hole of holes) {
+      expect(hole.axis).toEqual([0, 0, -1]);
+      expect(hole.radius).toBeGreaterThan(2.9);
+      expect(hole.radius).toBeLessThanOrEqual(3);
+    }
+    const cube = weldVertices(centered(box([0, 0, 0], [20, 20, 20])));
+
+    expect(
+      findRoundHoles(new Float64Array(cube.vertices), cube.corners, [
+        [0, 0, -1],
+      ]),
+    ).toEqual([]);
+  });
+
+  it("mechanical part: its holes vertical give 5 points, its holes lying none", () => {
+    const flat = searchAs(DRILLED, "mechanical_part");
+    const other = searchAs(DRILLED, "decorative_object");
+
+    expect(flat.turn).toBeNull();
+    expect(flat.before.surface.verticalHoles).toBe(1);
+    expect(other.before.surface.verticalHoles).toBeNull();
+    expect(flat.before.score).toBe(other.before.score);
+
+    // Standing on its long side: the holes lie, R = 5
+    const standing = searchAs(DRILLED, "mechanical_part", turned(90, 0, 0));
+    const standingOther = searchAs(DRILLED, null, turned(90, 0, 0));
+
+    expect(standing.before.surface.verticalHoles).toBe(0);
+    expect(
+      standing.before.surface.score - standingOther.before.surface.score,
+    ).toBeCloseTo(5, 9);
+    // Laid flat again, holes vertical (the axis of the holes, along Y
+    // once standing, becomes vertical)
+    expect(standing.after.surface.verticalHoles).toBe(1);
+    expect(Math.abs(moved(standing, [0, 1, 0])[2])).toBe(1);
   });
 });
 

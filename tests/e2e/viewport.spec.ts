@@ -8,11 +8,12 @@
  * changes the view, and the cube turns with the camera.
  *
  * data-camera-face (set by the cube at each frame): the face the camera
- * looks straight at, absent otherwise.
+ * looks straight at, absent otherwise. data-plate-below (Phase 19,
+ * subject 5): the camera is under the plate, drawn transparent.
  *
  * Based on:
  * - TEST_PLAN.md (End-To-End Testing)
- * - GUI_SPEC.md (Navigation Cube, Camera Views)
+ * - GUI_SPEC.md (Navigation Cube, Camera Views, Plate Seen From Below)
  */
 
 import en from "../../public/locales/en.json";
@@ -96,4 +97,31 @@ test("the navigation cube is at the bottom right, bottom left in Hebrew", async 
     cube.getByRole("button", { name: he["viewCube.top"] }),
   ).toBeVisible();
   expect(await side()).toBe("left");
+});
+
+// Phase 19, subject 5 (decision 191): seen from below, the plate becomes
+// transparent, as in OrcaSlicer and Cura, to see the face underneath
+test("seen from below, the plate is transparent; from above it is not", async ({
+  started,
+}) => {
+  const { window, errors } = started;
+  const viewport = window.locator("#renderer-container");
+
+  await window.getByLabel(en["printer.selector"]).selectOption({
+    label: "X1 Carbon",
+  });
+  await expect(viewport).toHaveAttribute("data-plate", "true");
+  await expect(viewport).not.toHaveAttribute("data-plate-below");
+
+  await window.getByRole("menuitem", { name: en["menu.view"] }).click();
+  await window.getByRole("menuitem", { name: en["view.bottom"] }).click();
+  await expect(viewport).toHaveAttribute("data-plate-below", "true");
+
+  await window.getByRole("menuitem", { name: en["menu.view"] }).click();
+  await window
+    .getByRole("menuitem", { name: en["view.top"], exact: true })
+    .click();
+  await expect(viewport).not.toHaveAttribute("data-plate-below");
+
+  expect(errors).toEqual([]);
 });

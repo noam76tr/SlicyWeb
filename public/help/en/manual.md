@@ -58,6 +58,8 @@ A 3MF file that holds **several plates** opens a window: check the plates to imp
 - **A** (Edit > Arrange) arranges all the objects on the plate.
 - A right-click on an object opens its menu: Rename, Duplicate, Delete, Hide, Lock, Preset…
 
+When the view goes under the plate (View > Bottom, or by turning the view), the plate becomes transparent: you see the face underneath the parts.
+
 An object outside the build volume is reported at the bottom of the window. See also [the keyboard shortcuts](#shortcuts).
 
 ## Read the analysis and the recommendations {#analysis}
@@ -83,7 +85,7 @@ SlicyWeb chooses where the supports go: the faces that lean more than 60 degrees
 
 ### Optimize
 
-- Tools > Optimize Orientation: looks for the position that needs the fewest supports and stays stable. A locked object does not move.
+- Tools > Optimize Orientation: looks for the position that needs the fewest supports and stays stable. It also looks at the surfaces: the fewest support marks and stair steps on gentle slopes, a large flat face on the plate or at the top. For a **Mechanical Part** (Object type), it prefers vertical round holes: they come out round. A locked object does not move.
 - Tools > Optimize Time And Material: proposes faster or more economical settings, with their estimated figures. Choose one, then **Apply**.
 
 All these actions are undone with Ctrl+Z.

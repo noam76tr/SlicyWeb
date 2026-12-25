@@ -6074,7 +6074,7 @@ Release Type:
 Feature (Phase 19, subject 4: expert settings; the export window asked by Noam; with the closure of subject 3)
 
 Status:
-In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+Completed (2026-12-25, lot 183 v3 with lot 182 on main 37bb516: all the tests passed, both closure checks passed, decision 192)
 
 Date:
 2026-12-22
@@ -6084,7 +6084,7 @@ Date:
 - Expert settings computed at the export for each object (ADR-049, decision 187 Q14 to Q20 A; SLICER_EXPORT_SPEC.md 2.8.0, Expert Settings): src/slicer_export/ExpertSettings.ts (new): seam in a corner or at the back, scarf joint, variable layer height, ironing of the highest top, 2 walls more in the thin or narrow height ranges (or the whole object), outer wall of a small part at half speed, precise outer wall
 - Written for each slicer: src/slicer_export/SettingsMapper.ts (OrcaSlicer, Bambu Studio), PrusaSettingsMapper.ts, CuraSettingsMapper.ts (z_seam_type, scarf_joint_seam_length, ironing, wall_line_count, adaptive layers of the plate in a stable profile "… adaptive"); BambuFamilyExporter.ts and PrusaFamilyExporter.ts write the layer heights and height ranges files of the 3MF
 - Report: the expert settings of each object (expert, API_SPEC.md 2.16.0): src/types/SlicerExport.ts, src/constants/SlicerExportConstants.ts (EXPERT_CODES), src/slicer_export/ExportReportBuilder.ts, src/services/SlicerExportService.ts
-- Lot 183 v2 (check 1 of Noam failed, decision 190): never variable layers with organic supports, refused by OrcaSlicer, Bambu Studio and PrusaSlicer: OrcaSlicer and Bambu Studio get support_style = tree_hybrid for an object with variable layers and tree supports; PrusaSlicer keeps its organic supports and writes no variable layers for that object (src/slicer_export/ExpertSettings.ts, SettingsMapper.ts, PrusaSettingsMapper.ts, ExportReportBuilder.ts); the test model essai-reglages.stl closed
+- Lot 183 v2 (check 1 of Noam failed, decision 190): never variable layers with organic supports, refused by OrcaSlicer, Bambu Studio and PrusaSlicer: OrcaSlicer and Bambu Studio get support_style = tree_hybrid for an object with variable layers and tree supports; PrusaSlicer keeps its organic supports and writes no variable layers for that object (src/slicer_export/ExpertSettings.ts, SettingsMapper.ts, PrusaSettingsMapper.ts, ExportReportBuilder.ts); the test model essai-reglages.stl closed
 - Lot 183 v3 (check 2 of Noam failed, decision 191): no code changed; the 3MF of Noam carries the 13 settings of the part, and UltiMaker Cura 5.13.0 run on that file applies them and shows them in Per Model Settings; check 2 written again; the request of Noam for subject 5 (a transparent plate seen from below) written in the plan
 - Export window (request of Noam, decision 189; GUI_SPEC.md 2.18.0): before the steps, the note "Your settings are not changed" with what SlicyWeb adds in that slicer and the menu where to save the settings, checked in the code of OrcaSlicer, Bambu Studio, PrusaSlicer and Cura (SLICER_EXPORT_SPEC.md 2.8.0, Import Safety); the steps in a box with an icon, the title "In <slicer>" and numbered badges; src/gui/dialogs/ExportDialog.tsx
 
@@ -6104,6 +6104,45 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-22): see docs/lots/LOT183.md
+- Noam (2026-12-25, decision 192): all the tests passed; check 1 (OrcaSlicer: the line Layers, variable layers on the rounded edge of the cap, ironing, sliced without error) and check 2 (Cura: Per Model Settings with the settings of the part) passed
+
+---
+
+# VERSION 0.1.184
+
+Release Type:
+Feature (Phase 19, subject 5: orientation; the plate seen from below asked by Noam; with the closure of subject 4)
+
+Status:
+In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+
+Date:
+2026-12-25
+
+## Added
+
+- Surface score Q of the orientation (ADR-049, decision 187 Q11 and Q12 A; AI_ENGINE_SPEC.md 1.3.0, Surface Score): marks of the supports, stair steps, missing flat faces on the plate and at the top; Orientation Score = 100 - S - T - H - Q (src/optimization_engine/OrientationOptimizer.ts, src/constants/OptimizationConstants.ts)
+- Round holes of a mechanical part (Q13 A; Round Holes): found on the mesh for the directions of the candidates, 5 points when they are not vertical; the category of the analysis goes to the search (OptimizationEngine.ts, OptimizationRunner.ts, src/services/OptimizationService.ts)
+- Plate seen from below (request of Noam, decision 191; GUI_SPEC.md 2.19.0, Plate Seen From Below): transparent sheet, lighter grid, name hidden, in Windows and in the site (src/renderer/helpers/WorkspaceHelpers.ts, src/gui/viewport/Viewport.tsx, src/constants/ViewportConstants.ts)
+
+## Changed
+
+- The parts are cut 0.01 mm under the plate (src/renderer/ObjectRenderer.ts): a face lying on the plate is drawn whole from below
+- The scores of the orientation change (the cube stays 90; the tower standing 62 instead of 66), not the orientations chosen by the 13 tests of Phase 11
+- Manual (English, French, Hebrew): Optimize (the surfaces, the round holes of a mechanical part) and Place the objects (the plate seen from below)
+- Documents: ADR-049 amendment, AI_ENGINE_SPEC.md 1.3.0, GUI_SPEC.md 2.19.0, PERFORMANCE_SPEC.md 1.7.0, TEST_PLAN.md 2.24.0, PHASES_IMPLEMENTATION_PLAN.md 2.28.0, FILE_STRUCTURE.md and DIRECTORY_PURPOSES.md
+- Closure of subject 4 (decision 185): 0.1.183 Completed, results of Noam in TEST_PLAN.md and the plan
+- A line of 0.1.183 (v3) ended with an empty line written by mistake: removed
+- No key added (893), no change of the project format, the schemas or the channels (48)
+
+## Tests
+
+- tests/unit/optimization_engine/OrientationOptimizer.test.ts (+5: surface score, round holes; new scores of the Phase 11 tests), tests/unit/renderer/WorkspaceHelpers.test.ts (new, 3 tests), tests/unit/classification_engine/testModels.ts (drilledBlock), OptimizationService.test.ts, ObjectRenderer.test.ts
+- tests/e2e/viewport.spec.ts (+1, the plate seen from below), tests/e2e-web/site.spec.ts (+1), tests/e2e/optimization.spec.ts (the tower 62)
+
+## Validation Result
+
+- Linux (2026-12-25): see docs/lots/LOT184.md
 
 ---
 

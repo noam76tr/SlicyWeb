@@ -2,7 +2,7 @@
 
 # AI ENGINE SPECIFICATION
 
-Version: 1.2.0
+Version: 1.3.0
 
 Status: Approved
 
@@ -1457,6 +1457,8 @@ Optimization Components
 
 Phase 11 (1.1.0, ADR-036 D1, D8): the orientation only. OptimizationEngine and OrientationOptimizer search the best orientation (Rules Of Version 1.1.0 below); SupportOptimizer, SpeedOptimizer and MaterialOptimizer are removed: the supports are reduced by the orientation, measured before and after; the time, the material and the preset are optimized in Phase 15, after the estimation of Phase 12.
 
+Phase 19 (1.3.0, ADR-049, decision 187, Q11 to Q13 A): the Orientation Score gets a surface score Q (marks of the supports, stair steps, flat faces on the plate and at the top) and, for a mechanical part, the round holes (Rules Of Version 1.3.0 below).
+
 Phase 15 (1.2.0, ADR-041): PrintSettingsOptimizer proposes print settings that save time or material (Rules Of Version 1.2.0 below). It has no dependency on the Recommendation and Cost domains: PrintSettingsService gives it the generation of a recommendation and the estimation as functions.
 
 ---
@@ -1731,6 +1733,79 @@ Apply: the printSettings of the proposal become those of the object
   (DATA_SCHEMA.md 3.22.0), one action PRINT_SETTINGS; timeReduction and
   materialReduction of the Optimization Result give the message, in
   memory only
+```
+
+---
+
+# Rules Of Version 1.3.0 (Phase 19)
+
+DECISIONS.md, ADR-049 (answers of Noam to lot 180, Q11 to Q13, all A, decision 187). Subject 5 of Phase 19, lot 184. The candidates and the Reliability Rules of version 1.1.0 do not change; the score gets one more term, measured on the mesh of each candidate. Weights set on the test models of the phase: the 13 orientation tests of Phase 11 keep their choice.
+
+---
+
+## Surface Score
+
+Q11 A. Q12 A: no question to the user, every face counts the same.
+
+```text
+Orientation Score = 100 - S - T - H - Q, rounded to the nearest whole
+  number, 0 to 100 (S, T, H of version 1.1.0)
+
+Each area is a share of the surface of the object, in %:
+
+C, marks of the supports (at most 15):
+  faces turned down more than 60 degrees from the vertical, not lying on
+  the plate (the zones of support, SUPPORT_GENERATION_SPEC.md 1.2.0)
+  share x 0.5
+
+E, stair steps (at most 8):
+  faces turned up, between 5 and 25 degrees from the horizontal (the
+  layers show as steps)
+  share x 0.25
+
+B, flat face on the plate (0 to 4):
+  flat faces (within 1 degree) lying on the plate
+  4 x (1 - share / 15), at least 0: nothing from 15 % of the surface
+
+U, flat top (0 to 2):
+  flat faces turned up, within 0.05 mm of the top of the object (ironing)
+  2 x (1 - share / 15), at least 0
+
+R, round holes (0 to 5): see Round Holes; 0 for another object
+
+Q = C + E + B + U + R, 0 to 34: a missing flat face costs points (no
+  score above 100, the comparison of the candidates stays exact)
+
+Examples:
+  cube of 20 mm on a face: faces of 16.7 %, Q = 0, score 90 (unchanged)
+  tower 20 x 20 x 100 mm standing: bottom and top 4.5 %, Q = 4.2, 62;
+    lying: Q = 0, 98
+```
+
+---
+
+## Round Holes
+
+Q13 A: for a mechanical part (category mechanical_part, gear, bracket, tool, structural_part or functional_part of its analysis, chosen or automatic), a bonus when its round holes are vertical: they come out round, without support.
+
+```text
+Holes searched once, on the object as placed now, for each direction of
+  the candidates (Orientation Candidates, version 1.1.0) taken as an axis d:
+  faces parallel to d (|n . d| <= sin 2 degrees), joined by their edges
+  a group of at least 8 faces is a hole when:
+    its faces lie on a circle around d, each turned towards its center
+      (the wall of a hole, not of a pin): least squares, error at most 5 %
+      of the radius
+    radius 0.5 to 50 mm
+    it goes around at least 300 degrees of the axis
+  a hole whose axis is not the direction of a candidate is not found
+
+R = 5 x share of the area of the walls of the holes whose axis is not
+  vertical (more than 5 degrees from Z) once the candidate is applied;
+  0 when no hole is found
+
+Example: block 40 x 30 x 10 mm with 2 holes of 3 mm: flat, R = 0;
+  standing on its long side, R = 5
 ```
 
 ---

@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.27.0
+Version: 2.28.0
 
 Status: Approved
 
@@ -2493,7 +2493,7 @@ npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, th
 
 # TARGETED SUPPORTS, EXPERT SETTINGS, ZERO SETTING IN THE SLICER
 
-Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181, Completed (decision 188); subject 3 at lot 182, Completed (decision 189); subject 4 at lot 183)
+Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181, Completed (decision 188); subject 3 at lot 182, Completed (decision 189); subject 4 at lot 183, Completed (decision 192); subject 5 at lot 184)
 
 Goal (Noam, 2026-12-21): from an STL or 3MF file imported (no design of objects), give the slicer everything it needs so that each part comes out as precise and smooth as possible. SlicyWeb makes no G-code; in the slicer, only slicing is left, without any setting.
 
@@ -2502,8 +2502,8 @@ Subjects (order and contents asked at lot 180, Q2):
 - Subject 1, one line File > Import… (Completed, lot 179; tests of Noam on 2026-12-22, decision 187): Import STL and Import 3MF replaced by Import… (Ctrl+I, decision 186), the STL and 3MF files together, as the Import button of the toolbar; in Windows and in the site
 - Subject 2, zero setting in the slicer (Completed, lot 181; tests and 2 checks of Noam on 2026-12-22, decision 188; Q21 to Q23 A, SLICER_EXPORT_SPEC.md 2.6.0): OrcaSlicer and Bambu Studio without process profile (one filament file to import, the process of the slicer named in the report, the vase mode of a plate of vases in the 3MF); Cura with one stable profile per printer, filament and layer height, imported once (the report says when to import it again, settings.json export.curaProfiles); PrusaSlicer without values to copy (its printer and filament profiles, named in the report); the filters "STL only" and "3MF only" removed (Q28 A)
 - Subject 3, targeted supports (Completed, lot 182; tests and 2 checks of Noam on 2026-12-22, decision 189; Q6 to Q10, Q24 to Q26; SUPPORT_GENERATION_SPEC.md 1.2.0, SLICER_EXPORT_SPEC.md 2.7.0): the zones of support computed by SlicyWeb (more than 60 degrees, not on the plate, zones under 4 mm2 and bridges under 10 mm left out), the islands always supported whatever their size (precision of Noam, decision 187; a test with a model with a small island), enforcers only in OrcaSlicer, Bambu Studio and PrusaSlicer, blockers in Cura, type per part, supports on the plate only when no zone is above the part, the preview in green and the correction by a click; WYPROJ 3.1.0 (fields added, Q4 A)
-- Subject 4, expert settings (In Progress, lot 183; Q14 to Q20; SLICER_EXPORT_SPEC.md 2.8.0): seam, variable layer height, ironing, stronger walls in the fragile zones, small parts, precise outer wall, computed at the export for each object; with the request of Noam on the export window (decision 189): the note "Your settings are not changed" checked in the code of each slicer, where to save them, the steps in a box with the name of the slicer
-- Subject 5, orientation (Q11 to Q13): a surface score Q, vertical round holes of a mechanical part; with the request of Noam (decision 191): the plate becomes transparent when the camera looks at the part from below (as OrcaSlicer and Cura), in Windows and in the site
+- Subject 4, expert settings (Completed, lot 183 v3; tests and 2 checks of Noam on 2026-12-25, decision 192; Q14 to Q20; SLICER_EXPORT_SPEC.md 2.8.0): seam, variable layer height, ironing, stronger walls in the fragile zones, small parts, precise outer wall, computed at the export for each object; with the request of Noam on the export window (decision 189): the note "Your settings are not changed" checked in the code of each slicer, where to save them, the steps in a box with the name of the slicer
+- Subject 5, orientation (In Progress, lot 184; Q11 to Q13; AI_ENGINE_SPEC.md 1.3.0, GUI_SPEC.md 2.19.0): a surface score Q, vertical round holes of a mechanical part; with the request of Noam (decision 191): the plate becomes transparent when the camera looks at the part from below (as OrcaSlicer and Cura), in Windows and in the site
 - Then SlicyWeb 1.2.0 for Windows and the site (Q3 A). At the closure of each subject: 2 checks at most, with OrcaSlicer and Cura, of 2 short steps each (Q27 A)
 
 electron-builder 27 checked again at the start of the phase (KI-038): not stable on 2026-12-21 (latest 26.18.0, next 27.0.0-alpha.18).
@@ -2514,7 +2514,8 @@ Lots:
 - Lot 180 (2026-12-21): analysis and questions Q1 to Q28; answers of Noam = decision 187 (2026-12-22), all A, with the islands on Q6
 - Lot 181 (2026-12-22, decision 187): subject 2, with ADR-049, ROADMAP.md 2.7.0 and this plan 2.25.0 (Q1 A); validated by Noam (decision 188)
 - Lot 182 (2026-12-22, decision 188): subject 3, with the closure of subject 2 (decision 185); validated by Noam (decision 189)
-- Lot 183 (2026-12-22, decision 189): subject 4 and the export window, with the closure of subject 3 (decision 185)
+- Lot 183 (2026-12-22, decision 189): subject 4 and the export window, with the closure of subject 3 (decision 185); v2 (decision 190): never variable layers with organic supports; v3 (decision 191): no code, the check of Cura written again; validated by Noam (decision 192)
+- Lot 184 (2026-12-25, decision 192): subject 5, with the closure of subject 4 (decision 185)
 
 ## Validation (subject 1)
 
@@ -2533,6 +2534,11 @@ Result (Noam, 2026-12-22, decision 189): passed (TEST_PLAN.md 2.23.0).
 ## Validation (subject 4)
 
 npm test passes (the expert plan of each object: seam and scarf by category, ironing, variable layers, narrow stem and thin wall, small part, vase mode; the keys of the four slicers, the layer heights and height ranges files, the adaptive layers of Cura in their own profile, the codes of the report); npm run test:e2e passes (the note on the settings of the user with its menu, the box of the steps, the expert settings of the cube). At the closure of the subject, 2 checks: OrcaSlicer, the variable layer heights, the height range of the stem and the ironing of the top of the test model; Cura, the adaptive profile and the settings of the object.
+Result (Noam, 2026-12-25, decision 192): passed (TEST_PLAN.md 2.24.0).
+
+## Validation (subject 5)
+
+npm test passes (the surface score Q, the round holes of a mechanical part, the 13 orientations of Phase 11 unchanged, the plate seen from below); npm run test:e2e and npm run test:e2e:web pass (View > Bottom: the plate transparent, in Windows and in the site). At the closure of the subject, 2 checks: SlicyWeb, the plate seen from below; OrcaSlicer, the test model optimized with its holes vertical.
 
 ---
 

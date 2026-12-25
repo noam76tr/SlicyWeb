@@ -117,6 +117,7 @@ function harness(): Harness {
 
   const service = createOptimizationService({
     positions: (objectId) => meshes.get(objectId) ?? null,
+    category: () => null,
     run: (positions, transform: AnalysisTransform, volume, signal) => {
       const objectId = [...meshes].find(([, mesh]) => mesh === positions)![0];
 
@@ -283,7 +284,7 @@ describe("OptimizationService (Phase 11 lot 98, ADR-036 D4)", () => {
             kind: "applied",
             objectId: "tower",
             fileName: "tower.stl",
-            scoreBefore: 66,
+            scoreBefore: 62,
             scoreAfter: 98,
             supportReduction: 0,
             supportsRemoved: false,
@@ -379,7 +380,7 @@ describe("OptimizationService (Phase 11 lot 98, ADR-036 D4)", () => {
     // Lying does not fit: stays standing (lot 97)
     expect(h.calls[0].buildVolume).toEqual({ x: 50, y: 50, z: 200 });
     expect(direction("tower", [0, 0, 1])).toEqual([0, 0, 1]);
-    expect(messages()[0].lines[0]).toMatchObject({ kind: "kept", score: 66 });
+    expect(messages()[0].lines[0]).toMatchObject({ kind: "kept", score: 62 });
   });
 
   it("OPT_002: the orientation of this object does not change, the others are applied", async () => {

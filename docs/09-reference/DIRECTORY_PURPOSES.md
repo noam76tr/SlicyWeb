@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved  
 
@@ -1696,7 +1696,8 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `printer_database/PrinterLoading.test.ts` | PrinterSchema (null kept, unknown field refused, no crash); profile files of both folders; missing folder; other files and subfolders ignored; damaged, invalid, too large, wrong source and duplicate files refused with PRN_002; links not followed; no path in the results |
 | `printer_database/UserPrinters.test.ts` | Printers of the user: file written in the user folder (envelope Local Custom), id chosen by the main process, loaded again at the next start; update and remove of the file; Official printer never changed (PRN_005), unknown id (PRN_001), same brand and model (PRN_006), file not written (PRN_007, no path); only a file name accepted, size limit |
 | `renderer/NavigationCube.test.ts` | Navigation cube: each view preset looks at its face, shown upright, opposite face hidden; isometric view shows Top, Front, Right; axes X to the right and Z up in the front view, Y behind the faces in the isometric view, Z not drawn in the top view; letters beyond the axes; the cube turns with the camera |
-| `renderer/ObjectRenderer.test.ts` | Selection rectangle: objects touched (not only inside), turned objects, hidden objects; sunk object: clipping plane and line of the cut (lot 139) |
+| `renderer/ObjectRenderer.test.ts` | Selection rectangle: objects touched (not only inside), turned objects, hidden objects; sunk object: clipping plane (0.01 mm under the plate, lot 184) and line of the cut (lot 139) |
+| `renderer/WorkspaceHelpers.test.ts` | Plate seen from below (lot 184, Phase 19 subject 5): a perspective camera under Z = 0, an orthographic camera looking up; the grid lighter from below, solid again from above, kept when the grid is rebuilt |
 | `services/AnalysisService.test.ts` | Start of the analysis (Phase 9 lot 80): after the import (valid Complete Analysis Schema, classification null), one object at a time, after a rotation (analysisId kept), not after a move, after the end of a gesture only, computation dropped after a new rotation or a removal, ANA_001 not retried by itself then retried by Analyze Models, result refused by AnalysisSchema, object without geometry, ANA_002 shown once, Recompute Analysis, stop |
 | `services/GroupTransform.test.ts` | Several objects: Ctrl+click and Ctrl+A selection; group moved, turned and scaled around its center, objects on the plate; one undo per change of the group |
 | `services/MaterialSelection.test.ts` | Materials and filaments of the window: order, last choice selected again or ignored, filament selects its family, other family clears the filament, choice saved, invalid response refused; families of a printer with the aliases and the warning; filaments of the user: the selected filament follows its update and its family, is cleared when removed, errors of a refused change; reload after a synchronization (selection kept, or cleared when no longer listed) |

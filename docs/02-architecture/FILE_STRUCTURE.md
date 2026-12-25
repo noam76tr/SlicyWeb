@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved
 
@@ -1087,7 +1087,8 @@ tests/
 │   │   └── TemplateRepositorySync.test.ts = mapping files of templates/, their cache, read by the export (lot 148)
 │   ├── renderer/
 │   │   ├── NavigationCube.test.ts = navigation cube: faces, axes, face looked at (lot 74)
-│   │   └── ObjectRenderer.test.ts = selection rectangle (Phase 6)
+│   │   ├── ObjectRenderer.test.ts = selection rectangle (Phase 6)
+│   │   └── WorkspaceHelpers.test.ts = plate seen from below: camera under the plate, grid lighter (lot 184)
 │   ├── scene/
 │   │   ├── MeshCut.test.ts = cut of a sunk object at the plate: area, volume, hole, open mesh (lot 139)
 │   │   ├── ObjectTransform.test.ts = Transform Rules (ADR-031)
