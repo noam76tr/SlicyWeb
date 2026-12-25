@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.7.0
+Version: 2.8.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -49,6 +49,8 @@ Version 2.5.0 (lot 148, ADR-046 Q11 A, question of Noam, decision 151): the mapp
 Version 2.6.0 (lot 181, Phase 19 subject 2 "zero setting in the slicer", ADR-049, PASSATION.md decision 187, Q21 to Q23 A): fewer steps in the slicer. OrcaSlicer and Bambu Studio: no process profile any more; one filament profile to import; the process of the slicer is chosen by its name; the travel speed and the skirt are those of that process; the vase mode of the whole plate goes in a plate of Metadata/model_settings.config. Cura: one stable profile per printer, filament and layer height ("SlicyWeb BIQU B1 PLA 0.20"), imported once; the window remembers the fingerprint of its values (export.curaProfiles) and the report says when it must be imported again. PrusaSlicer: no values to copy by hand; the settings of the whole plate are those of the printer and filament profiles of PrusaSlicer named in the report; only the vase mode, when every object is a vase. The mapping files do not change (format 1): the entries of the process of the Bambu Family stay, unused.
 
 Version 2.7.0 (lot 182, Phase 19 subject 3 "targeted supports", ADR-049, PASSATION.md decision 187, Q6 to Q10 A): the zones of support computed by SlicyWeb go to the slicer (Settings Mapping, Support Zones). OrcaSlicer, Bambu Studio and PrusaSlicer: the triangles of the zones painted as enforcers in the 3MF, supports only there, on the build plate only when no zone is on the part. Cura: its own supports at the angle of SlicyWeb, with blockers on the zones left without support. The mapping files do not change (format 1): the new keys are constants of the code.
+
+Version 2.8.0 (lot 183, Phase 19 subject 4 "expert settings", ADR-049, PASSATION.md decision 187, Q14 to Q20 A; request of Noam, decision 189): SlicyWeb computes, at the export, expert settings for each object (seam, scarf joint, variable layer height, ironing of the highest top, stronger walls, slower outer wall of a small part, precise outer wall) and writes them for each slicer (Settings Mapping, Expert Settings). The report lists them for each object. The export window says, before the steps, that the settings of the user are not changed and where to save them, checked in the code of each slicer (Export Window, Import Safety); the steps are in a box with the name of the slicer. The mapping files do not change (format 1): the new keys are constants of the code.
 
 ---
 
@@ -496,6 +498,62 @@ Version 2.7.0 (lot 182, ADR-049, decision 187 Q7 to Q10 A; SUPPORT_GENERATION_SP
 - Islands are always among the zones kept (SUPPORT_GENERATION_SPEC.md 1.2.0); in Cura, their first layer floats, so Cura supports them at any angle.
 - The objects and the settings of each object stay as above; the mapping files do not change (format 1): the keys of this section are constants of the code (src/slicer_export/).
 
+## Expert Settings
+
+Version 2.8.0 (lot 183, ADR-049, decision 187 Q14 to Q20 A). Computed at the export (src/slicer_export/ExpertSettings.ts) from each object as it is printed: rotation and scale applied, its bottom at Z = 0, the part of a sunk object above the plate only. Nothing is stored in the project (no field of DATA_SCHEMA.md, no change of the WYPROJ format). Only choices and computations of SlicyWeb (Q20 A, decision 47): never a value read in a profile of a slicer. Nothing for an object in vase mode or without a recommendation.
+
+```text
+Seam (Q14)        in a corner: mechanical_part, gear, bracket, tool,
+                  structural_part, functional_part, enclosure, container;
+                  at the back, with a scarf joint: figurine, miniature,
+                  vase, decorative_object, articulated_model; other
+                  categories: the seam of the slicer
+Variable layers   (Q15) on a slope, a layer of height h makes a step of
+                  h x |nz|; each band of 0.05 mm gets the thickest layer
+                  whose step stays under half the layer height of the
+                  object, between the thinnest layer (a quarter of the
+                  nozzle, 0.08 mm at least) and the layer height of the
+                  object; flat faces (within 5 degrees) and walls make no
+                  step; none when every layer keeps the layer height
+Ironing (Q16)     the highest top only, when its flat faces (within 5
+                  degrees, 0.05 mm from the top) cover 15 % of the
+                  footprint (width x depth) at least; never a figurine or
+                  a miniature
+Stronger walls    (Q17) sections every 0.5 mm (400 at most): thin when
+                  2 x area / outline < 2 mm, narrow when the area is under
+                  a quarter of the largest section above; only where the
+                  walls go up (a section 1 mm below or above within 30 %
+                  of its area: not the cap of a rounded object); ranges
+                  1 mm wider each side, merged; 2 walls more there; over
+                  90 % of the height: 2 walls more on the whole object
+Small part (Q18)  footprint under 15 x 15 mm, or every section printed in
+                  less than the minimum layer time of the recommendation
+                  (walls at the outer wall speed, infill at the infill
+                  speed, line width = nozzle): the outer wall speed
+                  halved; the cooling unchanged
+Precise outer     (Q19) the mechanical categories above; elephant foot and
+wall              hole compensation stay those of the slicer
+```
+
+| | OrcaSlicer | Bambu Studio | PrusaSlicer | Cura (per model) |
+|-|------------|--------------|-------------|------------------|
+| seam in a corner | seam_position = aligned | seam_position = aligned | seam_position = aligned | z_seam_type = sharpest_corner |
+| seam at the back | seam_position = back | seam_position = back | seam_position = rear | z_seam_type = back, z_seam_position = back |
+| scarf joint | seam_slope_type = external | — (no such setting) | scarf_seam_placement = contours | scarf_joint_seam_length = 10 x nozzle |
+| ironing | ironing_type = topmost | ironing_type = topmost | ironing = 1, ironing_type = topmost | ironing_enabled = True, ironing_only_highest_layer = True |
+| variable layers | Metadata/layer_heights_profile.txt | same | Metadata/Slic3r_PE_layer_heights_profile.txt | adaptive_layer_height_enabled = True for the plate, only when every object has variable layers |
+| tree supports with variable layers | support_style = tree_hybrid | support_style = tree_hybrid | no variable layers for the object | — |
+| stronger walls | Metadata/layer_config_ranges.xml: layer_height, wall_loops + 2 | same | Metadata/Prusa_Slicer_layer_config_ranges.xml: layer_height, perimeters + 2 | wall_line_count + 2 on the whole object (no height range) |
+| whole object | wall_loops + 2 | same | perimeters + 2 | wall_line_count + 2 |
+| small part | outer_wall_speed / 2 | same | external_perimeter_speed / 2 | speed_wall_0 / 2 |
+| precise outer wall | precise_outer_wall = 1 | — (no such setting) | — | — |
+
+- Names and values read in the code of the slicers (verified, source): PrintConfig.cpp of OrcaSlicer 2.5.2, Bambu Studio and PrusaSlicer 2.9.2; fdmprinter.def.json of Cura 5.13 (z_seam_type, z_seam_position, scarf_joint_seam_length, ironing_enabled, ironing_only_highest_layer, wall_line_count, speed_wall_0 are settable per mesh; adaptive_layer_height_enabled is not).
+- Layer heights file: one line per object with variable layers, "object_id=<n>|z;h;z;h…" (n: the object in the order of the 3MF, from 1; the start and the end of each run of the same height, the slicer interpolates between two points). Ranges file: `<objects><object id="n"><range min_z max_z><option opt_key="…">value</option>…`; each range carries layer_height (the slicers read it in every range: layer_height_profile_from_ranges). Both read at the import of the 3MF, without a project configuration (bbs_3mf.cpp, 3mf.cpp). Written only when an object needs them. A custom layer profile wins over the layer height of a range; the walls of the range still apply.
+- Cura: the adaptive layers are a setting of the whole plate, in the stable profile; a plate whose objects all have variable layers gets a stable profile of its own, "<name> adaptive" (for example "SlicyWeb BIQU B1 PLA 0.20 adaptive"), so that the profile without them stays imported once (stable profile: version 2.6.0).
+- Variable layers and organic supports (lot 183 v2, check 1 of Noam: OrcaSlicer refused to slice, "Variable layer height is not supported with Organic supports"). Print::validate refuses an object with variable layers and organic supports in the three slicers (verified, source: OrcaSlicer, Print.cpp: support_style organic, and default, which is organic for a tree; Bambu Studio, Print.cpp: tree_organic; PrusaSlicer 2.9.2, Print.cpp: support_material_style organic); height ranges with the layer height of the object are fixed layers and are accepted (check_object_layers_fixed). SlicyWeb never writes the combination: OrcaSlicer and Bambu Studio, an object with variable layers and tree supports gets support_style = tree_hybrid (a tree that is not organic, an object setting of both), the variable layers kept; PrusaSlicer, whose only tree is organic, keeps the organic supports and writes no variable layers for that object (the report leaves out variableLayers). Cura: no such rule (its tree supports accept adaptive layers).
+- Report: the codes written for each object (seamCorner, seamBack, scarf, variableLayers, ironing, strongerWalls, smallPart, preciseWall), only those the slicer received (API_SPEC.md 2.16.0).
+
 ## Adhesion
 
 | SlicyWeb | OrcaSlicer / Bambu Studio | PrusaSlicer | Cura |
@@ -664,10 +722,26 @@ Report       in the same window: the files written (name, folder, button
              the stable profile: new, unchanged or changed (2.6.0); the preset
              of each object, by the name of the preset of the user when
              it uses one (2.3.3, lot 126, ADR-042, Q19 A); the depth
-             cut from each sunk object (2.4.0, lot 139, Q17 A)
+             cut from each sunk object (2.4.0, lot 139, Q17 A); the
+             expert settings of each object (2.8.0, lot 183); before the
+             steps, a note "Your settings are not changed" with where to
+             save them (2.8.0); the steps in a box titled "In <slicer>",
+             numbered (2.8.0)
 ```
 
 The report is not stored (Q25 A).
+
+## Import Safety
+
+Version 2.8.0 (lot 183, request of Noam, decision 189). Checked in the code of each slicer: importing the files of SlicyWeb never replaces or changes a setting of the user without asking.
+
+| Slicer | What is imported | Checked | Where to save the settings |
+|--------|------------------|---------|----------------------------|
+| OrcaSlicer, Bambu Studio | one filament profile in the name of SlicyWeb ("<plate> - SlicyWeb"), inheriting a filament of the slicer | PresetBundle::import_json_presets: a profile of the slicer (system) with the same name is never replaced; a profile of the user with the same name: the slicer asks ("A config exists with the same name… Do you want to overwrite it?"), which can only be a previous export of SlicyWeb; the inherited filament is not changed | File > Export > Export Preset Bundle… |
+| Cura | the stable profile of SlicyWeb ("SlicyWeb <printer> <filament> <layer>") | CuraContainerRegistry.importProfile: the name comes from the file, then a unique name: an existing profile is never replaced ("#2") | Preferences > Configure Cura… > Profiles, the profile, Export |
+| PrusaSlicer | no profile (the 3MF imported, File > Import) | the objects and their settings only | File > Export > Export Config Bundle… |
+
+The window shows, before the steps, a note with a shield: "Your settings are not changed", what SlicyWeb adds in that slicer, and the advice to save the settings before the import with the exact menu (GUI_SPEC.md 2.18.0). Opening the 3MF of OrcaSlicer or Bambu Studio as a project changes only the plate open (its objects); the 3MF carries no project configuration since lot 181.
 
 ---
 

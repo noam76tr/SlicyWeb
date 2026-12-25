@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved
 
@@ -844,6 +844,7 @@ src/slicer_export/
 ├── PrusaSettingsMapper.ts     = settings of each object with the names of PrusaSlicer, values of the whole plate to set by hand (lot 119)
 ├── PrusaFamilyExporter.ts     = 3MF with Metadata/Slic3r_PE_model.config (settings of each object), without profile (lot 119)
 ├── ExportReportBuilder.ts     = the export report
+├── ExpertSettings.ts          = expert settings of each object computed at the export: seam, scarf joint, variable layer height, ironing, stronger walls, small part, precise outer wall (lot 183)
 └── ExportError.ts             = export errors with their code (EXP_001, EXP_005, EXP_006)
 ```
 
@@ -1097,6 +1098,7 @@ tests/
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
 │   │   ├── SinkExport.test.ts = sunk object cut at the export, depth in the report, EXP_018 (lot 139)
 │   │   ├── SupportExport.test.ts = zones of support painted for OrcaSlicer and PrusaSlicer, manual type, build plate only, blockers of Cura (lot 182)
+│   │   ├── ExpertExport.test.ts = expert settings of each object, the settings and layer files of each slicer, the codes of the report (lot 183)
 │   │   ├── PrusaExport.test.ts = PrusaSlicer: mapping file, settings of each object, values by hand, 3MF read back, placement (lot 119)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
 │   ├── schemas/

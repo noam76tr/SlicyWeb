@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.15.0
+Version: 2.16.0
 
 Status: Approved
 
@@ -362,6 +362,8 @@ manualSettings (2.4.0, lot 119; SLICER_EXPORT_SPEC.md 2.3.0, Prusa Family): the 
 Zero setting (2.14.0, lot 181, ADR-049; SLICER_EXPORT_SPEC.md 2.6.0), fields added to the Export Report: profileFingerprint, for Cura the fingerprint of the values of the stable profile (8 hexadecimal digits), null for the other slicers or without profile; printer, the brand and model of the printer of SlicyWeb; material, the brand and name of the filament, or the name of the material without filament (both shown in the steps of PrusaSlicer). presetName: for Cura, the name of the stable profile of the printer, the filament and the layer height (its file is "<presetName>.curaprofile"); otherwise "<name> - SlicyWeb". processProfile: for OrcaSlicer and Bambu Studio, the name of the process of the slicer to choose (no process profile is written any more); null for Cura and PrusaSlicer. The window compares profileFingerprint with export.curaProfiles (DATA_SCHEMA.md 3.30.0) and saves the list with settings:update.
 
 cutDepth (2.7.0, lot 139, ADR-045; SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects): in each object of the report, the depth in mm cut from an object sunk under the plate, or null for an object on the plate. A sunk object whose cut cannot be closed blocks the export: EXP_018 in errors (check and export).
+
+expert (2.16.0, lot 183, Phase 19 subject 4, ADR-049; SLICER_EXPORT_SPEC.md 2.8.0, Expert Settings): in each object of the report, the expert settings written for it in the chosen slicer, in this order, each one of seamCorner, seamBack, scarf, variableLayers, ironing, strongerWalls, smallPart, preciseWall (EXPERT_CODES); an empty list when none (vase mode, no recommendation). Only those the slicer received: no scarf or preciseWall for Bambu Studio, preciseWall for OrcaSlicer only, variableLayers for Cura only when every object has them, and not for PrusaSlicer when the object has tree supports (organic in PrusaSlicer, refused with variable layers; lot 183 v2). The request does not change: the settings are computed from the triangles and the recommendation already sent.
 
 An error and a warning are `{ code, severity, key, params }`: code EXP_001 to EXP_018 (ERROR_CODES_SPEC.md 2.16.0), key the translation key of the message, params the names and values it shows.
 

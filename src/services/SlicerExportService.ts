@@ -41,6 +41,7 @@
 import { z } from "zod";
 
 import {
+  EXPERT_CODES,
   EXPORTED_SLICERS,
   type TargetSlicer,
 } from "../constants/SlicerExportConstants";
@@ -113,6 +114,8 @@ const ReportSchema = z.object({
       userPresetName: z.string().nullable(),
       // Sunk object cut at the plate (lot 139, Q17 A)
       cutDepth: z.number().nullable(),
+      // Expert settings written for the object (lot 183, Q14 to Q19 A)
+      expert: z.array(z.enum(EXPERT_CODES)),
     }),
   ),
   hiddenCount: z.number(),

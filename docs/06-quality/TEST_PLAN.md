@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.22.0
+Version: 2.23.0
 
 Status: Approved
 
@@ -2483,6 +2483,51 @@ Phase 19, subject 3 (2.22.0, lot 182, ADR-049, decision 187 Q4, Q6 to Q10, Q24 t
   the cap removes its zone, Ctrl+Z and Ctrl+Y, Back to the zones of SlicyWeb; View > Show
   Supports; the export to OrcaSlicer: 6 triangles painted, manual type, build plate only).
 - Closure of the subject (Q27 A): 2 manual checks, OrcaSlicer and Cura, in LOT182.md.
+
+Result (Noam, 2026-12-22, decision 189): lot 182 applied; npm run check:locales 876 keys,
+check:ipc 48 channels, typecheck and lint 0 error; npm test, npm run test:e2e, npm run
+test:e2e:web and npm run test:e2e:web:smoke passed. Check 1 (OrcaSlicer, essai-supports.stl):
+passed, supports only under the cantilever and the small pillar, none under the short bridge
+(printed as a bridge). Check 2 (Cura, the profile imported and active): passed, supports
+under the cantilever and the small pillar (the island supported from its first layer), none
+under the bridge; the same places as OrcaSlicer, another shape (expected). Subject 3
+Completed.
+
+Phase 19, subject 4 (2.23.0, lot 183, ADR-049, decision 187 Q14 to Q20 A; request of Noam
+on the export window, decision 189):
+- Unit: ExpertExport.test.ts (seam in a corner and precise outer wall for a mechanical part,
+  at the back with a scarf joint for a figurine, a vase or a decorative object, none for an
+  unknown object; ironing of a flat top, never for a figurine, none on a sphere; variable
+  layers on a sphere between the thinnest layer and the layer height, rising, none on a cube;
+  the thinnest layer of a nozzle; a narrow stem gives one height range, a thin wall the whole
+  object; the sections of a cube; a small part, not a large one; nothing in vase mode or
+  without a recommendation; what each slicer gets: Bambu Studio without scarf joint and
+  precise outer wall, Cura variable layers only for a plate of objects that all have them;
+  the keys of OrcaSlicer, Bambu Studio, PrusaSlicer and Cura; the layer heights and ranges
+  files of the 3MF, only when needed; the adaptive layers of Cura in a profile of its own;
+  the codes of the report; lot 183 v2: no object of the 3MF of OrcaSlicer, Bambu Studio or
+  PrusaSlicer with variable layers and organic supports, the check itself finds the 3MF of
+  v1; Tree Hybrid with variable layers in OrcaSlicer and Bambu Studio, none without
+  supports; PrusaSlicer keeps the organic supports without variable layers).
+- End-to-end: export.spec.ts (OrcaSlicer: the note "Your settings are not changed" with the
+  filament profile and the menu Export Preset Bundle, before the box "In OrcaSlicer", the
+  expert settings of the cube with the ironing; Cura: the stable profile named and "#2", the
+  menu of Cura; PrusaSlicer: no profile, the menu Export Config Bundle).
+- Closure of the subject: 2 manual checks, OrcaSlicer and Cura, with essai-reglages.stl, in
+  LOT183.md.
+
+Result (Noam, 2026-12-23, lot 183 v1): all the tests passed; check 1 (OrcaSlicer) failed:
+"Variable layer height is not supported with Organic supports", the plate could not be
+sliced (variable layers and tree supports of the default style, organic); the test model
+was reported as a mesh not closed (its seam at 360 degrees). Lot 183 v2: the rule above and
+a closed test model (checked with the analysis of SlicyWeb).
+
+Result (Noam, 2026-12-23, lot 183 v2): all the tests passed; check 1 (OrcaSlicer) sliced
+without error, tree supports under the cap, ironing on the top; check 2 (Cura) reported no
+setting in Per Model Settings. The 3MF sent by Noam carries the 13 settings of the part;
+UltiMaker Cura 5.13.0 (Linux), run on that file, applies them to the part with the profile
+imported before or after the opening and shows them in Per Model Settings: no code changed
+(lot 183 v3, decision 191), check 2 written again (a new project, one part).
 ---
 
 # PERFORMANCE TESTS

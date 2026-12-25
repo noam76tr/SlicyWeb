@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.25.0
+Version: 2.26.0
 
 Status: Approved
 
@@ -1272,6 +1272,31 @@ Benefits:
 
 - No dependency added between domains: the viewport and the export read the plan through the Services layer
 - The same code for Windows and the site; no channel added (48)
+
+---
+
+ADM-046
+
+Title:
+
+Expert Settings (Phase 19, Subject 4)
+
+Decision:
+
+Lot 183 (ADR-049, decision 187 Q14 to Q20 A). The Export Domain computes the expert settings of each object at the export (src/slicer_export/ExpertSettings.ts), from the triangles and the recommendation already in the request: nothing is added to the analysis, the project or the request. The mappers of the three families write them (settings of each object, height ranges, variable layer heights); the exporters of the Bambu and Prusa Families add the layer files to the 3MF; the report builder lists the codes written. The export window only shows the report and the import safety note (presentation, translated texts).
+
+Rationale:
+
+The settings depend on the object as printed (rotation, scale, sink cut), known at the export only; computed in one place for the four slicers, on Windows and on the site.
+
+Reference:
+
+ADR-049 (DECISIONS.md), SLICER_EXPORT_SPEC.md 2.8.0, API_SPEC.md 2.16.0, GUI_SPEC.md 2.18.0
+
+Benefits:
+
+- No schema, WYPROJ or channel change (48 channels)
+- Only choices and computations of SlicyWeb, never a value of a slicer profile (decision 47)
 
 ---
 

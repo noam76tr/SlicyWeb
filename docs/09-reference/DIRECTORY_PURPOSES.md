@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved  
 
@@ -926,6 +926,7 @@ PresetManager.ts, PresetRepository.ts, PresetSelector.ts, PresetValidator.ts and
 | `PrusaSettingsMapper.ts` | PrusaSlicer (lot 119): settings of each object (those PrusaSlicer accepts for one object, the brim and the supports included) with the names and values of PrusaSlicer; the settings of the whole plate given as values to set by hand (manual), with the plate rules (skirt, vase mode, common values, EXP_015); EXP_007, EXP_008, EXP_009 |
 | `PrusaFamilyExporter.ts` | PrusaSlicer (lot 119): the 3MF only (geometry, place on the plate, slic3rpe:Version3mf, Metadata/Slic3r_PE_model.config with the settings and the volume of each object), no Slic3r_PE.config and no profile |
 | `ExportReportBuilder.ts` | The export report: files, folder, objects, hidden objects, profiles, warnings, values to set by hand (PrusaSlicer), the depth cut from each sunk object (lot 139) (not stored) |
+| `ExpertSettings.ts` | Expert settings of each object (lot 183, ADR-049, Q14 to Q20 A), computed at the export from the object as printed: seam in a corner or at the back, scarf joint, variable layer height (layer heights profile), ironing of the highest top, height ranges with 2 walls more where the object is thin or narrow, outer wall of a small part at half speed, precise outer wall; the codes written for each slicer |
 | `ExportError.ts` | Export errors with their code (EXP_001, EXP_005, EXP_006) |
 
 ---
@@ -1716,6 +1717,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `scene/MeshCut.test.ts` | Lot 139 (ADR-045): depth under the plate; a cube cut (area, volume, center), a square tube with its hole, an open mesh not closed, the segments of the cut |
 | `slicer_export/SinkExport.test.ts` | Lot 139: sunk object cut at the export (OrcaSlicer and Cura), only the part above the plate in the 3MF, depth in the report, EXP_018 for a cut not closed |
 | `slicer_export/SupportExport.test.ts` | Zones of support exported (lot 182): paint_supports and slic3rpe:custom_supports on the triangles kept, tree(manual) or normal(manual), support_material_auto 0, build plate only when no zone is on the part, nothing without zones or for a vase, the blockers of Cura and their settings, the sunk object, triangle indices refused by the request |
+| `slicer_export/ExpertExport.test.ts` | Expert settings (lot 183): seam and scarf by category, ironing threshold and figurines, variable layers on a sphere and none on a cube, narrow stem and thin wall, small part, vase mode; the keys of OrcaSlicer, Bambu Studio, PrusaSlicer and Cura, the layer heights and ranges files, the adaptive layers of Cura and their own profile, the codes of the report |
 | `scene/PlateLayout.test.ts` | Lot 101: inside against an edge, outside in X, in Y, too high; Arrange in rows without contact, block centered, deepest first, new row toward the back, objects that do not fit to the right of the plate, block centered on the origin without a printer; free place of a copy (right, nearest, past a neighbour, none) |
 | `scene/ObjectTransform.test.ts` | Transform Rules (ADR-031): degrees, right-hand rule, order X then Y then Z around the plate axes, scale along the object axes, placement on the plate, 3MF export transform |
 

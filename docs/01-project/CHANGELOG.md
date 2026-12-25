@@ -6031,7 +6031,7 @@ Release Type:
 Feature (Phase 19, subject 3: targeted supports; with the closure of subject 2)
 
 Status:
-In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+Completed (results and 2 checks of Noam on 2026-12-22, decision 189; subject 3 closed)
 
 Date:
 2026-12-22
@@ -6064,6 +6064,46 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-22): see docs/lots/LOT182.md
+- Windows (Noam, 2026-12-22, decision 189): 876 keys, 48 channels, 0 error, npm test, test:e2e, test:e2e:web and the smoke set passed; check 1 (OrcaSlicer) and check 2 (Cura) passed
+
+---
+
+# VERSION 0.1.183
+
+Release Type:
+Feature (Phase 19, subject 4: expert settings; the export window asked by Noam; with the closure of subject 3)
+
+Status:
+In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+
+Date:
+2026-12-22
+
+## Added
+
+- Expert settings computed at the export for each object (ADR-049, decision 187 Q14 to Q20 A; SLICER_EXPORT_SPEC.md 2.8.0, Expert Settings): src/slicer_export/ExpertSettings.ts (new): seam in a corner or at the back, scarf joint, variable layer height, ironing of the highest top, 2 walls more in the thin or narrow height ranges (or the whole object), outer wall of a small part at half speed, precise outer wall
+- Written for each slicer: src/slicer_export/SettingsMapper.ts (OrcaSlicer, Bambu Studio), PrusaSettingsMapper.ts, CuraSettingsMapper.ts (z_seam_type, scarf_joint_seam_length, ironing, wall_line_count, adaptive layers of the plate in a stable profile "… adaptive"); BambuFamilyExporter.ts and PrusaFamilyExporter.ts write the layer heights and height ranges files of the 3MF
+- Report: the expert settings of each object (expert, API_SPEC.md 2.16.0): src/types/SlicerExport.ts, src/constants/SlicerExportConstants.ts (EXPERT_CODES), src/slicer_export/ExportReportBuilder.ts, src/services/SlicerExportService.ts
+- Lot 183 v2 (check 1 of Noam failed, decision 190): never variable layers with organic supports, refused by OrcaSlicer, Bambu Studio and PrusaSlicer: OrcaSlicer and Bambu Studio get support_style = tree_hybrid for an object with variable layers and tree supports; PrusaSlicer keeps its organic supports and writes no variable layers for that object (src/slicer_export/ExpertSettings.ts, SettingsMapper.ts, PrusaSettingsMapper.ts, ExportReportBuilder.ts); the test model essai-reglages.stl closed
+- Lot 183 v3 (check 2 of Noam failed, decision 191): no code changed; the 3MF of Noam carries the 13 settings of the part, and UltiMaker Cura 5.13.0 run on that file applies them and shows them in Per Model Settings; check 2 written again; the request of Noam for subject 5 (a transparent plate seen from below) written in the plan
+- Export window (request of Noam, decision 189; GUI_SPEC.md 2.18.0): before the steps, the note "Your settings are not changed" with what SlicyWeb adds in that slicer and the menu where to save the settings, checked in the code of OrcaSlicer, Bambu Studio, PrusaSlicer and Cura (SLICER_EXPORT_SPEC.md 2.8.0, Import Safety); the steps in a box with an icon, the title "In <slicer>" and numbered badges; src/gui/dialogs/ExportDialog.tsx
+
+## Changed
+
+- Keys: export.safety.title, export.safety.filamentProfile, export.safety.curaProfile, export.safety.noProfile, export.safety.backup, export.safety.menu.bambu, export.safety.menu.prusa, export.safety.menu.cura, export.objectExpert, export.expert.seamCorner, export.expert.seamBack, export.expert.scarf, export.expert.variableLayers, export.expert.ironing, export.expert.strongerWalls, export.expert.smallPart, export.expert.preciseWall (+17, 893 keys); export.otherSettings no longer names the seam
+- Manual (English, French, Hebrew): section Export, the expert settings and the note on the settings of the user
+- Documents: ADR-049 amendment (DECISIONS.md), ADM-046 (ARCHITECTURE_DECISION_MATRIX.md 2.26.0), SLICER_EXPORT_SPEC.md 2.8.0, API_SPEC.md 2.16.0, GUI_SPEC.md 2.18.0, TEST_PLAN.md 2.23.0, PHASES_IMPLEMENTATION_PLAN.md 2.27.0, FILE_STRUCTURE.md and DIRECTORY_PURPOSES.md 2.20.0, PASSATION.md (decision 189)
+- Closure of subject 3 (decision 185): 0.1.182 Completed, results of Noam in TEST_PLAN.md and the plan
+- No change of the project format, the schemas or the channels (48); the mapping files do not change (format 1): no new version of slicyweb-profiles
+
+## Tests
+
+- tests/unit/slicer_export/ExpertExport.test.ts (new, 35 tests; v2: +7, no variable layers with organic supports)
+- tests/e2e/export.spec.ts (the note on the settings and the box of the steps for OrcaSlicer, Cura and PrusaSlicer; the expert settings of the cube)
+
+## Validation Result
+
+- Linux (2026-12-22): see docs/lots/LOT183.md
 
 ---
 

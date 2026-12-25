@@ -105,6 +105,21 @@ Ce qui est écrit :
 
 Les objets masqués ne sont pas exportés. Quand des objets du même plateau ont des réglages différents qui valent pour tout le plateau (température, hauteur de couche dans Cura…), SlicyWeb le dit et indique la valeur choisie.
 
+### Réglages experts
+
+Pour chaque objet, SlicyWeb ajoute des réglages calculés sur sa forme, listés dans le rapport sous « Réglages experts » :
+
+- **Couture** : dans un coin pour une pièce mécanique, à l'arrière pour une figurine, un vase ou un objet décoratif, avec un **joint en biseau** (sauf Bambu Studio, qui n'a pas ce réglage).
+- **Hauteur de couche variable** : des couches plus fines sur les pentes douces et les arrondis (OrcaSlicer, Bambu Studio, PrusaSlicer ; dans Cura, les couches adaptatives seulement quand tous les objets du plateau en ont, avec un profil à part dont le nom finit par « adaptive »). Avec des supports en arbre, OrcaSlicer et Bambu Studio reçoivent le style d'arbre « Tree Hybrid », car les slicers refusent les couches variables avec les supports organiques ; PrusaSlicer, dont le seul arbre est organique, garde ses supports et n'a pas de couches variables pour cette pièce.
+- **Lissage du dessus** : quand le dessus plat couvre au moins 15 % de l'emprise ; jamais pour une figurine.
+- **Murs renforcés** : 2 murs de plus là où l'objet est fin ou étroit (dans Cura, sur tout l'objet).
+- **Petite pièce** : mur extérieur deux fois plus lent quand la pièce est petite ou ses couches très courtes.
+- **Mur extérieur précis** (OrcaSlicer) pour une pièce mécanique.
+
+### Vos réglages ne sont pas modifiés
+
+Avant les étapes, la fenêtre rappelle ce que SlicyWeb ajoute dans le slicer : un profil à son nom (OrcaSlicer, Bambu Studio, Cura), ou aucun profil (PrusaSlicer). Vos profils restent tels quels : OrcaSlicer et Bambu Studio demandent avant de remplacer une configuration du même nom (celle d'un export SlicyWeb précédent), Cura ne remplace jamais un profil existant. Par prudence, sauvegardez vos réglages avant l'import, avec le menu indiqué dans la fenêtre.
+
 ## Enregistrer et rouvrir un projet {#project}
 
 Un projet **.wyproj** garde les objets, leur place, leurs réglages, l'imprimante, le matériau et le filament.

@@ -37,6 +37,8 @@ import type {
 import {
   CONTENT_TYPES,
   RELATIONSHIPS,
+  layerConfigRanges,
+  layerHeightsProfile,
   meshXml,
   paintedTriangles,
   modelNumber,
@@ -53,6 +55,12 @@ export const SLIC3RPE_NAMESPACE = "http://schemas.slic3r.org/3mf/2017/06";
 export function prusaFileNames(name: string): { model: string } {
   return { model: `${name}.3mf` };
 }
+
+/** File of the variable layer heights of PrusaSlicer (lot 183) */
+export const PRUSA_LAYER_HEIGHTS_FILE = "Metadata/Slic3r_PE_layer_heights_profile.txt";
+
+/** File of the height ranges of PrusaSlicer (lot 183) */
+export const PRUSA_LAYER_RANGES_FILE = "Metadata/Prusa_Slicer_layer_config_ranges.xml";
 
 export class PrusaFamilyExporter {
   public constructor(private readonly target: PrusaTarget) {}
@@ -143,12 +151,19 @@ export class PrusaFamilyExporter {
       items +
       " </build>\n</model>\n";
 
+    const heights = layerHeightsProfile(plate.objects);
+    const ranges = layerConfigRanges(plate.objects);
+
     return zipSync(
       {
         "[Content_Types].xml": strToU8(CONTENT_TYPES),
         "_rels/.rels": strToU8(RELATIONSHIPS),
         "3D/3dmodel.model": strToU8(model),
         "Metadata/Slic3r_PE_model.config": strToU8(config),
+        // Lot 183 (Q15, Q17 A): variable layers and height ranges, read at
+        // the import (3mf.cpp, before and without Slic3r_PE.config)
+        ...(heights ? { [PRUSA_LAYER_HEIGHTS_FILE]: strToU8(heights) } : {}),
+        ...(ranges ? { [PRUSA_LAYER_RANGES_FILE]: strToU8(ranges) } : {}),
       },
       { level: 6 },
     );

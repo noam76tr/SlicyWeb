@@ -48,6 +48,14 @@ import type {
   MappedPlate,
 } from "../types/SlicerExport";
 
+import {
+  EXTRA_WALLS,
+  VARIABLE_LAYERS_TREE_STYLE,
+  VARIABLE_LAYERS_TREE_STYLE_KEY,
+  expertPlanOf,
+  type ExpertPlan,
+} from "./ExpertSettings";
+
 /** Number written in a slicer file: at most 4 decimals, no exponent */
 export function slicerNumber(value: number): string {
   const rounded = Math.round(value * 10_000) / 10_000;
@@ -115,6 +123,18 @@ export const BAMBU_MANUAL_SUPPORT_TYPES = {
 
 export const BAMBU_BUILD_PLATE_ONLY_KEY = "support_on_build_plate_only";
 
+/**
+ * Expert settings of OrcaSlicer and Bambu Studio (lot 183, Q14, Q16, Q19
+ * A), read in PrintConfig.cpp of OrcaSlicer 2.5.2 and of Bambu Studio
+ */
+export const BAMBU_SEAM_KEY = "seam_position";
+export const BAMBU_SEAM_VALUES = { corner: "aligned", back: "back" } as const;
+export const ORCA_SCARF_KEY = "seam_slope_type";
+export const ORCA_SCARF_EXTERNAL = "external";
+export const BAMBU_IRONING_KEY = "ironing_type";
+export const BAMBU_IRONING_TOPMOST = "topmost";
+export const ORCA_PRECISE_WALL_KEY = "precise_outer_wall";
+
 export function profileOf(object: ExportObject): RecommendedProfile {
   if (!object.recommendation) {
     // Checked before (ExportValidator, EXP_003)
@@ -159,7 +179,7 @@ export class SettingsMapper {
     const slicerName = SLICER_NAMES[request.slicer];
     const warnings: ExportIssue[] = [];
     const objects = request.objects.map((object) =>
-      this.mapObject(object, warnings),
+      this.mapObject(object, warnings, request),
     );
 
     // speed.print has no single equivalent (SLICER_EXPORT_SPEC.md 2.1.0)
@@ -268,7 +288,11 @@ export class SettingsMapper {
   }
 
   /** The settings of one object (Settings Of Each Object) */
-  private mapObject(object: ExportObject, warnings: ExportIssue[]): MappedObject {
+  private mapObject(
+    object: ExportObject,
+    warnings: ExportIssue[],
+    request: ExportRequest,
+  ): MappedObject {
     const profile = profileOf(object);
     const names = this.mapping.settings.object;
     const values = this.mapping.values;
@@ -314,11 +338,85 @@ export class SettingsMapper {
       settings[names.brim] = values.brim[profile.adhesion];
     }
 
-    settings[names.outerWallSpeed] = slicerNumber(profile.speed.outerWall);
+    // Lot 183 (Q18 A): the outer wall of a small part at half speed
+    const plan = expertPlanOf(object, request.printer.defaultNozzle);
+
+    settings[names.outerWallSpeed] = slicerNumber(
+      plan.smallPart ? profile.speed.outerWall / 2 : profile.speed.outerWall,
+    );
     settings[names.innerWallSpeed] = slicerNumber(profile.speed.innerWall);
     settings[names.infillSpeed] = slicerNumber(profile.speed.infill);
 
-    return { objectId: object.objectId, name: object.name, settings };
+    return {
+      objectId: object.objectId,
+      name: object.name,
+      ...this.expert(object, plan, request, profile, settings),
+    };
+  }
+
+  /**
+   * Lot 183 (ADR-049, Q14 to Q19 A; Expert Settings): seam, scarf joint,
+   * ironing, precise outer wall, stronger walls and variable layer height.
+   * Names of the slicer, not in mapping.json (its signature stays the
+   * same, as PLATE_VASE_KEY); Bambu Studio has no scarf joint and no
+   * precise outer wall (its PrintConfig.cpp)
+   */
+  private expert(
+    object: ExportObject,
+    plan: ExpertPlan,
+    request: ExportRequest,
+    profile: RecommendedProfile,
+    settings: Record<string, string>,
+  ): Pick<MappedObject, "settings" | "layerProfile" | "ranges"> {
+    const names = this.mapping.settings.object;
+    const orca = request.slicer === "orcaslicer";
+
+    if (plan.seam) {
+      settings[BAMBU_SEAM_KEY] = BAMBU_SEAM_VALUES[plan.seam];
+    }
+
+    if (plan.scarf && orca) {
+      settings[ORCA_SCARF_KEY] = ORCA_SCARF_EXTERNAL;
+    }
+
+    if (plan.ironing) {
+      settings[BAMBU_IRONING_KEY] = BAMBU_IRONING_TOPMOST;
+    }
+
+    if (plan.preciseWall && orca) {
+      settings[ORCA_PRECISE_WALL_KEY] = this.boolean(true);
+    }
+
+    const walls = profile.quality.wallCount + EXTRA_WALLS;
+
+    if (plan.strongerObject) {
+      settings[names.wallCount] = slicerNumber(walls);
+    }
+
+    // Lot 183 v2: variable layers are refused with organic supports (the
+    // default of OrcaSlicer for tree supports): a tree that is not organic
+    const supports = supportsOf(object);
+
+    if (plan.layerProfile && supports.enabled && supports.type === "tree") {
+      settings[VARIABLE_LAYERS_TREE_STYLE_KEY] = VARIABLE_LAYERS_TREE_STYLE;
+    }
+
+    return {
+      settings,
+      ...(plan.layerProfile ? { layerProfile: plan.layerProfile } : {}),
+      ...(plan.fragileRanges.length > 0
+        ? {
+            ranges: plan.fragileRanges.map((range) => ({
+              ...range,
+              settings: {
+                // Read by the slicer in each range (Slicing.cpp)
+                [names.layerHeight]: slicerNumber(profile.quality.layerHeight),
+                [names.wallCount]: slicerNumber(walls),
+              },
+            })),
+          }
+        : {}),
+    };
   }
 }
 

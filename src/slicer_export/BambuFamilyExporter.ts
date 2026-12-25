@@ -43,9 +43,11 @@ import type {
   ExportFile,
   ExportObject,
   ExportRequest,
+  MappedObject,
   MappedPlate,
 } from "../types/SlicerExport";
 
+import { heightNumber } from "./ExpertSettings";
 import { supportsOf } from "./SettingsMapper";
 
 /**
@@ -191,6 +193,65 @@ export function meshXml(
   );
 }
 
+/**
+ * Lot 183 (Q15 A): the variable layer height of each object, one line
+ * "object_id=<n>|z;h;z;h…" (n: the object, from 1), as OrcaSlicer 2.5.2
+ * and PrusaSlicer 2.9.2 write and read it (bbs_3mf.cpp, 3mf.cpp:
+ * _extract_layer_heights_profile_config_from_archive). null when no
+ * object has one.
+ */
+export function layerHeightsProfile(objects: readonly MappedObject[]): string | null {
+  const lines = objects.flatMap((object, index) =>
+    object.layerProfile && object.layerProfile.length > 4
+      ? [`object_id=${index + 1}|${object.layerProfile.map(heightNumber).join(";")}`]
+      : [],
+  );
+
+  return lines.length > 0 ? `${lines.join("\n")}\n` : null;
+}
+
+/**
+ * Lot 183 (Q17 A): the height ranges of each object with their settings,
+ * as the slicers write and read them (bbs_3mf.cpp, 3mf.cpp:
+ * _extract_layer_config_ranges_from_archive): <objects><object id>
+ * <range min_z max_z><option opt_key>value</option>. Each range carries
+ * layer_height (read by the slicer in every range). null when no object
+ * has a range.
+ */
+export function layerConfigRanges(objects: readonly MappedObject[]): string | null {
+  let xml = "";
+
+  objects.forEach((object, index) => {
+    if (!object.ranges || object.ranges.length === 0) {
+      return;
+    }
+
+    xml += ` <object id="${index + 1}">\n`;
+
+    for (const range of object.ranges) {
+      xml += `  <range min_z="${heightNumber(range.minZ)}" max_z="${heightNumber(range.maxZ)}">\n`;
+
+      for (const [key, value] of Object.entries(range.settings)) {
+        xml += `   <option opt_key="${xmlText(key)}">${xmlText(value)}</option>\n`;
+      }
+
+      xml += "  </range>\n";
+    }
+
+    xml += " </object>\n";
+  });
+
+  return xml
+    ? `<?xml version="1.0" encoding="utf-8"?>\n<objects>\n${xml}</objects>\n`
+    : null;
+}
+
+/** File of the variable layer heights of OrcaSlicer and Bambu Studio */
+export const BAMBU_LAYER_HEIGHTS_FILE = "Metadata/layer_heights_profile.txt";
+
+/** File of the height ranges of OrcaSlicer and Bambu Studio */
+export const BAMBU_LAYER_RANGES_FILE = "Metadata/layer_config_ranges.xml";
+
 export class BambuFamilyExporter {
   public constructor(private readonly target: SlicerTarget) {}
 
@@ -322,12 +383,18 @@ export class BambuFamilyExporter {
 
     config += "</config>\n";
 
+    // Lot 183 (Q15, Q17 A): variable layers and height ranges
+    const heights = layerHeightsProfile(plate.objects);
+    const ranges = layerConfigRanges(plate.objects);
+
     return zipSync(
       {
         "[Content_Types].xml": strToU8(CONTENT_TYPES),
         "_rels/.rels": strToU8(RELATIONSHIPS),
         "3D/3dmodel.model": strToU8(model),
         "Metadata/model_settings.config": strToU8(config),
+        ...(heights ? { [BAMBU_LAYER_HEIGHTS_FILE]: strToU8(heights) } : {}),
+        ...(ranges ? { [BAMBU_LAYER_RANGES_FILE]: strToU8(ranges) } : {}),
       },
       { level: 6 },
     );

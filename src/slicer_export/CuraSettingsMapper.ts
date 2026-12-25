@@ -50,6 +50,13 @@ import type {
 } from "../types/SlicerExport";
 
 import {
+  EXTRA_WALLS,
+  SCARF_LENGTH_NOZZLES,
+  allVariableLayers,
+  expertPlanOf,
+  type ExpertPlan,
+} from "./ExpertSettings";
+import {
   commonValues,
   names,
   profileOf,
@@ -77,6 +84,28 @@ function supported(object: ExportObject): boolean {
  */
 export const CURA_SUPPORT_ANGLE_KEY = "support_angle";
 
+/**
+ * Expert settings of Cura (lot 183, Q14 to Q16 A), read in
+ * fdmprinter.def.json of Cura 5.13.0: settable for one model, except the
+ * adaptive layers (the whole plate)
+ */
+export const CURA_SEAM_TYPE_KEY = "z_seam_type";
+export const CURA_SEAM_CORNER = "sharpest_corner";
+export const CURA_SEAM_USER = "back";
+export const CURA_SEAM_POSITION_KEY = "z_seam_position";
+export const CURA_SEAM_BACK = "back";
+export const CURA_SCARF_LENGTH_KEY = "scarf_joint_seam_length";
+export const CURA_IRONING_KEY = "ironing_enabled";
+export const CURA_IRONING_HIGHEST_KEY = "ironing_only_highest_layer";
+export const CURA_ADAPTIVE_LAYERS_KEY = "adaptive_layer_height_enabled";
+
+/**
+ * End of the name of the stable profile with the adaptive layers (lot
+ * 183): "SlicyWeb BIQU B1 PLA 0.20 adaptive". Language-neutral, as the
+ * rest of the name.
+ */
+export const CURA_ADAPTIVE_SUFFIX = "adaptive";
+
 
 /** Characters a file name of Windows cannot hold (and control characters) */
 const FILE_NAME_FORBIDDEN = /[<>:"/\\|?*]/g;
@@ -95,6 +124,7 @@ const PROFILE_NAME_MAX = 120;
 export function curaProfileName(
   request: ExportRequest,
   layerHeight: number,
+  adaptive = false,
 ): string {
   const filament = request.filament
     ? `${request.filament.brand} ${request.filament.name}`
@@ -105,6 +135,9 @@ export function curaProfileName(
     request.printer.model,
     filament,
     layerHeight.toFixed(2),
+    // Lot 183 (Q15 A): the adaptive layers, a profile of its own so that
+    // the profile without them stays imported once
+    ...(adaptive ? [CURA_ADAPTIVE_SUFFIX] : []),
   ]
     .join(" ")
     .replace(FILE_NAME_FORBIDDEN, "-")
@@ -145,8 +178,12 @@ export class CuraSettingsMapper {
 
     const target = this.mapping.slicers.cura;
     const warnings: ExportIssue[] = [];
-    const objects = request.objects.map((object) =>
-      this.mapObject(object, warnings),
+    // Lot 183 (Q14 to Q18 A): the expert settings of each object
+    const plans = request.objects.map((object) =>
+      expertPlanOf(object, request.printer.defaultNozzle),
+    );
+    const objects = request.objects.map((object, index) =>
+      this.mapObject(object, warnings, plans[index], request.printer.defaultNozzle),
     );
     const printer = target.printers[request.printer.id] ?? null;
 
@@ -195,6 +232,12 @@ export class CuraSettingsMapper {
     );
 
     process[settings.layerHeight] = slicerNumber(layer);
+
+    // Lot 183 (Q15 A): the adaptive layers of Cura, a setting of the whole
+    // plate, only when every object has variable layers
+    if (allVariableLayers(plans)) {
+      process[CURA_ADAPTIVE_LAYERS_KEY] = values.boolean.true;
+    }
 
     if (thicker.length > 0) {
       warnings.push(
@@ -323,7 +366,7 @@ export class CuraSettingsMapper {
       // Lot 181 (decision 187, Q22 A): one profile per printer, filament
       // and layer height, imported once; its fingerprint tells the window
       // when its values changed
-      profileName: curaProfileName(request, layer),
+      profileName: curaProfileName(request, layer, allVariableLayers(plans)),
       profileFingerprint: fingerprint([
         printer.definition,
         printer.qualityType,
@@ -337,7 +380,12 @@ export class CuraSettingsMapper {
   }
 
   /** The settings of one object (settable for one model in Cura) */
-  private mapObject(object: ExportObject, warnings: ExportIssue[]): MappedObject {
+  private mapObject(
+    object: ExportObject,
+    warnings: ExportIssue[],
+    plan: ExpertPlan,
+    nozzle: number,
+  ): MappedObject {
     const profile = profileOf(object);
     const keys = this.mapping.settings.object;
     const values = this.mapping.values;
@@ -380,9 +428,34 @@ export class CuraSettingsMapper {
     }
 
     settings[keys.printSpeed] = slicerNumber(profile.speed.print);
-    settings[keys.outerWallSpeed] = slicerNumber(profile.speed.outerWall);
+    // Lot 183 (Q18 A): the outer wall of a small part at half speed
+    settings[keys.outerWallSpeed] = slicerNumber(
+      plan.smallPart ? profile.speed.outerWall / 2 : profile.speed.outerWall,
+    );
     settings[keys.innerWallSpeed] = slicerNumber(profile.speed.innerWall);
     settings[keys.infillSpeed] = slicerNumber(profile.speed.infill);
+
+    // Lot 183 (Q14, Q16, Q17 A; Expert Settings). Cura has no height
+    // range: 2 walls more on the whole object when a part is fragile
+    if (plan.seam === "corner") {
+      settings[CURA_SEAM_TYPE_KEY] = CURA_SEAM_CORNER;
+    } else if (plan.seam === "back") {
+      settings[CURA_SEAM_TYPE_KEY] = CURA_SEAM_USER;
+      settings[CURA_SEAM_POSITION_KEY] = CURA_SEAM_BACK;
+    }
+
+    if (plan.scarf) {
+      settings[CURA_SCARF_LENGTH_KEY] = slicerNumber(nozzle * SCARF_LENGTH_NOZZLES);
+    }
+
+    if (plan.ironing) {
+      settings[CURA_IRONING_KEY] = values.boolean.true;
+      settings[CURA_IRONING_HIGHEST_KEY] = values.boolean.true;
+    }
+
+    if (plan.strongerObject || plan.fragileRanges.length > 0) {
+      settings[keys.wallCount] = slicerNumber(profile.quality.wallCount + EXTRA_WALLS);
+    }
 
     return { objectId: object.objectId, name: object.name, settings };
   }

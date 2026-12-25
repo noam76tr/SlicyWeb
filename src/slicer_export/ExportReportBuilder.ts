@@ -22,6 +22,7 @@ import type {
   MappedPlate,
 } from "../types/SlicerExport";
 
+import { allVariableLayers, expertPlanOf, writtenCodes } from "./ExpertSettings";
 import { supportsOf } from "./SettingsMapper";
 
 /** Name of the Custom preset without a preset of the user */
@@ -44,12 +45,17 @@ export const ExportReportBuilder = {
       ? `${request.filament.brand} ${request.filament.name}`
       : request.material.name;
 
+    const plans = request.objects.map((object) =>
+      expertPlanOf(object, request.printer.defaultNozzle),
+    );
+    const allVariable = allVariableLayers(plans);
+
     return {
       slicer: request.slicer,
       versions: [...versions],
       files: files.map((file) => file.name),
       folder,
-      objects: request.objects.map((object) => {
+      objects: request.objects.map((object, index) => {
         const profile = object.recommendation!.recommendedProfile;
         const supports = supportsOf(object);
 
@@ -69,6 +75,13 @@ export const ExportReportBuilder = {
               : null,
           // Lot 139 (Q17 A): the part cut under the plate
           cutDepth: cutDepths.get(object.objectId) ?? null,
+          // Lot 183: the expert settings written for this slicer
+          expert: writtenCodes(
+            request.slicer,
+            plans[index],
+            allVariable,
+            supports.enabled && supports.type === "tree",
+          ),
         };
       }),
       hiddenCount: request.hiddenCount,

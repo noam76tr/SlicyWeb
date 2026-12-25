@@ -130,6 +130,36 @@ test("exports the plate to OrcaSlicer: 3MF, filament profile, report", async ({
   await expect(report.locator("[data-export-steps] li").nth(1)).toHaveText(
     en["export.step.importConfig"].replace("{file}", "Support - filament.json"),
   );
+  // Lot 183 (Noam): the settings of the user are not changed, where to
+  // save them; the steps in a box titled with the name of the slicer
+  const safety = report.locator('[data-export-safety="orcaslicer"]');
+
+  await expect(safety).toBeVisible();
+  await expect(safety).toContainText(en["export.safety.title"]);
+  await expect(safety.locator("[data-export-safety-text]")).toContainText(
+    "SlicyWeb adds to OrcaSlicer a filament profile in its own name",
+  );
+  await expect(safety.locator("[data-export-safety-backup]")).toContainText(
+    en["export.safety.menu.bambu"],
+  );
+  await expect(
+    report.locator("[data-export-steps-box] h3"),
+  ).toHaveText(en["export.inSlicer"].replace("{slicer}", "OrcaSlicer"));
+  // The callout comes before the steps
+  const [safetyBox, stepsBox] = await Promise.all([
+    safety.boundingBox(),
+    report.locator("[data-export-steps-box]").boundingBox(),
+  ]);
+
+  expect(safetyBox!.y).toBeLessThan(stepsBox!.y);
+  // Lot 183 (Q16 A): the flat top of the cube is ironed
+  await expect(report.locator("[data-export-expert]")).toHaveAttribute(
+    "data-export-expert",
+    /ironing/,
+  );
+  await expect(report.locator("[data-export-expert]")).toContainText(
+    en["export.expert.ironing"],
+  );
   await expect(report.locator("[data-export-steps] li").nth(2)).toContainText(
     "0.20mm Standard @Creality K1 (0.4 nozzle)",
   );
@@ -228,6 +258,14 @@ test("exports the plate to Cura: 3MF and the stable profile, imported once", asy
   await expect(report.locator("[data-export-steps] li").nth(1)).toHaveText(
     en["export.step.curaImportProfile"].replace("{file}", `${stable}.curaprofile`),
   );
+  // Lot 183 (Noam): Cura never replaces a profile, where to save them
+  const safety = report.locator('[data-export-safety="cura"]');
+
+  await expect(safety.locator("[data-export-safety-text]")).toContainText(stable);
+  await expect(safety.locator("[data-export-safety-text]")).toContainText("#2");
+  await expect(safety.locator("[data-export-safety-backup]")).toContainText(
+    en["export.safety.menu.cura"],
+  );
 
   const folder = path.dirname(target);
 
@@ -310,6 +348,13 @@ test("exports the plate to PrusaSlicer: 3MF, the profiles of PrusaSlicer to choo
   );
   await expect(report.locator("[data-export-steps]")).toContainText("Vase.3mf");
   await expect(report.locator("[data-export-manual]")).toHaveCount(0);
+  // Lot 183 (Noam): PrusaSlicer gets no profile
+  await expect(
+    report.locator('[data-export-safety="prusaslicer"] [data-export-safety-text]'),
+  ).toHaveText(en["export.safety.noProfile"].replace("{slicer}", "PrusaSlicer"));
+  await expect(
+    report.locator('[data-export-safety="prusaslicer"] [data-export-safety-backup]'),
+  ).toContainText(en["export.safety.menu.prusa"]);
 
   expect(fs.readdirSync(path.dirname(target))).toEqual(["Vase.3mf"]);
 

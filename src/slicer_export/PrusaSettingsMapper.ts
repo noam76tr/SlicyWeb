@@ -42,6 +42,7 @@ import type {
   MappedPlate,
 } from "../types/SlicerExport";
 
+import { EXTRA_WALLS, dropsVariableLayers, expertPlanOf } from "./ExpertSettings";
 import {
   names,
   profileOf,
@@ -60,6 +61,18 @@ import {
 export const PRUSA_SUPPORT_AUTO_KEY = "support_material_auto";
 export const PRUSA_BUILD_PLATE_ONLY_KEY = "support_material_buildplate_only";
 
+/**
+ * Expert settings of PrusaSlicer (lot 183, Q14, Q16 A), read in
+ * PrintConfig.cpp of PrusaSlicer 2.9.2
+ */
+export const PRUSA_SEAM_KEY = "seam_position";
+export const PRUSA_SEAM_VALUES = { corner: "aligned", back: "rear" } as const;
+export const PRUSA_SCARF_KEY = "scarf_seam_placement";
+export const PRUSA_SCARF_CONTOURS = "contours";
+export const PRUSA_IRONING_KEY = "ironing";
+export const PRUSA_IRONING_TYPE_KEY = "ironing_type";
+export const PRUSA_IRONING_TOPMOST = "topmost";
+
 export class PrusaSettingsMapper {
   public constructor(private readonly mapping: PrusaMapping) {}
 
@@ -71,7 +84,7 @@ export class PrusaSettingsMapper {
 
     const warnings: ExportIssue[] = [];
     const objects = request.objects.map((object) =>
-      this.mapObject(object, warnings),
+      this.mapObject(object, warnings, request.printer.defaultNozzle),
     );
 
     // speed.print has no single equivalent (SLICER_EXPORT_SPEC.md)
@@ -116,7 +129,11 @@ export class PrusaSettingsMapper {
   }
 
   /** The settings of one object */
-  private mapObject(object: ExportObject, warnings: ExportIssue[]): MappedObject {
+  private mapObject(
+    object: ExportObject,
+    warnings: ExportIssue[],
+    nozzle: number,
+  ): MappedObject {
     const profile = profileOf(object);
     const keys = this.mapping.settings.object;
     const values = this.mapping.values;
@@ -163,11 +180,56 @@ export class PrusaSettingsMapper {
       settings[keys.brim] = values.brim[profile.adhesion];
     }
 
-    settings[keys.outerWallSpeed] = slicerNumber(profile.speed.outerWall);
+    // Lot 183 (Q14 to Q18 A; Expert Settings): seam, scarf joint,
+    // ironing, stronger walls, variable layer height, small part
+    const plan = expertPlanOf(object, nozzle);
+    const tree = supports.enabled && supports.type === "tree";
+    const walls = profile.quality.wallCount + EXTRA_WALLS;
+
+    settings[keys.outerWallSpeed] = slicerNumber(
+      plan.smallPart ? profile.speed.outerWall / 2 : profile.speed.outerWall,
+    );
     settings[keys.innerWallSpeed] = slicerNumber(profile.speed.innerWall);
     settings[keys.infillSpeed] = slicerNumber(profile.speed.infill);
 
-    return { objectId: object.objectId, name: object.name, settings };
+    if (plan.seam) {
+      settings[PRUSA_SEAM_KEY] = PRUSA_SEAM_VALUES[plan.seam];
+    }
+
+    if (plan.scarf) {
+      settings[PRUSA_SCARF_KEY] = PRUSA_SCARF_CONTOURS;
+    }
+
+    if (plan.ironing) {
+      settings[PRUSA_IRONING_KEY] = this.boolean(true);
+      settings[PRUSA_IRONING_TYPE_KEY] = PRUSA_IRONING_TOPMOST;
+    }
+
+    if (plan.strongerObject) {
+      settings[keys.wallCount] = slicerNumber(walls);
+    }
+
+    return {
+      objectId: object.objectId,
+      name: object.name,
+      settings,
+      // Lot 183 v2: organic supports refuse variable layers, and they are
+      // the only tree of PrusaSlicer: the supports win
+      ...(plan.layerProfile && !dropsVariableLayers("prusaslicer", tree)
+        ? { layerProfile: plan.layerProfile }
+        : {}),
+      ...(plan.fragileRanges.length > 0
+        ? {
+            ranges: plan.fragileRanges.map((range) => ({
+              ...range,
+              settings: {
+                [keys.layerHeight]: slicerNumber(profile.quality.layerHeight),
+                [keys.wallCount]: slicerNumber(walls),
+              },
+            })),
+          }
+        : {}),
+    };
   }
 }
 

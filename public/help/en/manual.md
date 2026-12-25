@@ -105,6 +105,21 @@ What is written:
 
 Hidden objects are not exported. When objects of the same plate have different settings that apply to the whole plate (temperature, layer height in Cura…), SlicyWeb says so and gives the value used.
 
+### Expert settings
+
+For each object, SlicyWeb adds settings computed from its shape, listed in the report under “Expert settings”:
+
+- **Seam**: in a corner for a mechanical part, at the back for a figurine, a vase or a decorative object, with a **scarf joint** (except Bambu Studio, which has no such setting).
+- **Variable layer height**: thinner layers on gentle slopes and curves (OrcaSlicer, Bambu Studio, PrusaSlicer; in Cura, the adaptive layers only when every object of the plate has them, with a profile of its own whose name ends with “adaptive”). With tree supports, OrcaSlicer and Bambu Studio get the tree style “Tree Hybrid”, because the slicers refuse variable layers with organic supports; PrusaSlicer, whose only tree is organic, keeps its supports and has no variable layers for that part.
+- **Ironing of the top**: when the flat top covers at least 15 % of the footprint; never for a figurine.
+- **Stronger walls**: 2 more walls where the object is thin or narrow (in Cura, on the whole object).
+- **Small part**: the outer wall twice slower when the part is small or its layers very short.
+- **Precise outer wall** (OrcaSlicer) for a mechanical part.
+
+### Your settings are not changed
+
+Before the steps, the window reminds what SlicyWeb adds in the slicer: a profile in its own name (OrcaSlicer, Bambu Studio, Cura), or no profile (PrusaSlicer). Your profiles stay as they are: OrcaSlicer and Bambu Studio ask before replacing a config with the same name (the one from a previous SlicyWeb export), Cura never replaces an existing profile. To be safe, save your settings before the import, with the menu shown in the window.
+
 ## Save and reopen a project {#project}
 
 A **.wyproj** project keeps the objects, their place, their settings, the printer, the material and the filament.

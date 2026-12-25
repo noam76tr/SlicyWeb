@@ -20,10 +20,11 @@ import type { PresetCategory } from "./PrintPreset";
 import type { Filament } from "./Filament";
 import type { Material } from "./Material";
 import type { Transform } from "./Object3D";
+import type { ExpertCode } from "../constants/SlicerExportConstants";
 import type { Printer } from "./Printer";
 import type { Recommendation } from "./Recommendation";
 
-export type { TargetSlicer };
+export type { TargetSlicer, ExpertCode };
 
 /**
  * Zones of support of an object (Phase 19, lot 182, decision 187, Q7, Q8,
@@ -106,6 +107,25 @@ export interface ExportIssue {
 export interface MappedObject {
   objectId: string;
   name: string;
+  settings: Record<string, string>;
+  /**
+   * Lot 183 (Q15 A): variable layer height, [z, height, …] from the bottom
+   * of the object, written in the 3MF of OrcaSlicer, Bambu Studio and
+   * PrusaSlicer
+   */
+  layerProfile?: number[];
+  /**
+   * Lot 183 (Q17 A): height ranges of the object with their own settings
+   * (2 walls more), written in the 3MF of OrcaSlicer, Bambu Studio and
+   * PrusaSlicer
+   */
+  ranges?: MappedRange[];
+}
+
+/** A height range of an object and its settings (lot 183) */
+export interface MappedRange {
+  minZ: number;
+  maxZ: number;
   settings: Record<string, string>;
 }
 
@@ -193,6 +213,11 @@ export interface ExportedObjectSummary {
    * level of the plate; null when it stands on the plate
    */
   cutDepth: number | null;
+  /**
+   * Expert settings written for this object (lot 183, ADR-049, Q14 to Q19
+   * A; SLICER_EXPORT_SPEC.md 2.8.0, Expert Settings), in this order
+   */
+  expert: ExpertCode[];
 }
 
 /**

@@ -29,12 +29,14 @@
  * - GUI_SPEC.md (Export Window)
  */
 
+import { ListChecks, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 
 import { formatQuantity } from "../../i18n/NumberFormatter";
 import {
   EXPORTED_SLICERS,
   SLICER_NAMES,
+  type TargetSlicer,
 } from "../../constants/SlicerExportConstants";
 import {
   SlicerExportService,
@@ -341,6 +343,73 @@ function CriticalWarnings(): JSX.Element | null {
   );
 }
 
+/**
+ * Where to save the settings of each slicer before the import (lot 183,
+ * Noam: menus read in the code of OrcaSlicer 2.5.2, Bambu Studio,
+ * PrusaSlicer 2.9.2 and Cura 5.13)
+ */
+const BACKUP_MENUS: Record<TargetSlicer, string> = {
+  orcaslicer: "export.safety.menu.bambu",
+  bambustudio: "export.safety.menu.bambu",
+  prusaslicer: "export.safety.menu.prusa",
+  cura: "export.safety.menu.cura",
+};
+
+/**
+ * Lot 183 (Noam): before the import, the settings of the user are not
+ * changed. Checked in the code of the slicers: OrcaSlicer and Bambu Studio
+ * never replace a profile of the slicer and ask before replacing a profile
+ * of the user with the same name (a previous export of SlicyWeb); Cura
+ * never replaces a profile (it adds "#2"); PrusaSlicer imports no profile
+ */
+function SafetyNote({
+  slicer,
+  presetName,
+}: {
+  slicer: TargetSlicer;
+  presetName: string | null;
+}): JSX.Element {
+  const { t, language } = useTranslation();
+  const name = SLICER_NAMES[slicer];
+  let text: string;
+
+  if (slicer === "prusaslicer" || !presetName) {
+    text = t("export.safety.noProfile", { slicer: name });
+  } else if (slicer === "cura") {
+    text = t("export.safety.curaProfile", {
+      name: isolateName(presetName, language),
+    });
+  } else {
+    text = t("export.safety.filamentProfile", {
+      slicer: name,
+      name: isolateName(presetName, language),
+    });
+  }
+
+  return (
+    <section
+      aria-label={t("export.safety.title")}
+      className="flex gap-3 rounded-md border-2 border-emerald-600/60 bg-emerald-50 p-3 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-50"
+      data-export-safety={slicer}
+    >
+      <ShieldCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-emerald-600" />
+      <div className="space-y-1">
+        <h3 className="font-semibold">{t("export.safety.title")}</h3>
+        {/* The direction of the page: the text may start with "SlicyWeb" */}
+        <p data-export-safety-text>
+          {text}
+        </p>
+        <p data-export-safety-backup>
+          {t("export.safety.backup", {
+            slicer: name,
+            menu: isolateName(t(BACKUP_MENUS[slicer]), language),
+          })}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function Report(): JSX.Element | null {
   const { t, language } = useTranslation();
   const report = useExportStore((state) => state.report);
@@ -479,6 +548,20 @@ function Report(): JSX.Element | null {
                     : t(presetKey(object.presetCategory)),
                 })}
               </span>
+              {/* Lot 183 (Q14 to Q19 A): the expert settings written */}
+              {object.expert.length > 0 && (
+                <span
+                  className="block text-muted-foreground"
+                  dir="auto"
+                  data-export-expert={object.expert.join(" ")}
+                >
+                  {t("export.objectExpert", {
+                    list: object.expert
+                      .map((code) => t(`export.expert.${code}`))
+                      .join(", "),
+                  })}
+                </span>
+              )}
               {/* Lot 139 (Q17 A): the part cut under the plate */}
               {object.cutDepth !== null && (
                 <span className="block text-muted-foreground" dir="auto" data-export-cut>
@@ -503,14 +586,32 @@ function Report(): JSX.Element | null {
         label={t("recommendation.warnings")}
       />
 
-      <section aria-label={t("export.inSlicer", { slicer })} className="space-y-1">
-        <h3 className="font-medium text-foreground">
-          {t("export.inSlicer", { slicer })}
+      {/* Lot 183 (Noam): the settings of the user are not changed */}
+      <SafetyNote slicer={report.slicer} presetName={report.presetName} />
+
+      {/*
+        Lot 183 (Noam): the steps in a box that catches the eye, the name
+        of the slicer as its title, numbered steps (numbers drawn by a CSS
+        counter, out of the text of each step)
+      */}
+      <section
+        aria-label={t("export.inSlicer", { slicer })}
+        className="space-y-2 rounded-md border-2 border-primary bg-primary/5 p-3"
+        data-export-steps-box
+      >
+        <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <ListChecks aria-hidden className="size-6 shrink-0 text-primary" />
+          <span dir="auto">{t("export.inSlicer", { slicer })}</span>
         </h3>
-        <ol className="list-decimal space-y-0.5 ps-5" data-export-steps>
+        <ol className="space-y-1.5 [counter-reset:step]" data-export-steps>
           {steps.map((step) => (
-            <li key={step}>
-              <span dir="auto">{step}</span>
+            <li
+              key={step}
+              className="flex gap-2 [counter-increment:step] before:flex before:size-6 before:shrink-0 before:items-center before:justify-center before:rounded-full before:bg-primary before:text-xs before:font-semibold before:text-primary-foreground before:content-[counter(step)]"
+            >
+              <span dir="auto" className="pt-0.5">
+                {step}
+              </span>
             </li>
           ))}
         </ol>

@@ -52,6 +52,23 @@ export const EXPORT_MATERIAL_FAMILIES = [
   "TPU",
 ] as const;
 
+/**
+ * Codes of the expert settings written for an object, in the order of the
+ * report (lot 183, ADR-049, Q14 to Q19 A; SLICER_EXPORT_SPEC.md 2.8.0)
+ */
+export const EXPERT_CODES = [
+  "seamCorner",
+  "seamBack",
+  "scarf",
+  "variableLayers",
+  "ironing",
+  "strongerWalls",
+  "smallPart",
+  "preciseWall",
+] as const;
+
+export type ExpertCode = (typeof EXPERT_CODES)[number];
+
 /** Largest number of objects of one export */
 export const MAX_EXPORT_OBJECTS = 500;
 
