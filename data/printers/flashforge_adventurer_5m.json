@@ -20,7 +20,7 @@
     "defaultNozzle": 0.4,
     "supportedNozzles": [0.25, 0.4, 0.6, 0.8],
     "motion": {
-      "maxPrintSpeed": null,
+      "maxPrintSpeed": 600,
       "maxTravelSpeed": 600,
       "maxAcceleration": 20000,
       "maxJerk": null

@@ -39,7 +39,7 @@
       "type": "direct_drive",
       "count": 1
     },
-    "supportedMaterials": [],
+    "supportedMaterials": ["PLA", "PETG", "TPU", "PETG-CF", "ABS", "ASA", "PA", "PC"],
     "supportedFilaments": []
   },
   "validated": false

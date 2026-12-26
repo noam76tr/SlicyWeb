@@ -1,5 +1,19 @@
 # SlicyWeb Release Notes
 
+## SlicyWeb 1.2.0 {#v1.2.0}
+
+Released in December 2026.
+
+- Nothing left to set in the slicer: SlicyWeb gives OrcaSlicer, Bambu Studio, PrusaSlicer and Cura everything each part needs; in the slicer, you only slice. OrcaSlicer and Bambu Studio: one filament file to import, no process profile. Cura: one profile per printer, filament and layer height, imported once (the export says when to import it again). PrusaSlicer: no values to copy by hand.
+- Your settings are not changed: the export window says what SlicyWeb adds in your slicer, where to save your own settings first, and shows the steps in a box.
+- Targeted supports: SlicyWeb finds where each part needs a support (steep overhangs, and every point that starts in the air, however small). The Supports button shows them in green; a click on a zone adds or removes it. They go to the slicer as painted supports (blockers in Cura).
+- Expert settings, computed for each part: seam in a corner or at the back, finer layers on gentle slopes and curves, ironing of a flat top, more walls where a part is thin or narrow, a slower outer wall for a small part.
+- Optimize Orientation also looks at the surfaces: fewer support marks and stair steps, a large flat face on the plate or at the top, and vertical round holes for a mechanical part.
+- Seen from below, the plate becomes transparent: you see the face underneath the parts.
+- File > Import… (Ctrl+I) opens STL and 3MF files together.
+- Printer profiles v1.4.0: values added for 17 printers (speeds, temperatures, materials advised by the manufacturer), among them the Elegoo Neptune 4 printers, the UltiMaker S printers, the BIQU B1 and the Snapmaker J1.
+- Projects are saved in WYPROJ 3.1.0 (your supports); SlicyWeb 1.1.0 cannot open them: install 1.2.0 on every computer you use.
+
 ## SlicyWeb 1.1.0 {#v1.1.0}
 
 Released in December 2026.

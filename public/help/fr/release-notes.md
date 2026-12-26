@@ -1,5 +1,19 @@
 # Notes de version de SlicyWeb
 
+## SlicyWeb 1.2.0 {#v1.2.0}
+
+Sortie en décembre 2026.
+
+- Plus rien à régler dans le slicer : SlicyWeb donne à OrcaSlicer, Bambu Studio, PrusaSlicer et Cura tout ce dont chaque pièce a besoin ; dans le slicer, il ne reste qu'à découper. OrcaSlicer et Bambu Studio : un seul fichier de filament à importer, plus de profil de traitement. Cura : un profil par imprimante, filament et hauteur de couche, importé une seule fois (l'export dit quand le réimporter). PrusaSlicer : plus de valeurs à recopier à la main.
+- Vos réglages ne sont pas modifiés : la fenêtre d'export dit ce que SlicyWeb ajoute dans votre slicer, où sauvegarder d'abord vos propres réglages, et montre les étapes dans un encadré.
+- Supports ciblés : SlicyWeb trouve où chaque pièce a besoin d'un support (surplombs prononcés, et tout point qui commence dans le vide, même petit). Le bouton Supports les montre en vert ; un clic sur une zone l'ajoute ou la retire. Ils vont au slicer comme supports peints (bloqueurs dans Cura).
+- Réglages experts, calculés pour chaque pièce : couture dans un coin ou à l'arrière, couches plus fines sur les pentes douces et les courbes, lissage d'un dessus plat, plus de murs là où une pièce est fine ou étroite, mur extérieur plus lent pour une petite pièce.
+- Optimiser l'orientation regarde aussi les surfaces : moins de traces de support et de marches d'escalier, une grande face plate sur le plateau ou en haut, et les trous ronds verticaux pour une pièce mécanique.
+- Vu par-dessous, le plateau devient transparent : on voit la face de dessous des pièces.
+- Fichier > Importer… (Ctrl+I) ouvre ensemble les fichiers STL et 3MF.
+- Profils d'imprimantes v1.4.0 : des valeurs ajoutées pour 17 imprimantes (vitesses, températures, matériaux conseillés par le fabricant), dont les Elegoo Neptune 4, les UltiMaker S, la BIQU B1 et la Snapmaker J1.
+- Les projets sont enregistrés en WYPROJ 3.1.0 (vos supports) ; SlicyWeb 1.1.0 ne peut pas les ouvrir : installez la 1.2.0 sur chaque ordinateur que vous utilisez.
+
 ## SlicyWeb 1.1.0 {#v1.1.0}
 
 Sortie en décembre 2026.

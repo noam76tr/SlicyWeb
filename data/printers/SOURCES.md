@@ -9,7 +9,8 @@ Rules:
 - Fans: true when a page of the manufacturer names the fan; false when no page of the manufacturer names it.
 - extruder.type: direct_drive or bowden when a page of the manufacturer says so; otherwise unknown. Since Phase 17 (decision 171 Q3 and Q4 A): the page names the type for this model or its series ("direct drive", "direct extruder", "Bowden"), quoted here; a photo, a diagram, a spare part or a review by a customer does not count.
 - supportedNozzles: the diameters published by the manufacturer for this printer; [0.4] when only the default nozzle is published.
-- Speed: a "max speed of the tool head" is the limit of every move, and gives maxPrintSpeed and maxTravelSpeed. A "printing speed" gives maxPrintSpeed only.
+- Speed (lot 186, 2026-12-26): a "printing speed" gives maxPrintSpeed only; a "travel speed" gives maxTravelSpeed only. A "max speed of the tool head" (or "XY speed") is the limit of every move: it gives maxTravelSpeed, and also maxPrintSpeed, because the tool head never prints faster than its own maximum, as long as the manufacturer publishes no printing speed of its own (decision of Noam, 2026-12-26: the tool head never prints faster than its maximum speed). When the manufacturer gives two different values (a suggested or recommended speed and a maximum), they stay separate: a suggested speed is never a maximum.
+- A value decided by Noam for his own printer (BIQU B1) is written with "decision of Noam" and the reason; it is the only exception to the first rule.
 - Bed temperature: when the manufacturer gives two values by mains voltage, the lower one (valid on every voltage) is kept.
 - supportedMaterials: the material names of the manufacturer, as written (PLA, PETG, Flex, PA-CF...), "ideal" and "capable" lists together; materials that the manufacturer marks "not recommended", or that need an option (enclosure, other hotend), are left out. The names are matched with the Material Database in Phase 8.
 - supportedFilaments: empty (filament products, Phase 9).
@@ -59,6 +60,7 @@ All the pages below were read on 2026-10-26.
 - https://www.prusa3d.com/p/prusa-core-one-for-makers/: materials supported PLA, PETG, Flex, PVA, PC, PP, CPE, PVB, advanced ABS, ASA, HIPS, PA
 - https://blog.prusa3d.com/introducing-prusa-core-one-fully-enclosed-corexy-3d-printer-with-active-temperature-control_105477/ (2024-11-19, CORE One): dual fans for active chamber temperature control (chamberFan)
 - null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk
+- speed checked again on 2026-12-26 (lot 186): https://www.prusa3d.com/p/3d-printers/for-makers/prusa-core-one/ and the blog of the CORE One give no speed in mm/s ("Fast CoreXY kinematics", 15-20 % faster than the MK4S)
 
 ## Prusa MINI+ (prusa_mini_plus.json)
 
@@ -83,7 +85,7 @@ All the pages below were read on 2026-10-26.
 - https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204%20Pro/3.%20User's%20Guide/1.User%20Manual/V1.5-2/NEPTUNE%204%20RPO%20User%20Manual-English-V1.5.pdf (user manual V1.5, technical specifications): maximum build volume 225 × 225 × 265 mm; print speed 30 to 500 mm/s; nozzle diameter 0.4 mm; maximum temperature of nozzle 300 °C; maximum temperature of hotbed 110 °C; model fan; rear cooling fan (auxiliary fan)
 - https://eu.elegoo.com/en-es/products/elegoo-neptune-4-pro-fdm-3d-printer: dual-gear direct extruder
 - null: maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
-- supportedMaterials empty: no list of materials published on the pages read
+- supportedMaterials (read on 2026-12-26, lot 186): https://www.elegoo.com/collections/mars-series/products/elegoo-neptune-4-pro-fdm-3d-printer (official Elegoo store): "Support PLA/TPU/PETG/ABS/ASA/Nylon Filaments"
 
 ---
 
@@ -200,9 +202,11 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://biqu.equipment/collections/3d-printer/products/biqu-b1-3d-printer-skr-v1-4-32bit-motherboard-tft35-b1-v3-0-dual-operation-system-fdm-impressora-3d-printer-beginner (official BIQU store, specifications): printing size 235 × 235 × 270 mm; max print speed 100 mm/s; metal extruder; dual fan cooling; filament PLA, ABS, PETG; control board BTT SKR V1.4
 - defaultNozzle 0.4 and supportedNozzles [0.4]: no nozzle diameter of the printer is published on the page (the schema needs a value)
-- null: maxNozzleTemp, maxBedTemp (not on the page), maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
+- https://cdn.shopify.com/s/files/1/1619/4791/files/BIQU-B1_USER_MANUAL_20200907.pdf (BIQU-B1 user manual, footer WWW.BIQU.EQUIPMENT, read on 2026-12-26, lot 186): "Max Temp of Nozzle 260℃"; "Max Temp of Hot Bed 100℃"; "Max Printing Speed 100mm/s"; "Normal Printing Speed 60mm/s"; "Maxium operating speed 180mm/s"
+- maxTravelSpeed null (decision of Noam, 2026-12-26): the 180 mm/s "operating speed" of the manual is not taken
+- null: maxAcceleration, maxJerk, maxChamberTemp
 - cooling: "dual fan cooling" does not say which fans
-- extruder.type unknown: checked again on 2026-12-16 (Phase 17, decision 171 Q6 A), not stated on: biqu.equipment product page ("Metal Extruder", no type), biqu.equipment 3D printer collection
+- extruder.type bowden (2026-12-26, lot 186, decision of Noam): the B1 of Noam has the Bowden extruder of origin; no page of the manufacturer names the type (checked on 2026-12-16: biqu.equipment product page "Metal Extruder", 3D printer collection; 2026-12-26: the user manual names no type). The only value of this file that does not come from a page of the manufacturer
 
 ## BIQU BX (biqu_bx.json)
 
@@ -214,9 +218,11 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://biqu3d.com/pages/biqu-hurakan-3d-printer (specifications): build volume 220 × 220 × 270 mm; suggested printing speed 60 mm/s; default speed limit (firmware) 180 mm/s; print head 1; nozzle diameter standard 0.4 mm; maximum temperature of nozzle 260 °C; maximum temperature of heated bed 100 °C; filament PLA / ABS / PETG... (any < 260 °C); firmware Klipper
 - https://biqu.equipment/collections/3d-printer/products/biqu-hurakan-diy-3d-printer (official BIQU store): the same values
-- maxPrintSpeed null: the page gives a suggested speed (60 mm/s) and the default limit of the firmware (180 mm/s), not a maximum speed of the printer
-- null: maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
-- extruder.type unknown: checked again on 2026-12-16 (Phase 17, decision 171 Q6 A), not stated on: biqu3d.com and biqu.equipment product pages (only an upgrade kit "H2 Direct Extruder" and a customer review name a type, not the printer itself)
+- read on 2026-12-26, lot 186 (Noam: printing and travel are two different values): https://www.biqu.equipment/products/biqu-hurakan-diy-3d-printer (Dimensions & Specs): "Suggested Printing Speed 60mm/s"; "Default Speed Limit (Firmware) 180mm/s"
+- maxPrintSpeed null: BIQU publishes a suggested printing speed (60 mm/s), not a maximum printing speed; the two values stay separate (decision of Noam, 2026-12-26). SlicyWeb then limits the printing to its own 100 mm/s for an unpublished speed. A video of BIQU giving 100 mm/s is not a source of the rules
+- maxTravelSpeed 180: the default speed limit of the firmware, the limit of every move
+- null: maxAcceleration, maxJerk, maxChamberTemp
+- extruder.type unknown: checked again on 2026-12-16 (Phase 17, decision 171 Q6 A), not stated on: biqu3d.com and biqu.equipment product pages (only an upgrade kit "H2 Direct Extruder" and a customer review name a type, not the printer itself); checked again on 2026-12-26 (lot 186): https://biqu.equipment/products/h2-direct-extruder-upgrade-kit-for-hurakan-3d-printer names the Hurakan only as a compatible printer, and does not say which extruder the kit replaces; a video of BIQU (H2 family) and tests by reviewers (Bowden of origin) are not sources of the rules
 - cooling: no fan named in the specifications
 
 ## Creality Ender-3 Neo (creality_ender3_neo.json)
@@ -359,14 +365,14 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204/3.%20User's%20Guide/1.User%20Manual/NEPTUNE%204%20%20User%20Manual-English-V1.7.pdf (user manual V1.7, machine parameters): maximum build volume 225 × 225 × 265 mm; print speed 30~500 mm/s; nozzle diameter 0.4 mm; maximum temperature of nozzle 300 °C; maximum temperature of heated bed 110 °C; model fan, rear cooling fan, heat break cooling fan
 - auxFan: the rear cooling fan, as for the Neptune 4 Pro in v1.0.0
-- supportedMaterials empty: no list of materials published
+- supportedMaterials (read on 2026-12-26, lot 186): https://fr.elegoo.com/products/elegoo-neptune-4-fdm-3d-printer (official Elegoo store, France): "Prise en charge des filaments PLA/TPU/PETG/ABS/ASA/Nylon"
 - null: maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://www.elegoo.com/collections/fdm-printers/products/elegoo-neptune-4-fdm-3d-printer (official Elegoo store, Neptune 4): heading "Dual-gear Direct Extruder"; "The dual-gear direct extruder features a 5.2:1 reduction ratio"
 
 ## Elegoo Neptune 4 Max (elegoo_neptune4_max.json)
 
 - https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204%20Max/3.%20User%27s%20Guide/1.User%20Manual/NEPTUNE%204%20MAX%20User%20Manual-English-V1.8.pdf (user manual V1.8, machine parameters): build volume 420 × 420 × 480 mm; print speed 30~500 mm/s; maximum acceleration 8000 mm/s²; nozzle diameter 0.4 mm; max nozzle temperature 300 °C; max heated bed temperature 85 °C (ambient 25 °C); rear cooling fan (model fan), heat break cooling fan
-- supportedMaterials empty: no list of materials published in the manual
+- supportedMaterials (read on 2026-12-26, lot 186): https://eu.elegoo.com/products/neptune-4-max-fdm-3d-printer (official Elegoo store, Europe): "Support PLA/TPU/PETG/ABS/ASA/Nylon Filaments"
 - null: maxTravelSpeed, maxJerk, maxChamberTemp
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://www.elegoo.com/collections/fdm-printers/products/neptune-4-max-fdm-3d-printer (official Elegoo store, Neptune 4 Max): heading "Dual-Gear Direct Extruder"
 
@@ -374,7 +380,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204%20Plus/3.%20User's%20Guide/1.User%20Manual/NEPTUNE%204%20PLUS%20User%20Manual-English-V1.6.pdf (user manual V1.6, machine parameters): build volume 320 × 320 × 385 mm; print speed 30~500 mm/s; maximum acceleration 12000 mm/s²; nozzle diameter 0.4 mm; max nozzle temperature 300 °C; max heated bed temperature 100 °C; rear cooling fan / model fan (FAN2), heat break cooling fan (FAN1)
 - https://us.elegoo.com/products/neptune-4-plus-fdm-3d-printer: dual-gear direct extruder
-- supportedMaterials empty: no list of materials published
+- supportedMaterials (read on 2026-12-26, lot 186): https://us.elegoo.com/products/neptune-4-plus-fdm-3d-printer (official Elegoo store, USA, specifications): "PLA/TPU/PETG/ABS/ASA/Nylon Filaments" (the same list as given by Noam)
 - null: maxTravelSpeed, maxJerk, maxChamberTemp
 
 ## Flashforge AD5X (flashforge_ad5x.json)
@@ -389,7 +395,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://www.flashforge.com/products/adventurer-5m-3d-printer (specifications): build volume 220 × 220 × 220 mm; max travel speed 600 mm/s; max acceleration 20000 mm/s²; extruder direct drive, quantity 1; nozzle diameter 0.4/0.6/0.8/0.25 mm; extruder temperature 280 °C; platform temperature 100 °C; filament PLA/PETG (0.4 mm nozzle), TPU/PLA-CF/PETG-CF (0.6 mm nozzle)
 - supportedMaterials: TPU, PLA-CF and PETG-CF need a 0.6 mm nozzle instead of the default one: left out
-- maxPrintSpeed null: the specifications give the travel speed only
+- maxPrintSpeed 600 (read on 2026-12-26, lot 186): https://www.flashforge.com/products/adventurer-5m-3d-printer?country=US (features): "600mm/s: Max Printing Speed"; https://eu.flashforge.com/fr/products/imprimante-3d-aventurier-5m (official Flashforge store, Europe, French): "600mm/s: Max Printing Speed", "Max travel speed: 600mm/s"; the specifications keep "Max travel speed: 600mm/s"
 - null: maxJerk, maxChamberTemp
 - cooling: no fan named on the page
 
@@ -397,7 +403,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://www.flashforge.com/products/adventurer-5m-pro-3d-printer (specifications): build volume 220 × 220 × 220 mm; max travel speed 600 mm/s; max acceleration 20000 mm/s²; extruder direct drive, quantity 1; nozzle diameter 0.4/0.6/0.8/0.25 mm; extruder temperature 280 °C; platform temperature 100 °C; filament PLA/PETG (0.4 mm nozzle), ABS/ASA, TPU/PLA-CF/PETG-CF (0.6/0.8 mm nozzle); dual-fan cooling prevents warping at high speed (part cooling)
 - supportedMaterials: TPU, PLA-CF and PETG-CF need a 0.6 or 0.8 mm nozzle instead of the default one: left out
-- maxPrintSpeed null: the specifications give the travel speed only
+- maxPrintSpeed 600 (read on 2026-12-26, lot 186): https://www.flashforge.com/product/adventurer-5m-pro-3d-printer (features): "600mm/s: Max Printing Speed"; https://eu.flashforge.com/fr/products/imprimante-3d-pro-aventurier-5m (official Flashforge store, Europe, French): "Vitesse maximale de 600 mm/s", "Max travel speed: 600mm/s"; the specifications keep "Max travel speed: 600mm/s"
 - null: maxJerk, maxChamberTemp
 
 ## Flashforge Creator 5 (flashforge_creator_5.json)
@@ -432,7 +438,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 ## Prusa CORE One L+ (prusa_core_one_l_plus.json)
 
 - https://www.prusa3d.com/product/prusa-core-one-l/ (CORE One L+ technical specifications; the page of the CORE One L now shows the CORE One L+): build volume 300 × 300 × 330 mm; extruder Nextruder Direct Drive; nozzles included Prusa Brass High-Flow CHT 0.4 mm and Abrasive-Resistant 0.4 mm; max nozzle temperature 290 °C (400 °C with the optional HT Hotend upgrade: left out); max heatbed temperature 120 °C; max chamber temperature 60 °C (active convection chamber); supported materials PLA, PETG, Flex, PVA, PC, PP, CPE, PVB (ABS, ASA, HIPS, PA with the Advanced Filtration option: left out)
-- null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk (not published)
+- null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk (not published; checked again on 2026-12-26, lot 186: https://www.prusa3d.com/p/3d-printers/3d-printers-for-makers/prusa-core-one-l/ gives no speed in mm/s)
 - cooling: the page names only two fans under the heatbed (convection), no part cooling, auxiliary or chamber fan
 - supportedNozzles [0.4]: only the 0.4 mm nozzles are listed
 
@@ -483,6 +489,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 ## Raise3D Pro3 (raise3d_pro3.json)
 
 - https://s1.raise3d.com/2024/08/Raise3D_Pro3-Series-Technical-Specifications_V4.7.pdf (Raise3D Pro3 Series Technical Specifications V4.7, Pro3): build volume (single extruder) 300 × 300 × 300 mm; print head travel speed 15-350 mm/s; dual-head with electronic lifting system; nozzle diameter 0.4 mm (default), 0.2/0.6/0.8/1.0 mm (available); max nozzle temperature 300 °C; max build plate temperature 120 °C; supported filaments PLA/ABS/ASA/PETG/PC/PETG ESD/TPU 95A/PVA+
+- maxTravelSpeed 150 (read on 2026-12-26, lot 186, decision of Noam): https://www.raise3d.com/fr/pro3-series/ and https://www.raise3d.com/pro3-series/ (technical specifications): "Vitesse de déplacement de la tête d'impression 15–150 mm/s", "Print Head Travel Speed 15–150 mm/s"; the PDF V4.7 linked from the same page says 15-350 mm/s: the lower value of the product page is kept
 - buildVolume: single extruder
 - null: maxPrintSpeed, maxAcceleration, maxJerk, maxChamberTemp
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://www.raise3d.com/academy/comparing-bowden-extruders-and-direct-drive-extruders/ (Raise3D Academy): "Examples of 3D printers with Direct Extruders are Raise3D's E2, Raise3D's Pro2 Series, Raise3D's Pro3 Series"
@@ -491,6 +498,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 ## Raise3D Pro3 Plus (raise3d_pro3_plus.json)
 
 - https://s1.raise3d.com/2024/08/Raise3D_Pro3-Series-Technical-Specifications_V4.7.pdf (Raise3D Pro3 Series Technical Specifications V4.7, Pro3 Plus): build volume (single extruder) 300 × 300 × 605 mm; print head travel speed 15-350 mm/s; dual-head with electronic lifting system; nozzle diameter 0.4 mm (default), 0.2/0.6/0.8/1.0 mm (available); max nozzle temperature 300 °C; max build plate temperature 120 °C; supported filaments PLA/ABS/ASA/PETG/PC/PETG ESD/TPU 95A/PVA+
+- maxTravelSpeed 150 (read on 2026-12-26, lot 186, decision of Noam): https://www.raise3d.com/fr/pro3-series/ and https://www.raise3d.com/pro3-series/ (technical specifications): "Vitesse de déplacement de la tête d'impression 15–150 mm/s", "Print Head Travel Speed 15–150 mm/s"; the PDF V4.7 linked from the same page says 15-350 mm/s: the lower value of the product page is kept
 - buildVolume: single extruder
 - null: maxPrintSpeed, maxAcceleration, maxJerk, maxChamberTemp
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://www.raise3d.com/academy/comparing-bowden-extruders-and-direct-drive-extruders/ (Raise3D Academy): "Examples of 3D printers with Direct Extruders are Raise3D's E2, Raise3D's Pro2 Series, Raise3D's Pro3 Series" (the Pro3 Plus is of the Pro3 Series)
@@ -500,8 +508,8 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://support.snapmaker.com/hc/en-us/articles/9773156785175-What-are-the-specs-of-J1 (Snapmaker support, specs of J1): build volume default mode & backup mode 300 × 200 × 200 mm, copy mode 160 × 200 × 200 mm, mirror mode 150 × 200 × 200 mm; independent dual extruders (IDEX); nozzle 0.4 mm (included), 0.2, 0.6, 0.8 mm, hardened (sold separately); max nozzle temperature 300 °C; max heated bed temperature 100 °C; supported filaments PLA, ABS, HIPS, PC, TPU, TPE, PETG, ASA, PP, PVA, PA, PA-GF, PA-CF
 - buildVolume: default mode
-- motion null: the max speed row gives five values that the page does not assign to a mode or an axis
-- null: maxAcceleration, maxJerk, maxChamberTemp
+- maxPrintSpeed 350 (read on 2026-12-26, lot 186): https://www.snapmaker.com/blog/snapmaker-j1-fast-3d-printer (Snapmaker blog, J1): "retaining the 0.1 mm layer height at the speed of 350 mm/s"; https://wiki.snapmaker.com/en/FAQ/J1 (official wiki, J1/J1s): "The maximum speed of the J1/J1s Printer is 350 mm/s" (quoted by the review of Noam; the wiki could not be read here on 2026-12-26); the support page gives the five values of its max speed row without a mode, the highest is 350
+- null: maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://blog.snapmaker.com/blog/snapmaker-j1-3d-printer-idex-made-faster/ (Snapmaker blog, J1 launch): the "dual direct drives" of the J1
 - cooling: no fan named on the page
 
@@ -525,7 +533,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 ## Sovol SV08 (sovol_sv08.json)
 
 - https://www.sovol3d.com/products/sovol-sv08-3d-printer (specifications): build volume 350 × 350 × 345 mm; max printing speed 700 mm/s; max acceleration 40000 mm/s²; planetary gear extruder; FAQ: dual-gear direct drive extruder; nozzle diameter 0.4 mm (included), 0.2, 0.6, 0.8 mm; nozzle temperature ≤ 300 °C; filaments PLA, PETG, TPU, PETG-CF, ABS, etc.
-- maxBedTemp null: a value ≤ 100 °C is on the page without a readable label
+- maxBedTemp 100 (read on 2026-12-26, lot 186, decision of Noam): Sovol SV08 user manual (copy on https://www.manualslib.com/manual/3781368/Sovol-Sv08.html): "Hot bed temperature ≤100℃"; the product page shows the same value without a readable label
 - null: maxTravelSpeed, maxJerk, maxChamberTemp
 - cooling: no fan named on the page
 
@@ -540,7 +548,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 
 - https://www.sovol3d.com/products/sovol-zero-3d-printer (product specification): build volume 152.4 × 152.4 × 152.5 mm; max printing speed 1200 mm/s; max acceleration 40000 mm/s²; nozzle brass 0.4 mm (included), 0.2, 0.6, 0.8, 1.0 mm, hardened steel 0.4 mm (included), 0.2, 0.6, 0.8, 1.0 mm; nozzle temperature ≤ 350 °C; hot bed temperature ≤ 120 °C
 - null: maxTravelSpeed, maxJerk, maxChamberTemp (chamber heating announced as an upcoming component)
-- supportedMaterials empty: no list of materials published on the page
+- supportedMaterials (read on 2026-12-26, lot 186): https://www.sovol3d.com/blogs/news/sovol-zero-review-fastest-compact-3d-printer-for-makers (Sovol blog, Sovol Zero): "You can print with PLA, PETG, TPU, PETG-CF, ABS, ASA, PA, and PC."
 - extruder.type direct_drive (read on 2026-12-16, Phase 17, decision 171 Q3 and Q4 A): https://www.sovol3d.com/blogs/news/sovol-zero-3d-printer-hands-on-review-performance-analysis (Sovol blog, Sovol Zero): "The direct drive extruder pushes filament smoothly."
 - cooling: no fan named on the page
 
@@ -557,7 +565,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 - maxBedTemp null: the page gives only the heat-up time (20 to 60 °C)
 - null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
 - cooling: no fan named on the page
-- supportedMaterials empty: the page gives "280+" materials, not a list
+- supportedMaterials (read on 2026-12-26, lot 186): https://ultimaker.com/3d-printers/s-series/ultimaker-s5/ "The S5 works with 280+ materials including the following:" Tough PLA, PLA, PETG, ABS, CPE, CPE+, Nylon, PC, TPU 95A, PP (TPU 95A written TPU, as for the Factor 4+); the same list on the French and German pages
 
 ## UltiMaker S6 (ultimaker_s6.json)
 
@@ -566,7 +574,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 - maxJerk null: the jerk is published in mm/s³, not in the unit of the Printer Schema
 - null: maxPrintSpeed, maxChamberTemp
 - cooling: no fan named on the page
-- supportedMaterials empty: the page gives "301+" materials, not a list
+- supportedMaterials (read on 2026-12-26, lot 186): https://ultimaker.com/3d-printers/s-series/ultimaker-s6/ "The S6 works with 301+ materials including the following:" Tough PLA, PLA, PETG, ABS, CPE, CPE+, Nylon, PC, TPU 95A, PP (TPU 95A written TPU, as for the Factor 4+); the same list on the French and German pages
 
 ## UltiMaker S7 (ultimaker_s7.json)
 
@@ -574,7 +582,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 - https://um-support-files.ultimaker.com/manuals/user-manual/S7/EN-UltiMaker-S7-V1.2.pdf (user manual V1.2, specifications): build volume 330 × 240 × 300 mm; nozzle 0.4 mm included, 0.25, 0.6, 0.8 mm sold separately; heated flexible build plate 20 – 125 °C; dual-extrusion print head; Air Manager fan (air extraction)
 - chamberFan: the air extraction fan of the Air Manager
 - null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp (passively heated chamber)
-- supportedMaterials empty: the pages give "280+" materials, not a list
+- supportedMaterials (read on 2026-12-26, lot 186): https://ultimaker.com/3d-printers/s-series/ultimaker-s7/ "The S7 works with 280+ materials including the following:" Tough PLA, PLA, PETG, ABS, CPE, CPE+, Nylon, PC, TPU 95A, PP (TPU 95A written TPU, as for the Factor 4+); the same list on the French and German pages
 
 ## UltiMaker S8 (ultimaker_s8.json)
 
@@ -583,7 +591,7 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 - maxJerk null: the jerk is published in mm/s³, not in the unit of the Printer Schema
 - chamberFan: the air extraction fan of the Air Manager
 - null: maxChamberTemp
-- supportedMaterials empty: the pages give "301+" materials, not a list
+- supportedMaterials (read on 2026-12-26, lot 186): https://ultimaker.com/3d-printers/s-series/ultimaker-s8/ "The S8 works with 301+ materials including the following:" Nylon CF Slide, PET CF, Tough PLA, PLA, PETG, ABS, CPE, CPE+, Nylon, PC, TPU 95A, PP (TPU 95A written TPU, as for the Factor 4+); the same list on the French and German pages
 
 ## Official sheet not found (fiche non trouvée)
 

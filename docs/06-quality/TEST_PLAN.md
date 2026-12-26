@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.24.0
+Version: 2.25.0
 
 Status: Approved
 
@@ -2555,6 +2555,26 @@ on the plate seen from below, decision 191):
   site.spec.ts (the same in the site); optimization.spec.ts (the tower 62 then 98).
 - Closure of the subject: 2 manual checks, SlicyWeb (the plate from below) and OrcaSlicer
   (the test model essai-orientation.stl optimized, its holes vertical), in LOT184.md.
+
+Result (Noam, 2026-12-25, lot 184, decision 193): all the tests passed (893 keys, 48
+channels, 1166 + 1 skipped, 120 end-to-end, 21 of the site, 7 smoke); check 1 (SlicyWeb, in
+Windows then in the site in Edge) passed: the plate laid flat, 99/100 after; View > Bottom:
+the plate transparent, the underside of the plate and its 5 holes seen, the face not cut;
+check 2 (OrcaSlicer) passed: flat, holes vertical, sliced without supports. Subject 5
+Completed.
+
+SlicyWeb 1.2.0 (2.25.0, lot 185, end of Phase 19): the tests of lot 184 with the version
+1.2.0 (help.spec.ts reads the version of package.json: the release notes and About show
+1.2.0). After the publication (release v1.2.0, a new deployment of the site, latest.json
+last), 2 checks of 2 short steps, what the tests cannot check:
+- Check 1 (Edge, the published site): https://slicyweb.pages.dev/ in an InPrivate window,
+  the licence accepted; Help > About shows "version 1.2.0 (online)"; Help > Release Notes
+  starts with SlicyWeb 1.2.0.
+- Check 2 (Windows, from 1.1.0 to 1.2.0): Help > Check For Updates in SlicyWeb 1.1.0
+  announces 1.2.0, Download opens the page of v1.2.0; installed, Help > About shows 1.2.0,
+  and Printer > Refresh Profiles ends with the profiles v1.4.0 in the printer section
+  (lot 186: printer profiles v1.4.0, published in slicyweb-profiles before the installer;
+  ProfileSync.test.ts and printer.spec.ts read the tag v1.4.0).
 ---
 
 # PERFORMANCE TESTS

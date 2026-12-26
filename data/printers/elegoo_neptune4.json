@@ -39,7 +39,7 @@
       "type": "direct_drive",
       "count": 1
     },
-    "supportedMaterials": [],
+    "supportedMaterials": ["PLA", "TPU", "PETG", "ABS", "ASA", "Nylon"],
     "supportedFilaments": []
   },
   "validated": false

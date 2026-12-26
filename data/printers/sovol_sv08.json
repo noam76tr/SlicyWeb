@@ -27,7 +27,7 @@
     },
     "thermal": {
       "maxNozzleTemp": 300,
-      "maxBedTemp": null,
+      "maxBedTemp": 100,
       "maxChamberTemp": null
     },
     "cooling": {

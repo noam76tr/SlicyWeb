@@ -21,7 +21,7 @@
     "supportedNozzles": [0.2, 0.4, 0.6, 0.8, 1],
     "motion": {
       "maxPrintSpeed": null,
-      "maxTravelSpeed": 350,
+      "maxTravelSpeed": 150,
       "maxAcceleration": null,
       "maxJerk": null
     },

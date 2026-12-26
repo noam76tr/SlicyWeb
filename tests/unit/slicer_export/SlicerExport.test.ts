@@ -226,7 +226,7 @@ describe("Settings mapper", () => {
 
     expect(known.filament_retraction_length).toBeDefined();
 
-    const unknown = mapper.map(request({ printerId: "biqu_b1" }));
+    const unknown = mapper.map(request({ printerId: "biqu_hurakan" }));
 
     expect(unknown.filament!.filament_retraction_length).toBeUndefined();
     expect(codes(unknown.warnings)).toContain("EXP_009");

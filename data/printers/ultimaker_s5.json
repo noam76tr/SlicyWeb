@@ -39,7 +39,7 @@
       "type": "bowden",
       "count": 2
     },
-    "supportedMaterials": [],
+    "supportedMaterials": ["Tough PLA", "PLA", "PETG", "ABS", "CPE", "CPE+", "Nylon", "PC", "TPU", "PP"],
     "supportedFilaments": []
   },
   "validated": false

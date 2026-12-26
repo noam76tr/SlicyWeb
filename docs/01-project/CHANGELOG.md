@@ -6114,7 +6114,7 @@ Release Type:
 Feature (Phase 19, subject 5: orientation; the plate seen from below asked by Noam; with the closure of subject 4)
 
 Status:
-In Progress (waiting for the results of Noam and the 2 checks of the closure of the subject)
+Completed (2026-12-25, lot 184 on main 848d6b0: all the tests passed, both closure checks passed, decision 193)
 
 Date:
 2026-12-25
@@ -6143,6 +6143,59 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-25): see docs/lots/LOT184.md
+- Noam (2026-12-25, decision 193): all the tests passed (1166 + 1 skipped, 120 end-to-end, 21 of the site, 7 smoke); check 1 (SlicyWeb in Windows and in the site: laid flat, 99/100, the plate transparent from below) and check 2 (OrcaSlicer: holes vertical, no support) passed
+
+---
+
+# VERSION 0.1.185
+
+Release Type:
+Release (SlicyWeb 1.2.0 for Windows and the site, end of Phase 19; with the closure of subject 5)
+
+Status:
+In Progress (waiting for the publication of Noam and the 2 checks of the release)
+
+Date:
+2026-12-25
+
+## Changed
+
+- package.json: version 1.2.0 (package-lock.json written by npm install --package-lock-only on the PC of Noam)
+- Release notes of 1.2.0 (English, French, Hebrew; public/help/<language>/release-notes.md): nothing left to set in the slicer, the note on the settings of the user, targeted supports, expert settings, the orientation and its surfaces, the plate seen from below, File > Import…, WYPROJ 3.1.0 not opened by 1.1.0
+- Closure of subject 5 (decision 185): 0.1.184 Completed, results of Noam in TEST_PLAN.md 2.25.0 and PHASES_IMPLEMENTATION_PLAN.md 2.29.0
+- Outside the code repository: latest.json 1.2.0 and the notes of the release v1.2.0 (slicyweb-releases); the README of slicyweb-releases does not change
+- KI-038 checked again: electron-builder 27 not stable (latest 26.18.0, next 27.0.0-alpha.18); npm audit --omit=dev: 0
+- No key, channel, schema or project format change
+
+## Validation Result
+
+- Linux (2026-12-25): see docs/lots/LOT185.md
+
+---
+
+# VERSION 0.1.186
+
+Release Type:
+Data (printer profiles v1.4.0, shipped in SlicyWeb 1.2.0; with lot 185)
+
+Status:
+In Progress (waiting for the signature and the publication of Noam, and the checks of the release)
+
+Date:
+2026-12-26
+
+## Changed
+
+- 17 printer profiles from the review of Noam (2026-12-26), every page read again: Flashforge Adventurer 5M and 5M Pro maxPrintSpeed 600; Elegoo Neptune 4, 4 Pro, 4 Max, 4 Plus materials PLA, TPU, PETG, ABS, ASA, Nylon; Sovol Zero materials; Sovol SV08 maxBedTemp 100 (decision of Noam, Sovol manual); BIQU B1 maxNozzleTemp 260, maxBedTemp 100 (BIQU manual), extruder bowden (decision of Noam, his own printer, the only value not from a page of the manufacturer); BIQU Hurakan maxTravelSpeed 180 (firmware limit; the suggested 60 mm/s is not a maximum, maxPrintSpeed stays null, extruder stays unknown); Snapmaker J1 maxPrintSpeed 350; Raise3D Pro3 and Pro3 Plus maxTravelSpeed 150 (product page; the PDF V4.7 says 350); UltiMaker S5, S6, S7, S8 materials (the named list of each product page)
+- data/printers/SOURCES.md: the speed rule written again (decision 195: printing speed and travel speed are two values; a maximum of the tool head gives both; a suggested speed and a maximum stay separate; Prusa CORE One+ and L+ checked again, no speed published), the exception of Noam for his own printer, the 17 sources
+- data/printers/index.json: tag v1.4.0 (index.json.sig written by npm run profiles:sign on the PC of Noam)
+- Tests: the tag v1.4.0 (ProfileSync.test.ts, printer.spec.ts); the unknown extruder of the export tests is now the BIQU Hurakan (CuraExport.test.ts, SlicerExport.test.ts)
+- Release notes of 1.2.0: the printer profiles v1.4.0 (three languages)
+- No key, channel, schema or project format change
+
+## Validation Result
+
+- Linux (2026-12-26): see docs/lots/LOT186.md
 
 ---
 

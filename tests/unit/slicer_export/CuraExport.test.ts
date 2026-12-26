@@ -351,7 +351,7 @@ describe("Cura settings mapper", () => {
   });
 
   it("does not export the retraction of an unknown extruder (EXP_009)", () => {
-    const plate = mapper.map(cura({ printerId: "biqu_b1" }));
+    const plate = mapper.map(cura({ printerId: "biqu_hurakan" }));
 
     expect(plate.process!.retraction_amount).toBeUndefined();
     expect(plate.process!.retraction_speed).toBeUndefined();

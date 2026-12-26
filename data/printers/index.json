@@ -1,7 +1,7 @@
 {
   "type": "printer-index",
   "version": "1.0.0",
-  "tag": "v1.3.0",
+  "tag": "v1.4.0",
   "profiles": [
     {
       "file": "anycubic_kobra2_max.json",
@@ -96,7 +96,7 @@
     {
       "file": "biqu_b1.json",
       "id": "biqu_b1",
-      "sha256": "e9b2215e66a8813d7b7e8f7975e75568d421c3ce1c1530f3972d99c68e182c8f"
+      "sha256": "28607a967f39b6f163c181abca042c9179a4d638dc78ebc65fec8c9935e6e0ed"
     },
     {
       "file": "biqu_bx.json",
@@ -106,7 +106,7 @@
     {
       "file": "biqu_hurakan.json",
       "id": "biqu_hurakan",
-      "sha256": "4ad1395cb3e999a6e5f07bac4efa33d4b9a659c37c04901167d16a340ea3ea36"
+      "sha256": "ba9d75af662832050e39ca56c0cdfd5bba6d34fc98a18c594d033afc4dfba74c"
     },
     {
       "file": "creality_ender3_neo.json",
@@ -221,22 +221,22 @@
     {
       "file": "elegoo_neptune4.json",
       "id": "elegoo_neptune4",
-      "sha256": "f0bb60a674b02267530d30c269c604afec4b1e3d9ea98db787e07cd6cbbdf687"
+      "sha256": "7050b7312da57715190ae33a81232508af0b2f9f6cc683e5e1a902f5c58122da"
     },
     {
       "file": "elegoo_neptune4_max.json",
       "id": "elegoo_neptune4_max",
-      "sha256": "029f593478571a2639df10bf1de43761af0c2964985f7bcc9bd93c905b6c515e"
+      "sha256": "62ee607a892085984dbd2ec38f43cd745cc640730f867edfcfef3a314a216aeb"
     },
     {
       "file": "elegoo_neptune4_plus.json",
       "id": "elegoo_neptune4_plus",
-      "sha256": "f7e4c8fbe26cb4aa3e69b68bef6e10c740f6b5eb4e2aa5354b8f55d6585baaf7"
+      "sha256": "eaefdd711e859c1bc456931aa3f90c81df334c5541c85524efeaa21c02406056"
     },
     {
       "file": "elegoo_neptune4_pro.json",
       "id": "elegoo_neptune4_pro",
-      "sha256": "78f49d5e4ee4dd82e7d46c8be3e935401ff6e8c16836b87fe47fb6ceac70d228"
+      "sha256": "c413e2775d11c52e3e8d9eade259a285fa5adde07fde90613d6c2a3342ea620f"
     },
     {
       "file": "flashforge_ad5x.json",
@@ -246,12 +246,12 @@
     {
       "file": "flashforge_adventurer_5m.json",
       "id": "flashforge_adventurer_5m",
-      "sha256": "cc9458e05a2689ceadbde01a7c78a8fbbfb616a753a99130a6f37ca7755c7fa7"
+      "sha256": "fec1a2e980ee872b1f7e0422015cdf3ce96128344ed7d49362e53ad8246564a7"
     },
     {
       "file": "flashforge_adventurer_5m_pro.json",
       "id": "flashforge_adventurer_5m_pro",
-      "sha256": "5754334fd32f40ff72843ec1730cdf5e6c0b044fcec539b48b5fdaef7d6bccaf"
+      "sha256": "c0d3b3b100708e151442e5623add80683bc46708fd28e7a7c3d56c558d8dabd5"
     },
     {
       "file": "flashforge_creator_5.json",
@@ -331,17 +331,17 @@
     {
       "file": "raise3d_pro3.json",
       "id": "raise3d_pro3",
-      "sha256": "e47cee0b933aac5cbd0e21237a6d38ef737558419ada50d01fc5d838de9b3012"
+      "sha256": "e9ec1a4b0bd5bfce6711fed047cf24108a0de9d163d6a315fafd71926ff97842"
     },
     {
       "file": "raise3d_pro3_plus.json",
       "id": "raise3d_pro3_plus",
-      "sha256": "667421dbfab18418bf9230c400206d1a4b2ea79096fb514ba0fd3659974a6ca1"
+      "sha256": "3d4bd49d9ffe91fdeeafbe6edf9c994e00ca5d77cf1c2cf8ffba5c59170df55a"
     },
     {
       "file": "snapmaker_j1.json",
       "id": "snapmaker_j1",
-      "sha256": "5a9108c9c9fa890b39748e7b6a0de77a6f839a4b35f8c13b0e19ff06efe57896"
+      "sha256": "7acfa940d4ef86aede667f976848800d042864c4d0ceeeaa47a2dca44ea61c80"
     },
     {
       "file": "snapmaker_u1.json",
@@ -361,7 +361,7 @@
     {
       "file": "sovol_sv08.json",
       "id": "sovol_sv08",
-      "sha256": "0cb5a63ea01ee744da6d4ed3145396cd1d16282a3ab04bc25c4643b5cc44e1fd"
+      "sha256": "a1a9cfee8b401f9115bd3ad7e4b43d540df27b96ed466939346d6baee28b7dcb"
     },
     {
       "file": "sovol_sv08_max.json",
@@ -371,7 +371,7 @@
     {
       "file": "sovol_zero.json",
       "id": "sovol_zero",
-      "sha256": "4e6b281f42a99fcc351fac5b6545e8d4590dfc7b40328c1fa44f168f80ad37a4"
+      "sha256": "d2aae8d4841ac86cce8b371f01305b921e9204e659fa012b7d1449e5d1cffc0e"
     },
     {
       "file": "ultimaker_factor_4_plus.json",
@@ -381,22 +381,22 @@
     {
       "file": "ultimaker_s5.json",
       "id": "ultimaker_s5",
-      "sha256": "7665b41b890d98ce656486af50e2f2bc9792b8137e2825d8d4c1699ef486ff67"
+      "sha256": "8180b8d036a2edf045a5e743513825195499366c5e635e499dbe05a9c971d4cd"
     },
     {
       "file": "ultimaker_s6.json",
       "id": "ultimaker_s6",
-      "sha256": "530086f17a78912ede5bde25e9eeafca846c1c1d29297fb1755be356bf2e6808"
+      "sha256": "de770b1184aba49e40fac3501de41a482ec0439e81392287637ea8834ce3a364"
     },
     {
       "file": "ultimaker_s7.json",
       "id": "ultimaker_s7",
-      "sha256": "a86835da2ff1a363097d5721d9442a1540d18b531bfd5585cbe5d1b7fed5f472"
+      "sha256": "5bc130ad1e95cefaf07660af695b4826e505b55bd60550ecb025f6a247e2d1d8"
     },
     {
       "file": "ultimaker_s8.json",
       "id": "ultimaker_s8",
-      "sha256": "0c786fd6f50522750d9688af7a906becce1aae5674ac58638ef65be1bfa6f7f3"
+      "sha256": "35a3faa51d2d211fc6312b664ab32e3521547861f305b38c8863b758024d6ac7"
     }
   ]
 }
