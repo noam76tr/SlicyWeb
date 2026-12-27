@@ -1,5 +1,5 @@
 {
   "format": 1,
   "algorithm": "Ed25519",
-  "signature": "/oT4XKeBEPGgEyMI1WCJRMf3ip+qnROhCSXvfV8nQ90OUY1nuW12bIE6SG/NYQqUrm+msXA2LO+kn8jpagnpAQ=="
+  "signature": "JeQP1TbdCFM8nX6MUuLW+3vdxGApbi/KHSfPh3xUdpdNRxuYmXOJfw+XDKwPQbGBlC2MuO6fsuYglmGUtrW6AQ=="
 }
