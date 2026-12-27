@@ -1,7 +1,7 @@
 {
   "type": "printer-index",
   "version": "1.0.0",
-  "tag": "v1.4.0",
+  "tag": "v1.4.1",
   "profiles": [
     {
       "file": "anycubic_kobra2_max.json",
@@ -106,7 +106,7 @@
     {
       "file": "biqu_hurakan.json",
       "id": "biqu_hurakan",
-      "sha256": "ba9d75af662832050e39ca56c0cdfd5bba6d34fc98a18c594d033afc4dfba74c"
+      "sha256": "d4c623991791fd1ea865f34ae0de5e8500a2e497305f35e656ab208df55e64e4"
     },
     {
       "file": "creality_ender3_neo.json",

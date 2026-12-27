@@ -6153,7 +6153,7 @@ Release Type:
 Release (SlicyWeb 1.2.0 for Windows and the site, end of Phase 19; with the closure of subject 5)
 
 Status:
-In Progress (waiting for the publication of Noam and the 2 checks of the release)
+Completed (2026-12-27, lots 185 and 186 on main be4dcf7, SlicyWeb 1.2.0 published, decision 196)
 
 Date:
 2026-12-25
@@ -6170,6 +6170,7 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-25): see docs/lots/LOT185.md
+- Noam (2026-12-27, decision 196): all the tests passed (893 keys, 48 channels, 1166 + 1 skipped, 120 end-to-end after one failure of viewport.spec.ts in the full series, fixed at lot 187, 21 of the site, 7 smoke); published (code repository in 1.2.0 with index.json.sig, slicyweb-profiles v1.4.0, release v1.2.0, latest.json 1.2.0, the site in 1.2.0), checked on GitHub by his reviewer; check 1 (Edge, the site: 1.2.0) and check 2 (1.1.0 announces 1.2.0, installed, What's New at the first start, About 1.2.0, profiles v1.4.0) passed
 
 ---
 
@@ -6179,7 +6180,7 @@ Release Type:
 Data (printer profiles v1.4.0, shipped in SlicyWeb 1.2.0; with lot 185)
 
 Status:
-In Progress (waiting for the signature and the publication of Noam, and the checks of the release)
+Completed (2026-12-27, profiles v1.4.0 signed and published, shipped in SlicyWeb 1.2.0, decision 196)
 
 Date:
 2026-12-26
@@ -6196,6 +6197,32 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-26): see docs/lots/LOT186.md
+- Noam (2026-12-27, decision 196): the 4 index.json of slicyweb-profiles have a valid signature with the key of the code; data/printers of the code repository identical to slicyweb-profiles; the profiles v1.4.0 shown by SlicyWeb 1.2.0
+
+---
+
+# VERSION 0.1.187
+
+Release Type:
+Closure (Phase 19 Completed; one end-to-end test; printer profiles v1.4.1)
+
+Status:
+In Progress (waiting for the results, the signature and the publication of Noam)
+
+Date:
+2026-12-27
+
+## Changed
+
+- Phase 19, Targeted Supports And Expert Settings, Completed (decision 196): SlicyWeb 1.2.0 published for Windows and the site with the printer profiles v1.4.0; PHASES_IMPLEMENTATION_PLAN.md 2.30.0, ROADMAP.md 2.7.1, TEST_PLAN.md 2.25.1
+- 0.1.185 and 0.1.186 Completed
+- tests/e2e/viewport.spec.ts: "seen from below" named the menu View with exact: true (not Reset View of the menu still open) and waits until the View menu is closed before it opens it again; it failed once in the full series of Noam (strict mode violation)
+- Printer profiles v1.4.1 (decision 197): BIQU Hurakan maxPrintSpeed 150 (decision of Noam; suggested 60, firmware limit 180); SOURCES.md: the rule of the firmware maximum; index.json tag v1.4.1 (index.json.sig by npm run profiles:sign); the tag v1.4.1 in ProfileSync.test.ts and printer.spec.ts
+- No code, key, channel, schema or project format change
+
+## Validation Result
+
+- Linux (2026-12-27): see docs/lots/LOT187.md
 
 ---
 

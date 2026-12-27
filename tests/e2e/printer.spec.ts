@@ -424,7 +424,7 @@ test("enters a printer of the user, uses it and deletes it", async ({
 test("shows the profiles in use and refreshes them", async ({ launch }) => {
   const { window: page, errors, app } = await launch();
   const tag = (key: string) =>
-    en[key as keyof typeof en].replace("{tag}", "v1.4.0");
+    en[key as keyof typeof en].replace("{tag}", "v1.4.1");
 
   await expect(
     page
@@ -447,7 +447,7 @@ test("shows the profiles in use and refreshes them", async ({ launch }) => {
   });
   // "Updated" names the tag of the first list updated: the printers, or
   // another list when the printers of the repository are older than those
-  // of the application (lot 186: v1.4.0 here, v1.3.0 in the repository
+  // of the application (lot 187: v1.4.1 here, v1.4.0 in the repository
   // until it is published)
   const text = (await status.textContent()) ?? "";
   const updated = new RegExp(

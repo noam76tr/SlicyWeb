@@ -113,11 +113,23 @@ test("seen from below, the plate is transparent; from above it is not", async ({
   await expect(viewport).toHaveAttribute("data-plate", "true");
   await expect(viewport).not.toHaveAttribute("data-plate-below");
 
-  await window.getByRole("menuitem", { name: en["menu.view"] }).click();
-  await window.getByRole("menuitem", { name: en["view.bottom"] }).click();
-  await expect(viewport).toHaveAttribute("data-plate-below", "true");
+  // exact: "View" alone, not "Reset View" of the View menu
+  const viewMenu = window.getByRole("menuitem", {
+    name: en["menu.view"],
+    exact: true,
+  });
+  const bottom = window.getByRole("menuitem", {
+    name: en["view.bottom"],
+    exact: true,
+  });
 
-  await window.getByRole("menuitem", { name: en["menu.view"] }).click();
+  await viewMenu.click();
+  await bottom.click();
+  await expect(viewport).toHaveAttribute("data-plate-below", "true");
+  // The View menu closed before it opens again (lot 187)
+  await expect(bottom).toBeHidden();
+
+  await viewMenu.click();
   await window
     .getByRole("menuitem", { name: en["view.top"], exact: true })
     .click();

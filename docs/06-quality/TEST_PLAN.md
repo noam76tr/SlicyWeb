@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.25.0
+Version: 2.25.1
 
 Status: Approved
 
@@ -2575,6 +2575,15 @@ last), 2 checks of 2 short steps, what the tests cannot check:
   and Printer > Refresh Profiles ends with the profiles v1.4.0 in the printer section
   (lot 186: printer profiles v1.4.0, published in slicyweb-profiles before the installer;
   ProfileSync.test.ts and printer.spec.ts read the tag v1.4.0).
+
+Result (Noam, 2026-12-27, lots 185 and 186, decision 196): all the tests passed (893 keys, 48
+channels, 1166 + 1 skipped, 120 end-to-end, 21 of the site, 7 smoke); check 1 (Edge, the
+site: 1.2.0) and check 2 (1.1.0 announces 1.2.0, installed, What's New at the first start,
+About 1.2.0, the profiles v1.4.0) passed. Phase 19 Completed. viewport.spec.ts ("seen from
+below") failed once in the full series (the name View also matched Reset View of the menu
+still open): lot 187 names it exactly and waits until the menu is closed. Lot 187 also
+brings the printer profiles v1.4.1 (BIQU Hurakan): ProfileSync.test.ts and printer.spec.ts
+read the tag v1.4.1.
 ---
 
 # PERFORMANCE TESTS

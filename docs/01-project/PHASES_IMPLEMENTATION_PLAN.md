@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.29.0
+Version: 2.30.0
 
 Status: Approved
 
@@ -2493,7 +2493,7 @@ npm run test:e2e:web (19 tests, with _headers, the smoke set and, lot 177 v3, th
 
 # TARGETED SUPPORTS, EXPERT SETTINGS, ZERO SETTING IN THE SLICER
 
-Status: In Progress (opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181, Completed (decision 188); subject 3 at lot 182, Completed (decision 189); subject 4 at lot 183, Completed (decision 192); subject 5 at lot 184, Completed (decision 193); SlicyWeb 1.2.0 at lot 185)
+Status: Completed (2026-12-27, lot 187, decision 196: SlicyWeb 1.2.0 published for Windows and the site, with the printer profiles v1.4.0, both checks of the release passed; opened by Noam on 2026-12-21; subject 1 at lot 179; analysis and questions of the other subjects at lot 180, answers = decision 187, ADR-049; subject 2 at lot 181, Completed (decision 188); subject 3 at lot 182, Completed (decision 189); subject 4 at lot 183, Completed (decision 192); subject 5 at lot 184, Completed (decision 193); SlicyWeb 1.2.0 at lot 185, with the printer profiles v1.4.0 at lot 186, Completed (decision 196))
 
 Goal (Noam, 2026-12-21): from an STL or 3MF file imported (no design of objects), give the slicer everything it needs so that each part comes out as precise and smooth as possible. SlicyWeb makes no G-code; in the slicer, only slicing is left, without any setting.
 
@@ -2504,7 +2504,7 @@ Subjects (order and contents asked at lot 180, Q2):
 - Subject 3, targeted supports (Completed, lot 182; tests and 2 checks of Noam on 2026-12-22, decision 189; Q6 to Q10, Q24 to Q26; SUPPORT_GENERATION_SPEC.md 1.2.0, SLICER_EXPORT_SPEC.md 2.7.0): the zones of support computed by SlicyWeb (more than 60 degrees, not on the plate, zones under 4 mm2 and bridges under 10 mm left out), the islands always supported whatever their size (precision of Noam, decision 187; a test with a model with a small island), enforcers only in OrcaSlicer, Bambu Studio and PrusaSlicer, blockers in Cura, type per part, supports on the plate only when no zone is above the part, the preview in green and the correction by a click; WYPROJ 3.1.0 (fields added, Q4 A)
 - Subject 4, expert settings (Completed, lot 183 v3; tests and 2 checks of Noam on 2026-12-25, decision 192; Q14 to Q20; SLICER_EXPORT_SPEC.md 2.8.0): seam, variable layer height, ironing, stronger walls in the fragile zones, small parts, precise outer wall, computed at the export for each object; with the request of Noam on the export window (decision 189): the note "Your settings are not changed" checked in the code of each slicer, where to save them, the steps in a box with the name of the slicer
 - Subject 5, orientation (Completed, lot 184; tests and 2 checks of Noam on 2026-12-25, decision 193; Q11 to Q13; AI_ENGINE_SPEC.md 1.3.0, GUI_SPEC.md 2.19.0): a surface score Q, vertical round holes of a mechanical part; with the request of Noam (decision 191): the plate becomes transparent when the camera looks at the part from below (as OrcaSlicer and Cura), in Windows and in the site
-- Then SlicyWeb 1.2.0 for Windows and the site (Q3 A; lot 185: the version, the release notes, the steps of the publication; Phase 19 Completed after the publication and the 2 checks of Noam). At the closure of each subject: 2 checks at most, with OrcaSlicer and Cura, of 2 short steps each (Q27 A)
+- Then SlicyWeb 1.2.0 for Windows and the site (Completed, lots 185 and 186, published on 2026-12-27, decision 196; Q3 A; lot 185: the version, the release notes, the steps of the publication; lot 186: the printer profiles v1.4.0, decisions 194 and 195). At the closure of each subject: 2 checks at most, with OrcaSlicer and Cura, of 2 short steps each (Q27 A)
 
 electron-builder 27 checked again at the start of the phase (KI-038): not stable on 2026-12-21 (latest 26.18.0, next 27.0.0-alpha.18).
 
@@ -2517,6 +2517,8 @@ Lots:
 - Lot 183 (2026-12-22, decision 189): subject 4 and the export window, with the closure of subject 3 (decision 185); v2 (decision 190): never variable layers with organic supports; v3 (decision 191): no code, the check of Cura written again; validated by Noam (decision 192)
 - Lot 184 (2026-12-25, decision 192): subject 5, with the closure of subject 4 (decision 185); validated by Noam (decision 193)
 - Lot 185 (2026-12-25, decision 193): closure of subject 5 and SlicyWeb 1.2.0 (package.json, release notes in three languages, latest.json, notes of the release); electron-builder 27 still not stable (KI-038: latest 26.18.0, next 27.0.0-alpha.18), npm audit --omit=dev 0
+- Lot 186 (2026-12-26, decisions 194 and 195): printer profiles v1.4.0 (17 printers, the speed rule of SOURCES.md), in the same delivery as lot 185
+- Lot 187 (2026-12-27, decision 196): closure of Phase 19, documents and one end-to-end test (viewport.spec.ts: the menu View named exactly, the View menu closed before it opens again); Phase 19 Completed
 
 ## Validation (subject 1)
 
@@ -2544,7 +2546,7 @@ Result (Noam, 2026-12-25, decision 193): passed (TEST_PLAN.md 2.25.0).
 
 ## Validation (SlicyWeb 1.2.0)
 
-The same tests as lot 184 with the version 1.2.0; npm run dist gives SlicyWeb-Setup-1.2.0.exe; release v1.2.0 in slicyweb-releases, a new deployment of the project slicyweb on Cloudflare Pages, then latest.json. 2 checks (TEST_PLAN.md 2.25.0): the published site shows 1.2.0 in Edge; SlicyWeb 1.1.0 for Windows finds 1.2.0 and installs it. Then Phase 19 Completed.
+The same tests as lot 184 with the version 1.2.0; npm run dist gives SlicyWeb-Setup-1.2.0.exe; release v1.2.0 in slicyweb-releases, a new deployment of the project slicyweb on Cloudflare Pages, then latest.json. 2 checks (TEST_PLAN.md 2.25.0): the published site shows 1.2.0 in Edge; SlicyWeb 1.1.0 for Windows finds 1.2.0 and installs it. Then Phase 19 Completed: done (lot 187, decision 196; Noam, 2026-12-27: all the tests passed, the publication checked on GitHub by his reviewer, both checks passed, the profiles v1.4.0 in 1.2.0).
 
 ---
 
