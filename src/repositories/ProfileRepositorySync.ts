@@ -6,9 +6,13 @@
  * noam76tr/slicyweb-profiles (ADR-032, D5; ADR-033, D7): the printers
  * (index.json at the root), the materials (materials/index.json) or the
  * filaments (filaments/index.json), or the mapping files of the slicers
- * (templates/index.json, lot 148, ADR-046 Q11 A). PrinterRepositorySync,
- * MaterialRepositorySync, FilamentRepositorySync and
- * TemplateRepositorySync give the list:
+ * (templates/index.json, lot 148, ADR-046 Q11 A), or the filament systems
+ * of the printers (filament-systems/index.json, Phase 20, ADR-050).
+ * PrinterRepositorySync, MaterialRepositorySync, FilamentRepositorySync,
+ * TemplateRepositorySync and FilamentSystemRepositorySync give the list.
+ * Each list reads only its own folder, at fixed addresses: a folder of
+ * the repository that a version of SlicyWeb does not know is never read
+ * by it (SlicyWeb 1.0 to 1.2 and filament-systems/, decision 199):
  * 1. the index.json of the list is read on the default branch (main): it
  *    gives the tag of the published profiles and the SHA-256 of each
  *    file (Profile Repository Index Schema, type of the list);
@@ -161,7 +165,7 @@ export interface ProfileDownloadOptions {
 /** One list of profiles of the repository */
 export interface ProfileList<P> {
   /** Folder of the list in the repository: "" (root) or "materials/" */
-  folder: "" | "materials/" | "filaments/" | "templates/";
+  folder: "" | "materials/" | "filaments/" | "templates/" | "filament-systems/";
   /** Schema of its index.json */
   indexSchema: ProfileIndexParser;
   /** Schema of a profile file (Repository Data Schema envelope) */

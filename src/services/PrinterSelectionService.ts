@@ -32,7 +32,10 @@
  *   updated, they are read again (MaterialSelectionService.reload); the
  *   message is the one of the three lists together. The mapping files of
  *   the slicers (templates, lot 148) are checked by the same call and
- *   count in the same message; the window reads none of them.
+ *   count in the same message; the window reads none of them. The
+ *   filament systems of the printers (Phase 20, ADR-050) come with the
+ *   printers (printer:getAll, filamentSystems) and are checked by the
+ *   same call: when they were updated, the printers are read again.
  *
  * The window never reads a profile file: printers come only through the
  * printer:* channels (ADR-032, D4). Outside Electron (no window.slicyWeb),
@@ -50,6 +53,7 @@
 
 import { z } from "zod";
 
+import { FilamentSystemSchema } from "../schemas/FilamentSystemSchema";
 import { PrinterSchema } from "../schemas/PrinterSchema";
 import { MaterialSelectionService } from "./MaterialSelectionService";
 import { PrinterPreferencesSchema } from "../schemas/UserPreferencesSchema";
@@ -71,6 +75,7 @@ const PrintersResponseSchema = z.object({
     printers: z.array(PrinterSchema),
     userPrinterIds: z.array(z.string()).default([]),
     profiles: ProfilesStatusSchema.nullable().default(null),
+    filamentSystems: z.array(FilamentSystemSchema).default([]),
   }),
 });
 
@@ -99,6 +104,7 @@ const RefreshResponseSchema = z.object({
       materials: ListCheckSchema,
       filaments: ListCheckSchema,
       templates: ListCheckSchema,
+      filamentSystems: ListCheckSchema,
     })
     .partial()
     .default({}),
@@ -220,6 +226,7 @@ async function readPrinters(bridge: Bridge): Promise<Printer[] | null> {
   store.setPrinters(printers);
   store.setUserPrinterIds(result.data.data.userPrinterIds);
   store.setProfiles(result.data.data.profiles);
+  store.setFilamentSystems(result.data.data.filamentSystems);
 
   return printers;
 }
@@ -361,10 +368,16 @@ export const PrinterSelectionService = {
         return;
       }
 
-      const { status, profiles, materials, filaments, templates } =
-        result.data.data;
+      const {
+        status,
+        profiles,
+        materials,
+        filaments,
+        templates,
+        filamentSystems,
+      } = result.data.data;
 
-      if (status === "updated") {
+      if (status === "updated" || filamentSystems?.status === "updated") {
         await followSelection((await readPrinters(bridge)) ?? []);
       }
 
@@ -381,6 +394,7 @@ export const PrinterSelectionService = {
         materials?.status,
         filaments?.status,
         templates?.status,
+        filamentSystems?.status,
       ]);
 
       if (force || combined === "updated") {
@@ -390,6 +404,7 @@ export const PrinterSelectionService = {
           materials,
           filaments,
           templates,
+          filamentSystems,
         ].find((list) => list?.status === "updated");
 
         usePrinterStore

@@ -44,6 +44,12 @@
  * false when one of the lists failed, with the errors of each failed
  * list. The mapping files of the slicers (templates, lot 148, ADR-046
  * Q11 A) are checked the same way and give their result in templates.
+ *
+ * Phase 20, subject 1 (ADR-050; decision 199 of Noam): printer:getAll
+ * also gives the filament systems of the printers (filamentSystems, one
+ * per printer that has a file); printer:refresh checks their list
+ * (filament-systems/ of the repository) and gives its result in
+ * filamentSystems.
  */
 
 import { ipcMain } from "electron";
@@ -52,6 +58,7 @@ import { z } from "zod";
 import { LIMIT_REASON } from "../../constants/ProfileFileConstants";
 import type { PrinterChangeResult } from "../../printer_database/PrinterManager";
 import { PrinterSchema } from "../../schemas/PrinterSchema";
+import type { FilamentSystemService } from "../../services/FilamentSystemService";
 import type { PrinterService } from "../../services/PrinterService";
 import {
   syncError,
@@ -102,6 +109,8 @@ export interface OtherProfileSyncs {
   filaments?: ProfileSyncService;
   /** The mapping files of the slicers (lot 148) */
   templates?: ProfileSyncService;
+  /** The filament systems of the printers (Phase 20, ADR-050) */
+  filamentSystems?: ProfileSyncService;
 }
 
 /** Logs the result of a check of one list */
@@ -149,6 +158,7 @@ export class PrinterIPC {
     private readonly printerService: PrinterService,
     private readonly profileSync: ProfileSyncService | null = null,
     private readonly otherSyncs: OtherProfileSyncs = {},
+    private readonly filamentSystemService: FilamentSystemService | null = null,
   ) {}
   private createResponse(
     channel: string,
@@ -177,12 +187,14 @@ export class PrinterIPC {
           const printers = this.printerService.getPrinters();
           const userPrinterIds = this.printerService.getUserPrinterIds();
           const profiles = this.profileSync?.status() ?? NO_SYNC;
+          const filamentSystems =
+            this.filamentSystemService?.getFilamentSystems() ?? [];
 
           const response = this.createResponse(
             "printer:getAll",
             requestId,
             true,
-            { printers, userPrinterIds, profiles },
+            { printers, userPrinterIds, profiles, filamentSystems },
           );
 
           return IPCResponseSchema.parse(response);
@@ -383,19 +395,28 @@ export class PrinterIPC {
             );
           }
 
-          const [result, materials, filaments, templates] = await Promise.all([
-            this.profileSync.check(force),
-            this.otherSyncs.materials?.check(force),
-            this.otherSyncs.filaments?.check(force),
-            this.otherSyncs.templates?.check(force),
-          ]);
+          const [result, materials, filaments, templates, filamentSystems] =
+            await Promise.all([
+              this.profileSync.check(force),
+              this.otherSyncs.materials?.check(force),
+              this.otherSyncs.filaments?.check(force),
+              this.otherSyncs.templates?.check(force),
+              this.otherSyncs.filamentSystems?.check(force),
+            ]);
 
           logCheck("Printer", result);
           if (materials) logCheck("Material", materials);
           if (filaments) logCheck("Filament", filaments);
           if (templates) logCheck("Mapping", templates);
+          if (filamentSystems) logCheck("Filament system", filamentSystems);
 
-          const checks = [result, materials, filaments, templates];
+          const checks = [
+            result,
+            materials,
+            filaments,
+            templates,
+            filamentSystems,
+          ];
           const errors = [
             ...new Set(
               checks.flatMap((check) =>
@@ -418,6 +439,9 @@ export class PrinterIPC {
               ...(materials ? { materials: list(materials) } : {}),
               ...(filaments ? { filaments: list(filaments) } : {}),
               ...(templates ? { templates: list(templates) } : {}),
+              ...(filamentSystems
+                ? { filamentSystems: list(filamentSystems) }
+                : {}),
             },
             errors,
           );

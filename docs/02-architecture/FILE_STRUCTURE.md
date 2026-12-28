@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.21.0
+Version: 2.22.0
 
 Status: Approved
 
@@ -83,6 +83,7 @@ data/
 │   ├── filaments/                      = profils de filaments Official (un fichier JSON par gamme, SOURCES.md, index.json)
 │   ├── materials/                      = profils de matériaux Official (un fichier JSON par famille, SOURCES.md, index.json)
 │   ├── presets/                        = presets Official (un fichier JSON par catégorie, 11 presets, phase 10)
+│   ├── filament-systems/               = nombre de filaments des imprimantes (un fichier JSON par imprimante, SOURCES.md, index.json ; lot 189, ADR-050)
 │   ├── printers/                       = profils d'imprimantes Official (un fichier JSON par imprimante, SOURCES.md, index.json)
 │   └── templates/                      = données de l'export vers le slicer : bambu_family/mapping.json (OrcaSlicer, Bambu Studio), SOURCES.md (lot 117), cura_family/mapping.json (Cura, lot 118), prusa_family/mapping.json (PrusaSlicer, lot 119), index.json (lot 148 : fichiers publiés dans templates/ de slicyweb-profiles)
 
@@ -559,6 +560,7 @@ src/repositories/
 ├── MaterialRepositorySync.ts  = the materials, folder materials/ (Phase 8)
 ├── FilamentRepositorySync.ts  = the filaments, folder filaments/ (Phase 8)
 ├── TemplateRepositorySync.ts  = the mapping files of the slicers, folder templates/ (lot 148)
+├── FilamentSystemRepositorySync.ts = the filament systems of the printers, folder filament-systems/ (lot 189, ADR-050)
 ├── ProfileSignature.ts        = check of index.json.sig, Ed25519, Web Crypto (lot 148)
 └── AppUpdateCheck.ts          = search for a new version in latest.json of slicyweb-releases, without Electron (lot 154, v5)
 ```
@@ -611,6 +613,7 @@ src/schemas/
 ├── AppUpdateSchema.ts         = latest.json of slicyweb-releases, version pattern (lot 154, v5)
 ├── ErrorSchema.ts
 ├── FilamentSchema.ts
+├── FilamentSystemSchema.ts    = filament system of a printer and its file (lot 189, ADR-050)
 ├── MaterialSchema.ts
 ├── PrintPresetSchema.ts
 ├── PrinterSchema.ts
@@ -876,6 +879,8 @@ src/services/
 
 ├── AnalysisService.ts         = automatic analysis, Tools menu, validation and storage of the results (Phase 9)
 ├── FilamentService.ts
+├── FilamentSystemService.ts   = filament systems of the printers in the main process, SCH_001 (lot 189, ADR-050)
+├── FilamentCapacity.ts        = the line Filaments of the Printer section (lot 189, ADR-050)
 ├── MaterialService.ts
 ├── PrinterService.ts
 ├── ProjectService.ts          = New, Open, Save, Save As, Close, recent projects, automatic save and recovery for the window (Phase 13)
@@ -947,6 +952,7 @@ src/types/
 ├── Printer.ts
 ├── Material.ts
 ├── Filament.ts
+├── FilamentSystem.ts          = number of filaments of a printer (lot 189, ADR-050)
 ├── PrintPreset.ts
 ├── Analysis.ts
 ├── Classification.ts
@@ -1062,6 +1068,8 @@ tests/
 │   │       └── UndoRedoShortcuts.test.ts = keys of undo and redo (Phase 6)
 │   ├── importer/
 │   │   └── ThreeMFPlates.test.ts = plates of a 3MF file of Bambu Studio and OrcaSlicer, MF_005 (lot 135)
+│   ├── filament_systems/
+│   │   └── FilamentSystems.test.ts = data/filament-systems/, schema, service, line Filaments, SYNC_004 (lot 189)
 │   ├── i18n/
 │   │   └── NumberFormatter.test.ts = numbers in the format of the language (lot 81)
 │   ├── material_database/
@@ -1084,6 +1092,7 @@ tests/
 │   │   ├── AppUpdateCheck.test.ts = versions, latest.json, errors and limit of the server, page refused (lot 154, v5)
 │   │   ├── PrinterRepositorySync.test.ts = download of the profile repository (Phase 7)
 │   │   ├── ProfileSignature.test.ts = signature of index.json with the key of the tests (lot 148)
+│   │   ├── OldVersionUpdate.test.ts = the profiles v1.5.0 with filament-systems/ accepted by the lists of SlicyWeb 1.2.0 (lot 189)
 │   │   └── TemplateRepositorySync.test.ts = mapping files of templates/, their cache, read by the export (lot 148)
 │   ├── renderer/
 │   │   ├── NavigationCube.test.ts = navigation cube: faces, axes, face looked at (lot 74)
@@ -1209,7 +1218,7 @@ scripts/
     ├── web-app-data.d.mts     = types of web-app-data.mjs (lot 171)
     ├── web-headers.mjs        = _headers of the site for Cloudflare Pages (lot 177)
     ├── web-headers.d.mts      = types of web-headers.mjs (lot 177)
-    ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/ or data/templates/index.json (-- vX.Y.Z materials, filaments, templates)
+    ├── generate-profile-index.mjs = writes data/printers/index.json (npm run profiles:index -- vX.Y.Z), data/materials/, data/filaments/, data/templates/ or data/filament-systems/index.json (-- vX.Y.Z materials, filaments, templates, filament-systems)
     ├── profile-signing.mjs    = key file, password, public key of the application, folder to publish (shared, lot 148)
     ├── profiles-keygen.mjs    = npm run profiles:keygen: the key pair, then signs (lot 148)
     └── profiles-sign.mjs      = npm run profiles:sign: writes index.json.sig next to the four index.json (lot 148)

@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.25.1
+Version: 2.26.0
 
 Status: Approved
 
@@ -2584,6 +2584,32 @@ below") failed once in the full series (the name View also matched Reset View of
 still open): lot 187 names it exactly and waits until the menu is closed. Lot 187 also
 brings the printer profiles v1.4.1 (BIQU Hurakan): ProfileSync.test.ts and printer.spec.ts
 read the tag v1.4.1.
+
+Phase 20, subject 1 (2.26.0, lot 189, ADR-050, decision 199 Q3 to Q15 A): number of filaments
+of the printers and printer profiles v1.5.0.
+- Unit: OldVersionUpdate.test.ts (precision of Noam on Q4): a fake repository holds the
+  profiles v1.5.0 as they will be published (data/printers/ at the root, materials/,
+  filaments/, templates/ and the new filament-systems/, each index.json signed); the four
+  lists of SlicyWeb 1.2.0 (PrinterRepositorySync, MaterialRepositorySync,
+  FilamentRepositorySync, TemplateRepositorySync, unchanged since 1.2.0) all succeed, every
+  printer valid with the strict Printer Schema, and none of their requests reads
+  filament-systems/; the index of the printers lists printer profiles only; the list of
+  1.3.0 (FilamentSystemRepositorySync) reads only filament-systems/. The same test without
+  its last case passed on the exact code of 1.2.0 (main be4dcf7) and of 1.0.1 (784930c) with
+  the data of v1.5.0 (Linux, 2026-12-28).
+- Unit: FilamentSystems.test.ts (every file of data/filament-systems/ valid, names a printer,
+  in index.json with its SHA-256 and in SOURCES.md; toolheads = extruder.count; H2C 24 and
+  7; no file for the CORE One L+ and the XL+; the schema refuses an unknown field, 0, more
+  without the accessory, another id; FilamentSystemService and SCH_001; FilamentCapacity;
+  SYNC_004 for a file of another printer); PrinterProfiles.test.ts (87 printers, SOURCES.md
+  read on 2026-12-28); the tag v1.5.0 in ProfileSync.test.ts; 87 printers in
+  PrinterRepositorySync.test.ts.
+- End-to-end: printer.spec.ts (87 printers and the printer of the user; the line Filaments:
+  "Up to 16 filaments with AMS (accessory)" for the X1 Carbon, "One filament at a time" for
+  the Ender-3 V3 SE; the tag v1.5.0); site.spec.ts and files.spec.ts (the 404 of
+  filament-systems/ written by the browser until the profiles v1.5.0 are published is not
+  an error, siteFixtures.ts notYetPublished; 20 requests at most for 5 lists).
+- No manual check during the subject (closure: 2 at most, OrcaSlicer and Cura).
 ---
 
 # PERFORMANCE TESTS

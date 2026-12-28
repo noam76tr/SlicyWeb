@@ -15,8 +15,9 @@
  *   the last check (Printer > Refresh Profiles; Phase 7 lot 62). The
  *   setting "Check for profile updates automatically" is in the
  *   Preferences window since lot 114 (Q8 A);
- * - the selected printer shows its Brand, Model, Build Volume, Nozzle
- *   and Printer Limits. A limit not published by the manufacturer
+ * - the selected printer shows its Brand, Model, Build Volume, Nozzle,
+ *   Filaments (Phase 20, ADR-050, Q6 A: "Up to 16 filaments with AMS
+ *   (accessory)", FilamentCapacity) and Printer Limits. A limit not published by the manufacturer
  *   (null) is shown as "Not published", never as 0 (DATA_SCHEMA.md 3.5.0).
  *
  * The choice goes through PrinterSelectionService, which saves it as the
@@ -34,6 +35,10 @@
 import { useMemo } from "react";
 
 import { formatQuantities, formatQuantity } from "../../i18n/NumberFormatter";
+import {
+  filamentCapacity,
+  type FilamentCapacity,
+} from "../../services/FilamentCapacity";
 import { PrinterSelectionService } from "../../services/PrinterSelectionService";
 import { usePrinterStore } from "../../state/printerStore";
 import type { Printer } from "../../types/Printer";
@@ -59,15 +64,49 @@ function groupByBrand(printers: Printer[]): [string, Printer[]][] {
 interface RowProps {
   label: string;
   value: string;
+  testId?: string;
 }
 
-function Row({ label, value }: RowProps): JSX.Element {
+function Row({ label, value, testId }: RowProps): JSX.Element {
   return (
-    <div className="flex justify-between gap-2">
+    <div className="flex justify-between gap-2" data-testid={testId}>
       <dt>{label}</dt>
       <dd className="text-end text-foreground tabular-nums">{value}</dd>
     </div>
   );
+}
+
+/** Text of the line Filaments */
+function capacityText(
+  capacity: FilamentCapacity,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  switch (capacity.kind) {
+    case "single":
+      return t("printer.filaments.single");
+    case "toolheads":
+      return t("printer.filaments.toolheads", {
+        count: capacity.limit,
+        heads: capacity.toolheads,
+      });
+    case "notPublished":
+      return t("printer.filaments.notPublished", { system: capacity.system });
+    case "system": {
+      const text = t(
+        capacity.requiresAccessory
+          ? "printer.filaments.withAccessory"
+          : "printer.filaments.included",
+        { count: capacity.limit, system: capacity.system },
+      );
+
+      return capacity.withoutAccessory === null
+        ? text
+        : `${text} · ${t("printer.filaments.withoutAccessory", {
+            count: capacity.withoutAccessory,
+            system: capacity.system,
+          })}`;
+    }
+  }
 }
 
 export default function PrinterSection(): JSX.Element {
@@ -79,6 +118,7 @@ export default function PrinterSection(): JSX.Element {
   const projectPrinter = usePrinterStore((state) => state.projectPrinter);
   const profiles = usePrinterStore((state) => state.profiles);
   const profilesMessage = usePrinterStore((state) => state.profilesMessage);
+  const filamentSystems = usePrinterStore((state) => state.filamentSystems);
   const userPrinters = useMemo(
     () => printers.filter((printer) => userPrinterIds.includes(printer.id)),
     [printers, userPrinterIds],
@@ -189,6 +229,14 @@ export default function PrinterSection(): JSX.Element {
                 "mm",
                 language,
               )}
+            />
+            <Row
+              label={t("printer.filaments")}
+              value={capacityText(
+                filamentCapacity(selected, filamentSystems[selected.id]),
+                t,
+              )}
+              testId="printer-filaments"
             />
           </dl>
 

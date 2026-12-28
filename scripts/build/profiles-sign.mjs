@@ -4,9 +4,10 @@
  *
  * Signs the index.json of each list of the profile repository (lot 148;
  * ADR-046, Q8 A, Q10 A; KI-025): data/printers/, data/materials/,
- * data/filaments/ and data/templates/ of the project, the copies of the
- * folders of noam76tr/slicyweb-profiles (root, materials/, filaments/,
- * templates/). Writes index.json.sig next to each index.json (DATA_SCHEMA.md,
+ * data/filaments/, data/templates/ and data/filament-systems/ (Phase 20,
+ * ADR-050) of the project, the copies of the folders of
+ * noam76tr/slicyweb-profiles (root, materials/, filaments/, templates/,
+ * filament-systems/). Writes index.json.sig next to each index.json (DATA_SCHEMA.md,
  * Profile Repository Index Signature Schema), then prepares the folder
  * to drag to slicyweb-profiles (C:\Users\<name>\slicyweb-publish): every
  * index.json.sig, and the lists whose index.json differs from main, with

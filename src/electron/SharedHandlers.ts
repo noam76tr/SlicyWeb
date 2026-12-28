@@ -5,7 +5,8 @@
  * The IPC handlers that the Windows version (src/electron/main.ts) and the
  * online version (src/web/WebMain.ts) register the same way (ADR-048,
  * decision 175 Q24 A): the profiles (printers, materials, filaments,
- * presets, mapping files of the slicers, with their synchronization with
+ * presets, mapping files of the slicers, filament systems of the printers
+ * (Phase 20, ADR-050), with their synchronization with
  * the SlicyWeb profile repository), the user preferences and the storage
  * channels. Moved from main.ts in lot 171, unchanged; only the folders are
  * given: the folder of the profiles shipped with SlicyWeb (data/) and the
@@ -19,21 +20,24 @@
  * - API_SPEC.md (IPC Layer)
  * - USER_SETTINGS_SPEC.md (Storage Location)
  * - DECISIONS.md (ADR-032 D4 and D5, ADR-033 D6 and D7, ADR-035 D4,
- *   ADR-042, ADR-046 Q11 A, ADR-048)
+ *   ADR-042, ADR-046 Q11 A, ADR-048, ADR-050)
  */
 
 import path from "node:path";
 
 import { FilamentService } from "../services/FilamentService";
+import { FilamentSystemService } from "../services/FilamentSystemService";
 import { MaterialService } from "../services/MaterialService";
 import { PresetLoader } from "../preset_engine/PresetLoader";
 import { UserPresetManager } from "../preset_engine/UserPresetManager";
 import { PrinterService } from "../services/PrinterService";
 import { FilamentRepositorySync } from "../repositories/FilamentRepositorySync";
+import { FilamentSystemRepositorySync } from "../repositories/FilamentSystemRepositorySync";
 import { MaterialRepositorySync } from "../repositories/MaterialRepositorySync";
 import { TemplateRepositorySync } from "../repositories/TemplateRepositorySync";
 import {
   FilamentIndexSchema,
+  FilamentSystemIndexSchema,
   MaterialIndexSchema,
   TEMPLATE_FILE_NAME,
   TemplateIndexSchema,
@@ -67,6 +71,8 @@ export interface SharedFolders {
   filaments: string;
   presets: string;
   templates: string;
+  /** Filament systems of the printers (Phase 20, ADR-050) */
+  filamentSystems: string;
 }
 
 /** The folders, from the folder data/ and the user data folder */
@@ -81,6 +87,7 @@ export function sharedFolders(
     filaments: path.join(dataFolder, "filaments"),
     presets: path.join(dataFolder, "presets"),
     templates: path.join(dataFolder, "templates"),
+    filamentSystems: path.join(dataFolder, "filament-systems"),
   };
 }
 
@@ -113,7 +120,7 @@ function officialFolder(
   cache: PrinterProfileCache,
   bundled: string,
   applicationTag: string | null,
-  kind: "printer" | "material" | "filament" | "mapping",
+  kind: "printer" | "material" | "filament" | "mapping" | "filament system",
 ): { folder: string; loaded: LoadedProfiles } {
   const cached = cache.readValid();
   const valid =
@@ -232,6 +239,36 @@ function loadFilaments(
     console.warn(
       `${code} ${source} filament profile refused: ${fileName} (${reason})`,
     );
+  }
+
+  return official.loaded;
+}
+
+/**
+ * Filament systems of the printers (Phase 20, subject 1, ADR-050;
+ * decision 199 of Noam, Q4 A): the cache of the SlicyWeb profile
+ * repository (<user data folder>/cache/filament-systems/profiles/) when it
+ * is valid and not older than the copy of the application, otherwise
+ * that copy (data/filament-systems/, read only), as for the materials.
+ * A refused file is reported in the log (SCH_001).
+ */
+function loadFilamentSystems(
+  folders: SharedFolders,
+  service: FilamentSystemService,
+  cache: PrinterProfileCache,
+  applicationTag: string | null,
+): LoadedProfiles {
+  const official = officialFolder(
+    cache,
+    folders.filamentSystems,
+    applicationTag,
+    "filament system",
+  );
+
+  const result = service.loadProfiles(official.folder);
+
+  for (const { code, fileName, reason } of result.rejected) {
+    console.warn(`${code} filament system refused: ${fileName} (${reason})`);
   }
 
   return official.loaded;
@@ -366,13 +403,45 @@ export async function registerSharedHandlers(
   );
   await templateSync.start();
 
-  // Printer > Refresh Profiles checks the three lists (ADR-033, D7) and
-  // the mapping files (lot 148)
-  const printerIPC = new PrinterIPC(printerService, profileSync, {
-    materials: materialSync,
-    filaments: filamentSync,
-    templates: templateSync,
-  });
+  // Phase 20 (ADR-050): the filament systems of the printers
+  const filamentSystemService = new FilamentSystemService();
+  const filamentSystemCache = new PrinterProfileCache(
+    path.join(folders.userData, "cache", "filament-systems"),
+    FilamentSystemIndexSchema,
+  );
+  const filamentSystemTag = readIndexTag(
+    folders.filamentSystems,
+    FilamentSystemIndexSchema,
+  );
+  const filamentSystemSync = new ProfileSyncService(
+    filamentSystemCache,
+    () =>
+      loadFilamentSystems(
+        folders,
+        filamentSystemService,
+        filamentSystemCache,
+        filamentSystemTag,
+      ),
+    {
+      applicationTag: filamentSystemTag,
+      sync: new FilamentSystemRepositorySync(),
+    },
+  );
+  await filamentSystemSync.start();
+
+  // Printer > Refresh Profiles checks the three lists (ADR-033, D7), the
+  // mapping files (lot 148) and the filament systems (ADR-050)
+  const printerIPC = new PrinterIPC(
+    printerService,
+    profileSync,
+    {
+      materials: materialSync,
+      filaments: filamentSync,
+      templates: templateSync,
+      filamentSystems: filamentSystemSync,
+    },
+    filamentSystemService,
+  );
   printerIPC.register();
 
   const materialIPC = new MaterialIPC(materialService);

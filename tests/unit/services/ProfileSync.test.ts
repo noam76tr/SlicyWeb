@@ -143,15 +143,15 @@ describe("Profile sync service", () => {
       status: "updated",
       profiles: {
         origin: "repository",
-        tag: "v1.4.1",
+        tag: "v1.5.0",
         checkedAt: START.toISOString(),
       },
     });
     expect(reload).toHaveBeenCalledTimes(2);
-    expect(cache.readValid()?.tag).toBe("v1.4.1");
+    expect(cache.readValid()?.tag).toBe("v1.5.0");
     expect(await cache.readLastCheck()).toMatchObject({
       success: true,
-      version: "v1.4.1",
+      version: "v1.5.0",
       errors: [],
       synchronizedAt: START.toISOString(),
     });
@@ -185,13 +185,13 @@ describe("Profile sync service", () => {
       const fake = fakeSync(download());
       const reload = vi.fn((): LoadedProfiles => ({
         origin: "application",
-        tag: "v1.4.1",
+        tag: "v1.5.0",
       }));
       return {
         ...fake,
         reload,
         service: new ProfileSyncService(cache, reload, {
-          applicationTag: "v1.4.1",
+          applicationTag: "v1.5.0",
           sync: fake.sync,
           now: () => START,
         }),
@@ -204,7 +204,7 @@ describe("Profile sync service", () => {
       status: "upToDate",
       profiles: {
         origin: "application",
-        tag: "v1.4.1",
+        tag: "v1.5.0",
         checkedAt: START.toISOString(),
       },
     });
@@ -243,7 +243,7 @@ describe("Profile sync service", () => {
     const second = setup(download());
     expect((await second.service.start()).origin).toBe("application");
     expect((await second.service.check(false)).status).toBe("updated");
-    expect(second.cache.readValid()?.tag).toBe("v1.4.1");
+    expect(second.cache.readValid()?.tag).toBe("v1.5.0");
   });
 
   it("never keeps profiles older than those of the application", async () => {
@@ -343,7 +343,7 @@ describe("Printer profile cache", () => {
       createdAt: START.toISOString(),
       expiresAt: new Date(START.getTime() + CHECK_INTERVAL_MS).toISOString(),
       source: "noam76tr/slicyweb-profiles",
-      version: "v1.4.1",
+      version: "v1.5.0",
       checksum: await sha256Hex(new TextEncoder().encode(indexText)),
     };
     await cache.write(profiles, indexText, metadata);
@@ -354,8 +354,8 @@ describe("Printer profile cache", () => {
     const cache = await written();
     const valid = cache.readValid();
 
-    expect(valid?.tag).toBe("v1.4.1");
-    expect(fs.readdirSync(valid?.folder ?? "")).toHaveLength(80);
+    expect(valid?.tag).toBe("v1.5.0");
+    expect(fs.readdirSync(valid?.folder ?? "")).toHaveLength(88);
     expect(await cache.readChecksum()).toBe(valid?.checksum);
   });
 
@@ -392,7 +392,7 @@ describe("Printer profile cache", () => {
   });
 
   it("reads the tag of the profiles of the application", () => {
-    expect(readIndexTag(FOLDER)).toBe("v1.4.1");
+    expect(readIndexTag(FOLDER)).toBe("v1.5.0");
     expect(readIndexTag(root)).toBeNull();
   });
 });

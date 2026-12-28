@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.18.0
+Version: 2.19.0
 
 Status: Approved
 
@@ -584,6 +584,8 @@ Schema Validation Failed
 ```
 
 Version 2.4.1 (Phase 10 lot 86, ADR-035 D4): also a preset file of data/presets/ refused at loading: larger than 1 MB, not readable, invalid JSON, not a valid Repository Data Schema envelope or preset (PresetSchema, strict), source other than Official, or id already loaded. The file is not used, the other presets stay available; reported in the log of the main process only (no preset code exists).
+
+Version 2.19.0 (lot 189, Phase 20 subject 1, ADR-050): also a file of the filament systems (data/filament-systems/ or its cache) refused at loading: larger than 1 MB, not readable, invalid JSON, not a valid Filament System Schema file (strict), or source other than Official. The file is not used, the other files are loaded; the printer of the file prints one filament at a time; reported in the log of the main process only.
 
 ## SCH_002
 ```toml

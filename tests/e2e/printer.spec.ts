@@ -3,7 +3,7 @@
  * Printer Database End-To-End Tests
  *
  * Printer profiles loaded by the main process (ADR-032, D4), read by the
- * window through the printer:* channels only: the 79 printers of
+ * window through the printer:* channels only: the 87 printers of
  * data/printers/ and the printers of the user; a damaged profile file is
  * refused without stopping the application; a settings.json written
  * before the printer settings (DATA_SCHEMA.md 3.5.0) keeps the language
@@ -11,7 +11,9 @@
  * selector shows its limits ("Not published" for null), the size of the
  * plate in the viewport and in the status bar; it is chosen again at the
  * next start; "No printer" clears it; Printer > Select Printer moves the
- * focus to the selector. Printers of the user (Phase 7 lot 61): Printer >
+ * focus to the selector. The line Filaments of the Printer section
+ * (Phase 20, ADR-050): 16 with AMS for the X1 Carbon, one at a time for
+ * the Ender-3 V3 SE. Printers of the user (Phase 7 lot 61): Printer >
  * Manage Printers opens the Printer Manager; a printer entered there is
  * saved in printers/ of the user data folder, listed in "My printers",
  * kept at the next start, and deleted after a confirmation. Profiles
@@ -106,8 +108,8 @@ test("serves the printers of the user and refuses a damaged file", async ({
   )) as Response;
   const ids = (all.data.printers as { id: string }[]).map(({ id }) => id);
   expect(all.success).toBe(true);
-  // The 79 printers of data/printers/, then the printer of the user
-  expect(ids).toHaveLength(80);
+  // The 87 printers of data/printers/, then the printer of the user
+  expect(ids).toHaveLength(88);
   expect(ids).toContain("bambu_x1c");
   expect(ids).toContain(printer.id);
 
@@ -202,6 +204,18 @@ test("chooses a printer, shows its plate and keeps it", async ({ launch }) => {
     page.getByText(en["viewport.plate"].replace("{size}", "256 × 256 mm")),
   ).toBeVisible();
   await expect(page.locator("footer")).toContainText("Bambu Lab X1 Carbon");
+
+  // Phase 20 (ADR-050, Q6 A): the number of filaments, from
+  // data/filament-systems/; a printer without a file: one at a time
+  const filaments = page.getByTestId("printer-filaments");
+  await expect(filaments).toContainText(
+    en["printer.filaments.withAccessory"]
+      .replace("{count}", "16")
+      .replace("{system}", "AMS"),
+  );
+  await selector.selectOption({ label: "Ender-3 V3 SE" });
+  await expect(filaments).toContainText(en["printer.filaments.single"]);
+  await selector.selectOption({ label: "X1 Carbon" });
 
   // Printer > Select Printer moves the focus to the selector
   await page
@@ -424,7 +438,7 @@ test("enters a printer of the user, uses it and deletes it", async ({
 test("shows the profiles in use and refreshes them", async ({ launch }) => {
   const { window: page, errors, app } = await launch();
   const tag = (key: string) =>
-    en[key as keyof typeof en].replace("{tag}", "v1.4.1");
+    en[key as keyof typeof en].replace("{tag}", "v1.5.0");
 
   await expect(
     page
@@ -447,7 +461,7 @@ test("shows the profiles in use and refreshes them", async ({ launch }) => {
   });
   // "Updated" names the tag of the first list updated: the printers, or
   // another list when the printers of the repository are older than those
-  // of the application (lot 187: v1.4.1 here, v1.4.0 in the repository
+  // of the application (lot 189: v1.5.0 here, v1.4.1 in the repository
   // until it is published)
   const text = (await status.textContent()) ?? "";
   const updated = new RegExp(

@@ -50,8 +50,8 @@ const files = fs
   .sort();
 
 describe("Printer profiles of data/printers", () => {
-  it("contains the 79 printers of v1.0.1, with the 10 first printers", () => {
-    expect(files).toHaveLength(79);
+  it("contains the 87 printers of v1.5.0, with the 10 first printers", () => {
+    expect(files).toHaveLength(87);
     expect(files).toEqual(
       expect.arrayContaining(FIRST_PRINTERS.map((id) => `${id}.json`)),
     );
@@ -89,6 +89,7 @@ describe("Printer profiles of data/printers", () => {
 
     expect(sources).toContain("read on 2026-10-26");
     expect(sources).toContain("read on 2026-10-28");
+    expect(sources).toContain("read on 2026-12-28");
     for (const name of files) {
       expect(sources).toContain(`(${name})`);
     }

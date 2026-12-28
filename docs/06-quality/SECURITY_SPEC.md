@@ -3,7 +3,7 @@
 # SECURITY SPECIFICATION
 
 
-Version: 2.12.0
+Version: 2.13.0
 
 Status: Approved
 
@@ -393,6 +393,23 @@ At each export, the main process reads the downloaded file when it is valid, oth
 data/templates/: a downloaded file never gives EXP_005
 The same setting printer.autoCheckProfiles and Printer > Refresh Profiles check the mapping files
 A mapping file holds names only (setting names, profile names): never code, never a path
+```
+
+# Filament System Download
+
+The filament systems of the printers (data/filament-systems/) are updated from the folder filament-systems/ of the same profile repository (2.13.0, lot 189, Phase 20 subject 1; DECISIONS.md, ADR-050; decision 199 of Noam, Q4 A):
+
+```text
+filament-systems/index.json (type filament-system-index) and filament-systems/index.json.sig read on main,
+each file read at the tag of the index (vX.Y.Z/filament-systems/<printer id>.json)
+Same addresses, limits, timeout, SHA-256, signature and all-or-nothing rules as Printer Profile Download
+Each file: Filament System Schema (strict), source Official, id of its entry
+Cache in cache/filament-systems/ of the user data folder, written and validated again as the printer cache;
+a cache that fails is not used and data/filament-systems/ is read instead
+Version rule: the tag of the copy of the application is data/filament-systems/index.json
+The same setting printer.autoCheckProfiles and Printer > Refresh Profiles check the filament systems
+A folder of its own, never named in the index of the printers: SlicyWeb 1.0 to 1.2 read only the lists they
+know (root, materials/, filaments/, templates/) at fixed addresses and never list a folder of the repository
 ```
 
 ---

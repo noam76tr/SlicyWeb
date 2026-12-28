@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.6.2
+Version: 1.7.0
 
 Status: Approved
 
@@ -86,7 +86,7 @@ The command asks the password twice, writes the key file and the public key, sig
 npm run profiles:sign
 ```
 
-The command asks the password, signs data/printers, data/materials, data/filaments and data/templates (index.json.sig next to each index.json) and prepares the folder to publish. It refuses a key that is not the one of the application. Another key file can be given: npm run profiles:sign -- <path of the key file>.
+The command asks the password, signs data/printers, data/materials, data/filaments, data/templates and, since lot 189 (ADR-050), data/filament-systems (index.json.sig next to each index.json) and prepares the folder to publish. It refuses a key that is not the one of the application. Another key file can be given: npm run profiles:sign -- <path of the key file>.
 
 ## Publish
 

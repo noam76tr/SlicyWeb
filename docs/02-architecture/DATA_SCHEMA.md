@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.31.0
+Version: 3.32.0
 
 Status: Approved
 
@@ -2708,6 +2708,8 @@ Mapping files of the slicers (3.26.0, lot 148, ADR-046 Q11 A): the folder templa
 
 Signature (3.26.0, lot 148, ADR-046 Q8 to Q10, KI-025): every index.json of the repository has its index.json.sig next to it, on main (Profile Repository Index Signature Schema). An index without a valid signature is refused.
 
+Filament systems of the printers (3.32.0, lot 189, Phase 20 subject 1, ADR-050; decision 199 of Noam, Q4 A): the folder filament-systems/ of the same repository has its own index.json, of the same format, with the type "filament-system-index"; one file per printer, "<printer id>.json", id the id of the printer (Filament System Schema). The application ships a copy in data/filament-systems/index.json (npm run profiles:index -- vX.Y.Z filament-systems). This folder is never named in the index of the printers: SlicyWeb 1.0 to 1.2 read every line of that index as a printer profile (strict Printer Schema) and would refuse the whole update (SYNC_004). They read only the folders they know, at fixed addresses, and never read filament-systems/ (tests/unit/repositories/OldVersionUpdate.test.ts).
+
 ```json
 {
   "type": "printer-index",
@@ -2738,7 +2740,7 @@ profiles[].sha256
 Rules:
 
 ```text
-type is "printer-index" (root), "material-index" (materials/), "filament-index" (filaments/) or "template-index" (templates/), the type of the folder where it is read
+type is "printer-index" (root), "material-index" (materials/), "filament-index" (filaments/), "template-index" (templates/) or "filament-system-index" (filament-systems/, 3.32.0), the type of the folder where it is read
 version is the version of the index format
 tag is the Git tag where the profile files are read: "v" and three numbers, vX.Y.Z (as v1.0.0); each number has 6 digits at most and no leading zero
 profiles has 1 to 500 entries; no other field is accepted
@@ -2754,9 +2756,50 @@ The index is refused, and no profile is used, when its index.json.sig is missing
 
 ---
 
+# Filament System Schema
+
+The number of filaments a printer can use in one print (3.32.0, lot 189, Phase 20 subject 1, ADR-050; decision 199 of Noam, Q3 A to Q11 A). One file per printer in data/filament-systems/ and in filament-systems/ of the profile repository, in the Repository Data Schema envelope (type "filament-system", id = id of the printer, source Official). Never a field of the Printer Schema (Q4 A). The sources are in data/filament-systems/SOURCES.md.
+
+```json
+{
+  "id": "bambu_x1c",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "bambu_x1c",
+    "name": "AMS",
+    "maxFilaments": 16,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}
+```
+
+Rules:
+
+```text
+printerId: the id of the printer profile, the same as the id of the file (lowercase letters, digits and _)
+name: the name of the system of the manufacturer (AMS, CFS, QIDI Box...), or null for a printer with
+  several toolheads and no accessory (Q10 A)
+maxFilaments: the most filaments of one print with the accessories of the manufacturer at their maximum,
+  a whole number from 1 to 64, or null when the manufacturer does not publish it; null for a printer with
+  several toolheads and no name is never written: it is its extruder.count (Q10 A)
+requiresAccessory: true when the accessory is bought separately or in a Combo
+maxFilamentsWithoutAccessory: the number published without the accessory (Bambu Lab H2C: 7, Q11 A), or
+  null; never more than maxFilaments
+No other field is accepted (strict)
+A printer without a file prints one filament at a time (Q7 A); a printer of the user (Local Custom) has
+  no file: its number is its extruder.count when it has more than one toolhead
+A file refused at loading is reported with SCH_001 (ERROR_CODES_SPEC.md); the others are loaded
+```
+
+---
+
 # Profile Repository Index Signature Schema
 
-index.json.sig (3.26.0, lot 148; ADR-046, Q8 A, Q9 A since decision 156, Q10 A; KI-025): next to each index.json of the profile repository, on main (index.json.sig, materials/index.json.sig, filaments/index.json.sig, templates/index.json.sig). Written by npm run profiles:sign on the PC of the owner of the repository, in the copies of the project (data/printers/, data/materials/, data/filaments/, data/templates/).
+index.json.sig (3.26.0, lot 148; ADR-046, Q8 A, Q9 A since decision 156, Q10 A; KI-025): next to each index.json of the profile repository, on main (index.json.sig, materials/index.json.sig, filaments/index.json.sig, templates/index.json.sig, since 3.32.0 filament-systems/index.json.sig). Written by npm run profiles:sign on the PC of the owner of the repository, in the copies of the project (data/printers/, data/materials/, data/filaments/, data/templates/, data/filament-systems/).
 
 ```json
 {

@@ -2,7 +2,7 @@
 
 # PRINTER PROFILE SPECIFICATION
 
-Version: 2.0.0
+Version: 2.1.0
 
 Status: Approved
 
@@ -1514,6 +1514,18 @@ Custom
 ---
 
 
+
+# Filament Systems
+
+Version 2.1.0 (lot 189, Phase 20 subject 1, ADR-050; decision 199 of Noam, Q3 A to Q11 A). The number of filaments a printer can use in one print is not a field of the printer profile (Q4 A: SlicyWeb 1.0 to 1.2 read the profiles with a strict schema). It is a file of its own per printer, in data/filament-systems/ and in filament-systems/ of the profile repository (DATA_SCHEMA.md 3.32.0, Filament System Schema): the name of the system of the manufacturer (AMS, CFS, ACE, QIDI Box, CANVAS, MMU3…), the most filaments with the accessories at their maximum, whether the accessory is bought separately, and the number without the accessory when it is published.
+
+- Source: the page of the manufacturer of the printer, or of its accessory at the same manufacturer (Q5 A); null when not published; data/filament-systems/SOURCES.md.
+- A printer with several toolheads and no accessory: maxFilaments = extruder.count, name null (Q10 A). Prusa XL+ has two profiles: one toolhead (prusa_xl_plus) and five toolheads (prusa_xl_plus_5_toolhead, Q9 A).
+- No file: one filament at a time (Q7 A); Prusa CORE One L+ (MMU3 as a community mod, Q8 A).
+- Printers of the user (Local Custom): no file; their number is their extruder.count when it is more than one.
+- A round bed (delta printers, FLSUN) is not described by the Printer Schema: KI-039 (Q14 A).
+
+---
 
 # Profile Versioning
 

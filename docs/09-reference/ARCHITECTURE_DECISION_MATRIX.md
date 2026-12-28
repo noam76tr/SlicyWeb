@@ -2,7 +2,7 @@
 
 # ARCHITECTURE DECISION MATRIX
 
-Version: 2.26.0
+Version: 2.27.0
 
 Status: Approved
 
@@ -1297,6 +1297,31 @@ Benefits:
 
 - No schema, WYPROJ or channel change (48 channels)
 - Only choices and computations of SlicyWeb, never a value of a slicer profile (decision 47)
+
+---
+
+ADM-047
+
+Title:
+
+Filament Systems Of The Printers (Phase 20, Subject 1)
+
+Decision:
+
+Lot 189 (ADR-050, decision 199 Q3 to Q11 A). The Repository Layer reads the filament systems with its generic list (src/repositories/FilamentSystemRepositorySync.ts, folder filament-systems/, without Electron, KI-024); the Storage Layer keeps their cache (PrinterProfileCache, cache/filament-systems/); the Services layer loads them in the main process (src/services/FilamentSystemService.ts) and printer:getAll serves them with the printers. In the window, the printer store keeps them by printer id, and FilamentCapacity (Services) gives the line Filaments that the Printer section shows (presentation, translated texts). The Printer Schema does not change.
+
+Rationale:
+
+The old versions keep their updates (a folder they never read); one source for the Printer section now and for the filaments of the objects at subject 2.
+
+Reference:
+
+ADR-050 (DECISIONS.md), DATA_SCHEMA.md 3.32.0, API_SPEC.md 2.17.0, SECURITY_SPEC.md 2.13.0, GUI_SPEC.md 2.20.0
+
+Benefits:
+
+- No channel added (48); the same code for Windows and the site
+- No value of a slicer (decision 47); every number from the page of a manufacturer
 
 ---
 

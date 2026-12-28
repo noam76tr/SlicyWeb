@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.7.1
+Version: 2.8.0
 
 Status: Approved
 
@@ -1658,6 +1658,8 @@ Update System
 2.7.0 (ADR-049, technical Phase 19, lot 181, decisions 185 to 187): targeted supports, expert settings, zero setting in the slicer. From an imported STL or 3MF, the slicer receives everything for the most precise and smooth part; in the slicer only "slice" remains. Five subjects, in this order: File > Import… (lot 179), zero setting (lot 181: one file to import for OrcaSlicer and Bambu Studio, a Cura profile imported once, nothing to copy for PrusaSlicer), targeted supports (only where needed, islands always supported), expert settings (seam, variable layer height, ironing, stronger walls, small parts), orientation (quality of the surfaces). Then SlicyWeb 1.2.0 for Windows and the site.
 
 2.7.1 (technical Phase 19, lot 187, decision 196): Phase 19, Targeted Supports And Expert Settings, Completed (2026-12-27): SlicyWeb 1.2.0 published for Windows and online at https://slicyweb.pages.dev/, with the printer profiles v1.4.0.
+
+2.8.0 (ADR-050, technical Phase 20, lot 189, decisions 198 and 199): multi-material and multi-color. From an imported STL or 3MF, a filament for each object and each part, the painted colors of a 3MF and the multi-material settings, exported to the four slicers. Five subjects, in this order: the number of filaments of the printers and the printer profiles v1.5.0 (lot 189), a filament per object and per part, the painted colors, the multi-material settings, then SlicyWeb 1.3.0 for Windows and the site.
 
 
 

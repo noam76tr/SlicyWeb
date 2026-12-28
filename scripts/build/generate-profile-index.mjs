@@ -14,7 +14,10 @@
  * (data/filaments/index.json, filament-index, folder filaments/), mapping
  * files of the slicers (data/templates/index.json, template-index, folder
  * templates/; lot 148, ADR-046 Q11 A): one file
- * <family>_family/mapping.json per family, id <family>_family.
+ * <family>_family/mapping.json per family, id <family>_family; filament
+ * systems of the printers (data/filament-systems/index.json,
+ * filament-system-index, folder filament-systems/; Phase 20, ADR-050):
+ * one file per printer, id of the printer (data.printerId).
  *
  * Usage (any platform, including Windows PowerShell), with the tag of
  * the release to create on GitHub, then the list (printers when left
@@ -23,6 +26,7 @@
  *   npm run profiles:index -- v1.1.0 materials
  *   npm run profiles:index -- v1.1.0 filaments
  *   npm run profiles:index -- v1.2.0 templates
+ *   npm run profiles:index -- v1.5.0 filament-systems
  *
  * Then sign index.json (npm run profiles:sign, lot 148), send the profile
  * files, index.json and index.json.sig to slicyweb-profiles (in the
@@ -76,6 +80,10 @@ const LISTS = {
   materials: { type: "material", index: "material-index" },
   filaments: { type: "filament", index: "filament-index" },
   templates: { type: "mapping", index: "template-index" },
+  "filament-systems": {
+    type: "filament-system",
+    index: "filament-system-index",
+  },
 };
 
 const tag = process.argv[2];
@@ -91,7 +99,7 @@ if (!tag || !TAG.test(tag)) {
 
 if (!Object.hasOwn(LISTS, listName)) {
   console.error(
-    `Unknown list ${listName}: printers, materials, filaments or templates (npm run profiles:index -- v1.1.0 materials).`,
+    `Unknown list ${listName}: printers, materials, filaments, templates or filament-systems (npm run profiles:index -- v1.1.0 materials).`,
   );
   process.exit(1);
 }
@@ -189,7 +197,12 @@ for (const file of files) {
   } else if (profile?.type !== list.type || profile?.source !== "Official") {
     console.error(`${file}: not an Official ${list.type} profile`);
     errors++;
-  } else if (profile.id !== id || profile.data?.id !== id) {
+  } else if (
+    profile.id !== id ||
+    (listName === "filament-systems"
+      ? profile.data?.printerId
+      : profile.data?.id) !== id
+  ) {
     console.error(`${file}: the id must be "${id}"`);
     errors++;
   } else {

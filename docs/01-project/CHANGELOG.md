@@ -6233,7 +6233,7 @@ Release Type:
 Analysis (Phase 20: questions of the whole phase)
 
 Status:
-In Progress (waiting for the answers of Noam: decision 199)
+Completed (2026-12-28, on main 147f274, answers of Noam: decision 199)
 
 Date:
 2026-12-27
@@ -6244,6 +6244,46 @@ Date:
 - KI-038 checked again at the start of the phase (2026-12-27): electron-builder 27 not stable (next 27.0.0-alpha.18, latest 26.18.0)
 - 0.1.187 Completed (decision 198)
 - No code
+
+## Validation Result
+
+- Noam (2026-12-28, decision 199): lot 188 on main 147f274 (the 4 files identical, checked by his reviewer); all A, Q1 to Q38, with a precision on Q4 (a folder of its own in slicyweb-profiles, never a line of the index of the printers, and a test that proves SlicyWeb 1.2.0 accepts the update v1.5.0)
+
+---
+
+# VERSION 0.1.189
+
+Release Type:
+Feature and data (Phase 20 subject 1: number of filaments of the printers; printer profiles v1.5.0)
+
+Status:
+In Progress (waiting for the tests of Noam and the publication of the profiles v1.5.0)
+
+Date:
+2026-12-28
+
+## Added
+
+- ADR-050 (Multi-Material And Multi-Color, Phase 20), ADM-047; PHASES_IMPLEMENTATION_PLAN.md 2.31.0 (Phase 20), ROADMAP.md 2.8.0
+- data/filament-systems/: the number of filaments of 44 printers (one file per printer, index.json tag v1.5.0, SOURCES.md), Filament System Schema (DATA_SCHEMA.md 3.32.0): name of the system, most filaments with the accessories at their maximum, accessory or not, number without the accessory (H2C 7, Hi 1, Kobra X 4); several toolheads: the number of toolheads (Q10 A)
+- src/schemas/FilamentSystemSchema.ts, src/types/FilamentSystem.ts, src/repositories/FilamentSystemRepositorySync.ts (folder filament-systems/), src/services/FilamentSystemService.ts (SCH_001), src/services/FilamentCapacity.ts
+- The Printer section shows the line Filaments ("Up to 16 filaments with AMS (accessory)", "One filament at a time"…): 7 keys (900 in all)
+- 8 printer profiles (v1.5.0): Bambu Lab H2D, H2S, P2S, Creality Ender-3 V4, Anycubic Kobra 4, Elegoo Centauri Carbon 2, Elegoo OrangeStorm Giga, Prusa XL+ 5-Toolhead (Q9 A); not added: Creality K3 and Ender-3 V3 Mega (their pages do not give the values)
+- tests/unit/repositories/OldVersionUpdate.test.ts (the profiles v1.5.0 with filament-systems/ accepted by the four lists of SlicyWeb 1.2.0, never reading filament-systems/; also passed on the exact code of 1.2.0 and 1.0.1), tests/unit/filament_systems/FilamentSystems.test.ts
+- KNOWN ISSUES: KI-039 (round bed of the delta printers, FLSUN, Q14 A)
+
+## Changed
+
+- printer:getAll gives filamentSystems; printer:refresh checks the list filament-systems/ (API_SPEC.md 2.17.0); no channel added (48)
+- data/printers/index.json: tag v1.5.0, 87 printers (index.json.sig written by npm run profiles:sign on the PC of Noam); data/printers/SOURCES.md
+- npm run profiles:sign signs five index.json (data/filament-systems/ added); npm run profiles:index -- vX.Y.Z filament-systems
+- SECURITY_SPEC.md 2.13.0, GUI_SPEC.md 2.20.0, ERROR_CODES_SPEC.md 2.19.0, PRINTER_PROFILE_SPEC.md 2.1.0, TEST_PLAN.md 2.26.0, DEVELOPER_MANUAL.md 1.7.0, FILE_STRUCTURE.md 2.22.0, DIRECTORY_PURPOSES.md
+- Tests: 87 printers and the tag v1.5.0 (PrinterProfiles.test.ts, PrinterRepositorySync.test.ts, ProfileSync.test.ts, printer.spec.ts); the line Filaments in printer.spec.ts; the site (site.spec.ts, files.spec.ts, siteFixtures.ts): the 404 of filament-systems/ before the publication of v1.5.0 is not an error, 20 requests at most for the 5 lists
+- No change of the Printer Schema, of the project format (WYPROJ 3.1.0) or of the version of SlicyWeb (1.2.0)
+
+## Validation Result
+
+- Linux (2026-12-28): see docs/lots/LOT189.md
 
 ---
 
@@ -7149,6 +7189,20 @@ Issue: After npm install --save-dev electron-builder@^26.18.0, npm audit reports
 Resolve Before: electron-builder 27 stable (decision 171 Q9 B); checked again in each lot that touches the dependencies
 
 Planned Resolution: Update electron-builder when a version with fixed dependencies is published (npm install --save-dev electron-builder@latest), then npm audit again. Not by overrides of major versions under electron-builder 26 (decision 171 Q9 B: a risk of silent breakage for a small benefit; npm audit --omit=dev gives 0). On 2026-12-15: latest 26.18.0, v26 26.18.1, next 27.0.0-alpha.17 (tar 8, @electron/asar 4, minimatch 11).
+
+---
+
+Identifier: KI-039
+
+Since: 0.1.189
+
+Affected Module: src/schemas/PrinterSchema.ts (Printer Schema, buildVolume), the build plate of the viewport, the check "out of the plate"
+
+Issue: The Printer Schema has a rectangular build plate only (x, y, z). The delta printers have a round bed (FLSUN S1 Pro, T1 Max, V400 Max): with x = y = diameter, a part in a corner would be accepted by SlicyWeb but out of the real bed. They are not in the printer profiles (decision 199, Q14 A).
+
+Resolve Before: A future phase that adds the delta printers
+
+Planned Resolution: A new optional field of the shape of the bed (round, diameter), a round plate drawn in the viewport and a check "out of the plate" for a circle; a new Printer Schema version read by a new version of SlicyWeb only (the old versions refuse an unknown field: the profiles of round beds in a folder of their own, as filament-systems/).
 
 ---
 

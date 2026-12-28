@@ -30,7 +30,7 @@ import { expect, test, type Page } from "@playwright/test";
 import en from "../../public/locales/en.json";
 import { cubeStl, openTab } from "../e2e/fixtures";
 
-import { openSite } from "./siteFixtures";
+import { notYetPublished, openSite } from "./siteFixtures";
 
 const UNTITLED = en["project.untitled"];
 
@@ -38,7 +38,7 @@ const UNTITLED = en["project.untitled"];
 function consoleErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") {
+    if (message.type() === "error" && !notYetPublished(message)) {
       errors.push(message.text());
     }
   });

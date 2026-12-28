@@ -1505,6 +1505,20 @@ The 11 shipped presets (Phase 10 lot 86, ADR-035 D4; no Custom preset): one file
 
 ---
 
+## data/filament-systems/
+
+**Purpose:** Filament Systems Of The Printers
+
+**Role:** The number of filaments each printer can use in one print (lot 189, Phase 20 subject 1, DECISIONS.md ADR-050; DATA_SCHEMA.md 3.32.0, Filament System Schema): one file per printer, named by the id of its printer profile; read only, shipped with the application, updated from the folder filament-systems/ of slicyweb-profiles (never a line of the index of the printers: SlicyWeb 1.0 to 1.2 would refuse it).
+
+**Contains:**
+
+- <printer id>.json: name of the system of the manufacturer, most filaments, accessory or not, number without the accessory
+- index.json and index.json.sig: the list published, its tag and its signature
+- SOURCES.md: the page of the manufacturer of each number
+
+---
+
 ## assets/
 
 **Purpose:** Static Project Assets

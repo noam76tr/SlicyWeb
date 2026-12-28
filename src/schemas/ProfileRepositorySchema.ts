@@ -26,6 +26,12 @@
  * "<family>_family/mapping.json", as in data/templates/, and its id is
  * "<family>_family".
  *
+ * FilamentSystemIndexSchema: filament-systems/index.json (Phase 20, subject
+ * 1, ADR-050; decision 199 of Noam, Q4 A): the number of filaments of the
+ * printers, one file per printer ("<printer id>.json"). A folder of its
+ * own, never a line of the index of the printers: SlicyWeb 1.0 to 1.2
+ * read every line of that index as a printer profile.
+ *
  * IndexSignatureSchema: index.json.sig next to each index.json (lot 148,
  * ADR-046 Q8 to Q10; DATA_SCHEMA.md, Profile Repository Index Signature
  * Schema): the Ed25519 signature of the exact bytes of index.json.
@@ -109,7 +115,11 @@ export const TemplateIndexEntrySchema = z
 
 /** Type of an index.json of the repository, one per list of profiles */
 export type ProfileIndexType =
-  "printer-index" | "material-index" | "filament-index" | "template-index";
+  | "printer-index"
+  | "material-index"
+  | "filament-index"
+  | "template-index"
+  | "filament-system-index";
 
 /** Schema of an index.json of the given type */
 export function createProfileIndexSchema<T extends ProfileIndexType>(
@@ -151,6 +161,11 @@ export const FilamentIndexSchema = createProfileIndexSchema("filament-index");
 export const TemplateIndexSchema = createProfileIndexSchema(
   "template-index",
   TemplateIndexEntrySchema,
+);
+
+/** filament-systems/index.json: the filament systems (ADR-050) */
+export const FilamentSystemIndexSchema = createProfileIndexSchema(
+  "filament-system-index",
 );
 
 /** Most bytes of an index.json.sig */

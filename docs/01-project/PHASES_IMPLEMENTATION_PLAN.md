@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.30.0
+Version: 2.31.0
 
 Status: Approved
 
@@ -106,6 +106,7 @@ The technical phases are organized to provide the capabilities required by the f
 | Phase 17        | After 1.0                                | After Phase 14 (maintenance of 1.0)                        |
 | Phase 18        | Online Version                           | After Phase 14 (a site beside the Windows version)         |
 | Phase 19        | Targeted Supports And Expert Settings    | After Phase 14 (nothing left to set in the slicer)         |
+| Phase 20        | Multi-Material And Multi-Color           | After Phase 14 (several filaments in one print)            |
 |-----------------|------------------------------------------|------------------------------------------------------------|
 
 ### Mapping Rules
@@ -2547,6 +2548,35 @@ Result (Noam, 2026-12-25, decision 193): passed (TEST_PLAN.md 2.25.0).
 ## Validation (SlicyWeb 1.2.0)
 
 The same tests as lot 184 with the version 1.2.0; npm run dist gives SlicyWeb-Setup-1.2.0.exe; release v1.2.0 in slicyweb-releases, a new deployment of the project slicyweb on Cloudflare Pages, then latest.json. 2 checks (TEST_PLAN.md 2.25.0): the published site shows 1.2.0 in Edge; SlicyWeb 1.1.0 for Windows finds 1.2.0 and installs it. Then Phase 19 Completed: done (lot 187, decision 196; Noam, 2026-12-27: all the tests passed, the publication checked on GitHub by his reviewer, both checks passed, the profiles v1.4.0 in 1.2.0).
+
+---
+
+# PHASE 20
+
+# MULTI-MATERIAL AND MULTI-COLOR
+
+Status: In Progress (opened by Noam on 2026-12-27, decision 198; answers to the questions of lot 188: decision 199, 2026-12-28)
+
+Goal (Noam, 2026-12-27): from an imported STL or 3MF (no design of objects, no G-code), a filament for each object and each part, the painted colors of a 3MF, the multi-material settings (purge tower, purge volumes, compatibilities, material of the support interface, order of the filaments), exported to OrcaSlicer, Bambu Studio, PrusaSlicer and Cura, checked in the code of each slicer, no value of a slicer copied (decision 47). ADR-050.
+
+Subjects (Q1 A):
+
+- Subject 1, data (In Progress, lot 189; Q3 to Q15 A; DATA_SCHEMA.md 3.32.0): the number of filaments of the printers in a folder of its own of slicyweb-profiles (filament-systems/), proved accepted by SlicyWeb 1.2.0; the line Filaments of the Printer section; the printer profiles v1.5.0 (Bambu Lab H2D, H2S, P2S, Creality Ender-3 V4, Anycubic Kobra 4, Elegoo Centauri Carbon 2, OrangeStorm Giga, Prusa XL+ 5-Toolhead)
+- Subject 2, a filament per object and per part, with the export (Planned)
+- Subject 3, the painted colors of a 3MF (Planned)
+- Subject 4, the multi-material settings (Planned)
+- Subject 5, SlicyWeb 1.3.0 for Windows and the site (Planned)
+
+electron-builder 27 checked again at the start of the phase (KI-038): not stable on 2026-12-27 (next 27.0.0-alpha.18).
+
+Lots:
+
+- Lot 188 (2026-12-27, decision 198): analysis and questions Q1 to Q38, with the closure documents of Phase 19; answers of Noam = decision 199 (2026-12-28), all A, with a precision on Q4
+- Lot 189 (2026-12-28, decision 199): subject 1, with ADR-050, ROADMAP.md 2.8.0 and this plan 2.31.0 (Q2 A), and the printer profiles v1.5.0 in the same delivery (Q15 A)
+
+## Validation (subject 1)
+
+npm test passes (OldVersionUpdate.test.ts: the profiles v1.5.0 accepted by the four lists of SlicyWeb 1.2.0, filament-systems/ never read by them; FilamentSystems.test.ts); npm run test:e2e passes (printer.spec.ts: 87 printers, the line Filaments). The profiles v1.5.0 signed by Noam (npm run profiles:sign, five index.json) and published in slicyweb-profiles (release v1.5.0). 2 checks at most at the closure of the subject.
 
 ---
 

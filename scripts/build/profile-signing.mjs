@@ -91,6 +91,9 @@ export const LISTS = [
   { local: "data/materials", remote: "materials/" },
   { local: "data/filaments", remote: "filaments/" },
   { local: "data/templates", remote: "templates/" },
+  // Phase 20 (ADR-050): a folder of its own, never read by SlicyWeb 1.0
+  // to 1.2
+  { local: "data/filament-systems", remote: "filament-systems/" },
 ];
 
 export const MIN_PASSWORD_LENGTH = 12;
@@ -225,10 +228,10 @@ async function publishedIndex(remote) {
 }
 
 /**
- * Signs the four index.json of the project (index.json.sig next to each)
+ * Signs the five index.json of the project (index.json.sig next to each)
  * and prepares PUBLISH_FOLDER: every index.json.sig, and for a list whose
  * index.json differs from main (or cannot be compared), index.json and
- * its files, at their place in the repository. Returns the tags of the
+ * its files (and its SOURCES.md, lot 189), at their place in the repository. Returns the tags of the
  * releases to create. Writes nothing when one index cannot be signed.
  */
 export async function signAndPrepare(privateKey) {
@@ -287,6 +290,13 @@ export async function signAndPrepare(privateKey) {
     for (const file of files) {
       mkdirSync(dirname(join(folder, file)), { recursive: true });
       copyFileSync(join(PROJECT_ROOT, list.local, file), join(folder, file));
+    }
+    // The sources of the list go with it (lot 189)
+    if (existsSync(join(PROJECT_ROOT, list.local, "SOURCES.md"))) {
+      copyFileSync(
+        join(PROJECT_ROOT, list.local, "SOURCES.md"),
+        join(folder, "SOURCES.md"),
+      );
     }
     tags.add(tag);
   }
@@ -363,7 +373,7 @@ export function askPassword(question) {
 /** What to do after a signature, in short sentences */
 export function printNextSteps({ folder, tags, offline }) {
   console.log(
-    "Signed: data/printers, data/materials, data/filaments, data/templates (index.json.sig).",
+    "Signed: data/printers, data/materials, data/filaments, data/templates, data/filament-systems (index.json.sig).",
   );
   console.log(`Ready to publish: ${folder}`);
   console.log(

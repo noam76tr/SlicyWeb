@@ -89,7 +89,7 @@ describe("Printer repository sync", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.index.tag).toBe("v1.0.0");
-    expect(result.profiles).toHaveLength(79);
+    expect(result.profiles).toHaveLength(87);
     expect(result.profiles[0]?.profile.source).toBe("Official");
     expect(calls[0]?.url).toBe(`${PROFILE_REPOSITORY_URL}main/index.json`);
     expect(calls[1]?.url).toBe(`${PROFILE_REPOSITORY_URL}main/index.json.sig`);

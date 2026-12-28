@@ -43,13 +43,13 @@ import en from "../../public/locales/en.json";
 import fr from "../../public/locales/fr.json";
 import { cubeStl } from "../e2e/fixtures";
 
-import { openSite } from "./siteFixtures";
+import { notYetPublished, openSite } from "./siteFixtures";
 
 /** Errors written to the console of the page */
 function consoleErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") {
+    if (message.type() === "error" && !notYetPublished(message)) {
       errors.push(message.text());
     }
   });
@@ -211,7 +211,7 @@ test("opens SlicyWeb in one tab at a time", async ({ context }) => {
 test("refreshes the profiles from the repository and keeps them", async ({
   page,
 }) => {
-  // A slow PC and a slow network: the check of the 4 lists, or their
+  // A slow PC and a slow network: the check of the 5 lists, or their
   // download when the repository has newer profiles
   test.setTimeout(150_000);
   const errors = consoleErrors(page);
@@ -251,9 +251,10 @@ test("refreshes the profiles from the repository and keeps them", async ({
   ).toBe(true);
 
   if (text === en["printer.profiles.upToDate"]) {
-    // Only the 4 index.json and their signatures, at the start and for
-    // Refresh Profiles; never the profile files (lot 171 v2)
-    expect(requests).toBeLessThanOrEqual(16);
+    // Only the 5 index.json and their signatures (filament-systems/ since
+    // lot 189), at the start and for Refresh Profiles; never the profile
+    // files (lot 171 v2)
+    expect(requests).toBeLessThanOrEqual(20);
   }
 
   if (updated.test(text)) {

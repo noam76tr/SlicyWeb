@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved
 
@@ -1675,11 +1675,17 @@ Nozzle
 
 
 
+Filaments
+
+
+
 Printer Limits
 
 ```
 
 Details (Phase 7; DATA_SCHEMA.md 3.5.0, Printer Schema):
+
+- Filaments (2.20.0, lot 189, Phase 20 subject 1, ADR-050; decision 199 of Noam, Q6 A, Q10 A, Q11 A; DATA_SCHEMA.md 3.32.0, Filament System Schema): how many filaments the printer can use in one print, after the nozzles. "Up to 16 filaments with AMS (accessory)" when the accessory is bought separately or in a Combo, "Up to 4 filaments with IFS" when it is part of the printer, followed by " · 7 without AMS" when the manufacturer gives a number without the accessory (Bambu Lab H2C); "Up to 2 filaments (2 toolheads)" for a printer with several toolheads (also a printer of the user with more than one extruder); "CANVAS: number of filaments not published"; "One filament at a time" otherwise. Translated texts (printer.filaments.*); the number comes first in Hebrew as everywhere.
 
 - Build Volume: X × Y × Z in mm; Nozzle: the default nozzle, then the list of the nozzles of the printer.
 - Printer Limits: max print speed, max travel speed, max acceleration, max jerk, max nozzle temperature, max bed temperature, max chamber temperature. A value not published by the manufacturer (null) is shown as "Not published", never as 0.

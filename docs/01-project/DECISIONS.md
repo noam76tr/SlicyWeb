@@ -3726,6 +3726,46 @@ The aim of SlicyWeb, as Noam wrote it when he opened Phase 19 (2026-12-21): from
 
 ---
 
+# ADR-050
+
+Title: Multi-Material And Multi-Color (Phase 20)
+
+Status: Accepted
+
+Date: 2026-12-28
+
+## Context
+
+Noam opened Phase 20 on 2026-12-27 (decision 198): from an imported STL or 3MF (SlicyWeb designs no object and writes no G-code), choose a filament for each object and each part, read the painted colors of a 3MF, and give the slicer the multi-material settings (purge tower, purge volumes, compatibilities, material of the support interface, order of the filaments), for OrcaSlicer, Bambu Studio, PrusaSlicer and Cura, each checked in the code of the slicer, no value of a slicer copied (decision 47). The number of filaments of a printer is written only when the page of its manufacturer gives it. The printer profiles are read by SlicyWeb 1.0 to 1.2 with a strict schema: a new field would make them refuse the whole update (SYNC_004). The questions are in docs/lots/LOT188-QUESTIONS.md; the answers of Noam are decision 199 (2026-12-28): all A, Q1 to Q38, with a precision on Q4.
+
+## Decision
+
+- Phase (Q1, Q2): five subjects in this order: 1) data: the number of filaments of the printers and the printer profiles v1.5.0; 2) a filament per object and per part, with the export to the four slicers; 3) the painted colors of a 3MF; 4) the multi-material settings; 5) SlicyWeb 1.3.0 for Windows and the site. One ADR for the phase (this one); 2 checks at most at the closure of each subject (OrcaSlicer and Cura).
+- Filament systems (Q3 to Q11, subject 1, lot 189): a file per printer, name of the system, most filaments with the accessories at their maximum, accessory or not, and the number without the accessory when it is published (DATA_SCHEMA.md 3.32.0, Filament System Schema). The files are in a folder of their own of slicyweb-profiles, filament-systems/, with its own index.json and signature, as materials/ and filaments/; never a line of the index of the printers, never a field of the printer profile (Q4 A, precision of Noam): SlicyWeb 1.0 to 1.2 read only the lists they know, at fixed addresses, and are proved to accept the update v1.5.0 (tests/unit/repositories/OldVersionUpdate.test.ts). Source: the page of the printer or of its accessory at the same manufacturer, null when not published (Q5 A). The Printer section says "Up to 16 filaments with AMS (accessory)" (Q6 A). Without a system or a number: one filament at a time (Q7 A). Prusa CORE One L+: no number (Q8 A); Prusa XL+: a second profile with five toolheads (Q9 A); several toolheads without accessory: the number of toolheads (Q10 A); Bambu Lab H2C: 24, 7 without the AMS (Q11 A).
+- New printers (Q12 to Q15): the list 1 to 9 of lot 188, each value read on the page of its manufacturer, null when not published, the speed rule of decision 196; Creality K3 and Ender-3 V3 Mega are not added (their pages do not give the values); no Voron (Q13 A); no FLSUN (round bed, KI-039, Q14 A); the profiles v1.5.0 published with the lot of subject 1 (Q15 A).
+- Subjects 2 to 5 (Q16 to Q38): as answered in LOT188-QUESTIONS.md, written here in the lot of each subject.
+
+## Consequences
+
+- Lot 189: DATA_SCHEMA.md 3.32.0, API_SPEC.md 2.17.0 (printer:getAll gives filamentSystems, printer:refresh checks them; no channel added, 48), SECURITY_SPEC.md 2.13.0 (Filament System Download), GUI_SPEC.md 2.20.0 (line Filaments), ERROR_CODES_SPEC.md 2.19.0 (SCH_001), PRINTER_PROFILE_SPEC.md 2.1.0, TEST_PLAN.md 2.26.0, DEVELOPER_MANUAL.md 1.7.0; the printer profiles keep their format; npm run profiles:sign signs five index.json
+- The printers of the user (Local Custom) have no file: their number is the number of their toolheads; a choice of the filaments of the user's own printer is for subject 2
+- The names of the new printers in the mapping files of the slicers are written at subject 2 (export), checked in the code of each slicer
+
+## Alternatives Considered
+
+- A new field in each printer profile (B of Q4): SlicyWeb 1.0 to 1.2 would refuse every update until 1.3.0
+- Two indexes, one frozen for the old versions (C of Q4): each printer published twice
+- A line of filament-systems in the index of the printers (the first form of Q4 A): refused by Noam, SlicyWeb 1.0 to 1.2 read every line of that index as a printer
+
+## Related Documents
+
+- LOT188-QUESTIONS.md, LOT189.md (docs/lots/), decisions 198 and 199 (PASSATION.md)
+- PHASES_IMPLEMENTATION_PLAN.md 2.31.0 (Phase 20), ROADMAP.md 2.8.0
+- DATA_SCHEMA.md 3.32.0, data/filament-systems/SOURCES.md
+- ADR-032 (printer profiles), ADR-033 (materials and filaments), ADR-046 (signature, mapping files)
+
+---
+
 # Future Decision Template
 
 Copy and complete:

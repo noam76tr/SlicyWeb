@@ -9,6 +9,7 @@
 
 import { create } from "zustand";
 
+import type { FilamentSystem } from "../types/FilamentSystem";
 import type { Printer } from "../types/Printer";
 import type { ProfilesStatus } from "../types/ProfileSync";
 
@@ -26,6 +27,12 @@ interface PrinterState {
 
   /** Origin, tag and last check of the Official profiles */
   profiles: ProfilesStatus | null;
+
+  /**
+   * Filament systems of the printers (Phase 20, ADR-050), one per printer
+   * that has one, by printer id
+   */
+  filamentSystems: Record<string, FilamentSystem>;
 
   profilesMessage: ProfilesMessage | null;
 
@@ -58,6 +65,10 @@ interface PrinterState {
     profiles: ProfilesStatus | null
   ) => void;
 
+  setFilamentSystems: (
+    filamentSystems: FilamentSystem[]
+  ) => void;
+
   setProfilesMessage: (
     profilesMessage: ProfilesMessage | null
   ) => void;
@@ -85,6 +96,8 @@ export const usePrinterStore =
 
     profiles: null,
 
+    filamentSystems: {},
+
     profilesMessage: null,
 
     autoCheckProfiles: true,
@@ -111,6 +124,13 @@ export const usePrinterStore =
     setProfiles: (profiles) =>
       set({
         profiles
+      }),
+
+    setFilamentSystems: (filamentSystems) =>
+      set({
+        filamentSystems: Object.fromEntries(
+          filamentSystems.map((system) => [system.printerId, system])
+        )
       }),
 
     setProfilesMessage: (profilesMessage) =>
