@@ -6207,7 +6207,7 @@ Release Type:
 Closure (Phase 19 Completed; one end-to-end test; printer profiles v1.4.1)
 
 Status:
-In Progress (waiting for the results, the signature and the publication of Noam)
+Completed (2026-12-27, results of Noam, profiles v1.4.1 signed and published, decision 198; Phase 19 closed)
 
 Date:
 2026-12-27
@@ -6223,6 +6223,27 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-27): see docs/lots/LOT187.md
+- Noam (2026-12-27, decision 198): lot 187 on main 0e9e91e (identical); 893 keys, 48 channels, 0 error, 1166 + 1 skipped, 120 end-to-end; profiles v1.4.1 signed (valid signature) and published (release v1.4.1 of slicyweb-profiles), both repositories checked by his reviewer; release notes of v1.3.0, v1.4.0 and v1.4.1 added in slicyweb-profiles by Noam
+
+---
+
+# VERSION 0.1.188
+
+Release Type:
+Analysis (Phase 20: questions of the whole phase)
+
+Status:
+In Progress (waiting for the answers of Noam: decision 199)
+
+Date:
+2026-12-27
+
+## Added
+
+- docs/lots/LOT188-QUESTIONS.md: analysis of Phase 20, Multi-Material And Multi-Color, without code (what OrcaSlicer 2.5.2, Bambu Studio master, PrusaSlicer 2.9.2 and Cura 5.13.0 read: filament of an object and of a part, painted colors, filament of the supports, prime tower, purge, order of the filaments; number of filaments of the printers of data/printers from the pages of the manufacturers; strict Printer Schema and the versions 1.0 to 1.2; new printers proposed for the profiles v1.5.0 with their pages); 38 questions, option A recommended
+- KI-038 checked again at the start of the phase (2026-12-27): electron-builder 27 not stable (next 27.0.0-alpha.18, latest 26.18.0)
+- 0.1.187 Completed (decision 198)
+- No code
 
 ---
 
