@@ -1,0 +1,46 @@
+{
+  "id": "bambu_h2s",
+  "type": "printer",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "id": "bambu_h2s",
+    "brand": "Bambu Lab",
+    "model": "H2S",
+    "series": "H2",
+    "manufacturer": "Bambu Lab",
+    "firmware": "",
+    "releaseDate": "",
+    "supported": true,
+    "buildVolume": {
+      "x": 340,
+      "y": 320,
+      "z": 340
+    },
+    "defaultNozzle": 0.4,
+    "supportedNozzles": [0.2, 0.4, 0.6, 0.8],
+    "motion": {
+      "maxPrintSpeed": 600,
+      "maxTravelSpeed": 1000,
+      "maxAcceleration": 20000,
+      "maxJerk": null
+    },
+    "thermal": {
+      "maxNozzleTemp": 350,
+      "maxBedTemp": 120,
+      "maxChamberTemp": 65
+    },
+    "cooling": {
+      "partFan": true,
+      "auxFan": true,
+      "chamberFan": true
+    },
+    "extruder": {
+      "type": "unknown",
+      "count": 1
+    },
+    "supportedMaterials": [],
+    "supportedFilaments": []
+  },
+  "validated": false
+}

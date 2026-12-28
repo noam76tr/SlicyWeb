@@ -1,7 +1,7 @@
 {
   "type": "printer-index",
   "version": "1.0.0",
-  "tag": "v1.4.1",
+  "tag": "v1.5.0",
   "profiles": [
     {
       "file": "anycubic_kobra2_max.json",
@@ -37,6 +37,11 @@
       "file": "anycubic_kobra3_v2.json",
       "id": "anycubic_kobra3_v2",
       "sha256": "7bd00b4de597eab06bd208a233e171580d9a5b2338ce8181384d72e64cd27f00"
+    },
+    {
+      "file": "anycubic_kobra4.json",
+      "id": "anycubic_kobra4",
+      "sha256": "213c5095aed75b767677af344b4dd8caafd0c68879a05c0a5402b0fa6f917eec"
     },
     {
       "file": "anycubic_kobra_s1.json",
@@ -79,6 +84,16 @@
       "sha256": "d1adf5e67f4edc304ecb773d3a6e1804521bd1cf805b7ca1272245431af37acc"
     },
     {
+      "file": "bambu_h2d.json",
+      "id": "bambu_h2d",
+      "sha256": "8ddcc20601df8add67615918cdf0cc1b39b261b6e258c4beb0a5d830dfee78e6"
+    },
+    {
+      "file": "bambu_h2s.json",
+      "id": "bambu_h2s",
+      "sha256": "fa779b1f959875653f370c4c2ba968c7bb1638cb068d78c4cfcca221930255d1"
+    },
+    {
       "file": "bambu_p1p.json",
       "id": "bambu_p1p",
       "sha256": "2337e4206f101e5ac9a43236489c0344410a44dde00ba70a04454b536f3b1f19"
@@ -87,6 +102,11 @@
       "file": "bambu_p1s.json",
       "id": "bambu_p1s",
       "sha256": "38d7148610913652702f1d5fa76653eed639c5b3c6055b3f03b0df8e67e9c167"
+    },
+    {
+      "file": "bambu_p2s.json",
+      "id": "bambu_p2s",
+      "sha256": "52eeb532d1ef8425604c7cade8680cf3c61081fd538988ca85c68a2a923c212b"
     },
     {
       "file": "bambu_x1c.json",
@@ -159,6 +179,11 @@
       "sha256": "be30ae9ff69aa39e54619741c1a3a9d6e47f60f5390fd55e1bae3f375aff7099"
     },
     {
+      "file": "creality_ender3_v4.json",
+      "id": "creality_ender3_v4",
+      "sha256": "f283799c71448b31e6bd85b4162ba1258ebbe8932d27b9a92616eea8690d0258"
+    },
+    {
       "file": "creality_ender5_max.json",
       "id": "creality_ender5_max",
       "sha256": "c428483a6c5606483d9bfe0b2aa65ba64e54ef5a7a8d7281be9d8f11196abddd"
@@ -219,6 +244,11 @@
       "sha256": "2dd20bfb52e6168ba7bdeaeb2be1b3a26e52d41dd36a0af634efd472b8041354"
     },
     {
+      "file": "elegoo_centauri_carbon_2.json",
+      "id": "elegoo_centauri_carbon_2",
+      "sha256": "1d9d279f988df6612b4a498530a748663467dbc05bcc30c5a45f17dec8f148f9"
+    },
+    {
       "file": "elegoo_neptune4.json",
       "id": "elegoo_neptune4",
       "sha256": "7050b7312da57715190ae33a81232508af0b2f9f6cc683e5e1a902f5c58122da"
@@ -237,6 +267,11 @@
       "file": "elegoo_neptune4_pro.json",
       "id": "elegoo_neptune4_pro",
       "sha256": "c413e2775d11c52e3e8d9eade259a285fa5adde07fde90613d6c2a3342ea620f"
+    },
+    {
+      "file": "elegoo_orangestorm_giga.json",
+      "id": "elegoo_orangestorm_giga",
+      "sha256": "058049f33fcf29adb83843fe8bf604d328cbfe7aaf0adea4ff522dfd4e35178d"
     },
     {
       "file": "flashforge_ad5x.json",
@@ -297,6 +332,11 @@
       "file": "prusa_xl_plus.json",
       "id": "prusa_xl_plus",
       "sha256": "34f6a93cdfc1e2b609de59fe392d7463ca4fe49e88560c072271021a5aab92d3"
+    },
+    {
+      "file": "prusa_xl_plus_5_toolhead.json",
+      "id": "prusa_xl_plus_5_toolhead",
+      "sha256": "04c5c0327fa78ab00f85475146ab2d211324a67c496d115760bf22efb7d7a564"
     },
     {
       "file": "qidi_max4.json",

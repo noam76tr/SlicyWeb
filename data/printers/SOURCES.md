@@ -594,13 +594,91 @@ All the pages below were read on 2026-10-28. The rules above apply, with these a
 - null: maxChamberTemp
 - supportedMaterials (read on 2026-12-26, lot 186): https://ultimaker.com/3d-printers/s-series/ultimaker-s8/ "The S8 works with 301+ materials including the following:" Nylon CF Slide, PET CF, Tough PLA, PLA, PETG, ABS, CPE, CPE+, Nylon, PC, TPU 95A, PP (TPU 95A written TPU, as for the Factor 4+); the same list on the French and German pages
 
+## Profiles v1.5.0 (Phase 20, subject 1, lot 189)
+
+The printers below were added in the profiles v1.5.0 (decision 199 of Noam, Q12 A: printers 1 to 9 of the list of lot 188). All the pages were read on 2026-12-27 and 2026-12-28 (read on 2026-12-28 for the last check). The same rules as above; no value is copied from a slicer (ADR-032, D2; decision 47). Not added: Creality K3 (the product page gives no technical value, pre-order only), Creality Ender-3 V3 Mega (the product page gives no nozzle diameter, no nozzle temperature and no bed temperature).
+
+## Bambu Lab H2D (bambu_h2d.json)
+
+- https://us.store.bambulab.com/products/h2d (official Bambu Lab store, H2D, specifications): build volume single nozzle 325 × 320 × 325 mm, dual nozzle 300 × 320 × 325 mm, total volume 350 × 320 × 325 mm; max nozzle temperature 350 °C; nozzle 0.4 mm included, 0.2, 0.4, 0.6, 0.8 mm supported; active chamber heating up to 65 °C; closed-loop servo extruder; two hotends (left and right)
+- https://wiki.bambulab.com/en/h2/manual/h2d-intro (H2D introduction): heatbed up to 120 °C; part cooling fan (5015), auxiliary fan on the left side of the chamber, chamber exhaust fan
+- buildVolume: single nozzle printing (the same choice as the H2C); extruder.count 2 (left and right hotends)
+- maxPrintSpeed and maxTravelSpeed null: the store page cites "600mm/s" for high-speed printing without saying it is a maximum, and https://wiki.bambulab.com/en/h2/manual/h2d-faq gives no speed of the printer (only of the laser modules)
+- null: maxAcceleration, maxJerk
+- extruder.type unknown: "closed-loop servo extruder", no type named
+- supportedMaterials empty: no list of materials on the pages read
+
+## Bambu Lab H2S (bambu_h2s.json)
+
+- https://wiki.bambulab.com/en/h2/manual/h2s-faq (H2S FAQ, specifications): build volume 340 × 320 × 340 mm; max nozzle temperature 350 °C; max heatbed temperature 120 °C; max print speed 600 mm/s; max travel speed 1000 mm/s; max acceleration 20,000 mm/s²
+- https://bambulab.com/en-gb/h2s (product page): 340 × 320 × 340 mm; 350 °C hotend; up to 1000 mm/s toolhead; 20,000 mm/s²; actively heated chamber up to 65 °C
+- https://wiki.bambulab.com/en/h2/manual/h2s-intro (H2S introduction): part cooling fan (5015), hotend fan, auxiliary fan, chamber exhaust fan and circulation fan
+- https://us.store.bambulab.com/products/bambu-hotend-h2-p2s (official Bambu Lab store, hotend, compatibility H2/P2S): nozzles 0.2, 0.4, 0.6, 0.8 mm
+- maxPrintSpeed 600 and maxTravelSpeed 1000: the two values of the FAQ (decision 196: a printing speed and a travel speed stay separate)
+- defaultNozzle 0.4: the included nozzle is not stated; 0.4 mm is in the supported list (as the H2C)
+- null: maxJerk
+- extruder.type unknown: no type named on the pages read
+- supportedMaterials empty: no list of materials on the pages read
+
+## Bambu Lab P2S (bambu_p2s.json)
+
+- https://wiki.bambulab.com/en/p2s/manual/p2s-faq (P2S FAQ, specifications): build volume 256 × 256 × 256 mm; max nozzle temperature 300 °C; max heatbed temperature 110 °C; max speed of the toolhead 600 mm/s; max acceleration 20,000 mm/s²; no active chamber heating (air circulation switching); part cooling fan, hotend fan, auxiliary fan; PMSM servo extruder; filaments PLA, PETG, ABS, ASA, TPU, PA, PC, PVA, PET and their carbon or glass fiber variants
+- https://us.store.bambulab.com/products/bambu-hotend-h2-p2s (official Bambu Lab store, hotend, compatibility H2/P2S): nozzles 0.2, 0.4, 0.6, 0.8 mm
+- maxPrintSpeed and maxTravelSpeed 600: a max speed of the toolhead gives both (decision 195)
+- defaultNozzle 0.4: the included nozzle is not stated; 0.4 mm is in the supported list
+- chamberFan false: no chamber fan named (air circulation switching only)
+- null: maxJerk, maxChamberTemp
+- extruder.type unknown: "PMSM servo extruder", no type named
+- supportedMaterials: the nine names of the FAQ (the fiber variants are not separate names on the page)
+
+## Creality Ender-3 V4 (creality_ender3_v4.json)
+
+- https://www.creality.com/products/ender-3-v4-3d-printer (Specifications): build volume 220 × 220 × 235 mm; printing speed ≤ 500 mm/s; acceleration ≤ 12000 mm/s²; dual-gear direct drive extruder; nozzle diameter 0.4 mm; nozzle temperature ≤ 300 °C; heatbed temperature ≤ 100 °C; supported filaments Hyper-PLA, PLA, PETG, TPU 95A, ABS, ASA, PLA-CF, PA-CF; Creality OS
+- maxPrintSpeed 500: a printing speed, maxTravelSpeed null (decision 196)
+- cooling: no fan named on the page
+- null: maxTravelSpeed, maxJerk, maxChamberTemp
+
+## Anycubic Kobra 4 (anycubic_kobra4.json)
+
+- https://store.anycubic.com/products/kobra-4-3d-printer (official Anycubic store, specifications): printing volume 260 × 260 × 260 mm; printing speed recommended 300 mm/s, maximum 600 mm/s; acceleration recommended 10,000 mm/s², maximum 20,000 mm/s²; extrusion type short distance extrusion; hardened steel nozzle, max temperature 300 °C, diameter standard 0.4 mm, optional 0.25 / 0.6 / 0.8 mm; hotbed max temperature 100 °C; supporting filaments PLA, PETG, TPU 95A; Kobra OS
+- maxPrintSpeed 600 and maxAcceleration 20000: the maximums (the recommended values are never a maximum, decision 196)
+- extruder.type direct_drive: short distance extrusion, which the Anycubic pages of the Kobra 3 and Kobra X name "Direct Drive (short distance extrusion)" (as the Kobra 3 Max)
+- cooling: no fan named on the page
+- null: maxTravelSpeed, maxJerk, maxChamberTemp
+
+## Elegoo Centauri Carbon 2 (elegoo_centauri_carbon_2.json)
+
+- https://us.elegoo.com/products/centauri-carbon-2 (official Elegoo store): build volume 256 × 256 × 256 mm; up to 500 mm/s velocity; up to 20,000 mm/s² acceleration; 350 °C hardened steel nozzle; 110 °C heated bed; enclosed chamber; part cooling fan and auxiliary part cooling fan; CANVAS sold separately
+- https://us.elegoo.com/products/0-4mm-high-speed-all-in-onehotends-kit-for-centauri-2-series (official Elegoo store, accessory): "0.4 mm High-Speed Hotend Kit for Centauri 2 Series/Centauri Carbon 2 Series": defaultNozzle 0.4 and supportedNozzles [0.4] (no other diameter published for this printer)
+- maxPrintSpeed 500: the only speed of the page, a maximum ("up to"); maxTravelSpeed null (decision 196, as the Centauri Carbon)
+- null: maxTravelSpeed, maxJerk, maxChamberTemp
+- extruder.type unknown: no type named on the page
+- supportedMaterials empty: no list of materials on the page (only "PC, PET, and fiber-reinforced filaments" in a feature)
+
+## Elegoo OrangeStorm Giga (elegoo_orangestorm_giga.json)
+
+- https://us.elegoo.com/products/orangestorm-giga (official Elegoo store, specifications): build volume 800 × 800 × 1000 mm; print speed max 300 mm/s, recommended 150 mm/s; acceleration max 5,000 mm/s²; dual-gear direct extruder; nozzle 0.6 mm included, 0.4 / 0.8 / 1.0 mm optional; max nozzle temperature 300 °C; max heated bed temperature 100 °C (four independent plates of 410 × 410 mm); two 5015 fans and one 4010 fan for the model; supported filaments PLA, PETG, TPU
+- defaultNozzle 0.6: the included nozzle
+- partFan: the model cooling fans; auxFan and chamberFan false (not named)
+- extruder.count 1: one hotend (the printheads sold as an add-on print copies at the same time, not several filaments in one part)
+- firmware "": not stated on the page
+- null: maxTravelSpeed, maxJerk, maxChamberTemp
+
+## Prusa XL+ 5-Toolhead (prusa_xl_plus_5_toolhead.json)
+
+- https://www.prusa3d.com/product/original-prusa-xl-semi-assembled-5-toolhead-3d-printer/ (Prusa XL+ 5-toolhead, technical parameters): build volume 360 × 360 × 360 mm; up to 5 independent toolheads; extruder Nextruder, direct drive; max nozzle temperature 290 °C; heatbed up to 115 °C (another line of the page says 120 °C: 115 kept, as the XL+); chamber up to 50 °C with the enclosure, 60 °C with the external heater (both optional: null); materials PLA, PETG, ASA, ABS, PC, PA (nylon), TPU, PVA, HIPS, PP, CPE, PVB, carbon-fiber composites; no absolute speed published
+- defaultNozzle 0.4: the nozzle of the XL+ (prusa_xl_plus.json, same toolheads)
+- extruder.count 5 (decision 199, Q9 A: a profile for the 5-toolhead version)
+- cooling: no fan named on the page
+- null: maxPrintSpeed, maxTravelSpeed, maxAcceleration, maxJerk, maxChamberTemp
+
 ## Official sheet not found (fiche non trouvée)
 
 These printers are on sale from the brands of v1.0.1, but no page of the manufacturer with their technical values could be read on 2026-10-28. They are not added: no value is taken from another source.
 
-- Bambu Lab H2D, H2D Pro, H2S, P2S, X1E, X2D, A2L: the pages of technical specifications of bambulab.com refuse the reading; the store pages give only some values (for example the build volume and the nozzle temperature)
-- Elegoo Centauri, Centauri 2, Centauri Carbon 2, OrangeStorm Giga: the product pages load their specifications by script; no user manual with the machine parameters found (Centauri Carbon 2: only the build volume, the speed and the acceleration are readable)
-- Creality Ender-3 V4, Ender-3 S1 Plus, Ender-5 S1, CR-10 SE, CR-M4, Sermoon D3, Sermoon D3 Pro: the product pages load their specifications by script
+- Bambu Lab H2D Pro, X1E, X2D, A2L (H2D, H2S and P2S added in v1.5.0): the pages of technical specifications of bambulab.com refuse the reading; the store pages give only some values (for example the build volume and the nozzle temperature)
+- Elegoo Centauri, Centauri 2 (Centauri Carbon 2 and OrangeStorm Giga added in v1.5.0): the product pages load their specifications by script; no user manual with the machine parameters found
+- Creality Ender-3 S1 Plus (Ender-3 V4 added in v1.5.0), Ender-5 S1, CR-10 SE, CR-M4, Sermoon D3, Sermoon D3 Pro: the product pages load their specifications by script
 - QIDI X-Plus 3, X-Max 3, X-Smart 3: the comparison page of QIDI mixes the columns (speed, nozzle and materials not attributable to one printer); X-Smart 5: no page of the manufacturer found
 - Flashforge Guider4, Guider4 Pro: no page on the global site of Flashforge
 - Prusa MK3.5: no page of technical parameters found

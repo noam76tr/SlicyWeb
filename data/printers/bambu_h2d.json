@@ -1,0 +1,46 @@
+{
+  "id": "bambu_h2d",
+  "type": "printer",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "id": "bambu_h2d",
+    "brand": "Bambu Lab",
+    "model": "H2D",
+    "series": "H2",
+    "manufacturer": "Bambu Lab",
+    "firmware": "",
+    "releaseDate": "",
+    "supported": true,
+    "buildVolume": {
+      "x": 325,
+      "y": 320,
+      "z": 325
+    },
+    "defaultNozzle": 0.4,
+    "supportedNozzles": [0.2, 0.4, 0.6, 0.8],
+    "motion": {
+      "maxPrintSpeed": null,
+      "maxTravelSpeed": null,
+      "maxAcceleration": null,
+      "maxJerk": null
+    },
+    "thermal": {
+      "maxNozzleTemp": 350,
+      "maxBedTemp": 120,
+      "maxChamberTemp": 65
+    },
+    "cooling": {
+      "partFan": true,
+      "auxFan": true,
+      "chamberFan": true
+    },
+    "extruder": {
+      "type": "unknown",
+      "count": 2
+    },
+    "supportedMaterials": [],
+    "supportedFilaments": []
+  },
+  "validated": false
+}

@@ -1,0 +1,50 @@
+{
+  "id": "elegoo_orangestorm_giga",
+  "type": "printer",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "id": "elegoo_orangestorm_giga",
+    "brand": "Elegoo",
+    "model": "OrangeStorm Giga",
+    "series": "OrangeStorm",
+    "manufacturer": "Elegoo",
+    "firmware": "",
+    "releaseDate": "",
+    "supported": true,
+    "buildVolume": {
+      "x": 800,
+      "y": 800,
+      "z": 1000
+    },
+    "defaultNozzle": 0.6,
+    "supportedNozzles": [0.4, 0.6, 0.8, 1.0],
+    "motion": {
+      "maxPrintSpeed": 300,
+      "maxTravelSpeed": null,
+      "maxAcceleration": 5000,
+      "maxJerk": null
+    },
+    "thermal": {
+      "maxNozzleTemp": 300,
+      "maxBedTemp": 100,
+      "maxChamberTemp": null
+    },
+    "cooling": {
+      "partFan": true,
+      "auxFan": false,
+      "chamberFan": false
+    },
+    "extruder": {
+      "type": "direct_drive",
+      "count": 1
+    },
+    "supportedMaterials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "supportedFilaments": []
+  },
+  "validated": false
+}
