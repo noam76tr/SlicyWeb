@@ -1,0 +1,14 @@
+{
+  "id": "bambu_a1_mini",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "bambu_a1_mini",
+    "name": "AMS lite",
+    "maxFilaments": 4,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

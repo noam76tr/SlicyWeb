@@ -1,0 +1,14 @@
+{
+  "id": "creality_k2",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "creality_k2",
+    "name": "CFS",
+    "maxFilaments": 16,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

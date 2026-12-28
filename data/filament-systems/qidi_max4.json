@@ -1,0 +1,14 @@
+{
+  "id": "qidi_max4",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "qidi_max4",
+    "name": "QIDI Box",
+    "maxFilaments": 16,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

@@ -1,0 +1,14 @@
+{
+  "id": "snapmaker_u1",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "snapmaker_u1",
+    "name": null,
+    "maxFilaments": 4,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

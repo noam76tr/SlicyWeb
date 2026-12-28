@@ -1,0 +1,14 @@
+{
+  "id": "anycubic_kobra4",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "anycubic_kobra4",
+    "name": "ACE 2 Pro",
+    "maxFilaments": 8,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

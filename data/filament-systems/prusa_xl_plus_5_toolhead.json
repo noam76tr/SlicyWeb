@@ -1,0 +1,14 @@
+{
+  "id": "prusa_xl_plus_5_toolhead",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "prusa_xl_plus_5_toolhead",
+    "name": null,
+    "maxFilaments": 5,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

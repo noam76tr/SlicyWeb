@@ -1,0 +1,14 @@
+{
+  "id": "raise3d_pro3",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "raise3d_pro3",
+    "name": null,
+    "maxFilaments": 2,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

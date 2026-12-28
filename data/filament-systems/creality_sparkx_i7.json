@@ -1,0 +1,14 @@
+{
+  "id": "creality_sparkx_i7",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "creality_sparkx_i7",
+    "name": "CFS Lite",
+    "maxFilaments": 4,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

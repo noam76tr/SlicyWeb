@@ -1,0 +1,14 @@
+{
+  "id": "flashforge_ad5x",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "flashforge_ad5x",
+    "name": "IFS",
+    "maxFilaments": 4,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

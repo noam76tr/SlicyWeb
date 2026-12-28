@@ -1,0 +1,227 @@
+{
+  "type": "filament-system-index",
+  "version": "1.0.0",
+  "tag": "v1.5.0",
+  "profiles": [
+    {
+      "file": "anycubic_kobra3.json",
+      "id": "anycubic_kobra3",
+      "sha256": "de395abb8738bc8ac21cd7d3882bb823c47f1714db513271377039ba8242cad1"
+    },
+    {
+      "file": "anycubic_kobra3_max.json",
+      "id": "anycubic_kobra3_max",
+      "sha256": "bddce8b4b10dd574d98e65007f1d0362efb8ab1449eeae5f2b9ccde2c5c5b71a"
+    },
+    {
+      "file": "anycubic_kobra4.json",
+      "id": "anycubic_kobra4",
+      "sha256": "e7db468fa8b356c769466696bce1019f5732377d6dbe6d590a52dffdb8c9436a"
+    },
+    {
+      "file": "anycubic_kobra_s1.json",
+      "id": "anycubic_kobra_s1",
+      "sha256": "da8fe873a6f617edb9d9fa14f92202a742c3165619adf1b4362c41a73e564cc2"
+    },
+    {
+      "file": "anycubic_kobra_s1_max.json",
+      "id": "anycubic_kobra_s1_max",
+      "sha256": "a2330d5613191741d037cd6c31c802c5516e7c947e1e02883d4acd8e42bde309"
+    },
+    {
+      "file": "anycubic_kobra_x.json",
+      "id": "anycubic_kobra_x",
+      "sha256": "2d8ffbd058765c55fa2e1ace35cea361b8ea3f6a6f0955196d6d2db9d855d660"
+    },
+    {
+      "file": "bambu_a1.json",
+      "id": "bambu_a1",
+      "sha256": "64080fa844349cf68ce0bb7824ff0a1c678c74dd82df193faf51b3e500e3d257"
+    },
+    {
+      "file": "bambu_a1_mini.json",
+      "id": "bambu_a1_mini",
+      "sha256": "16e90541abcc43f10e21cc9f79c95363ec0098695fdd67e3928bd7c452e18c32"
+    },
+    {
+      "file": "bambu_h2c.json",
+      "id": "bambu_h2c",
+      "sha256": "6f91c87f7a7a1dbc48a5aa531d4f3dd1796dc0b6c7007d1904ff13df8909cdb8"
+    },
+    {
+      "file": "bambu_h2d.json",
+      "id": "bambu_h2d",
+      "sha256": "4d9a4d6ba37380bfd01591ce454f94a22c4ae9a2e2b54e10ed06261ca529b448"
+    },
+    {
+      "file": "bambu_h2s.json",
+      "id": "bambu_h2s",
+      "sha256": "c5746ceb9cad7413052a0b6288d0f4954234c78d1ed9f88e617f75a3b9c36148"
+    },
+    {
+      "file": "bambu_p1p.json",
+      "id": "bambu_p1p",
+      "sha256": "30c560c080a635021810022963870cf2b6e985ba39e38c07fc6964a0d9c69089"
+    },
+    {
+      "file": "bambu_p1s.json",
+      "id": "bambu_p1s",
+      "sha256": "4913bd4a1c82ac800a201d6ed6a6864b049b3326787a6309b1192d19a7740435"
+    },
+    {
+      "file": "bambu_p2s.json",
+      "id": "bambu_p2s",
+      "sha256": "f28f7784e168c3dac86421686e7cd06b06ce7bde5a81c920c0527830d8767942"
+    },
+    {
+      "file": "bambu_x1c.json",
+      "id": "bambu_x1c",
+      "sha256": "f757c6f9ceb1f9285c6d4473026e977eb41843a2446f4d57f8b9b514bb722dd8"
+    },
+    {
+      "file": "creality_ender3_v4.json",
+      "id": "creality_ender3_v4",
+      "sha256": "9d2c4a1cd16224efb854351e53f8247c545bd13613124fa209be5c9a063d970d"
+    },
+    {
+      "file": "creality_hi.json",
+      "id": "creality_hi",
+      "sha256": "b4024e01199340dda648e81d708380399edad5ca0a44cafc859853363ba7d8d1"
+    },
+    {
+      "file": "creality_k2.json",
+      "id": "creality_k2",
+      "sha256": "77bb5ecd4a831472f0becb8ae25164fae1c621f8a4eb2ac376f05a752410c16e"
+    },
+    {
+      "file": "creality_k2_plus.json",
+      "id": "creality_k2_plus",
+      "sha256": "b7f84f91148f853155657398d4fe02306d24171315abd65fbc9964e36cb2730c"
+    },
+    {
+      "file": "creality_k2_pro.json",
+      "id": "creality_k2_pro",
+      "sha256": "508f005c0e31133e6d1c170cc109d67145c314a2a7275c9d1481af35030a2705"
+    },
+    {
+      "file": "creality_sparkx_i7.json",
+      "id": "creality_sparkx_i7",
+      "sha256": "1852ba9cdb09814216a129321ec9076f8f269a8ebae94eb830d9eae627cba0f4"
+    },
+    {
+      "file": "elegoo_centauri_carbon.json",
+      "id": "elegoo_centauri_carbon",
+      "sha256": "69153321b7d6faa549643fd4146224461ad82187f19bd8a7090365469baee582"
+    },
+    {
+      "file": "elegoo_centauri_carbon_2.json",
+      "id": "elegoo_centauri_carbon_2",
+      "sha256": "33b8306f17773e8b281fe48f341276f26d4227fed0e5c33848b8b40e752846b8"
+    },
+    {
+      "file": "flashforge_ad5x.json",
+      "id": "flashforge_ad5x",
+      "sha256": "09feaed7f434725aff506f029980830863655c4ab43dc4e00f923e06cc7c1f0f"
+    },
+    {
+      "file": "flashforge_creator_5.json",
+      "id": "flashforge_creator_5",
+      "sha256": "9885cc742d84eaf0f96699beda42c8efe58f66e4a69605dd8b925e4de14fffb7"
+    },
+    {
+      "file": "flashforge_creator_5_pro.json",
+      "id": "flashforge_creator_5_pro",
+      "sha256": "7e6bf0008be53cf1417159181a35360c500b13ce4afd11b1f790444b0a40328a"
+    },
+    {
+      "file": "flashforge_guider_3_ultra.json",
+      "id": "flashforge_guider_3_ultra",
+      "sha256": "2f8ff3d1b6499049da6c443e402c825251263c904b168326925b172836b38336"
+    },
+    {
+      "file": "prusa_core_one_plus.json",
+      "id": "prusa_core_one_plus",
+      "sha256": "a7ef05108c30ae7702867ba0c67541961d41148e0f3c43486cc1ced5ef965655"
+    },
+    {
+      "file": "prusa_mk4s.json",
+      "id": "prusa_mk4s",
+      "sha256": "a2f6e8f416847254d782423c43222065f13c053664bf2dbe4026a8993861f2c7"
+    },
+    {
+      "file": "prusa_xl_plus_5_toolhead.json",
+      "id": "prusa_xl_plus_5_toolhead",
+      "sha256": "6e43edf5429999645ad584c50a7d9b25c48ef123453e2cc0224f5ee686726cfd"
+    },
+    {
+      "file": "qidi_max4.json",
+      "id": "qidi_max4",
+      "sha256": "902020c0ac06a3d01209c752086fd70e200551dd925ae455598ee2c99e508b9b"
+    },
+    {
+      "file": "qidi_plus4.json",
+      "id": "qidi_plus4",
+      "sha256": "c75eb2a053279b19e50f378fa96d315680b8c8f5c75ab5894dce7a80608cb9a9"
+    },
+    {
+      "file": "qidi_plus5.json",
+      "id": "qidi_plus5",
+      "sha256": "f3813243da6eb366eb514ed44a87483605fc079149b4539d3eb1336d5ab58e3e"
+    },
+    {
+      "file": "qidi_q2.json",
+      "id": "qidi_q2",
+      "sha256": "2c62deb13476286c5d5888558079f0c1fb6928d8ed33ee393f7da4de16a11d99"
+    },
+    {
+      "file": "qidi_q2c.json",
+      "id": "qidi_q2c",
+      "sha256": "d0b4e1e70d41eca1f10ea763005d5a562e75f2d7fd94ad1f7992c968ae043472"
+    },
+    {
+      "file": "raise3d_pro3.json",
+      "id": "raise3d_pro3",
+      "sha256": "3f2023fa0eb6e042524d7663a642a0d9f312fa3aa0b9a582f26a68b32b09f15f"
+    },
+    {
+      "file": "raise3d_pro3_plus.json",
+      "id": "raise3d_pro3_plus",
+      "sha256": "b67c42fd819ba27a427dd3ed982481b97779c412242beb936d6d1a5584e7a028"
+    },
+    {
+      "file": "snapmaker_j1.json",
+      "id": "snapmaker_j1",
+      "sha256": "89fe0c97ebd5f1eb99a95a0864983f137e211bdf698338b2dc0f588d1b047126"
+    },
+    {
+      "file": "snapmaker_u1.json",
+      "id": "snapmaker_u1",
+      "sha256": "88404dbceb12d9fce21ffea1aade9a48a86f3ff50bca923d14b283cc82893480"
+    },
+    {
+      "file": "ultimaker_factor_4_plus.json",
+      "id": "ultimaker_factor_4_plus",
+      "sha256": "0e22ef90fbcf4b6df06b042d0316bf24e1f7ed90fea6eadc3194d14a6797fb1d"
+    },
+    {
+      "file": "ultimaker_s5.json",
+      "id": "ultimaker_s5",
+      "sha256": "85ca0893400cf28280b8bdfa4339773812455ec01b4965660986d5deafd5b70e"
+    },
+    {
+      "file": "ultimaker_s6.json",
+      "id": "ultimaker_s6",
+      "sha256": "5f910adf34ae206e183ef010d130afe39f3937859ca3523f49b642aead29df57"
+    },
+    {
+      "file": "ultimaker_s7.json",
+      "id": "ultimaker_s7",
+      "sha256": "ba6724a2c6e056c43c1a29c49fe37506ddb9874d3f158b3c10423640741a0e7b"
+    },
+    {
+      "file": "ultimaker_s8.json",
+      "id": "ultimaker_s8",
+      "sha256": "dc9d7e6d297825a7bcd34c6535b90cdbbec6ee62358f4f94691bc4a7f4324f1b"
+    }
+  ]
+}

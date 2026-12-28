@@ -1,0 +1,14 @@
+{
+  "id": "flashforge_creator_5",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "flashforge_creator_5",
+    "name": null,
+    "maxFilaments": 4,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

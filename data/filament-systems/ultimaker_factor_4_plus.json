@@ -1,0 +1,14 @@
+{
+  "id": "ultimaker_factor_4_plus",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "ultimaker_factor_4_plus",
+    "name": null,
+    "maxFilaments": 2,
+    "requiresAccessory": false,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}

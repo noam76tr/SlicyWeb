@@ -1,0 +1,14 @@
+{
+  "id": "bambu_h2d",
+  "type": "filament-system",
+  "version": "1.0.0",
+  "source": "Official",
+  "data": {
+    "printerId": "bambu_h2d",
+    "name": "AMS",
+    "maxFilaments": 24,
+    "requiresAccessory": true,
+    "maxFilamentsWithoutAccessory": null
+  },
+  "validated": false
+}
