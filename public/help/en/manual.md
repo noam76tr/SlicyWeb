@@ -111,7 +111,13 @@ Hidden objects are not exported. When objects of the same plate have different s
 
 With a printer that takes several filaments (AMS, CFS, several heads…), add them in the Printer tab, section **Filaments of the project**: **Add a filament**, then its color and its material. Filament 1 is the one of the Material and Filament sections. Then give each object a filament: Object tab, section **Filament**, or right click > **Filament**. A 3MF file of OrcaSlicer, Bambu Studio or PrusaSlicer keeps its parts and their filaments; each part is chosen in the list **Parts** of the Object tab. Each object and each part is shown in the color of its filament.
 
-At the export: OrcaSlicer and Bambu Studio get one filament profile per filament, with its color (import them all together); PrusaSlicer needs the printer with MMU3 or several heads; Cura gives each object a filament only on a printer with two heads (UltiMaker S5 to S8, Factor 4 Plus), otherwise the whole plate goes with filament 1. The report says which filament to choose for each slot.
+At the export: OrcaSlicer and Bambu Studio get one filament profile per filament, with its color (import them all together); PrusaSlicer needs the printer with MMU3 or several heads; Cura gives each object a filament only on a printer with two heads (UltiMaker S5 to S8, Factor 4 Plus), otherwise the whole plate goes with filament 1. The report says which filament to choose for each slot. In OrcaSlicer and Bambu Studio, open the project first, then choose for each line of the Filament list, line 1 included, the exact profile the report gives. If the slicer says a plate “is not suggested” for a filament and asks for a bed temperature that is not zero, a line still has a factory profile: choose its SlicyWeb profile.
+
+### Painted colors of a 3MF
+
+A 3MF file painted in OrcaSlicer, Bambu Studio or PrusaSlicer keeps its paint: each painted color becomes a filament of the project, with the color and the material the file gives. The colors of the 3MF standard (color of an object or of a triangle) are read the same way when the file has no paint of a slicer: the most used color becomes the filament of the object, the others are painted. The painted faces are shown in the color of their filament when the object is not selected; a finely painted triangle is shown in its main color. SlicyWeb does not paint: painting is done in the slicer.
+
+At the export, OrcaSlicer, Bambu Studio and PrusaSlicer get the paint as it is. Cura does not read paint: the object goes with its filament only, and the report says so. If you remove a filament of the project, its painted faces go to filament 1.
 
 ### Expert settings
 

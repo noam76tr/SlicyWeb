@@ -327,6 +327,8 @@ export function collectContent(): Record<string, unknown> {
         ? { filamentSlot: object.filamentSlot }
         : {}),
       ...(object.parts ? { parts: object.parts } : {}),
+      // Lot 191 (Q22 A): its painted colors
+      ...(object.paint ? { paint: object.paint } : {}),
       transform: object.transform,
       geometry: object.geometry,
       mesh: object.mesh,

@@ -49,6 +49,7 @@ import { PRESET_CATEGORIES } from "../constants/PresetConstants";
 import { usedSlot } from "../constants/FilamentSlotConstants";
 import { RecommendationEngine } from "../recommendation_engine/RecommendationEngine";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
+import { paintWithinSlots } from "../scene/PaintCodec";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
 import {
   CuraProfileRecordSchema,
@@ -65,6 +66,7 @@ import { useProjectStore } from "../state/projectStore";
 import { useRecommendationStore } from "../state/recommendationStore";
 import type { CuraProfileRecord } from "../types/UserPreferences";
 import type { FilamentSlot } from "../types/FilamentSlot";
+import type { ObjectPaint } from "../types/Object3D";
 import { FilamentSlotService } from "./FilamentSlotService";
 import { SupportZoneService } from "./SupportZoneService";
 
@@ -287,6 +289,8 @@ function buildRequest(): Record<string, unknown> | null {
                   })),
                 }
               : {}),
+            // Lot 191 (Q22 A): the painted colors, in the slots exported
+            ...(object.paint ? exportPaint(object.paint, slots.length) : {}),
           }
         : {}),
       // Lot 182 (decision 187, Q7 A): the zones of support decide
@@ -315,6 +319,20 @@ function buildRequest(): Record<string, unknown> | null {
     filament,
     ...(slots.length > 1 ? { filamentSlots: slots } : {}),
   };
+}
+
+/**
+ * The painted triangles of an object for the export (lot 191): a state
+ * of a slot that is not exported is read as slot 1 (usedSlot, as the slot
+ * of an object); nothing when no triangle is left painted
+ */
+function exportPaint(
+  paint: ObjectPaint,
+  slotCount: number,
+): { paint?: { triangles: number[]; codes: string[] } } {
+  const kept = paintWithinSlots(paint, slotCount);
+
+  return kept ? { paint: kept } : {};
 }
 
 async function invoke(

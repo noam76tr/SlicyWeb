@@ -44,6 +44,13 @@ export interface MeshCutResult {
   /** Triangle of the mesh given for each triangle; -1: closing face */
   source: Int32Array;
 
+  /**
+   * 1 when the triangle is its source triangle, whole and with its corners
+   * in the same order (lot 191: its painted text stays exact); 0 when it
+   * is a piece of a triangle cut, or a closing face
+   */
+  whole: Uint8Array;
+
   /** The cut is closed (every edge of the cut has its neighbor) */
   closed: boolean;
 
@@ -156,6 +163,7 @@ function inside(point: THREE.Vector2, loop: THREE.Vector2[]): boolean {
 export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutResult {
   const out: number[] = [];
   const source: number[] = [];
+  const whole: number[] = [];
   // Edges of the cut, in the direction of their triangle
   const edges: [Point, Point][] = [];
 
@@ -181,6 +189,7 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
 
     // Polygon of the part above (Sutherland-Hodgman, one plane)
     const polygon: Point[] = [];
+    let crossed = false;
 
     for (let c = 0; c < 3; c += 1) {
       const a = corners[c];
@@ -194,6 +203,7 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
 
       if ((sa > 0 && sb < 0) || (sa < 0 && sb > 0)) {
         polygon.push(crossing(a, b, level));
+        crossed = true;
       }
     }
 
@@ -202,6 +212,7 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
         out.push(p[0], p[1], p[2]);
       }
       source.push(t);
+      whole.push(!crossed && polygon.length === 3 ? 1 : 0);
     }
 
     // Edges of the polygon lying on the plane
@@ -322,6 +333,7 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
         cutArea += Math.abs(cross) / 2;
         out.push(a.x, a.y, level, b.x, b.y, level, c.x, c.y, level);
         source.push(-1);
+        whole.push(0);
       }
     });
   }
@@ -329,6 +341,7 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
   return {
     positions: new Float32Array(out),
     source: Int32Array.from(source),
+    whole: Uint8Array.from(whole),
     closed,
     cutArea,
   };
@@ -379,11 +392,13 @@ function cutEachPart(
 
   const positions = new Float32Array(next * 9);
   const source = new Int32Array(next);
+  const whole = new Uint8Array(next);
   let offset = 0;
 
   for (const chunk of chunks) {
     positions.set(chunk.positions, offset * 9);
     source.set(chunk.source, offset);
+    whole.set(chunk.whole, offset);
     offset += chunk.positions.length / 9;
   }
 
@@ -391,6 +406,7 @@ function cutEachPart(
     cut: {
       positions,
       source,
+      whole,
       closed: chunks.every((chunk) => chunk.closed),
       cutArea: chunks.reduce((sum, chunk) => sum + chunk.cutArea, 0),
     },

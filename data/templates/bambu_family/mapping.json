@@ -1,7 +1,7 @@
 {
   "family": "bambu",
   "format": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "settings": {
     "object": {
       "layerHeight": "layer_height",
@@ -817,7 +817,9 @@
         "textured_plate_temp",
         "textured_plate_temp_initial_layer",
         "supertack_plate_temp",
-        "supertack_plate_temp_initial_layer"
+        "supertack_plate_temp_initial_layer",
+        "effect_plate_temp",
+        "effect_plate_temp_initial_layer"
       ],
       "printers": {
         "bambu_a1": {

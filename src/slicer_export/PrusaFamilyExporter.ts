@@ -27,6 +27,11 @@
 import { strToU8, zipSync } from "fflate";
 
 import { toThreeMfTransform } from "../scene/ObjectTransform";
+import {
+  MAX_PRUSA_PAINT_STATE,
+  highestPaintState,
+  mapPaintStates,
+} from "../scene/PaintCodec";
 import type { PrusaTarget } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
@@ -41,6 +46,7 @@ import {
   layerConfigRanges,
   layerHeightsProfile,
   meshXml,
+  paintCodes,
   paintedTriangles,
   modelNumber,
   xmlText,
@@ -48,6 +54,39 @@ import {
 
 /** Painting of the zones of support for PrusaSlicer (3mf.cpp, lot 182) */
 export const PRUSA_PAINT_SUPPORTS_ATTRIBUTE = "slic3rpe:custom_supports";
+
+/**
+ * Lot 191 (Q22 A): the painted colors for PrusaSlicer (3mf.cpp,
+ * "slic3rpe:mmu_segmentation", same text as OrcaSlicer)
+ */
+export const PRUSA_PAINT_COLOR_ATTRIBUTE = "slic3rpe:mmu_segmentation";
+
+/**
+ * Lot 191: PrusaSlicer reads 15 extruders at most (TriangleSelector.hpp,
+ * EnforcerBlockerType::Extruder15); a state above is the slot 1
+ */
+export function prusaPaintCodes(
+  codes: Map<number, string> | null,
+): Map<number, string> | null {
+  if (!codes) {
+    return null;
+  }
+
+  const kept = new Map<number, string>();
+
+  for (const [triangle, code] of codes) {
+    const text =
+      highestPaintState(code) <= MAX_PRUSA_PAINT_STATE
+        ? code
+        : mapPaintStates(code, (state) => (state > MAX_PRUSA_PAINT_STATE ? 1 : state));
+
+    if (text) {
+      kept.set(triangle, text);
+    }
+  }
+
+  return kept.size > 0 ? kept : null;
+}
 
 /** Lot 190: the extruder of an object or a volume (from 1) */
 export const PRUSA_EXTRUDER_KEY = "extruder";
@@ -113,10 +152,15 @@ export class PrusaFamilyExporter {
         .map(modelNumber)
         .join(" ");
       // Lot 182 (Q7 A): the zones of support painted
-      const mesh = meshXml(object.positions, {
-        attribute: PRUSA_PAINT_SUPPORTS_ATTRIBUTE,
-        triangles: paintedTriangles(object),
-      });
+      // and lot 191 (Q22 A) the painted colors
+      const mesh = meshXml(
+        object.positions,
+        {
+          attribute: PRUSA_PAINT_SUPPORTS_ATTRIBUTE,
+          triangles: paintedTriangles(object),
+        },
+        { attribute: PRUSA_PAINT_COLOR_ATTRIBUTE, codes: prusaPaintCodes(paintCodes(object)) },
+      );
       const triangles = mesh.split("<triangle ").length - 1;
       const settings = plate.objects[index]?.settings ?? {};
 

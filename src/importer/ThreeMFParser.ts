@@ -41,6 +41,13 @@
  *   Studio (model_settings.config) and PrusaSlicer (Slic3r_PE_model.
  *   config) give their name and their extruder, and the parts not printed
  *   (modifiers, support blockers and enforcers) are left out (MF_006).
+ * - the painted colors of each triangle (Phase 20, lot 191, Q22 A to
+ *   Q24 A; PaintCodec.ts): paint_color (OrcaSlicer, Bambu Studio) and
+ *   slic3rpe:mmu_segmentation (PrusaSlicer), kept as they are; the colors
+ *   of the 3MF standard (basematerials, colorgroup) when the file has no
+ *   settings of a slicer, each different color a filament
+ *   (ThreeMFColors.ts); the filaments the file names (their color and
+ *   material) for the slots of the project.
  *
  * Security (SECURITY_SPEC.md, 3MF Validation, 3MF Rejection Conditions,
  * Archive Extraction Limits):
@@ -71,7 +78,26 @@
 
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 
+import {
+  decodePaint,
+  highestPaintState,
+  mainPaintState,
+  MAX_PAINT_CODE_LENGTH,
+  MAX_PAINT_STATE,
+  PAINT_CODE_PATTERN,
+  wholePaint,
+} from "../scene/PaintCodec";
+
 import { ImportError } from "./ImportError";
+import {
+  ColorTable,
+  orcaFilaments,
+  ORCA_PROJECT_SETTINGS_PART,
+  prusaFilaments,
+  PRUSA_PROJECT_SETTINGS_PART,
+  StandardColors,
+  type FileFilament,
+} from "./ThreeMFColors";
 import { TriangleCollector, type TriangleData } from "./StlParser";
 import {
   assignPlates,
@@ -105,6 +131,12 @@ export interface ThreeMFObject extends TriangleData {
    * one part
    */
   parts: ThreeMFPart[] | null;
+
+  /**
+   * Its painted triangles (lot 191, Q22 A), in ascending order, with their
+   * text; a state n is the filament n of the file. null: none
+   */
+  paint: { triangles: number[]; codes: string[] } | null;
 }
 
 /** A part of an object (lot 190, Q20 A) */
@@ -131,6 +163,12 @@ export interface ThreeMFParseResult {
 
   /** Parts not printed left out (modifiers…): warning MF_006 (lot 190) */
   partsSkipped: number;
+
+  /**
+   * The filaments the file names, filament 1 first (lot 191, Q23 A): their
+   * color and material when the file gives them; null: none
+   */
+  filaments: FileFilament[] | null;
 }
 
 /** Progress callback: fraction from 0 to 1 */
@@ -188,6 +226,13 @@ interface MeshData {
   vertexCount: number;
   triangles: Uint32Array;
   triangleCount: number;
+  /** Text of each painted triangle, by its index in the mesh (lot 191) */
+  paint: Map<number, string> | null;
+  /**
+   * Color of the 3MF standard of each triangle (number of the ColorTable,
+   * 0: none), the color of the object included; null: none
+   */
+  colors: Uint16Array | null;
 }
 
 interface ObjectDefinition {
@@ -202,6 +247,8 @@ interface ModelPart {
   unit: string;
   objects: Map<string, ObjectDefinition>;
   build: Reference[];
+  /** A triangle of this part has a painted color of a slicer (lot 191) */
+  painted: boolean;
 }
 
 /** The five entities of XML (entities are not processed by the parser) */
@@ -263,6 +310,8 @@ export function parse3mf(
   let xmlDone = 0;
 
   const models = new Map<string, ModelPart>();
+  // Lot 191: the different colors of the 3MF standard of the whole file
+  const colorTable = new ColorTable();
 
   const getModel = (name: string): ModelPart => {
     const key = partKey(name);
@@ -278,13 +327,18 @@ export function parse3mf(
       throw corrupted(`Referenced model part not found: ${name}.`);
     }
 
-    const model = parseModelPart(key, bytes, (fraction) => {
-      onProgress(
-        UNZIP_SHARE +
-          (XML_SHARE * (xmlDone + fraction * bytes.length)) /
-            Math.max(xmlTotal, 1),
-      );
-    });
+    const model = parseModelPart(
+      key,
+      bytes,
+      (fraction) => {
+        onProgress(
+          UNZIP_SHARE +
+            (XML_SHARE * (xmlDone + fraction * bytes.length)) /
+              Math.max(xmlTotal, 1),
+        );
+      },
+      colorTable,
+    );
 
     xmlDone += bytes.length;
     models.set(key, model);
@@ -329,6 +383,10 @@ export function parse3mf(
   const objects: ThreeMFObject[] = [];
   const plateItems: PlateItem[] = [];
   const settings = readObjectSettings(parts);
+  // Lot 191 (Q22 A): the colors of the 3MF standard only in a file without
+  // the settings or the painted colors of a slicer
+  const standardColors =
+    settings.size === 0 && ![...models.values()].some((model) => model.painted);
   let built = 0;
   let partsSkipped = 0;
 
@@ -347,6 +405,8 @@ export function parse3mf(
     const matrix = multiply(item.transform, scaleMatrix(scale));
     const setting = settings.get(item.objectId);
     const emitted: ThreeMFPart[] = [];
+    const painted = new Map<number, string>();
+    const colors: number[] = [];
 
     emitObject(
       item.path ?? rootName,
@@ -362,6 +422,8 @@ export function parse3mf(
         skip: () => {
           partsSkipped += 1;
         },
+        painted,
+        colors: standardColors ? colors : null,
       },
     );
 
@@ -372,6 +434,17 @@ export function parse3mf(
     }
 
     const objectParts = emitted.filter((part) => part.triangleCount > 0);
+    let extruder = setting?.extruder ?? null;
+    let paint = paintOf(painted);
+
+    // Lot 191 (Q22 A): the colors of the 3MF standard, each part in its
+    // most used color, the other triangles painted
+    if (!paint && colors.some((color) => color > 0)) {
+      const result = standardPaint(colors, objectParts, collector.count);
+
+      extruder = result.extruder;
+      paint = result.paint;
+    }
 
     objects.push({
       ...collector.data(),
@@ -381,8 +454,9 @@ export function parse3mf(
         item.objectId,
         item.path ?? rootName,
       ).name,
-      extruder: setting?.extruder ?? null,
+      extruder,
       parts: objectParts.length >= 2 ? objectParts : null,
+      paint,
     });
     built += triangles;
     onProgress(
@@ -404,7 +478,139 @@ export function parse3mf(
     plates: reading.plates,
     platesUnread: reading.unread,
     partsSkipped,
+    filaments:
+      readFileFilaments(parts) ??
+      (standardColors && colorTable.size > 0 ? colorTable.filaments() : null),
   };
+}
+
+/** The painted triangles of an object, ascending; null: none */
+function paintOf(painted: Map<number, string>): ThreeMFObject["paint"] {
+  if (painted.size === 0) {
+    return null;
+  }
+
+  const triangles = [...painted.keys()].sort((a, b) => a - b);
+
+  return { triangles, codes: triangles.map((triangle) => painted.get(triangle)!) };
+}
+
+/** The color used by most triangles of a range (the smallest on a tie); 0: none */
+function mostUsedColor(colors: number[], from: number, to: number): number {
+  const counts = new Map<number, number>();
+
+  for (let triangle = from; triangle < to; triangle += 1) {
+    const color = colors[triangle] ?? 0;
+
+    if (color > 0) {
+      counts.set(color, (counts.get(color) ?? 0) + 1);
+    }
+  }
+
+  let best = 0;
+  let bestCount = 0;
+
+  for (const [color, count] of [...counts].sort((a, b) => a[0] - b[0])) {
+    if (count > bestCount) {
+      best = color;
+      bestCount = count;
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Colors of the 3MF standard of an object (lot 191, Q22 A): each part
+ * (or the object) gets its most used color as its extruder, the triangles
+ * of another color are painted with it
+ */
+function standardPaint(
+  colors: number[],
+  parts: ThreeMFPart[],
+  triangleCount: number,
+): { extruder: number | null; paint: ThreeMFObject["paint"] } {
+  const ranges =
+    parts.length >= 2
+      ? parts
+      : [{ triangleStart: 0, triangleCount, extruder: null as number | null, name: null }];
+  const painted = new Map<number, string>();
+  let extruder: number | null = null;
+
+  for (const range of ranges) {
+    const end = range.triangleStart + range.triangleCount;
+    const main = mostUsedColor(colors, range.triangleStart, end);
+
+    if (main === 0) {
+      continue;
+    }
+
+    if (parts.length >= 2) {
+      range.extruder = main;
+    }
+
+    extruder ??= main;
+
+    for (let triangle = range.triangleStart; triangle < end; triangle += 1) {
+      const color = colors[triangle] ?? 0;
+
+      if (color > 0 && color !== main && color <= MAX_PAINT_STATE) {
+        painted.set(triangle, wholePaint(color));
+      }
+    }
+  }
+
+  return { extruder, paint: paintOf(painted) };
+}
+
+/**
+ * The filaments named by the settings of OrcaSlicer, Bambu Studio or
+ * PrusaSlicer (ThreeMFColors.ts); null when none can be read
+ */
+function readFileFilaments(parts: Map<string, Uint8Array>): FileFilament[] | null {
+  for (const [name, read] of [
+    [ORCA_PROJECT_SETTINGS_PART, orcaFilaments],
+    [PRUSA_PROJECT_SETTINGS_PART, prusaFilaments],
+  ] as const) {
+    const bytes = parts.get(name);
+
+    if (!bytes) {
+      continue;
+    }
+
+    try {
+      const filaments = read(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+
+      if (filaments) {
+        return filaments;
+      }
+    } catch {
+      // Ignored: the colors of SlicyWeb (Q23 A)
+    }
+  }
+
+  return null;
+}
+
+/**
+ * The text of a painted triangle kept (lot 191): hexadecimal, not too
+ * long, a valid coding with states of 1 to 32; null otherwise (ignored)
+ */
+function validPaint(value: string): string | null {
+  const code = value.trim().toUpperCase();
+
+  if (
+    code.length === 0 ||
+    code.length > MAX_PAINT_CODE_LENGTH ||
+    !PAINT_CODE_PATTERN.test(code) ||
+    !decodePaint(code)
+  ) {
+    return null;
+  }
+
+  const highest = highestPaintState(code);
+
+  return highest >= 1 && highest <= MAX_PAINT_STATE ? code : null;
 }
 
 /**
@@ -487,7 +693,9 @@ function unzip(
         lower.endsWith(".model") ||
         lower === "[content_types].xml" ||
         lower === PLATES_PART ||
-        lower === PRUSA_PARTS_PART
+        lower === PRUSA_PARTS_PART ||
+        lower === ORCA_PROJECT_SETTINGS_PART ||
+        lower === PRUSA_PROJECT_SETTINGS_PART
       );
     },
     { maxPartBytes: MAX_PART_BYTES, maxTotalBytes: MAX_TOTAL_BYTES },
@@ -711,20 +919,41 @@ function parseModelPart(
   name: string,
   bytes: Uint8Array,
   onProgress: ParseProgress,
+  colorTable: ColorTable,
 ): ModelPart {
   const model: ModelPart = {
     unit: "millimeter",
     objects: new Map(),
     build: [],
+    painted: false,
   };
 
   let modelFound = false;
   let vertices = new FloatList();
   let triangles = new IndexList();
   let components: Reference[] = [];
+  // Lot 191 (Q22 A): painted colors and colors of the 3MF standard
+  const standard = new StandardColors();
+  let paint: Map<number, string> | null = null;
+  let colors: number[] | null = null;
 
   /** Object being read: its tags follow its opening tag */
-  let current: { id: string; type: string; name: string | null } | undefined;
+  let current:
+    | {
+        id: string;
+        type: string;
+        name: string | null;
+        /** Color of the object (3MF standard), for its triangles without one */
+        pid: string | undefined;
+        pindex: string | undefined;
+      }
+    | undefined;
+
+  const colorNumber = (pid: string | undefined, index: string | undefined): number => {
+    const color = standard.colorOf(pid, index);
+
+    return color ? colorTable.numberOf(color) : 0;
+  };
 
   const finishObject = (): void => {
     if (!current) {
@@ -744,11 +973,24 @@ function parseModelPart(
         }
       }
 
+      const triangleCount = triangles.length / 3;
+      const objectColor = colorNumber(current.pid, current.pindex);
+      let meshColors: Uint16Array | null = null;
+
+      if (colors || objectColor > 0) {
+        meshColors = new Uint16Array(triangleCount).fill(objectColor);
+        colors?.forEach((color, index) => {
+          if (color > 0 && index < triangleCount) meshColors![index] = color;
+        });
+      }
+
       mesh = {
         vertices: vertices.data,
         vertexCount,
         triangles: triangles.data,
-        triangleCount: triangles.length / 3,
+        triangleCount,
+        paint,
+        colors: meshColors,
       };
     }
 
@@ -758,6 +1000,8 @@ function parseModelPart(
     vertices = new FloatList();
     triangles = new IndexList();
     components = [];
+    paint = null;
+    colors = null;
   };
 
   readXml(
@@ -782,11 +1026,41 @@ function parseModelPart(
             throw corrupted(`Triangle outside an object in ${name}.`);
           }
 
-          triangles.push3(
-            toIndex(attrs?.v1),
-            toIndex(attrs?.v2),
-            toIndex(attrs?.v3),
-          );
+          {
+            const triangle = triangles.length / 3;
+            const code =
+              attrs?.paint_color ?? extensionAttribute(attrs, "mmu_segmentation");
+
+            triangles.push3(
+              toIndex(attrs?.v1),
+              toIndex(attrs?.v2),
+              toIndex(attrs?.v3),
+            );
+
+            // Lot 191 (Q22 A, Q24 A): the painted text kept as it is
+            if (code !== undefined) {
+              const valid = validPaint(code);
+
+              if (valid) {
+                (paint ??= new Map()).set(triangle, valid);
+                model.painted = true;
+              }
+            }
+
+            // A color of the 3MF standard given to the triangle (p1: its
+            // first corner, the color of the whole triangle)
+            if (attrs?.pid !== undefined || attrs?.p1 !== undefined) {
+              const color = colorNumber(attrs?.pid ?? current.pid, attrs?.p1 ?? current.pindex);
+
+              if (color > 0) {
+                (colors ??= [])[triangle] = color;
+              }
+            } else if (current.pid !== undefined) {
+              // The color of the object, numbered when a triangle first
+              // takes it (filaments in order of first use)
+              colorNumber(current.pid, current.pindex);
+            }
+          }
           break;
 
         case "component":
@@ -818,6 +1092,8 @@ function parseModelPart(
             id,
             type: attrs?.type ?? "model",
             name: attrs?.name === undefined ? null : xmlText(attrs.name),
+            pid: attrs?.pid,
+            pindex: attrs?.pindex,
           };
           break;
         }
@@ -840,6 +1116,8 @@ function parseModelPart(
           break;
 
         default:
+          // Lot 191: the colors of the 3MF standard (resources)
+          standard.read(tag, attrs);
           break;
       }
     },
@@ -925,6 +1203,10 @@ interface PartTracker {
   objectId: string;
   parts: ThreeMFPart[];
   skip: () => void;
+  /** Painted text of each triangle written, by its index (lot 191) */
+  painted: Map<number, string>;
+  /** Color of the 3MF standard of each triangle written; null: not read */
+  colors: number[] | null;
 }
 
 /** Writes the triangles of an object (and its components) with a transform */
@@ -955,10 +1237,37 @@ function emitObject(
 
     for (let i = 0; i < skipped; i += 1) tracker.skip();
 
+    const mesh = object.mesh;
+    // A mirror transform changes the order of the corners: a split
+    // painted triangle keeps only its main color (lot 191)
+    const mirrored = determinantOf(matrix) < 0;
+
     for (const range of ranges) {
       const start = collector.count;
 
-      emitMesh(object.mesh, matrix, collector, range.from, range.to);
+      emitMesh(mesh, matrix, collector, range.from, range.to);
+
+      if (mesh.paint) {
+        for (const [triangle, code] of mesh.paint) {
+          if (triangle >= range.from && triangle < range.to) {
+            const kept = mirrored && code.length > 1 ? mainPaintState(code) : -1;
+
+            if (kept !== 0) {
+              tracker.painted.set(
+                start + triangle - range.from,
+                kept > 0 ? wholePaint(kept) : code,
+              );
+            }
+          }
+        }
+      }
+
+      if (mesh.colors && tracker.colors) {
+        for (let triangle = range.from; triangle < range.to; triangle += 1) {
+          tracker.colors[start + triangle - range.from] = mesh.colors[triangle];
+        }
+      }
+
       tracker.parts.push({
         name: range.name,
         triangleStart: start,
@@ -985,6 +1294,14 @@ function emitObject(
   }
 }
 
+function determinantOf(m: Matrix): number {
+  return (
+    m[0] * (m[4] * m[8] - m[5] * m[7]) -
+    m[1] * (m[3] * m[8] - m[5] * m[6]) +
+    m[2] * (m[3] * m[7] - m[4] * m[6])
+  );
+}
+
 function emitMesh(
   mesh: MeshData,
   m: Matrix,
@@ -993,11 +1310,7 @@ function emitMesh(
   to = mesh.triangleCount,
 ): void {
   // A mirror transform reverses the winding: keep normals outward
-  const determinant =
-    m[0] * (m[4] * m[8] - m[5] * m[7]) -
-    m[1] * (m[3] * m[8] - m[5] * m[6]) +
-    m[2] * (m[3] * m[7] - m[4] * m[6]);
-  const mirrored = determinant < 0;
+  const mirrored = determinantOf(m) < 0;
   const v = mesh.vertices;
   const t = mesh.triangles;
   const triangle = new Array<number>(9);

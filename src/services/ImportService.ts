@@ -35,9 +35,14 @@ import {
   type ImportedFilaments,
   type PlateChooser,
 } from "../importer/ImportManager";
+import type { FileFilament } from "../importer/ThreeMFColors";
+import { highestPaintState, mapPaintStates } from "../scene/PaintCodec";
+import { useFilamentStore } from "../state/filamentStore";
 import type { ObjectState } from "../state/historyStore";
 import { useImportStore } from "../state/importStore";
+import { useMaterialStore } from "../state/materialStore";
 import { useObjectStore } from "../state/objectStore";
+import type { ObjectPaint } from "../types/Object3D";
 
 import { FilamentSlotService } from "./FilamentSlotService";
 import { ProjectService } from "./ProjectService";
@@ -127,15 +132,24 @@ export const ImportService = {
  * Q20 A): slots are added up to the largest extruder, within the limit of
  * the printer (FilamentSlotService.ensure); an extruder above the slots
  * takes the last slot (Q7 A: one slot for a printer of one filament).
+ * Lot 191 (Q22 A, Q23 A): the painted colors too (a state n is the
+ * filament n of the file, the same rule); the slots added take the color
+ * and the material the file gives (slot 1 too when the scene had no other
+ * object), with the filament of the project when it is of that material.
  * Part of the import, outside the history. Returns the number of slots
  * when some extruders did not fit (warning MF_007), null otherwise.
  */
-function applyImportedFilaments(filaments: ImportedFilaments[]): number | null {
+function applyImportedFilaments(
+  filaments: ImportedFilaments[],
+  fileFilaments: FileFilament[] | null,
+  firstImport: boolean,
+): number | null {
   const wanted = Math.max(
     1,
     ...filaments.flatMap((entry) => [
       entry.extruder ?? 1,
       ...(entry.parts ?? []).map((part) => part ?? entry.extruder ?? 1),
+      ...(entry.paint?.codes ?? []).map(highestPaintState),
     ]),
   );
 
@@ -143,6 +157,7 @@ function applyImportedFilaments(filaments: ImportedFilaments[]): number | null {
     return null;
   }
 
+  const before = FilamentSlotService.count();
   const count = FilamentSlotService.ensure(wanted);
   const slot = (extruder: number | null): number => Math.min(extruder ?? 1, count);
   const states: Record<string, ObjectState> = {};
@@ -150,12 +165,16 @@ function applyImportedFilaments(filaments: ImportedFilaments[]): number | null {
     useObjectStore.getState().objects.map((object) => [object.objectId, object]),
   );
 
+  applyFileFilaments(fileFilaments, firstImport ? 1 : before + 1, count);
+
   for (const entry of filaments) {
     const object = objects.get(entry.objectId);
 
     if (!object) {
       continue;
     }
+
+    const paint = entry.paint && count > 1 ? paintInSlots(entry.paint, count) : null;
 
     states[entry.objectId] = {
       filamentSlot: slot(entry.extruder),
@@ -167,12 +186,77 @@ function applyImportedFilaments(filaments: ImportedFilaments[]): number | null {
             })),
           }
         : {}),
+      ...(paint ? { paint } : {}),
     };
   }
 
   useObjectStore.getState().updateObjectStates(states);
 
   return wanted > count ? count : null;
+}
+
+/** The painted triangles with their states in the slots (the last one above) */
+function paintInSlots(paint: ObjectPaint, count: number): ObjectPaint | null {
+  const triangles: number[] = [];
+  const codes: string[] = [];
+
+  paint.triangles.forEach((triangle, index) => {
+    const code = paint.codes[index];
+    const kept =
+      highestPaintState(code) <= count
+        ? code
+        : mapPaintStates(code, (state) => Math.min(state, count));
+
+    if (kept) {
+      triangles.push(triangle);
+      codes.push(kept);
+    }
+  });
+
+  return triangles.length > 0 ? { triangles, codes } : null;
+}
+
+/**
+ * The colors and materials of the filaments of the file given to the
+ * slots from..to (Q23 A); a slot of the file without them keeps its own
+ */
+function applyFileFilaments(
+  fileFilaments: FileFilament[] | null,
+  from: number,
+  to: number,
+): void {
+  if (!fileFilaments) {
+    return;
+  }
+
+  const { materials } = useMaterialStore.getState();
+  const projectFilament = useFilamentStore.getState().selectedFilament;
+
+  for (let number = from; number <= to; number += 1) {
+    const filament = fileFilaments[number - 1];
+
+    if (!filament) {
+      continue;
+    }
+
+    if (filament.color) {
+      FilamentSlotService.setColor(number, filament.color);
+    }
+
+    const type = filament.type?.toUpperCase();
+    const material = type
+      ? materials.find((entry) => entry.category.trim().toUpperCase() === type)
+      : undefined;
+
+    // Slot 1 is the material of the project: never changed by an import
+    if (material && number >= 2) {
+      FilamentSlotService.setMaterial(number, material);
+
+      if (projectFilament && projectFilament.material === material.category) {
+        FilamentSlotService.setFilament(number, projectFilament);
+      }
+    }
+  }
 }
 
 async function importOne(taskId: string, file: File): Promise<void> {
@@ -183,6 +267,11 @@ async function importOne(taskId: string, file: File): Promise<void> {
   if (!controller || controller.signal.aborted) {
     return;
   }
+
+  // Lot 191 (Q23 A): slot 1 takes the color of the file when the scene
+  // was empty and the project had one slot
+  const firstImport =
+    useObjectStore.getState().objects.length === 0 && FilamentSlotService.count() === 1;
 
   try {
     const outcome = await importManager.importFile(
@@ -197,7 +286,11 @@ async function importOne(taskId: string, file: File): Promise<void> {
     controllers.delete(taskId);
 
     // Lot 190 (Q20 A, Q7 A): the filaments of the file become slots
-    const limited = applyImportedFilaments(outcome.filaments);
+    const limited = applyImportedFilaments(
+      outcome.filaments,
+      outcome.fileFilaments,
+      firstImport,
+    );
     const warningCodes = [
       ...(outcome.warningCode ? [outcome.warningCode] : []),
       ...(limited !== null ? ["MF_007"] : []),

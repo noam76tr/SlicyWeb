@@ -54,6 +54,8 @@ export class ProjectSerializer {
             ? { filamentSlot: object.filamentSlot }
             : {}),
           ...(object.parts ? { parts: object.parts } : {}),
+          // DATA_SCHEMA.md 3.34.0 (lot 191): only when painted
+          ...(object.paint ? { paint: object.paint } : {}),
           transform: object.transform,
           geometry: object.geometry,
           mesh: object.mesh,

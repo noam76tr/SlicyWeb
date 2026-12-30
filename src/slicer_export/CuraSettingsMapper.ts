@@ -239,6 +239,14 @@ export class CuraSettingsMapper {
     // Lot 190 (Q36 A): the extruder of each object, or one filament
     const extruders = curaExtruders(request, printer !== null, warnings);
 
+    // Lot 191 (Q36 A): Cura 5.13 does not read the painted colors of a 3MF
+    // (ThreeMFReader.py reads no paint_color); the object keeps its own
+    const painted = request.objects.filter((object) => object.paint).length;
+
+    if (painted > 0) {
+      warnings.push(warning("EXP_021", "export.issue.curaNoPaint", { count: String(painted) }));
+    }
+
     if (!printer) {
       warnings.push(
         warning("EXP_016", "export.issue.noPrinter", {

@@ -12,7 +12,7 @@
  *   history; removing a slot moves its objects to slot 1.
  *
  * Based on:
- * - TEST_PLAN.md (Filaments Of Each Object, lot 190)
+ * - TEST_PLAN.md (Filaments Of Each Object, lot 190; Painted Colors, lot 191)
  * - UNDO_REDO_SPEC.md (FILAMENT)
  */
 
@@ -116,6 +116,22 @@ describe("FilamentSlotService", () => {
     expect(objectOf("object-2").filamentSlot).toBe(1);
     expect(objectOf("object-1").parts?.map((part) => part.filamentSlot)).toEqual([1, 1]);
     expect(useHistoryStore.getState().undoStack.length).toBe(before);
+  });
+
+  it("removing a slot: its painted triangles take slot 1 (lot 191)", () => {
+    FilamentSlotService.add();
+    useObjectStore.setState({
+      objects: useObjectStore
+        .getState()
+        .objects.map((object) =>
+          object.objectId === "object-2"
+            ? { ...object, paint: { triangles: [0, 1], codes: ["8", "841"] } }
+            : object,
+        ),
+    });
+
+    expect(FilamentSlotService.remove(2)).toBe(true);
+    expect(objectOf("object-2").paint).toEqual({ triangles: [0, 1], codes: ["4", "441"] });
   });
 
   it("a slot out of range is read as slot 1", () => {

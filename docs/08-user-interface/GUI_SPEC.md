@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.21.0
+Version: 2.22.0
 
 Status: Approved
 
@@ -1867,6 +1867,8 @@ Phase 20, subject 2 (2.21.0, lot 190, ADR-050; Q17 A, Q20 A). Section "Filament"
 
 Object Panel: with two slots or more, the row of an object shows the dot of the color of its slot; the parts of an object are listed under its row (dot of the color of their slot, name), a click selects the object. Viewport: each object, and each part, in the color of its slot; selected, out of the build volume, red overhangs and green supports keep their colors.
 
+Painted colors (2.22.0, lot 191, Phase 20 subject 3, ADR-050; decision 199 of Noam, Q19 A, Q24 A, Q25 A; IMPORT_EXPORT_SPEC.md 3.14.0): with two slots or more, the painted triangles of an object of a 3MF file are drawn in the color of the slot of their main color, over the color of the object, when the object is not selected and not out of the build volume; red overhangs and green supports are drawn over them. Nothing to paint in SlicyWeb (Q25 A).
+
 ---
 
 # Cost Section
@@ -1941,6 +1943,7 @@ Bottom     Cancel, Export…
 - Since 2.18.0 (Phase 19 subject 4, ADR-049, decision 187 Q14 to Q19 A; lot 183; SLICER_EXPORT_SPEC.md 2.8.0, Expert Settings), under the line of the preset of an object with expert settings, in grey: "Expert settings: seam in a corner, ironing of the top…" (the settings the slicer received, in the order of the report).
 - Since 2.18.0 (request of Noam, decision 189; lot 183; SLICER_EXPORT_SPEC.md 2.8.0, Import Safety), before the steps, a green box with a shield icon: title "Your settings are not changed"; what SlicyWeb adds in that slicer (OrcaSlicer, Bambu Studio: "SlicyWeb adds to <slicer> a filament profile in its own name, "<name>", based on a filament of <slicer> without changing it…", with what a question to replace a config with the same name means; Cura: a profile in its name, Cura never replaces an existing profile, "#2"; PrusaSlicer or no profile: "SlicyWeb adds no profile to <slicer>…"); then "To be safe, before the import, save your settings: <menu>" with the exact menu of that slicer (File > Export > Export Preset Bundle…; Preferences > Configure Cura… > Profiles, then Export; File > Export > Export Config Bundle…). In the direction of the language (Hebrew: right to left, the menu isolated).
 - Since 2.18.0 (request of Noam; lot 183), the steps are in a box with a border of the accent color: a list icon and the title "In <slicer>" in a larger font, each step with its number in a round badge (numbers drawn by the style, not part of the text of the step), the line on the other settings under the steps. The line on the other settings no longer names the seam (SlicyWeb sets it for the objects of a known category).
+- Since 2.22.0 (decision 202; lot 191; SLICER_EXPORT_SPEC.md 2.10.0, Filament Slots), OrcaSlicer and Bambu Studio with several filament files: add the printer, Import Configs with the files together, select the printer and the process, Open Project; then "Once the project is open, the Filament list (on the left) has <count> lines. For each line, line 1 included, open the list and choose exactly the profile given below (not a factory profile).", one step per slot "Filament <n> (<color>): choose exactly “<profile>”.", and the sign of a wrong choice: "If the slicer shows “Plate 1: … is not suggested for use printing filament … please set this filament's bed temperature to a number that is not zero”, a line still has a factory profile: the name in brackets is that profile. Choose the SlicyWeb profile of that line." Bambu Studio: the sync of the AMS last. Cura with painted objects: the warning EXP_021.
 - A file that cannot be written (EXP_006) or a damaged mapping file (EXP_005): the message in red, nothing written.
 - Escape and the cross close the window, except while the files are written. The export is not part of Undo / Redo.
 

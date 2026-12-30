@@ -44,6 +44,7 @@ import { ImportCancelledError, ImportError } from "./ImportError";
 import { READ_SHARE, type ImportProgress } from "./ImportRunner";
 import { STLImporter } from "./STLImporter";
 import { ThreeMFImporter } from "./ThreeMFImporter";
+import type { FileFilament } from "./ThreeMFColors";
 import type { ThreeMFObject } from "./ThreeMFParser";
 
 export type ImportPhase = "reading" | "analyzing";
@@ -87,6 +88,11 @@ export interface ImportedFilaments {
   extruder: number | null;
   /** Extruder of each part, or null (the one of the object); null: no parts */
   parts: (number | null)[] | null;
+  /**
+   * Its painted triangles (lot 191, Q22 A): a state n is the filament n of
+   * the file; null: none
+   */
+  paint: { triangles: number[]; codes: string[] } | null;
 }
 
 export interface ImportOutcome {
@@ -96,6 +102,11 @@ export interface ImportOutcome {
   warningCode: ImportWarningCode | null;
   /** The extruders given by the file (lot 190); empty for an STL */
   filaments: ImportedFilaments[];
+  /**
+   * The filaments the file names, filament 1 first, with their color and
+   * material when given (lot 191, Q23 A); null: none (an STL)
+   */
+  fileFilaments: FileFilament[] | null;
 }
 
 /** The extruders of the objects registered, in the same order */
@@ -107,6 +118,7 @@ function filamentsOf(
     objectId,
     extruder: objects[index]?.extruder ?? null,
     parts: objects[index]?.parts?.map((part) => part.extruder) ?? null,
+    paint: objects[index]?.paint ?? null,
   }));
 }
 
@@ -175,6 +187,7 @@ export class ImportManager {
           objectIds,
           warningCode,
           filaments: filamentsOf(objectIds, result.objects),
+          fileFilaments: result.filaments,
         };
       }
 
@@ -214,7 +227,7 @@ export class ImportManager {
 
       selectImportedObject(objectIds[0]);
 
-      return { objectIds, warningCode, filaments };
+      return { objectIds, warningCode, filaments, fileFilaments: result.filaments };
     }
 
     const result = await this.stlImporter.import(file, progress, signal);
@@ -223,6 +236,7 @@ export class ImportManager {
       objectIds: [registerImportedObject(file.name, fileType, result)],
       warningCode: null,
       filaments: [],
+      fileFilaments: null,
     };
   }
 

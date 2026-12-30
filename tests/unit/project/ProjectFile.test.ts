@@ -663,4 +663,39 @@ describe("Filaments of the project (Phase 20, lot 190, Q16 A, Q20 A)", { timeout
     expect(await codeOf(new ProjectManager().open(gap))).toBe("PROJ_002");
     expect(await codeOf(new ProjectManager().open(color))).toBe("PROJ_002");
   });
+
+  it("keeps the painted triangles of an object, their text as it is (lot 191)", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "painted.wyproj");
+    const saved = content();
+
+    saved.filamentSlots = slots(saved);
+    saved.objects[0] = { ...saved.objects[0], paint: { triangles: [0, 5], codes: ["841", "8"] } };
+
+    await manager.save(filePath, saved, null);
+
+    const file = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const opened = await manager.open(filePath);
+
+    expect(file.version).toBe("3.2.0");
+    expect(opened.project.scene.objects[0].paint).toEqual({ triangles: [0, 5], codes: ["841", "8"] });
+    // Not painted: nothing written
+    expect("paint" in file.project.scene.objects[1]).toBe(false);
+  });
+
+  it("refuses painted triangles not valid (PROJ_002): out of the mesh, not in order, a text", async () => {
+    const outside = await changedFile((file) => {
+      file.project.scene.objects[0].paint = { triangles: [12], codes: ["8"] };
+    });
+    const order = await changedFile((file) => {
+      file.project.scene.objects[0].paint = { triangles: [3, 1], codes: ["8", "8"] };
+    });
+    const text = await changedFile((file) => {
+      file.project.scene.objects[0].paint = { triangles: [1], codes: ["8g"] };
+    });
+
+    expect(await codeOf(new ProjectManager().open(outside))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(order))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(text))).toBe("PROJ_002");
+  });
 });

@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.22.0
+Version: 2.23.0
 
 Status: Approved  
 
@@ -576,6 +576,7 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `ObjectTransform.ts` | Meaning of the transform (DATA_SCHEMA.md, Transform Rules, ADR-031): matrix of the object, lowest point, placement on the plate, 3MF export transform |
 | `ObjectBounds.ts` | Box of an object on the plate (lot 101), kept around its position while its geometry, rotation and scale do not change (a move does not read the vertices again); used by the Plate Check, Arrange and Duplicate |
 | `MeshCut.ts` | Sunk objects (lot 139, ADR-045), pure: depth of an object under the plate, triangles placed on the plate, cut of a mesh at a level with the cut closed by a face (closed or not, area of the cut, source triangle of each triangle), the object cut at the plate for the analysis and the export, the segments of the cut for the viewport |
+| `PaintCodec.ts` | Painted colors (lot 191, ADR-050, Q22 A to Q24 A; IMPORT_EXPORT_SPEC.md 3.14.0), pure: the text of a painted triangle as OrcaSlicer, Bambu Studio and PrusaSlicer write it (TriangleSelector.cpp), read into a tree and written back, the share of each state, the main color, the highest state, the states changed (slot removed, export), the paint kept within the slots |
 | `PlateLayout.ts` | Place of the objects on the build plate (lot 101, decision 103): isOutsideBuildVolume (box seen from above out of the plate, or higher than the build height), arrangeLayout (Arrange: rows, deepest first, 5 mm apart, block centered, objects that do not fit to the right of the plate), findFreePlace (copy of Duplicate: to the right when free, otherwise the nearest free place); pure functions |
 | `ObjectSnapshots.ts` | Objects taken out of the scene with their analysis, recommendation and geometry (Object Reference Rule 6), and put back at their place with their analysis as it was (lot 100, UNDO_REDO_SPEC.md 2.4.0): Delete, Duplicate and their undo and redo; the geometry is referenced, not copied |
 | `SceneIntegration.ts` | Registers imported models: centered on the origin at Z = 0 (the objects of one 3MF file keep their layout), local origin at the center of each object, geometry and mesh statistics, objects added, first one selected (ADR-029, ADR-030); selectImportedObject selects the first object of the first plate chosen (lot 135) |
@@ -680,6 +681,7 @@ SupportOptimizer.ts, SpeedOptimizer.ts and MaterialOptimizer.ts (numbers without
 | `ThreeMFParser.ts` | Parses 3MF files (fflate, fast-xml-parser): units, build items, components, Production extension; archive extraction limits; one object per build item (ADR-030); the plates of Bambu Studio and OrcaSlicer (lot 135) |
 | `ThreeMFPlates.ts` | Plates of a 3MF file of Bambu Studio or OrcaSlicer (lot 135, ADR-044; IMPORT_EXPORT_SPEC.md 3.10.0), pure: the plates of Metadata/model_settings.config, the plate of each object, an object on no plate with the first plate; plates not read (MF_005) |
 | `ThreeMFParts.ts` | Parts of an object of a 3MF file (lot 190, ADR-050, Q20 A; IMPORT_EXPORT_SPEC.md 3.13.0), pure: the components of OrcaSlicer and Bambu Studio and the volumes of PrusaSlicer, the extruder of each part, modifiers left out (MF_006, MF_007) |
+| `ThreeMFColors.ts` | Colors of a 3MF file (lot 191, ADR-050, Q22 A, Q23 A), pure: the filaments named by OrcaSlicer and Bambu Studio (project_settings.config) and PrusaSlicer (Slic3r_PE.config), the colors of the 3MF standard (basematerials, colorgroup) and their numbers in order of first use |
 | `ThreeMFImporter.ts` | Reads a 3MF file (progress) and parses it in the Web Worker |
 | `ZipReader.ts` | Reads the central directory of a ZIP archive (data descriptor, Zip64) and decompresses the parts asked for, by chunks, stopped at their declared size; extraction limits (ADR-030) |
 | `workers/threeMfParser.worker.ts` | Web Worker running ThreeMFParser, with progress messages (ADR-030) |
@@ -1697,6 +1699,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `gui/dialogs/filamentForm.test.ts` | Form of the Filament Manager: empty value and empty color = null (never 0), comma as decimal separator, required and invalid fields, fan over 100 %, maximum below its minimum, filament unchanged through the form (also in French and Hebrew, numbers with the separator of the language) |
 | `gui/dialogs/printerForm.test.ts` | Form of the Printer Manager: empty limit = null (never 0), comma as decimal separator, lists of nozzles and materials, required and invalid fields, default nozzle in the list, printer unchanged through the form; numbers shown with the separator of the language and read back unchanged in English, French and Hebrew |
 | `gui/hooks/UndoRedoShortcuts.test.ts` | Keys of undo and redo: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Cmd, AZERTY letter, Hebrew layout (key position), Alt and other keys ignored |
+| `importer/ThreeMFPaint.test.ts` | Painted colors (lot 191): paint_color and slic3rpe:mmu_segmentation written by SlicyWeb read back, PrusaSlicer up to 15, a text refused, the colors of the 3MF standard, the filaments of the file, a mirrored object, a sunk object, EXP_021, the request refused |
 | `importer/ThreeMFParts.test.ts` | Parts of a 3MF (lot 190): the export of OrcaSlicer and of PrusaSlicer read back with the extruder of each part; a modifier of PrusaSlicer left out |
 | `importer/ThreeMFPlates.test.ts` | Plates of a 3MF file of Bambu Studio and OrcaSlicer (lot 135, ADR-044): two plates read, an object on no plate with the first plate, one plate as before, plates not read (MF_005) with all the objects, each instance of an object, objects without triangles left out |
 | `i18n/NumberFormatter.test.ts` | Numbers in the format of the language: decimal separator (comma in French, point in English and Hebrew), 2 decimals at most, -0 shown as 0, digit grouping only for a value read, never in a field, ASCII minus sign in a field; values with a unit, isolated in Hebrew only (lot 89) |
@@ -1738,6 +1741,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `schemas/AnalysisSchema.test.ts` | Complete Analysis Schema (DATA_SCHEMA.md 3.9.0): classification null accepted, classification object accepted (WYPROJ 3.0.0), classification missing refused; unknown field refused at any level; dimensions and centerOfGravity with their three values; negative center of gravity accepted, negative volume refused; angle, percentage and risk out of range, counts and risk not whole, values not finite refused |
 | `scene/SceneIntegration.test.ts` | Lot 106 (decision 114): a new object at the center when free, otherwise at the nearest free place, 10 mm away; objects already there never move; a 3MF keeps its layout; hidden objects not counted; no free place: right of the plate; without a printer |
 | `scene/MeshCut.test.ts` | Lot 139 (ADR-045): depth under the plate; a cube cut (area, volume, center), a square tube with its hole, an open mesh not closed, the segments of the cut |
+| `scene/PaintCodec.test.ts` | Lot 191 (ADR-050): the text of a whole triangle 1 to 32, a split triangle read and written back, its shares and main color, a text refused, the states changed |
 | `slicer_export/SinkExport.test.ts` | Lot 139: sunk object cut at the export (OrcaSlicer and Cura), only the part above the plate in the 3MF, depth in the report, EXP_018 for a cut not closed |
 | `slicer_export/SupportExport.test.ts` | Zones of support exported (lot 182): paint_supports and slic3rpe:custom_supports on the triangles kept, tree(manual) or normal(manual), support_material_auto 0, build plate only when no zone is on the part, nothing without zones or for a vase, the blockers of Cura and their settings, the sunk object, triangle indices refused by the request |
 | `slicer_export/FilamentSlotExport.test.ts` | A filament per object and part (lot 190): OrcaSlicer and Bambu Studio (extruders, one filament file per slot with its color), PrusaSlicer (volumes), Cura (extruder_nr on 2 heads, EXP_019 on one), EXP_020, a sunk object with parts |
@@ -1778,6 +1782,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 
 | File | Role |
 |------|------|
+| `paint3mf.ts` | Builds a cube of OrcaSlicer with painted triangles and the filaments of the project (lot 191) |
 | `parts3mf.ts` | Builds a 3MF file with an object in parts and the extruder of each part (lot 190) |
 | `plates3mf.ts` | Builds a 3MF file as Bambu Studio and OrcaSlicer write it, with its plates in Metadata/model_settings.config (lot 135, ADR-044, Q17 A): cubes with their names, objects on no plate, a config written as is |
 | `profileSigning.ts` | Keys made for the tests and signed fake repositories (index.json.sig served next to each index.json) (lot 148) |
@@ -1802,6 +1807,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 | `fixtures.ts` | Starts the built application (dist/electron/main.js) in a new user data folder; writes the test files (STL cube); imports with the Import button; openTab() opens a tab of the Properties Panel (lot 93); killApp() kills the main process of SlicyWeb by its id read inside Electron and waits for its end (on Windows, Playwright starts Electron through cmd.exe, so app.process() is cmd.exe), startDirect() starts SlicyWeb without Playwright for a start that quits at once (lot 154 v4) |
 | `sink.spec.ts` | Sunk object (lot 139, ADR-045): Position Z typed, limits, line "Sunk by N mm", undo, greyed out for several objects; the project reopened; the export to OrcaSlicer: the line of the report and the 3MF read back (only the part above the plate) |
 | `filaments.spec.ts` | Filaments (lot 190): the reason on a printer with one filament; on an UltiMaker S5 two slots, right click > Filament, Ctrl+Z and Ctrl+Y, the export to Cura; a 3MF in parts on a Bambu Lab H2D and the export to OrcaSlicer with one filament file per slot |
+| `paint.spec.ts` | Painted colors (lot 191): a painted 3MF on a Bambu Lab H2D, three slots with the colors of the file, the painted triangles drawn, the export to OrcaSlicer with paint_color and the steps of the slots after the project is opened |
 | `supports.spec.ts` | Support Display (lot 182): a mushroom with a small island; green zones, legend, Overhangs turned off; the line Supports; seen from below, a click on the cap removes its zone, Ctrl+Z and Ctrl+Y, Back to the zones of SlicyWeb, View > Show Supports; the export to OrcaSlicer painted, tree or normal (manual), build plate only |
 | `import-plates.spec.ts` | Plates of a 3MF file (lot 135, ADR-044): the window "This file has 2 plates" (plates, names, objects, all checked), Uncheck all, plate 2 alone, both plates; Cancel imports nothing from the file and the next file goes on; plates not read: all the objects and the warning MF_005 |
 | `analysis.spec.ts` | Analysis (Phase 9 lot 80): cube of 20 mm analyzed after the import (Up to date, 20 × 20 × 20 mm, 8 cm³, 24 cm², no overhang, no bridge, contact 4 cm², risk 0 Very low, status bar); analyzed again after a scale of 50 %; mesh not closed: ANA_002 over the viewport and in the section, closed; Tools menu and Analyze button disabled without object, Recompute Analysis; "Select a single object" for two objects |

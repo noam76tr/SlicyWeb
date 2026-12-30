@@ -43,7 +43,8 @@ import { usePrinterStore } from "../state/printerStore";
 import type { Filament } from "../types/Filament";
 import type { FilamentSlot } from "../types/FilamentSlot";
 import type { Material } from "../types/Material";
-import type { Object3D } from "../types/Object3D";
+import type { Object3D, ObjectPaint } from "../types/Object3D";
+import { mapPaintStates } from "../scene/PaintCodec";
 
 import { filamentCapacity, type FilamentCapacity } from "./FilamentCapacity";
 import { TransformService } from "./TransformService";
@@ -77,6 +78,35 @@ export function slotsUsedBy(object: Object3D, slotCount: number): number[] {
   }
 
   return [...used].sort((a, b) => a - b);
+}
+
+/**
+ * The painted triangles once slot n is removed (lot 191): its triangles
+ * take slot 1, the slots after it move down by one; undefined when none
+ * is left painted
+ */
+function movedPaint(
+  paint: ObjectPaint,
+  removed: number,
+  slotCount: number,
+): ObjectPaint | undefined {
+  const triangles: number[] = [];
+  const codes: string[] = [];
+
+  paint.triangles.forEach((triangle, index) => {
+    const code = mapPaintStates(paint.codes[index], (state) => {
+      const current = usedSlot(state, slotCount);
+
+      return current === removed ? 1 : current > removed ? current - 1 : current;
+    });
+
+    if (code) {
+      triangles.push(triangle);
+      codes.push(code);
+    }
+  });
+
+  return triangles.length > 0 ? { triangles, codes } : undefined;
 }
 
 /** The object with this slot, for the object and every part */
@@ -211,6 +241,11 @@ export const FilamentSlotService = {
           ...part,
           filamentSlot: moved(part.filamentSlot),
         }));
+      }
+
+      // Lot 191 (Q22 A): the painted triangles follow their slot
+      if (object.paint) {
+        state.paint = movedPaint(object.paint, slot, slots.length);
       }
 
       if (Object.keys(state).length > 0) {

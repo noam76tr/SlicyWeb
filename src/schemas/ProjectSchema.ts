@@ -36,6 +36,8 @@ import {
   MAX_COLOR_NAME_LENGTH,
   MAX_FILAMENT_SLOTS,
   MAX_OBJECT_PARTS,
+  MAX_PAINT_CODE_LENGTH,
+  PAINT_CODE_PATTERN,
   SLOT_COLOR_PATTERN,
 } from "../constants/FilamentSlotConstants";
 import { MAX_NAME_LENGTH } from "../constants/ObjectConstants";
@@ -195,6 +197,26 @@ export const ObjectPartSchema = z
   .strict();
 
 /**
+ * The painted colors of an object (DATA_SCHEMA.md 3.34.0, Object Paint
+ * Schema; lot 191, ADR-050, Q22 A to Q24 A): the triangles painted, in
+ * ascending order, and the text of each (PaintCodec.ts)
+ */
+export const ObjectPaintSchema = z
+  .object({
+    triangles: z.array(z.number().int().min(0).max(MAX_PROJECT_TRIANGLES)).min(1),
+    codes: z.array(
+      z.string().min(1).max(MAX_PAINT_CODE_LENGTH).regex(PAINT_CODE_PATTERN),
+    ),
+  })
+  .strict()
+  .refine(
+    (paint) =>
+      paint.codes.length === paint.triangles.length &&
+      paint.triangles.every((triangle, index) => index === 0 || triangle > paint.triangles[index - 1]),
+    "One text per triangle painted, the triangles in ascending order.",
+  );
+
+/**
  * The parts of an object: two or more, one after the other from the
  * first triangle (each starts where the one before ends)
  */
@@ -250,6 +272,8 @@ export const ProjectObjectFieldsSchema = z
       .max(MAX_OBJECT_PARTS)
       .refine(partsAreContiguous, "The parts must follow each other.")
       .optional(),
+    // DATA_SCHEMA.md 3.34.0 (lot 191, Q22 A): its painted colors; optional
+    paint: ObjectPaintSchema.optional(),
     transform: TransformSchema,
     geometry: GeometrySchema,
     mesh: MeshStatisticsSchema,
@@ -287,6 +311,17 @@ export const ProjectObjectSchema = ProjectObjectFieldsSchema.extend({
         code: z.ZodIssueCode.custom,
         path: ["parts"],
         message: "The parts must hold all the triangles of the object.",
+      });
+    }
+
+    // Lot 191: the triangles painted are triangles of the object
+    const painted = object.paint?.triangles;
+
+    if (painted && painted[painted.length - 1] >= object.mesh.triangles) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["paint"],
+        message: "A triangle painted is not a triangle of the object.",
       });
     }
   });

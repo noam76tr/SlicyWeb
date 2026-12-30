@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -51,6 +51,8 @@ Version 2.6.0 (lot 181, Phase 19 subject 2 "zero setting in the slicer", ADR-049
 Version 2.7.0 (lot 182, Phase 19 subject 3 "targeted supports", ADR-049, PASSATION.md decision 187, Q6 to Q10 A): the zones of support computed by SlicyWeb go to the slicer (Settings Mapping, Support Zones). OrcaSlicer, Bambu Studio and PrusaSlicer: the triangles of the zones painted as enforcers in the 3MF, supports only there, on the build plate only when no zone is on the part. Cura: its own supports at the angle of SlicyWeb, with blockers on the zones left without support. The mapping files do not change (format 1): the new keys are constants of the code.
 
 Version 2.8.0 (lot 183, Phase 19 subject 4 "expert settings", ADR-049, PASSATION.md decision 187, Q14 to Q20 A; request of Noam, decision 189): SlicyWeb computes, at the export, expert settings for each object (seam, scarf joint, variable layer height, ironing of the highest top, stronger walls, slower outer wall of a small part, precise outer wall) and writes them for each slicer (Settings Mapping, Expert Settings). The report lists them for each object. The export window says, before the steps, that the settings of the user are not changed and where to save them, checked in the code of each slicer (Export Window, Import Safety); the steps are in a box with the name of the slicer. The mapping files do not change (format 1): the new keys are constants of the code.
+
+Version 2.10.0 (lot 191, Phase 20 subject 3, ADR-050; decision 199 of Noam, Q22 A to Q24 A, Q36 A; decision 202): the painted colors of an object of a 3MF file go to OrcaSlicer, Bambu Studio and PrusaSlicer as they were read (Painted Colors); Cura does not read them (EXP_021). For OrcaSlicer and Bambu Studio with several filament files, the steps open the project first, then give the exact profile of each line of the Filament list, line 1 included, and quote the message of the slicer for a plate without a bed temperature as the sign of a wrong choice (Filament Slots). The Bambu Studio filament profiles carry the bed temperature of the 3D Effect plate too (mapping 1.2.0, profiles v1.5.2).
 
 ---
 
@@ -694,6 +696,32 @@ Cura           cura:extruder_nr of each mesh (from 0, ThreeMFReader.py),
 
 Rules: the window sends only the slots the printer accepts (the objects of a slot beyond take the last one, shown in the Printer tab); a slot without a material stops the export (EXP_020); a sunk object with parts is cut part by part, each part closed on its own; a part all under the plate is left out. The report lists the slots to choose in the slicer ("Filament 2 (Blue): choose …"); Bambu Studio adds the sync of the AMS. Recommendations and estimations stay those of slot 1 (subject 4).
 
+Order of the steps for OrcaSlicer and Bambu Studio with several filament files (2.10.0, lot 191, decision 202): add the printer, import the filament files together, choose the printer and the process, open the project, then for each line of the Filament list, line 1 included, the exact profile of its slot ("Filament 1 (White): choose exactly …"), and the sign of a wrong choice. The slicer adds the filaments 2 and more only when the project is opened (Plater.cpp), so a profile chosen before is lost; a line left on a profile of the slicer for another plate gives, at the slice, "Plate 1: … is not suggested for use printing filament … please set this filament's bed temperature to a number that is not zero" (Plater.cpp, a bed temperature 0 for the type of plate). The filament profiles of SlicyWeb write the bed temperature for every type of plate of the slicer (mapping bedTemperature): OrcaSlicer 2.5.2 supertack, cool, textured_cool, eng, hot, textured; Bambu Studio cool, eng, hot, textured, supertack, effect (3D Effect plate, added in mapping 1.2.0), each with its _initial_layer; checked in PrintConfig.cpp on 2026-12-30.
+
+---
+
+# Painted Colors
+
+Phase 20, subject 3 (2.10.0, lot 191, ADR-050; decision 199 of Noam, Q22 A to Q24 A, Q36 A). An object painted (DATA_SCHEMA.md 3.34.0, Object Paint Schema; IMPORT_EXPORT_SPEC.md, Painted Colors Of A 3MF File) is sent with its painted triangles when the project has two slots or more; a state above the last slot is the slot 1.
+
+```text
+OrcaSlicer,    attribute paint_color="<text>" on each painted triangle
+ Bambu Studio  of the mesh (of its part, from the first triangle of the
+               part, for an object with parts), next to paint_supports
+PrusaSlicer    attribute slic3rpe:mmu_segmentation="<text>"; states 1 to
+               15 (TriangleSelector.hpp, Extruder15); a state above is
+               the slot 1
+Cura           not written: Cura 5.13 reads no paint of a slicer
+               (ThreeMFReader.py reads only its own texture); warning
+               EXP_021, the object prints with its filament
+Sunk object    cut at the plate (Sunk Objects): a triangle kept whole
+               keeps its text; a piece of a triangle cut gets the main
+               color of its triangle, nothing when that is no color; the
+               closing faces are not painted
+```
+
+The request is checked in the main process (API_SPEC.md, ExportIPC): one text per triangle, ascending, each triangle in the mesh, states 1 to the number of slots, two slots or more.
+
 ---
 
 # Validation Rules
@@ -824,6 +852,7 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_018 | Error | The cut of a sunk object under the plate could not be closed (2.4.0, lot 139) |
 | EXP_019 | Warning | Cura: the plate is printed with filament 1, the printer has fewer heads than the slots of the filaments (2.9.0, lot 190) |
 | EXP_020 | Error | A slot of the filaments without a material (2.9.0, lot 190) |
+| EXP_021 | Warning | Cura: the painted colors are not exported, the painted objects print with their filament (2.10.0, lot 191) |
 
 All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 

@@ -576,6 +576,8 @@ export default function Viewport({
       objectRenderer.sync(objects, selectedObjectIds, outsideObjectIds, slotColors);
       syncOverhangs();
       container.dataset.outsideObjects = String(outsideObjectIds.length);
+      // Lot 191 (Q19 A): the painted triangles drawn (tests)
+      container.dataset.paintedTriangles = String(objectRenderer.paintedTriangleCount());
 
       const selected = objects.filter((object) =>
         selectedObjectIds.includes(object.objectId),

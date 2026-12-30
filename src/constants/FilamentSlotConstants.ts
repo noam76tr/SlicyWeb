@@ -21,6 +21,15 @@ export const MAX_FILAMENT_SLOTS = 64;
 /** Most parts of one object of a 3MF file */
 export const MAX_OBJECT_PARTS = 1000;
 
+/**
+ * Longest text of one painted triangle kept (lot 191, PaintCodec.ts): a
+ * larger one is left out at the import
+ */
+export const MAX_PAINT_CODE_LENGTH = 4096;
+
+/** A text of one painted triangle: hexadecimal digits (lot 191) */
+export const PAINT_CODE_PATTERN = /^[0-9A-F]+$/;
+
 /** A color of a slot: "#RRGGBB" */
 export const SLOT_COLOR_PATTERN = /^#[0-9A-F]{6}$/;
 

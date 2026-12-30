@@ -153,6 +153,46 @@ export const RELATIONSHIPS =
 export const PAINT_SUPPORTS_ATTRIBUTE = "paint_supports";
 export const PAINT_ENFORCER = "4";
 
+/**
+ * Lot 191 (Q22 A, Q24 A): the painted colors of a triangle, its text kept
+ * as it is (PaintCodec.ts): "paint_color" for OrcaSlicer and Bambu Studio
+ * (bbs_3mf.cpp), "slic3rpe:mmu_segmentation" for PrusaSlicer (3mf.cpp)
+ */
+export const PAINT_COLOR_ATTRIBUTE = "paint_color";
+
+/** The painted texts of an object, by triangle; null: none */
+export function paintCodes(object: ExportObject): Map<number, string> | null {
+  if (!object.paint || object.paint.triangles.length === 0) return null;
+
+  const codes = new Map<number, string>();
+
+  object.paint.triangles.forEach((triangle, index) => {
+    codes.set(triangle, object.paint!.codes[index]);
+  });
+
+  return codes;
+}
+
+/** The painted texts of one part, by triangle from the first of the part */
+export function partCodes(
+  codes: Map<number, string> | null,
+  part: ExportPart,
+): Map<number, string> | null {
+  if (!codes) {
+    return null;
+  }
+
+  const local = new Map<number, string>();
+
+  for (const [triangle, code] of codes) {
+    if (triangle >= part.triangleStart && triangle < part.triangleStart + part.triangleCount) {
+      local.set(triangle - part.triangleStart, code);
+    }
+  }
+
+  return local.size > 0 ? local : null;
+}
+
 /** The triangles of the zones of support of an object, as a set */
 export function paintedTriangles(object: ExportObject): Set<number> | null {
   const { zones } = supportsOf(object);
@@ -200,6 +240,7 @@ export function keptTriangleCounts(
 export function meshXml(
   positions: Float32Array,
   paint?: { attribute: string; triangles: Set<number> | null },
+  colors?: { attribute: string; codes: Map<number, string> | null },
 ): string {
   const index = new Map<string, number>();
   const vertices: string[] = [];
@@ -228,9 +269,11 @@ export function meshXml(
 
     // A triangle with two equal corners is not a triangle
     if (a !== b && b !== c && a !== c) {
-      const painted = paint?.triangles?.has(offset / 9)
-        ? ` ${paint.attribute}="${PAINT_ENFORCER}"`
-        : "";
+      const color = colors?.codes?.get(offset / 9);
+      const painted =
+        (paint?.triangles?.has(offset / 9)
+          ? ` ${paint.attribute}="${PAINT_ENFORCER}"`
+          : "") + (color ? ` ${colors!.attribute}="${color}"` : "");
 
       triangles.push(
         `     <triangle v1="${a}" v2="${b}" v3="${c}"${painted}/>`,
@@ -406,16 +449,22 @@ export class BambuFamilyExporter {
         .map(modelNumber)
         .join(" ");
       const painted = paintedTriangles(object);
+      // Lot 191 (Q22 A): the painted colors
+      const codes = paintCodes(object);
       const ids = partIds[index];
 
       if (object.parts && ids) {
         object.parts.forEach((part, partIndex) => {
           objects +=
             `  <object id="${ids[partIndex]}" name="${xmlText(part.name ?? object.name)}" type="model">\n` +
-            meshXml(partPositions(object.positions, part), {
-              attribute: PAINT_SUPPORTS_ATTRIBUTE,
-              triangles: partTriangles(painted, part),
-            }) +
+            meshXml(
+              partPositions(object.positions, part),
+              {
+                attribute: PAINT_SUPPORTS_ATTRIBUTE,
+                triangles: partTriangles(painted, part),
+              },
+              { attribute: PAINT_COLOR_ATTRIBUTE, codes: partCodes(codes, part) },
+            ) +
             "  </object>\n";
         });
 
@@ -428,10 +477,14 @@ export class BambuFamilyExporter {
       } else {
         objects +=
           `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
-          meshXml(object.positions, {
-            attribute: PAINT_SUPPORTS_ATTRIBUTE,
-            triangles: painted,
-          }) +
+          meshXml(
+            object.positions,
+            {
+              attribute: PAINT_SUPPORTS_ATTRIBUTE,
+              triangles: painted,
+            },
+            { attribute: PAINT_COLOR_ATTRIBUTE, codes },
+          ) +
           "  </object>\n";
       }
 

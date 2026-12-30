@@ -92,6 +92,12 @@ export interface ExportObject {
   filamentSlot?: number;
   /** Its parts (lot 190): two or more, one after the other */
   parts?: ExportPart[];
+  /**
+   * Its painted triangles (lot 191, Q22 A), ascending, with their text
+   * (PaintCodec.ts); a state n is the slot n of the request. Sent with two
+   * slots or more.
+   */
+  paint?: { triangles: number[]; codes: string[] };
 }
 
 /** What the window sends to export the plate (export:slicer) */
@@ -127,7 +133,8 @@ export type ExportCode =
   | "EXP_017"
   | "EXP_018"
   | "EXP_019"
-  | "EXP_020";
+  | "EXP_020"
+  | "EXP_021";
 
 /**
  * An error or a warning of the export. key: the translation key of its

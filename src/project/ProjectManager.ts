@@ -53,6 +53,7 @@ import type { UserPreset } from "../types/UserPreset";
 import { MeshDataCodec } from "./MeshDataCodec";
 import { ProjectDeserializer } from "./ProjectDeserializer";
 import { SLOT_1_COLOR, usedSlot } from "../constants/FilamentSlotConstants";
+import { paintWithinSlots } from "../scene/PaintCodec";
 import type { FilamentSlot } from "../types/FilamentSlot";
 import { ProjectError } from "./ProjectError";
 import { ProjectValidator } from "./ProjectValidator";
@@ -189,6 +190,8 @@ export class ProjectManager {
                   })),
                 }
               : {}),
+            // Lot 191 (Q22 A): its painted triangles, within the slots
+            ...paintOf(object.paint, slotCount),
             transform: object.transform,
             geometry: object.geometry,
             mesh: object.mesh,
@@ -304,3 +307,13 @@ export class ProjectManager {
 }
 
 export default ProjectManager;
+
+/** Lot 191: the painted triangles saved, none when nothing is painted */
+function paintOf(
+  paint: Object3D["paint"],
+  slotCount: number,
+): { paint?: NonNullable<Object3D["paint"]> } {
+  const kept = paint ? paintWithinSlots(paint, slotCount) : null;
+
+  return kept ? { paint: kept } : {};
+}

@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.23.0
+Version: 2.24.0
 
 Status: Approved
 
@@ -641,6 +641,7 @@ src/scene/
 ├── ObjectSnapshots.ts         = objects taken out of the scene and put back as they were (Delete, Duplicate, undo; lot 100)
 ├── ObjectBounds.ts            = box of an object on the plate, kept between two moves (lot 101)
 ├── MeshCut.ts                 = sunk objects: depth, cut at the plate closed by a face (lot 139, ADR-045)
+├── PaintCodec.ts              = text of a painted triangle of the slicers: read, write, main color, states changed, pure (lot 191, ADR-050)
 ├── PlateLayout.ts             = out of the build volume, Arrange, free place of a copy (lot 101)
 └── SceneIntegration.ts        = registers imported models in the scene (ADR-029, ADR-030)
 ```
@@ -679,6 +680,7 @@ src/importer/
 ├── ThreeMFParser.ts           = 3MF parser with fflate and fast-xml-parser (no DOM, ADR-030)
 ├── ThreeMFPlates.ts           = plates of Bambu Studio and OrcaSlicer, pure (lot 135, ADR-044)
 ├── ThreeMFParts.ts            = parts of an object of a 3MF and their extruders, pure (lot 190, ADR-050)
+├── ThreeMFColors.ts           = filaments a 3MF names and colors of the 3MF standard, pure (lot 191, ADR-050)
 ├── ZipReader.ts               = ZIP central directory, parts decompressed by chunks with limits
 ├── ImportRunner.ts            = file reading with progress, parser worker, cancel (STL and 3MF)
 ├── ImportManager.ts
@@ -1074,6 +1076,7 @@ tests/
 │   │   └── hooks/
 │   │       └── UndoRedoShortcuts.test.ts = keys of undo and redo (Phase 6)
 │   ├── importer/
+│   │   ├── ThreeMFPaint.test.ts = painted colors of a 3MF read and exported, standard colors, mirrored, sunk, EXP_021 (lot 191)
 │   │   ├── ThreeMFParts.test.ts = parts of a 3MF of OrcaSlicer and PrusaSlicer read back, modifier left out (lot 190)
 │   │   └── ThreeMFPlates.test.ts = plates of a 3MF file of Bambu Studio and OrcaSlicer, MF_005 (lot 135)
 │   ├── filament_systems/
@@ -1109,6 +1112,7 @@ tests/
 │   ├── scene/
 │   │   ├── MeshCut.test.ts = cut of a sunk object at the plate: area, volume, hole, open mesh (lot 139)
 │   │   ├── ObjectTransform.test.ts = Transform Rules (ADR-031)
+│   │   ├── PaintCodec.test.ts = text of a painted triangle as the slicers write it (lot 191)
 │   │   ├── PlateLayout.test.ts = out of the build volume, Arrange, free place of a copy (lot 101); objects turned moved apart, 10 mm (lot 106)
 │   │   └── SceneIntegration.test.ts = place of a new object: center, or the nearest free place (lot 106)
 │   ├── slicer_export/
@@ -1154,6 +1158,7 @@ tests/
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
 ├── helpers/
+│   ├── paint3mf.ts = a painted cube of OrcaSlicer with the filaments of the project (lot 191)
 │   ├── parts3mf.ts = 3MF files with parts and extruders (lot 190)
 │   ├── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
 │   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)
@@ -1164,6 +1169,7 @@ tests/
     ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
     ├── hebrew-units.spec.ts = in Hebrew, every number drawn at the left of its unit, on every screen (lot 109)
     ├── filaments.spec.ts = filaments of the project, right click and undo, parts of a 3MF, export to Cura and OrcaSlicer (lot 190)
+    ├── paint.spec.ts = a painted 3MF: its slots, its painted triangles drawn, export to OrcaSlicer and the steps of the slots (lot 191)
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
     ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14); Cura (lot 118); PrusaSlicer (lot 119)
     ├── import.spec.ts = STL and 3MF import, refused files

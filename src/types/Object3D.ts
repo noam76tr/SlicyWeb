@@ -4,7 +4,7 @@
  *
  * Based on:
  * - DATA_SCHEMA.md (Object Schema, 3.14.0: name; 3.22.0: printSettings;
- *   3.31.0: supportEdits; 3.33.0: filamentSlot, parts)
+ *   3.31.0: supportEdits; 3.33.0: filamentSlot, parts; 3.34.0: paint)
  */
 
 import type { PrintSettings } from "./PrintSettings";
@@ -87,6 +87,22 @@ export interface ObjectPart {
   filamentSlot: number;
 }
 
+/**
+ * The painted colors of an object of a 3MF file (Phase 20, subject 3,
+ * ADR-050; decision 199 of Noam, Q22 A to Q24 A): the triangles painted,
+ * in ascending order, and the text of each (PaintCodec.ts), kept as it is
+ * for the export. A state n of a text is the slot n of the filaments of
+ * the project; a part of a triangle not painted has the filament of its
+ * part or of the object.
+ */
+export interface ObjectPaint {
+  /** Index of each triangle painted in the mesh of the object, ascending */
+  triangles: number[];
+
+  /** Text of each of these triangles ("4", "8", "0C"… or split) */
+  codes: string[];
+}
+
 export interface Object3D {
   objectId: string;
 
@@ -128,6 +144,9 @@ export interface Object3D {
    * the triangles (lot 190, Q20 A); missing: one part, the object
    */
   parts?: ObjectPart[];
+
+  /** Its painted colors (lot 191, Q22 A); missing: none */
+  paint?: ObjectPaint;
 
   transform: Transform;
 

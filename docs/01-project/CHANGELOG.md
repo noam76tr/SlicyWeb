@@ -6294,7 +6294,7 @@ Release Type:
 Feature and data (Phase 20 subject 2: a filament per object and per part, exported to the four slicers; closure of subject 1; profiles v1.5.1: mapping of the slicers)
 
 Status:
-In Progress (waiting for the tests of Noam, the publication of the profiles v1.5.1 and the 2 checks of the closure)
+Completed (tests of Noam, profiles v1.5.1 published, both checks passed; decision 202, 2026-12-30)
 
 Date:
 2026-12-28
@@ -6318,6 +6318,41 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-28): see docs/lots/LOT190.md
+- Windows (Noam, 2026-12-30): 943 keys, 48 channels, 0 error; npm test 1254 passed + 1 skipped; 123 end-to-end; 22 of the site; profiles v1.5.1 published (release v1.5.1); check 1 OrcaSlicer and check 2 Cura passed
+
+---
+
+# VERSION 0.1.191
+
+Release Type:
+Feature and data (Phase 20 subject 3: the painted colors of a 3MF; closure of subject 2; export steps of the slots; profiles v1.5.2: 3D Effect plate of Bambu Studio)
+
+Status:
+In Progress (waiting for the tests of Noam, the publication of the profiles v1.5.2 and the check of the closure)
+
+Date:
+2026-12-30
+
+## Added
+
+- Painted colors of a 3MF (Q19 A, Q22 A to Q25 A; IMPORT_EXPORT_SPEC.md 3.14.0): paint_color of OrcaSlicer and Bambu Studio and slic3rpe:mmu_segmentation of PrusaSlicer kept as they are; the colors of the 3MF standard (basematerials, colorgroup) when the file has no paint or settings of a slicer; the filaments the file names (color, material) become the new slots; a mirrored object keeps the main color of a split triangle
+- Object.paint (DATA_SCHEMA.md 3.34.0, Object Paint Schema), still WYPROJ 3.2.0 (not yet published); kept by Duplicate; a slot removed gives its painted triangles to slot 1
+- The 3D view draws each painted triangle in the color of the slot of its main color, when the object is not selected (GUI_SPEC.md 2.22.0)
+- The export (Q24 A, Q36 A; SLICER_EXPORT_SPEC.md 2.10.0, Painted Colors): paint_color for OrcaSlicer and Bambu Studio, slic3rpe:mmu_segmentation for PrusaSlicer (15 states), a sunk object keeps the paint of its whole triangles and the main color of the pieces; Cura: EXP_021 (ERROR_CODES_SPEC.md 2.21.0); the request checked in the main process (API_SPEC.md 2.19.0)
+- src/scene/PaintCodec.ts, src/importer/ThreeMFColors.ts; 3 keys (946 in all); the manual, section Painted colors of a 3MF, in three languages
+- Tests: PaintCodec.test.ts, ThreeMFPaint.test.ts, tests/helpers/paint3mf.ts, paint.spec.ts; the paint in ProjectFile.test.ts and FilamentSlotService.test.ts
+
+## Changed
+
+- The export window for OrcaSlicer and Bambu Studio with several filament files (decision 202): the project opened first, then for each line of the Filament list, line 1 included, the exact profile ("choose exactly"), then the sign of a wrong choice (the message "Plate 1: … is not suggested …" of the slicer); export.step.slotProfile changed in three languages
+- data/templates/bambu_family/mapping.json 1.2.0: the bed temperature of the 3D Effect plate of Bambu Studio (effect_plate_temp, effect_plate_temp_initial_layer), checked in PrintConfig.cpp of each slicer (OrcaSlicer: its 6 plates already written); data/templates/index.json tag v1.5.2, SOURCES.md
+- DEVELOPER_MANUAL.md 1.8.0: a release deleted, its tag deleted too (Releases > Tags)
+- ADR-050 amended (subject 2 Completed, subject 3, answers of subject 5), PHASES_IMPLEMENTATION_PLAN.md 2.33.0, ROADMAP.md 2.10.0, TEST_PLAN.md 2.28.0 (lot 190 result), FILE_STRUCTURE.md 2.24.0, DIRECTORY_PURPOSES.md 2.23.0, PASSATION.md
+- No change of the version of SlicyWeb (1.2.0); no channel added (48)
+
+## Validation Result
+
+- Linux (2026-12-30): see docs/lots/LOT191.md
 
 ---
 

@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.13.0
+Version: 3.14.0
 
 Status: Approved
 
@@ -826,6 +826,44 @@ Not read  config not valid: no parts and no extruders (the file is
 ```
 
 The import stays not undoable. Code: src/importer/ThreeMFParts.ts (pure, in the import Web Worker), ThreeMFParser, ImportManager, ImportService, SceneIntegration.
+
+## Painted Colors Of A 3MF File
+
+3.14.0 (lot 191, Phase 20 subject 3, ADR-050; decision 199 of Noam, Q19 A, Q22 A to Q25 A). The painted colors of each triangle are kept (DATA_SCHEMA.md 3.34.0, Object Paint Schema). Read in the code of OrcaSlicer 2.5.2 (bbs_3mf.cpp, TriangleSelector.cpp), Bambu Studio master 9d78c04 and PrusaSlicer 2.9.2 (3mf.cpp, TriangleSelector.hpp).
+
+```text
+Paint      attribute paint_color of a triangle (OrcaSlicer, Bambu
+           Studio), or slic3rpe:mmu_segmentation (PrusaSlicer): the text
+           kept as it is, uppercase (src/scene/PaintCodec.ts)
+Text       hexadecimal digits read from the last one; each digit xxyy:
+           yy the split sides (children yy + 1, written after), xx the
+           state of a leaf; xx = 3: the next digit holds state - 3, 15
+           in it: state 18 and more; 1 "4", 2 "8", 3 "0C"
+Kept       1 to 4096 characters, a text that reads to its end, states 1
+           to 32 (OrcaSlicer Extruder32); otherwise the triangle is not
+           painted
+Standard   when the file has no settings of a slicer and no paint: the
+           colors of the 3MF Core Specification (basematerials,
+           displaycolor) and of the Materials Extension (colorgroup,
+           color), given to an object (pid, pindex) or to a triangle
+           (pid, p1); each color is a filament, in the order of first
+           use; the object (or each part) takes its most used color, the
+           triangles of another color are painted with it (32 at most)
+Filaments  Metadata/project_settings.config (OrcaSlicer, Bambu Studio:
+           filament_colour, filament_type) or Metadata/Slic3r_PE.config
+           (PrusaSlicer: extruder_colour or filament_colour,
+           filament_type): the color of each new slot, and its material
+           when a material of SlicyWeb has that category; slot 1 takes
+           the color only when the scene was empty with one slot; the
+           material of slot 1 never changes
+Slots      the slots of the largest state, within the printer; a state
+           beyond takes the last slot (MF_007)
+Mirrored   a build item or component whose transform has a negative
+           determinant: a split triangle keeps only its main color (its
+           children would be mirrored), dropped when that is no color
+```
+
+The 3D view draws each painted triangle in the color of the slot of its main color (the largest share; the smallest state on a tie) when the object is not selected and not outside the plate, with two slots or more (GUI_SPEC.md). SlicyWeb does not paint (Q25 A). Code: src/scene/PaintCodec.ts (pure), src/importer/ThreeMFColors.ts, ThreeMFParser, ImportManager, ImportService, ObjectRenderer.
 
 ---
 

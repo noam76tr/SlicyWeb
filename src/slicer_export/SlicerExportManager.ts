@@ -47,6 +47,7 @@ import path from "node:path";
 import type { z } from "zod";
 
 import { cutAtPlate } from "../scene/MeshCut";
+import { mainPaintState, wholePaint } from "../scene/PaintCodec";
 import {
   BambuMappingSchema,
   CuraMappingSchema,
@@ -130,6 +131,8 @@ export function cutSunkObjects(request: ExportRequest): {
     const whole = { ...object };
 
     delete whole.parts;
+    // Lot 191: the painted triangles of the cut only (cutPaint)
+    delete whole.paint;
     const parts = object.parts && cut.parts
       ? cut.parts.map((part) => ({
           ...object.parts![part.index],
@@ -145,6 +148,9 @@ export function cutSunkObjects(request: ExportRequest): {
       ...(parts && parts.length === 1 ? { filamentSlot: parts[0].filamentSlot } : {}),
       transform: cut.transform,
       positions: cut.positions,
+      // Lot 191 (Q24 A): the painted triangles follow theirs; a piece of
+      // a triangle cut takes its main color
+      ...(object.paint ? cutPaint(object.paint, cut.source, cut.whole) : {}),
       // Lot 182: the zones of support follow their triangles in the cut
       ...(object.supports
         ? {
@@ -159,6 +165,42 @@ export function cutSunkObjects(request: ExportRequest): {
   });
 
   return { request: { ...request, objects }, errors, cutDepths };
+}
+
+/**
+ * Painted triangles of a cut object (lot 191, Q24 A): a whole triangle
+ * keeps its text, a piece of a triangle cut gets the main color of its
+ * triangle (nothing when that is the color of the part); the closing
+ * faces are not painted
+ */
+export function cutPaint(
+  paint: { triangles: number[]; codes: string[] },
+  source: Int32Array,
+  whole: Uint8Array,
+): { paint?: { triangles: number[]; codes: string[] } } {
+  const codes = new Map<number, string>();
+
+  paint.triangles.forEach((triangle, index) => codes.set(triangle, paint.codes[index]));
+
+  const triangles: number[] = [];
+  const kept: string[] = [];
+
+  source.forEach((from, index) => {
+    const code = from >= 0 ? codes.get(from) : undefined;
+
+    if (code === undefined) {
+      return;
+    }
+
+    const state = whole[index] === 1 ? -1 : mainPaintState(code);
+
+    if (state !== 0) {
+      triangles.push(index);
+      kept.push(state > 0 ? wholePaint(state) : code);
+    }
+  });
+
+  return triangles.length > 0 ? { paint: { triangles, codes: kept } } : {};
 }
 
 /**

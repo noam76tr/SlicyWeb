@@ -93,6 +93,7 @@ export type ObjectState = Partial<
     | "supportEdits"
     | "filamentSlot"
     | "parts"
+    | "paint"
   >
 >;
 

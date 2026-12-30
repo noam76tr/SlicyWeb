@@ -495,6 +495,11 @@ function Report(): JSX.Element | null {
     const process = report.processProfile ?? "";
 
     const filamentFiles = report.files.slice(1);
+    // Lot 191 (decision 202): the slicer adds the filaments 2 and more when
+    // the project is opened, so the profile of each slot (slot 1 too) is
+    // chosen after it; a slot left on a profile of the slicer can give
+    // the message of the plate quoted
+    let slotsAfterOpen = false;
 
     if (report.presetName && report.printerProfile && filamentFiles.length > 1) {
       steps.push(
@@ -507,8 +512,8 @@ function Report(): JSX.Element | null {
           printer: report.printerProfile,
           process,
         }),
-        ...slotSteps("export.step.slot"),
       );
+      slotsAfterOpen = true;
     } else if (report.presetName && report.printerProfile) {
       steps.push(
         t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
@@ -531,11 +536,23 @@ function Report(): JSX.Element | null {
       steps.push(t("export.step.choosePrinter"));
     }
 
+    steps.push(t("export.step.openProject", { file: model }));
+
+    if (slotsAfterOpen) {
+      steps.push(
+        t("export.step.slotsAfterOpen", {
+          count: formatNumber(report.filamentSlots.length, language),
+        }),
+        ...slotSteps("export.step.slot"),
+        t("export.step.slotWrongProfile"),
+      );
+    } else if (report.filamentSlots.length > 0) {
+      steps.push(...slotSteps("export.step.slot"));
+    }
+
     if (report.slicer === "bambustudio" && report.filamentSlots.length > 0) {
       steps.push(t("export.step.bambuSync"));
     }
-
-    steps.push(t("export.step.openProject", { file: model }));
   }
 
   return (

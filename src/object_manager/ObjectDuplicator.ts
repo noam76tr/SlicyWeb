@@ -51,6 +51,8 @@ export class ObjectDuplicator {
         ? { filamentSlot: object.filamentSlot }
         : {}),
       ...(object.parts ? { parts: structuredClone(object.parts) } : {}),
+      // Lot 191 (Q22 A): the same painted colors (never changed in place)
+      ...(object.paint ? { paint: object.paint } : {}),
 
       transform: {
         position: {

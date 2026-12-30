@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.33.0
+Version: 3.34.0
 
 Status: Approved
 
@@ -948,7 +948,7 @@ The WYPROJ format version is 3.0.0 (format and project.version).
 
 Since 3.31.0 (lot 182, Phase 19 subject 3, ADR-049, decision 187 Q4 A): SlicyWeb writes WYPROJ 3.1.0 and opens 3.0.0 and 3.1.0. 3.1.0 only adds fields (Object.supportEdits, Analysis.supportZones): a 3.0.0 file opens as it is, without conversion, and is written as 3.1.0 at its next save. A SlicyWeb older than lot 182 refuses a 3.1.0 file with PROJ_003 ("created by a newer version of SlicyWeb"); a version above 3.1.0 is refused the same way. The error message gives the version of the file and 3.1.0.
 
-Since 3.33.0 (lot 190, Phase 20 subject 2, ADR-050, decision 199 Q16 A): SlicyWeb writes WYPROJ 3.2.0 and opens 3.0.0, 3.1.0 and 3.2.0. 3.2.0 only adds fields (Project.filamentSlots, Object.filamentSlot, Object.parts): a 3.0.0 or 3.1.0 file opens as it is, with one slot (the material and the filament of the project), and is written as 3.2.0 at its next save. SlicyWeb 1.2.0 and older refuse a 3.2.0 file with PROJ_003; a version above 3.2.0 is refused the same way. The error message gives the version of the file and 3.2.0.
+Since 3.33.0 (lot 190, Phase 20 subject 2, ADR-050, decision 199 Q16 A): SlicyWeb writes WYPROJ 3.2.0 and opens 3.0.0, 3.1.0 and 3.2.0. 3.2.0 only adds fields (Project.filamentSlots, Object.filamentSlot, Object.parts; Object.paint since 3.34.0, lot 191, in the same 3.2.0 not yet published): a 3.0.0 or 3.1.0 file opens as it is, with one slot (the material and the filament of the project), and is written as 3.2.0 at its next save. SlicyWeb 1.2.0 and older refuse a 3.2.0 file with PROJ_003; a version above 3.2.0 is refused the same way. The error message gives the version of the file and 3.2.0.
 
 A file with another version, or without a version, is refused at load (ERROR_CODES_SPEC.md, PROJ_003 Project Version Mismatch). The error message gives the version of the file and the supported version.
 
@@ -1532,6 +1532,26 @@ Object Part Schema {
 }
 kept by: Duplicate (a copy), the history (action FILAMENT)
 strict: any other field refuses the project (PROJ_002)
+```
+
+paint (3.34.0, lot 191, Phase 20 subject 3, ADR-050; decision 199 of Noam, Q22 A to Q24 A): the painted triangles of an object of a 3MF file (Object Paint Schema), optional, written only when a triangle is painted. The text of each triangle is kept as OrcaSlicer, Bambu Studio and PrusaSlicer write it (paint_color, slic3rpe:mmu_segmentation; TriangleSelector.cpp): hexadecimal digits read from the last one, a state n being the slot n. It stays in WYPROJ 3.2.0 (not yet published, decision taken alone in lot 191).
+
+```text
+Object Paint Schema {
+  triangles  the painted triangles of the mesh (index from 0), 1 or
+             more, ascending, each below the number of triangles of the
+             mesh
+  codes      the text of each painted triangle, same length: digits
+             0-9 A-F, 1 to 4096 characters (MAX_PAINT_CODE_LENGTH)
+}
+written: the states above the last slot are the slot 1 (usedSlot);
+         nothing when no triangle is left painted
+kept by: Duplicate (the same text), the slot removed (its states take
+         slot 1, the later slots one less; outside the history)
+not changed by: Move, Rotate, Scale (the triangles stay the same)
+strict: any other field, a length that differs, a triangle out of the
+        mesh or not in order, a text not valid refuse the project
+        (PROJ_002)
 ```
 
 Conversion at export (3MF build item, transform attribute, row vectors of the 3MF Core Specification: point of the plate = point of the object · M):

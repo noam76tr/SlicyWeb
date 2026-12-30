@@ -79,9 +79,11 @@ import { MaterialSchema } from "../../schemas/MaterialSchema";
 import { PrinterSchema } from "../../schemas/PrinterSchema";
 import {
   FilamentSlotNumberSchema,
+  ObjectPaintSchema,
   TransformSchema,
   partsAreContiguous,
 } from "../../schemas/ProjectSchema";
+import { highestPaintState } from "../../scene/PaintCodec";
 import { RecommendationSchema } from "../../schemas/RecommendationSchema";
 import { TargetSlicerSchema } from "../../schemas/SlicerMappingSchema";
 import { asExportError } from "../../slicer_export/ExportError";
@@ -169,6 +171,8 @@ const ExportObjectSchema = z
       .optional(),
     filamentSlot: FilamentSlotNumberSchema.optional(),
     parts: z.array(ExportPartSchema).min(2).max(MAX_OBJECT_PARTS).optional(),
+    // Lot 191 (Q22 A): the painted triangles
+    paint: ObjectPaintSchema.optional(),
   })
   .strict()
   .refine(
@@ -186,6 +190,12 @@ const ExportObjectSchema = z
         (triangles) => triangles.every((t) => t < object.positions.length / 9),
       ),
     "The triangles of the supports are not valid.",
+  )
+  .refine(
+    (object) =>
+      !object.paint ||
+      object.paint.triangles[object.paint.triangles.length - 1] < object.positions.length / 9,
+    "The painted triangles are not valid.",
   );
 
 export const ExportRequestSchema = z
@@ -211,7 +221,15 @@ export const ExportRequestSchema = z
       return request.objects.every(
         (object) =>
           (object.filamentSlot ?? 1) <= count &&
-          (object.parts ?? []).every((part) => part.filamentSlot <= count),
+          (object.parts ?? []).every((part) => part.filamentSlot <= count) &&
+          // Lot 191: painted with two slots or more, in the slots
+          (!object.paint ||
+            (count > 1 &&
+              object.paint.codes.every((code) => {
+                const highest = highestPaintState(code);
+
+                return highest >= 1 && highest <= count;
+              }))),
       );
     },
     "The slots of the filaments are not valid.",

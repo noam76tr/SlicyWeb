@@ -16,6 +16,11 @@
  * objects (GUI_SPEC.md, Overhang Display, lot 82): a second mesh, child
  * of the object, made of these triangles only and drawn over its faces;
  * it never answers pick() nor the selection rectangle.
+ * Painted colors (Phase 20, lot 191, Q19 A, Q24 A): the painted triangles
+ * of an object in a second mesh, child of the object, one group per
+ * main color (PaintCodec.mainPaintState), drawn over its faces and under
+ * the red and green triangles; not drawn while the object is selected or
+ * out of the build volume, nor with one slot.
  * Sunk objects (lot 139, ADR-045, Q9 A): the part under the plate is not
  * drawn (clipping plane at Z = 0 on every material of the objects; the
  * renderer has localClippingEnabled), and a yellow line shows the cut at
@@ -42,11 +47,12 @@ import {
   SINK_CUT_LIFT_MM,
 } from "../constants/ViewportConstants";
 import { usedSlot } from "../constants/FilamentSlotConstants";
+import { mainPaintState } from "../scene/PaintCodec";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { plateCrossing, sinkDepth } from "../scene/MeshCut";
 import { objectMatrix } from "../scene/ObjectTransform";
 
-import type { Object3D } from "../types/Object3D";
+import type { Object3D, ObjectPaint } from "../types/Object3D";
 
 /** Rectangle of the screen in normalized device coordinates (-1 to 1) */
 export interface ScreenRect {
@@ -223,6 +229,18 @@ export class ObjectRenderer {
    */
   private readonly slotMaterials = new Map<string, THREE.MeshStandardMaterial>();
 
+  /**
+   * Painted triangles of each object (lot 191), for this paint and these
+   * colors of the slots
+   */
+  private readonly paints = new Map<
+    string,
+    { paint: ObjectPaint; colors: string; mesh: THREE.Mesh; count: number }
+  >();
+
+  /** Material of each color of a painted triangle: over the faces */
+  private readonly paintMaterials = new Map<string, THREE.MeshStandardMaterial>();
+
   /** Red triangles of each object, built from these triangle indices */
   private readonly overhangs = new Map<
     string,
@@ -314,6 +332,11 @@ export class ObjectRenderer {
         : isSelected
           ? this.selectedMaterial
           : this.colorMaterial(object, geometry, slotColors);
+      this.syncPaint(
+        object,
+        mesh,
+        !isSelected && !outside.has(object.objectId) ? slotColors : [],
+      );
       this.syncCut(object, geometry);
     }
 
@@ -321,6 +344,7 @@ export class ObjectRenderer {
       if (!present.has(objectId)) {
         this.scene.remove(mesh);
         this.meshes.delete(objectId);
+        this.removePaint(objectId);
       }
     }
 
@@ -381,6 +405,122 @@ export class ObjectRenderer {
     }
 
     return object.parts.map((part) => colorOf(part.filamentSlot));
+  }
+
+  /** Material of a color of painted triangles, made once */
+  private paintMaterial(color: string): THREE.MeshStandardMaterial {
+    let material = this.paintMaterials.get(color);
+
+    if (!material) {
+      material = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.6,
+        metalness: 0.05,
+        // Over the faces of the object, under the red and green triangles
+        polygonOffset: true,
+        polygonOffsetFactor: -0.5,
+        polygonOffsetUnits: -0.5,
+        clippingPlanes: PLATE_CLIP,
+      });
+      this.paintMaterials.set(color, material);
+    }
+
+    return material;
+  }
+
+  /**
+   * The painted triangles of an object in their main color (Q24 A), one
+   * group per slot; none without colors (selected, out of the volume, one
+   * slot) or without paint
+   */
+  private syncPaint(
+    object: Object3D,
+    mesh: THREE.Mesh,
+    slotColors: readonly string[],
+  ): void {
+    const paint = object.paint;
+    const colors = slotColors.length > 1 ? slotColors.join(",") : "";
+    const entry = this.paints.get(object.objectId);
+
+    if (entry && entry.paint === paint && entry.colors === colors && entry.mesh.parent === mesh) {
+      return;
+    }
+
+    this.removePaint(object.objectId);
+
+    if (!paint || colors === "") {
+      return;
+    }
+
+    // The triangles of each slot, one after the other
+    const bySlot = new Map<number, number[]>();
+
+    paint.triangles.forEach((triangle, index) => {
+      const state = mainPaintState(paint.codes[index]);
+
+      if (state > 0) {
+        const slot = usedSlot(state, slotColors.length);
+        let list = bySlot.get(slot);
+
+        if (!list) {
+          list = [];
+          bySlot.set(slot, list);
+        }
+
+        list.push(triangle);
+      }
+    });
+
+    const slots = [...bySlot.keys()].sort((a, b) => a - b);
+    const ordered = Uint32Array.from(slots.flatMap((slot) => bySlot.get(slot)!));
+
+    if (ordered.length === 0) {
+      return;
+    }
+
+    const geometry = overhangGeometry(mesh.geometry, ordered);
+    let start = 0;
+
+    slots.forEach((slot, index) => {
+      const count = bySlot.get(slot)!.length;
+
+      geometry.addGroup(start * 3, count * 3, index);
+      start += count;
+    });
+
+    const painted = new THREE.Mesh(
+      geometry,
+      slots.map((slot) => this.paintMaterial(slotColors[slot - 1])),
+    );
+    painted.name = `paint-${object.objectId}`;
+    mesh.add(painted);
+    this.paints.set(object.objectId, {
+      paint,
+      colors,
+      mesh: painted,
+      count: ordered.length,
+    });
+  }
+
+  private removePaint(objectId: string): void {
+    const entry = this.paints.get(objectId);
+
+    if (entry) {
+      entry.mesh.removeFromParent();
+      entry.mesh.geometry.dispose();
+      this.paints.delete(objectId);
+    }
+  }
+
+  /** Painted triangles drawn, all the objects (tests, data-painted-triangles) */
+  public paintedTriangleCount(): number {
+    let count = 0;
+
+    for (const entry of this.paints.values()) {
+      count += entry.count;
+    }
+
+    return count;
   }
 
   /** Line of the cut of a sunk object at the level of the plate (Q9 A) */
@@ -614,6 +754,10 @@ export class ObjectRenderer {
       this.removeSupport(objectId);
     }
 
+    for (const objectId of [...this.paints.keys()]) {
+      this.removePaint(objectId);
+    }
+
     for (const mesh of this.meshes.values()) {
       this.scene.remove(mesh);
     }
@@ -636,5 +780,11 @@ export class ObjectRenderer {
     }
 
     this.slotMaterials.clear();
+
+    for (const material of this.paintMaterials.values()) {
+      material.dispose();
+    }
+
+    this.paintMaterials.clear();
   }
 }

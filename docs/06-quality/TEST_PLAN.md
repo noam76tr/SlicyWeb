@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.27.0
+Version: 2.28.0
 
 Status: Approved
 
@@ -2641,6 +2641,32 @@ object and per part, exported to the four slicers.
 - At the closure of the subject, 2 checks: OrcaSlicer, the two filament files imported and
   the 3MF opened, each cube on its filament with its color; Cura on an UltiMaker S5, each cube
   on its extruder.
+
+Result (Noam, 2026-12-30, lot 190, decision 202): 943 keys, 48 channels, 0 error; npm test
+1254 passed + 1 skipped; 123 end-to-end; 22 of the site. Both checks passed (OrcaSlicer: slot 1
+had stayed on the factory profile Bambu ABS, the message "Plate 1: … is not suggested …"
+until it was changed; the export steps are made clearer in lot 191). Subject 2 Completed.
+
+Phase 20, subject 3 (2.28.0, lot 191, ADR-050, Q19 A, Q22 A to Q25 A, Q36 A; decision 202):
+the painted colors of a 3MF.
+- Unit: PaintCodec.test.ts (the text of a whole triangle 1 to 32 as the slicers write it, a
+  split triangle read and written back, its shares and main color, a text refused, the
+  states changed); ThreeMFPaint.test.ts (paint_color of OrcaSlicer and
+  slic3rpe:mmu_segmentation of PrusaSlicer written by SlicyWeb read back; PrusaSlicer, a
+  state above 15 is slot 1; a text not valid not painted; the colors of the 3MF standard,
+  the most used to the object; the filaments of project_settings.config and
+  Slic3r_PE.config; a mirrored object; a sunk object; EXP_021; the request refused for a
+  paint out of the triangles or the slots, or with one slot); ProjectFile.test.ts (the paint
+  saved and opened, PROJ_002 for a triangle out of the mesh, not in order, or a text);
+  FilamentSlotService.test.ts (a slot removed: its painted triangles on slot 1).
+- End-to-end: paint.spec.ts (a painted 3MF on a Bambu Lab H2D: three slots with the colors
+  of the file, 4 painted triangles drawn when not selected, the export to OrcaSlicer with
+  paint_color, the project opened before the steps of the slots and the sign of a wrong
+  choice).
+- Expected under Windows: 946 keys, 48 channels, 1272 passed + 1 skipped (1273 in all), 124
+  end-to-end, 22 of the site.
+- At the closure of the subject, 1 check: OrcaSlicer, the painted test file exported, its
+  faces in their colors, sliced without the message of the plate.
 ---
 
 # PERFORMANCE TESTS

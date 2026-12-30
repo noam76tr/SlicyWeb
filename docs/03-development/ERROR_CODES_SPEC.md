@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved
 
@@ -1202,6 +1202,16 @@ Slot Of The Filaments Without A Material
 ```
 
 Severity: Error, blocking (2.20.0, lot 190, ADR-050; Q16 A). A slot of the filaments of the project (from slot 2) has no material: the export stops until a material is chosen in the Printer tab, section Filaments of the project. Key export.issue.slotMaterial, with the number of the slot.
+
+## EXP_021
+
+```text
+
+Cura Does Not Read The Painted Colors
+
+```
+
+Severity: Warning, non-blocking (2.21.0, lot 191, Phase 20 subject 3, ADR-050; decision 199 of Noam, Q36 A). An object of the plate has painted triangles (a 3MF file painted in a slicer, DATA_SCHEMA.md 3.34.0, Object Paint Schema): Cura 5.13 reads no paint of a slicer in a 3MF (ThreeMFReader.py reads only its own texture). The paint is not written; the painted objects print with their filament (SLICER_EXPORT_SPEC.md 2.10.0, Painted Colors). Parameter count: the number of painted objects. Key export.issue.curaNoPaint.
 
 ---
 

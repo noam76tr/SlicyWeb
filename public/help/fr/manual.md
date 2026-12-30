@@ -111,7 +111,13 @@ Les objets masqués ne sont pas exportés. Quand des objets du même plateau ont
 
 Avec une imprimante qui accepte plusieurs filaments (AMS, CFS, plusieurs têtes…), ajoutez-les dans l'onglet Imprimante, section **Filaments du projet** : **Ajouter un filament**, puis sa couleur et son matériau. Le filament 1 est celui des sections Matériau et Filament. Donnez ensuite un filament à chaque objet : onglet Objet, section **Filament**, ou clic droit > **Filament**. Un fichier 3MF d'OrcaSlicer, de Bambu Studio ou de PrusaSlicer garde ses pièces et leurs filaments ; chaque pièce se choisit dans la liste **Pièces** de l'onglet Objet. Chaque objet et chaque pièce s'affichent de la couleur de leur filament.
 
-À l'export : OrcaSlicer et Bambu Studio reçoivent un profil de filament par filament, avec sa couleur (importez-les tous ensemble) ; PrusaSlicer demande l'imprimante avec MMU3 ou plusieurs têtes ; Cura donne un filament à chaque objet seulement sur une imprimante à deux têtes (UltiMaker S5 à S8, Factor 4 Plus), sinon tout le plateau part avec le filament 1. Le rapport dit quel filament choisir pour chaque emplacement.
+À l'export : OrcaSlicer et Bambu Studio reçoivent un profil de filament par filament, avec sa couleur (importez-les tous ensemble) ; PrusaSlicer demande l'imprimante avec MMU3 ou plusieurs têtes ; Cura donne un filament à chaque objet seulement sur une imprimante à deux têtes (UltiMaker S5 à S8, Factor 4 Plus), sinon tout le plateau part avec le filament 1. Le rapport dit quel filament choisir pour chaque emplacement. Dans OrcaSlicer et Bambu Studio, ouvrez d'abord le projet, puis choisissez pour chaque ligne de la liste Filament, la 1 comprise, le profil exact donné par le rapport. Si le slicer dit qu'une plaque « n'est pas recommandée » pour un filament et demande une température de plateau différente de zéro, une ligne a encore un profil d'usine : choisissez son profil SlicyWeb.
+
+### Couleurs peintes d'un 3MF
+
+Un fichier 3MF peint dans OrcaSlicer, Bambu Studio ou PrusaSlicer garde sa peinture : chaque couleur peinte devient un filament du projet, avec la couleur et le matériau que le fichier donne. Les couleurs du standard 3MF (couleur d'un objet ou d'un triangle) sont lues de la même façon quand le fichier n'a pas de peinture de slicer : la couleur la plus utilisée devient le filament de l'objet, les autres sont peintes. Les faces peintes s'affichent de la couleur de leur filament quand l'objet n'est pas sélectionné ; un triangle peint finement s'affiche de sa couleur principale. SlicyWeb ne permet pas de peindre : la peinture se fait dans le slicer.
+
+À l'export, OrcaSlicer, Bambu Studio et PrusaSlicer reçoivent la peinture telle quelle. Cura ne lit pas la peinture : l'objet part avec son filament seulement, et le rapport le dit. Si vous supprimez un filament du projet, ses faces peintes passent au filament 1.
 
 ### Réglages experts
 
