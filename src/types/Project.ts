@@ -23,6 +23,7 @@ import type { Filament } from "./Filament";
 import type { Object3D } from "./Object3D";
 import type { TargetSlicer } from "../constants/SlicerExportConstants";
 import type { UserPreset } from "./UserPreset";
+import type { FilamentSlot } from "./FilamentSlot";
 
 /**
  * Settings of the project: none yet (DATA_SCHEMA.md 3.16.0; lot 111,
@@ -78,4 +79,12 @@ export interface Project {
    * only when an object uses a preset of the user.
    */
   userPresets?: UserPreset[];
+  /**
+   * The slots of the filaments of the project (DATA_SCHEMA.md 3.33.0;
+   * lot 190, ADR-050; decision 199, Q16 A), slot 1 first: its material
+   * and its filament are those of the project. Optional in a file: a
+   * project written before 3.2.0 is read with one slot
+   * (ProjectDeserializer.withDefaults).
+   */
+  filamentSlots?: FilamentSlot[];
 }

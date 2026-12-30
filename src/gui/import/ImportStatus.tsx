@@ -24,7 +24,7 @@
 
 import { X } from "lucide-react";
 
-import { formatQuantity } from "../../i18n/NumberFormatter";
+import { formatNumber, formatQuantity } from "../../i18n/NumberFormatter";
 import { ImportService } from "../../services/ImportService";
 import { useImportStore, type ImportTask } from "../../state/importStore";
 import { useTranslation } from "../hooks/useTranslation";
@@ -47,10 +47,22 @@ function useTaskText(): (task: ImportTask) => string {
         return t("import.progress.reading", params);
       case "analyzing":
         return t("import.progress.analyzing", params);
-      case "done":
-        return task.warningCode
-          ? t(`import.warning.${task.warningCode}`, params)
+      case "done": {
+        // Lot 190: every warning of the file, one after the other
+        const codes =
+          task.warningCodes ?? (task.warningCode ? [task.warningCode] : []);
+
+        return codes.length > 0
+          ? codes
+              .map((code, index) =>
+                t(index === 0 ? `import.warning.${code}` : `import.warningMore.${code}`, {
+                  ...params,
+                  count: formatNumber(task.warningCount ?? 1, language),
+                }),
+              )
+              .join(" ")
           : t("import.done", params);
+      }
       case "error": {
         const key = `import.error.${task.errorCode ?? "UNKNOWN"}`;
         const text = t(key, params);

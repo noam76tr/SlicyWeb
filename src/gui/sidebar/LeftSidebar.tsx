@@ -44,6 +44,7 @@
  */
 
 import {
+  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -56,6 +57,8 @@ import {
   MAX_NAME_LENGTH,
   ObjectStateService,
 } from "../../services/ObjectStateService";
+import { usedSlot } from "../../constants/FilamentSlotConstants";
+import { useFilamentSlotStore } from "../../state/filamentSlotStore";
 import { useObjectStore } from "../../state/objectStore";
 import { usePlateCheckStore } from "../../state/plateCheckStore";
 import { useTranslation } from "../hooks/useTranslation";
@@ -63,6 +66,7 @@ import { openContextMenu } from "../menus/ContextMenu";
 import { usePlateWarningText } from "../plate/PlateMessage";
 
 import { getDisplayNames } from "./objectNames";
+import { SlotDot } from "./ProjectFilamentsSection";
 import { startRename, stopRename, useRenameStore } from "./renameStore";
 
 /**
@@ -134,6 +138,7 @@ function NameField({
 export default function LeftSidebar(): JSX.Element {
   const { t } = useTranslation();
   const objects = useObjectStore((state) => state.objects);
+  const slots = useFilamentSlotStore((state) => state.slots);
   const selectedObjectIds = useObjectStore((state) => state.selectedObjectIds);
   const selectObject = useObjectStore((state) => state.selectObject);
   const toggleObjectSelection = useObjectStore(
@@ -225,8 +230,8 @@ export default function LeftSidebar(): JSX.Element {
           );
 
           return (
+            <Fragment key={object.objectId}>
             <li
-              key={object.objectId}
               data-hidden={object.visible ? undefined : ""}
               data-locked={object.locked ? "" : undefined}
               className={`flex items-center gap-2 px-2 py-1 text-xs ${
@@ -320,6 +325,12 @@ export default function LeftSidebar(): JSX.Element {
                 >
                   {icon}
                   <span className="truncate">{name}</span>
+                  {/* Lot 190 (Q17 A): the colors of its filaments */}
+                  {slots.length > 1 &&
+                    !object.parts &&
+                    [usedSlot(object.filamentSlot, slots.length)].map((slot) => (
+                      <SlotDot key={slot} color={slots[slot - 1].color} />
+                    ))}
                 </button>
               )}
 
@@ -371,6 +382,32 @@ export default function LeftSidebar(): JSX.Element {
                 )}
               </button>
             </li>
+            {/* Lot 190 (Q20 A): the parts of a 3MF object, under it */}
+            {object.parts?.map((part, index) => (
+              <li
+                key={index}
+                role="none"
+                data-object-part-row={index + 1}
+                className={`flex items-center gap-2 py-0.5 ps-9 pe-2 text-xs text-muted-foreground ${
+                  selected ? "bg-primary/10" : ""
+                }`}
+                onClick={() => {
+                  anchor.current = object.objectId;
+                  selectObject(object.objectId);
+                }}
+              >
+                <SlotDot
+                  color={
+                    slots[usedSlot(part.filamentSlot, slots.length) - 1]?.color ??
+                    slots[0].color
+                  }
+                />
+                <span className="truncate" dir="auto">
+                  {part.name ?? t("objectFilament.partNumber", { number: index + 1 })}
+                </span>
+              </li>
+            ))}
+            </Fragment>
           );
         })}
       </ul>

@@ -37,7 +37,8 @@ import {
 function section(window: Page, title: string) {
   return window
     .locator("section")
-    .filter({ has: window.getByRole("heading", { name: title }) })
+    // exact: the Printer tab also has "Filaments of the project" (lot 190)
+    .filter({ has: window.getByRole("heading", { name: title, exact: true }) })
     .last();
 }
 

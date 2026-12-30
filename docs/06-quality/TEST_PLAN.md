@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.26.0
+Version: 2.27.0
 
 Status: Approved
 
@@ -2610,6 +2610,37 @@ of the printers and printer profiles v1.5.0.
   filament-systems/ written by the browser until the profiles v1.5.0 are published is not
   an error, siteFixtures.ts notYetPublished; 20 requests at most for 5 lists).
 - No manual check during the subject (closure: 2 at most, OrcaSlicer and Cura).
+
+Result (Noam, 2026-12-28, lot 189, decision 201): 900 keys, 48 channels, typecheck and lint
+without error; npm test 1229 passed + 1 skipped under Windows (1230 in all; the skipped test
+runs under Linux only; lot 189 wrote 1230 + 1 by mistake). The profiles v1.5.0 signed (five
+index.json) and published (release v1.5.0); SlicyWeb 1.2.0, Refresh Profiles, receives
+v1.5.0. npm run test:e2e and npm run test:e2e:web run with lot 190. Subject 1 Completed, no
+check needed.
+
+Phase 20, subject 2 (2.27.0, lot 190, ADR-050, Q16 to Q21, Q27, Q35 to Q37 A): a filament per
+object and per part, exported to the four slicers.
+- Unit: ProjectFile.test.ts (WYPROJ 3.2.0 with its slots, objects and parts read back; a file
+  3.1.0 opens with one slot; PROJ_002 for a slot or a part that does not fit; 3.3.0 is newer,
+  PROJ_003); FilamentSlotService.test.ts (add up to the filaments of the printer, remove with
+  the objects back on slot 1, the slot of objects and parts, FILAMENT undone and redone);
+  ThreeMFParts.test.ts (the 3MF of OrcaSlicer and of PrusaSlicer written by SlicyWeb read
+  back with the extruder of each part; a modifier of PrusaSlicer left out, MF_006);
+  FilamentSlotExport.test.ts (OrcaSlicer and Bambu Studio on a Bambu Lab H2D: extruder of the
+  object and of each part, one filament file per slot with default_filament_colour;
+  PrusaSlicer on a CORE One+: a volume per part with its extruder; Cura on an UltiMaker S5:
+  extruder_nr of each object, the parts as objects of a group; Cura on a K1: EXP_019, all on
+  filament 1; EXP_020; a sunk object with parts cut part by part; the values of each slot).
+- End-to-end: filaments.spec.ts (the reason on a printer with one filament; two slots on an
+  UltiMaker S5, right click > Filament > 2, Ctrl+Z and Ctrl+Y, the export to Cura with the
+  extruder; a 3MF in parts on a Bambu Lab H2D, the rows of the parts, the export to
+  OrcaSlicer with three files); files.spec.ts of the site (two filaments, the export to Cura).
+- Expected under Windows: 943 keys, 48 channels, 1254 passed + 1 skipped (1255 in all), 123 end-to-end,
+  22 of the site; context-menu.spec.ts (the item Filament) and estimation.spec.ts (the
+  heading Filament found exactly) follow the new section and menu.
+- At the closure of the subject, 2 checks: OrcaSlicer, the two filament files imported and
+  the 3MF opened, each cube on its filament with its color; Cura on an UltiMaker S5, each cube
+  on its extruder.
 ---
 
 # PERFORMANCE TESTS

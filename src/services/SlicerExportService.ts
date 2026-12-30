@@ -46,6 +46,8 @@ import {
   type TargetSlicer,
 } from "../constants/SlicerExportConstants";
 import { PRESET_CATEGORIES } from "../constants/PresetConstants";
+import { usedSlot } from "../constants/FilamentSlotConstants";
+import { RecommendationEngine } from "../recommendation_engine/RecommendationEngine";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
 import {
@@ -54,6 +56,7 @@ import {
 } from "../schemas/UserPreferencesSchema";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
 import { useExportStore } from "../state/exportStore";
+import { useFilamentSlotStore } from "../state/filamentSlotStore";
 import { useFilamentStore } from "../state/filamentStore";
 import { useMaterialStore } from "../state/materialStore";
 import { useObjectStore } from "../state/objectStore";
@@ -61,6 +64,8 @@ import { usePrinterStore } from "../state/printerStore";
 import { useProjectStore } from "../state/projectStore";
 import { useRecommendationStore } from "../state/recommendationStore";
 import type { CuraProfileRecord } from "../types/UserPreferences";
+import type { FilamentSlot } from "../types/FilamentSlot";
+import { FilamentSlotService } from "./FilamentSlotService";
 import { SupportZoneService } from "./SupportZoneService";
 
 type Bridge = Pick<Window["slicyWeb"], "invoke">;
@@ -71,6 +76,9 @@ type ProfileStatus = NonNullable<
 
 /** Names shown in the Object Panel, by objectId */
 export type NameOf = (objectId: string) => string;
+
+/** Name of the color of a slot of the filaments, in the language shown */
+export type ColorNameOf = (slot: FilamentSlot) => string;
 
 /** Texts of the Save dialog, translated by the GUI */
 export interface ExportDialogTexts {
@@ -128,6 +136,16 @@ const ReportSchema = z.object({
   printer: z.string(),
   material: z.string(),
   warnings: z.array(IssueSchema),
+  // Slots of the filaments to choose in the slicer (lot 190, Q27 A)
+  filamentSlots: z.array(
+    z.object({
+      slot: z.number(),
+      material: z.string(),
+      color: z.string(),
+      colorName: z.string(),
+      profile: z.string().nullable(),
+    }),
+  ),
   // Settings of the whole plate to set by hand (PrusaSlicer, lot 119)
   manualSettings: z.array(
     z.object({
@@ -174,6 +192,8 @@ function getBridge(): Bridge | null {
 }
 
 let nameOf: NameOf = (objectId) => objectId;
+// Lot 190: the name of the color of a slot, translated by the GUI
+let colorNameOf: ColorNameOf = (slot) => slot.colorName ?? slot.color;
 let checkTimer: ReturnType<typeof setTimeout> | null = null;
 let checkRun = 0;
 let stopWatching: (() => void) | null = null;
@@ -225,6 +245,20 @@ function buildRequest(): Record<string, unknown> | null {
 
   const recommendations = useRecommendationStore.getState().recommendations;
   const objects = [];
+  // Lot 190 (Q16 A, Q7 A): the slots the printer accepts; an object of a
+  // slot beyond takes the last one
+  const engine = new RecommendationEngine();
+  const slots = FilamentSlotService.slots()
+    .slice(0, FilamentSlotService.limit())
+    .map((slot) => ({
+      material: slot.material,
+      filament: slot.filament,
+      color: slot.color,
+      colorName: colorNameOf(slot),
+      values: slot.material
+        ? engine.filamentValues(printer, slot.material, slot.filament)
+        : null,
+    }));
 
   for (const object of visible) {
     const positions =
@@ -242,6 +276,19 @@ function buildRequest(): Record<string, unknown> | null {
       transform: object.transform,
       positions,
       recommendation: recommendations[object.objectId] ?? null,
+      ...(slots.length > 1
+        ? {
+            filamentSlot: usedSlot(object.filamentSlot, slots.length),
+            ...(object.parts
+              ? {
+                  parts: object.parts.map((part) => ({
+                    ...part,
+                    filamentSlot: usedSlot(part.filamentSlot, slots.length),
+                  })),
+                }
+              : {}),
+          }
+        : {}),
       // Lot 182 (decision 187, Q7 A): the zones of support decide
       ...(plan
         ? {
@@ -266,6 +313,7 @@ function buildRequest(): Record<string, unknown> | null {
     printer,
     material,
     filament,
+    ...(slots.length > 1 ? { filamentSlots: slots } : {}),
   };
 }
 
@@ -385,6 +433,9 @@ function watch(): () => void {
     useFilamentStore.subscribe((state, before) => {
       if (state.selectedFilament !== before.selectedFilament) scheduleCheck();
     }),
+    useFilamentSlotStore.subscribe((state, before) => {
+      if (state.slots !== before.slots) scheduleCheck();
+    }),
   ];
 
   return () => {
@@ -502,6 +553,11 @@ export const SlicerExportService = {
   /** The names of the Object Panel changed while the window is open */
   setNames(names: NameOf): void {
     nameOf = names;
+  },
+
+  /** The names of the colors of the slots, in the language shown (lot 190) */
+  setColorNames(names: ColorNameOf): void {
+    colorNameOf = names;
   },
 
   closeWindow(): void {

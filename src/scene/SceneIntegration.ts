@@ -39,6 +39,7 @@
 
 import * as THREE from "three";
 
+import { MAX_OBJECT_PARTS } from "../constants/FilamentSlotConstants";
 import { normalizeName } from "../constants/ObjectConstants";
 import { ObjectFactory } from "../object_manager/ObjectFactory";
 import { useObjectStore } from "../state/objectStore";
@@ -77,6 +78,12 @@ export interface ImportedMesh {
    * KI-020); null or absent: the name made from the file name
    */
   name?: string | null;
+
+  /**
+   * The parts of a 3MF object (lot 190, Q20 A), two or more, in the order
+   * of the triangles; null or absent: one part
+   */
+  parts?: { name: string | null; triangleStart: number; triangleCount: number }[] | null;
 }
 
 /**
@@ -202,6 +209,17 @@ export function registerImportedObjects(
       volume: mesh.volume,
       surfaceArea: mesh.surfaceArea,
     };
+
+    // Lot 190 (Q20 A): the parts of a 3MF object, slot 1 until the
+    // filaments of the file are given (ImportService)
+    if (mesh.parts && mesh.parts.length >= 2 && mesh.parts.length <= MAX_OBJECT_PARTS) {
+      object.parts = mesh.parts.map((part) => ({
+        name: part.name ? normalizeName(part.name, fileName) : null,
+        triangleStart: part.triangleStart,
+        triangleCount: part.triangleCount,
+        filamentSlot: 1,
+      }));
+    }
 
     object.mesh = {
       // STL data: each triangle has its own 3 vertices

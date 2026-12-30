@@ -42,13 +42,14 @@ import type { SlicerTarget } from "../schemas/SlicerMappingSchema";
 import type {
   ExportFile,
   ExportObject,
+  ExportPart,
   ExportRequest,
   MappedObject,
   MappedPlate,
 } from "../types/SlicerExport";
 
 import { heightNumber } from "./ExpertSettings";
-import { supportsOf } from "./SettingsMapper";
+import { materialFamily, supportsOf } from "./SettingsMapper";
 
 /**
  * Key of the vase mode of a plate (lot 181; SPIRAL_VASE_MODE of bbs_3mf.cpp,
@@ -84,6 +85,30 @@ export function bambuFileNames(name: string): {
 export function presetName(name: string): string {
   return `${name} - SlicyWeb`;
 }
+
+/**
+ * Lot 190 (Q27 A): file of the filament profile of slot <slot>, with two
+ * slots or more
+ */
+export function slotFilamentFileName(name: string, slot: number): string {
+  return `${name} - filament ${slot}.json`;
+}
+
+/** Lot 190: the name of the filament profile of a slot in the slicer */
+export function slotPresetName(
+  name: string,
+  slot: number,
+  family: string,
+  colorName: string,
+): string {
+  return `${name} - SlicyWeb ${slot} ${family} ${colorName}`.trim();
+}
+
+/** Lot 190: the extruder of an object or a part in the slicer (from 1) */
+export const BAMBU_EXTRUDER_KEY = "extruder";
+
+/** Lot 190: color of the slot in the filament profile (PresetComboBoxes) */
+export const BAMBU_FILAMENT_COLOUR_KEY = "default_filament_colour";
 
 /** Text for an XML attribute or element */
 export function xmlText(value: string): string {
@@ -141,6 +166,35 @@ export function paintedTriangles(object: ExportObject): Set<number> | null {
   }
 
   return painted;
+}
+
+/**
+ * Lot 190: the triangles meshXml writes in each part (a triangle with two
+ * equal corners is left out), for the volumes of PrusaSlicer
+ */
+export function keptTriangleCounts(
+  positions: Float32Array,
+  parts: readonly ExportPart[],
+): number[] {
+  const corner = (offset: number): string =>
+    `${modelNumber(positions[offset])} ${modelNumber(positions[offset + 1])} ${modelNumber(positions[offset + 2])}`;
+
+  return parts.map((part) => {
+    let kept = 0;
+
+    for (let triangle = part.triangleStart; triangle < part.triangleStart + part.triangleCount; triangle += 1) {
+      const offset = triangle * 9;
+      const a = corner(offset);
+      const b = corner(offset + 3);
+      const c = corner(offset + 6);
+
+      if (a !== b && b !== c && a !== c) {
+        kept += 1;
+      }
+    }
+
+    return kept;
+  });
 }
 
 export function meshXml(
@@ -267,6 +321,38 @@ export class BambuFamilyExporter {
     ];
     const preset = presetName(name);
 
+    // Lot 190 (Q27 A): one filament profile per slot, in its color
+    if (plate.filaments && plate.filaments.length > 1) {
+      for (const slot of plate.filaments) {
+        if (!slot.profile || !slot.settings) {
+          continue;
+        }
+
+        const slotPreset = slotPresetName(
+          name,
+          slot.slot,
+          materialFamily(request.filamentSlots?.[slot.slot - 1]?.material?.category ?? ""),
+          slot.colorName,
+        );
+
+        files.push({
+          name: slotFilamentFileName(name, slot.slot),
+          bytes: json({
+            type: "filament",
+            name: slotPreset,
+            inherits: slot.profile,
+            from: "User",
+            version: this.target.presetVersion,
+            filament_settings_id: [slotPreset],
+            [BAMBU_FILAMENT_COLOUR_KEY]: [slot.color],
+            ...slot.settings,
+          }),
+        });
+      }
+
+      return files;
+    }
+
     if (plate.filament && plate.filamentProfile) {
       files.push({
         name: fileNames.filament,
@@ -310,20 +396,45 @@ export class BambuFamilyExporter {
 
     let objects = "";
     let items = "";
+    // Lot 190 (Q20 A): the parts of an object are objects of their own
+    // (ids after the objects of the plate), joined by its components
+    const partIds = partIdsOf(request.objects);
 
     request.objects.forEach((object, index) => {
       const id = index + 1;
       const transform = toThreeMfTransform(object.transform, offset)
         .map(modelNumber)
         .join(" ");
+      const painted = paintedTriangles(object);
+      const ids = partIds[index];
 
-      objects +=
-        `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
-        meshXml(object.positions, {
-          attribute: PAINT_SUPPORTS_ATTRIBUTE,
-          triangles: paintedTriangles(object),
-        }) +
-        "  </object>\n";
+      if (object.parts && ids) {
+        object.parts.forEach((part, partIndex) => {
+          objects +=
+            `  <object id="${ids[partIndex]}" name="${xmlText(part.name ?? object.name)}" type="model">\n` +
+            meshXml(partPositions(object.positions, part), {
+              attribute: PAINT_SUPPORTS_ATTRIBUTE,
+              triangles: partTriangles(painted, part),
+            }) +
+            "  </object>\n";
+        });
+
+        objects +=
+          `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
+          "    <components>\n" +
+          ids.map((partId) => `     <component objectid="${partId}"/>\n`).join("") +
+          "    </components>\n" +
+          "  </object>\n";
+      } else {
+        objects +=
+          `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n` +
+          meshXml(object.positions, {
+            attribute: PAINT_SUPPORTS_ATTRIBUTE,
+            triangles: painted,
+          }) +
+          "  </object>\n";
+      }
+
       items += `  <item objectid="${id}" transform="${transform}" printable="1"/>\n`;
     });
 
@@ -344,19 +455,40 @@ export class BambuFamilyExporter {
 
     let config = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n';
 
+    const multiple = (request.filamentSlots?.length ?? 1) > 1;
+
     plate.objects.forEach((object, index) => {
       const id = index + 1;
+      const source = request.objects[index];
+      const ids = partIds[index];
 
       config += `  <object id="${id}">\n`;
       config += `    <metadata key="name" value="${xmlText(object.name)}"/>\n`;
+
+      // Lot 190 (Q27 A): the slot of the object (of its first part)
+      if (multiple) {
+        const slot = source.parts?.[0]?.filamentSlot ?? source.filamentSlot ?? 1;
+
+        config += `    <metadata key="${BAMBU_EXTRUDER_KEY}" value="${slot}"/>\n`;
+      }
 
       for (const [key, value] of Object.entries(object.settings)) {
         config += `    <metadata key="${xmlText(key)}" value="${xmlText(value)}"/>\n`;
       }
 
-      config += `    <part id="${id}" subtype="normal_part">\n`;
-      config += `      <metadata key="name" value="${xmlText(object.name)}"/>\n`;
-      config += "    </part>\n  </object>\n";
+      if (source.parts && ids) {
+        source.parts.forEach((part, partIndex) => {
+          config += `    <part id="${ids[partIndex]}" subtype="normal_part">\n`;
+          config += `      <metadata key="name" value="${xmlText(part.name ?? object.name)}"/>\n`;
+          config += `      <metadata key="${BAMBU_EXTRUDER_KEY}" value="${multiple ? part.filamentSlot : 1}"/>\n`;
+          config += "    </part>\n";
+        });
+        config += "  </object>\n";
+      } else {
+        config += `    <part id="${id}" subtype="normal_part">\n`;
+        config += `      <metadata key="name" value="${xmlText(object.name)}"/>\n`;
+        config += "    </part>\n  </object>\n";
+      }
     });
 
     // Lot 181 (Q21 A): the vase mode of the whole plate, as the slicer
@@ -399,6 +531,49 @@ export class BambuFamilyExporter {
       { level: 6 },
     );
   }
+}
+
+/**
+ * Lot 190: the ids of the parts of each object, after the ids of the
+ * objects of the plate (1 to N); null for an object without parts
+ */
+export function partIdsOf(objects: readonly ExportObject[]): (number[] | null)[] {
+  let next = objects.length + 1;
+
+  return objects.map((object) =>
+    object.parts ? object.parts.map(() => next++) : null,
+  );
+}
+
+/** The positions of the triangles of one part */
+export function partPositions(positions: Float32Array, part: ExportPart): Float32Array {
+  return positions.subarray(
+    part.triangleStart * 9,
+    (part.triangleStart + part.triangleCount) * 9,
+  );
+}
+
+/** The triangles of a set in one part, from the first one of the part */
+export function partTriangles(
+  triangles: Set<number> | null,
+  part: ExportPart,
+): Set<number> | null {
+  if (!triangles) {
+    return null;
+  }
+
+  const local = new Set<number>();
+
+  for (const triangle of triangles) {
+    if (
+      triangle >= part.triangleStart &&
+      triangle < part.triangleStart + part.triangleCount
+    ) {
+      local.add(triangle - part.triangleStart);
+    }
+  }
+
+  return local;
 }
 
 function json(value: Record<string, unknown>): Uint8Array {

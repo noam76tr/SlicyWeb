@@ -20,6 +20,7 @@
  * - DATA_SCHEMA.md
  */
 
+import { SLOT_1_COLOR } from "../constants/FilamentSlotConstants";
 import { VASE_PRESET_CATEGORY } from "../constants/PresetConstants";
 import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 import type { Project } from "../types/Project";
@@ -102,6 +103,16 @@ export class ProjectDeserializer {
       },
       recommendations,
       targetSlicer: project.targetSlicer ?? null,
+      // DATA_SCHEMA.md 3.33.0 (lot 190): a project written before 3.2.0
+      // has one slot, its material and its filament
+      filamentSlots: project.filamentSlots ?? [
+        {
+          color: SLOT_1_COLOR,
+          colorName: null,
+          material: project.material,
+          filament: project.filament,
+        },
+      ],
     };
   }
 }

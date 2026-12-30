@@ -167,6 +167,56 @@ export function fingerprint(parts: string[]): string {
   return hash.toString(16).padStart(8, "0");
 }
 
+/** Lot 190: the slots used by the objects and parts of the plate */
+export function usedSlots(request: ExportRequest): Set<number> {
+  const used = new Set<number>();
+
+  for (const object of request.objects) {
+    if (object.parts) {
+      for (const part of object.parts) used.add(part.filamentSlot);
+    } else {
+      used.add(object.filamentSlot ?? 1);
+    }
+  }
+
+  return used;
+}
+
+/**
+ * Lot 190 (Q36 A): Cura gives a mesh to an extruder (cura:extruder_nr,
+ * ThreeMFReader.py) only on a machine with as many extruders as the
+ * slots (two heads, such as the UltiMaker S5 to S8 or the Factor 4 Plus);
+ * otherwise the plate is printed with filament 1 (EXP_019)
+ */
+export function curaExtruders(
+  request: ExportRequest,
+  hasPrinter: boolean,
+  warnings: ExportIssue[],
+): boolean {
+  const slots = request.filamentSlots?.length ?? 1;
+
+  if (slots < 2) {
+    return false;
+  }
+
+  if (hasPrinter && request.printer.extruder.count >= slots) {
+    return true;
+  }
+
+  const used = usedSlots(request);
+
+  if ([...used].some((slot) => slot > 1)) {
+    warnings.push(
+      warning("EXP_019", "export.issue.curaOneFilament", {
+        count: String(slots),
+        heads: String(request.printer.extruder.count),
+      }),
+    );
+  }
+
+  return false;
+}
+
 export class CuraSettingsMapper {
   public constructor(private readonly mapping: CuraMapping) {}
 
@@ -186,6 +236,8 @@ export class CuraSettingsMapper {
       this.mapObject(object, warnings, plans[index], request.printer.defaultNozzle),
     );
     const printer = target.printers[request.printer.id] ?? null;
+    // Lot 190 (Q36 A): the extruder of each object, or one filament
+    const extruders = curaExtruders(request, printer !== null, warnings);
 
     if (!printer) {
       warnings.push(
@@ -202,6 +254,7 @@ export class CuraSettingsMapper {
         printerProfile: null,
         processProfile: null,
         filamentProfile: null,
+        extruders,
         warnings,
       };
     }
@@ -375,6 +428,7 @@ export class CuraSettingsMapper {
           .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
           .map(([key, value]) => `${key}=${value}`),
       ]),
+      extruders,
       warnings,
     };
   }

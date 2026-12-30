@@ -107,6 +107,12 @@ Ce qui est écrit :
 
 Les objets masqués ne sont pas exportés. Quand des objets du même plateau ont des réglages différents qui valent pour tout le plateau (température, hauteur de couche dans Cura…), SlicyWeb le dit et indique la valeur choisie.
 
+### Plusieurs filaments
+
+Avec une imprimante qui accepte plusieurs filaments (AMS, CFS, plusieurs têtes…), ajoutez-les dans l'onglet Imprimante, section **Filaments du projet** : **Ajouter un filament**, puis sa couleur et son matériau. Le filament 1 est celui des sections Matériau et Filament. Donnez ensuite un filament à chaque objet : onglet Objet, section **Filament**, ou clic droit > **Filament**. Un fichier 3MF d'OrcaSlicer, de Bambu Studio ou de PrusaSlicer garde ses pièces et leurs filaments ; chaque pièce se choisit dans la liste **Pièces** de l'onglet Objet. Chaque objet et chaque pièce s'affichent de la couleur de leur filament.
+
+À l'export : OrcaSlicer et Bambu Studio reçoivent un profil de filament par filament, avec sa couleur (importez-les tous ensemble) ; PrusaSlicer demande l'imprimante avec MMU3 ou plusieurs têtes ; Cura donne un filament à chaque objet seulement sur une imprimante à deux têtes (UltiMaker S5 à S8, Factor 4 Plus), sinon tout le plateau part avec le filament 1. Le rapport dit quel filament choisir pour chaque emplacement.
+
 ### Réglages experts
 
 Pour chaque objet, SlicyWeb ajoute des réglages calculés sur sa forme, listés dans le rapport sous « Réglages experts » :

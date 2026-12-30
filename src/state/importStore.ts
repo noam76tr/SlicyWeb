@@ -42,6 +42,15 @@ export interface ImportTask {
    * the line then stays until closed
    */
   warningCode?: string | null;
+
+  /**
+   * All the warnings of the file imported (lot 190: MF_005, MF_006,
+   * MF_007), shown one after the other; warningCode is the first one
+   */
+  warningCodes?: string[];
+
+  /** Slots of the project after an import with MF_007 (lot 190) */
+  warningCount?: number;
 }
 
 /** A plate of a 3MF file in the window of the plates */

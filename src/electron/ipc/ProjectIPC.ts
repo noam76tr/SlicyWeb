@@ -64,6 +64,7 @@ import {
 import { z } from "zod";
 
 import { MAX_RECENT_PROJECTS } from "../../constants/ApplicationConstants";
+import { MAX_FILAMENT_SLOTS } from "../../constants/FilamentSlotConstants";
 import { PROJECT_EXTENSION } from "../../constants/ProjectConstants";
 import {
   ProjectManager,
@@ -116,6 +117,11 @@ const ContentSchema = z
     targetSlicer: TargetSlicerSchema.nullable().optional(),
     // Lot 126 (DATA_SCHEMA.md 3.23.0): the presets of the user used
     userPresets: z.array(z.record(z.string(), z.unknown())).max(200).optional(),
+    // Lot 190 (DATA_SCHEMA.md 3.33.0): the slots of the filaments
+    filamentSlots: z
+      .array(z.record(z.string(), z.unknown()))
+      .max(MAX_FILAMENT_SLOTS)
+      .optional(),
   })
   .strict();
 

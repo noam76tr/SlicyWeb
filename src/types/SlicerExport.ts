@@ -22,7 +22,7 @@ import type { Material } from "./Material";
 import type { Transform } from "./Object3D";
 import type { ExpertCode } from "../constants/SlicerExportConstants";
 import type { Printer } from "./Printer";
-import type { Recommendation } from "./Recommendation";
+import type { FilamentValues, Recommendation } from "./Recommendation";
 
 export type { TargetSlicer, ExpertCode };
 
@@ -44,6 +44,35 @@ export interface ExportSupports {
   onPart: boolean;
 }
 
+/**
+ * A part of an object of a 3MF file (Phase 20, lot 190, ADR-050, Q20 A):
+ * its triangles in positions, and the slot of its filament
+ */
+export interface ExportPart {
+  name: string | null;
+  triangleStart: number;
+  triangleCount: number;
+  /** From 1, at most the number of slots of the request */
+  filamentSlot: number;
+}
+
+/**
+ * A slot of the filaments of the plate (lot 190, Q16 A, Q27 A): sent when
+ * the project has two slots or more; slot 1 is the material and the
+ * filament of the request
+ */
+export interface ExportFilamentSlot {
+  /** null: not chosen, the export is stopped (EXP_020) */
+  material: Material | null;
+  filament: Filament | null;
+  /** "#RRGGBB" */
+  color: string;
+  /** The name given, or the name of the color of SlicyWeb, or the color */
+  colorName: string;
+  /** Values of its filament profile (RecommendationEngine.filamentValues) */
+  values: FilamentValues | null;
+}
+
 /** A visible object of the plate, as the window sends it */
 export interface ExportObject {
   objectId: string;
@@ -59,6 +88,10 @@ export interface ExportObject {
    * them: the slicer then places the supports itself, as before
    */
   supports?: ExportSupports;
+  /** Slot of its filament (lot 190), from 1; missing: slot 1 */
+  filamentSlot?: number;
+  /** Its parts (lot 190): two or more, one after the other */
+  parts?: ExportPart[];
 }
 
 /** What the window sends to export the plate (export:slicer) */
@@ -72,6 +105,8 @@ export interface ExportRequest {
   printer: Printer;
   material: Material;
   filament: Filament | null;
+  /** The slots of the filaments (lot 190): missing with one slot */
+  filamentSlots?: ExportFilamentSlot[];
 }
 
 /** Codes of the Export Errors (ERROR_CODES_SPEC.md 2.11.0) */
@@ -90,7 +125,9 @@ export type ExportCode =
   | "EXP_015"
   | "EXP_016"
   | "EXP_017"
-  | "EXP_018";
+  | "EXP_018"
+  | "EXP_019"
+  | "EXP_020";
 
 /**
  * An error or a warning of the export. key: the translation key of its
@@ -184,7 +221,28 @@ export interface MappedPlate {
    * since lot 181 (decision 187, Q23 A), only the vase mode
    */
   manual?: ManualSetting[];
+  /**
+   * The filament profile of each slot (lot 190): OrcaSlicer and Bambu
+   * Studio, two slots or more; the first is the one of filament above
+   */
+  filaments?: MappedFilament[];
+  /**
+   * Cura (lot 190, Q36 A): each object is given to the extruder of its
+   * slot (two extruders, two slots at most); false: one filament
+   */
+  extruders?: boolean;
   warnings: ExportIssue[];
+}
+
+/** The filament profile of one slot (lot 190) */
+export interface MappedFilament {
+  /** From 1 */
+  slot: number;
+  /** Profile of the slicer it inherits from; null: not known (EXP_016) */
+  profile: string | null;
+  settings: Record<string, string[]> | null;
+  color: string;
+  colorName: string;
 }
 
 /** A file to write: its name in the folder chosen and its bytes */
@@ -258,5 +316,20 @@ export interface ExportReport {
   material: string;
   /** Settings of the whole plate to set by hand (PrusaSlicer, lot 119) */
   manualSettings: ManualSetting[];
+  /**
+   * The slots of the filaments to choose in the slicer (lot 190): empty
+   * with one slot
+   */
+  filamentSlots: ExportedFilamentSlot[];
   warnings: ExportIssue[];
+}
+
+/** A slot of the filaments, as the export window shows it (lot 190) */
+export interface ExportedFilamentSlot {
+  slot: number;
+  material: string;
+  color: string;
+  colorName: string;
+  /** The filament profile of the slicer to choose, or null */
+  profile: string | null;
 }

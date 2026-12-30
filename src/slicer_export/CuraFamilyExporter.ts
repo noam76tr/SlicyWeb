@@ -46,9 +46,14 @@ import {
   RELATIONSHIPS,
   meshXml,
   modelNumber,
+  partIdsOf,
+  partPositions,
   xmlText,
 } from "./BambuFamilyExporter";
 import { supportsOf } from "./SettingsMapper";
+
+/** Lot 190: the extruder of a mesh in Cura, from 0 (ThreeMFReader.py) */
+export const CURA_EXTRUDER_KEY = "extruder_nr";
 
 /** Namespace of the settings of Cura in a 3MF (libSavitar, Cura 5.13.0) */
 export const CURA_NAMESPACE =
@@ -254,6 +259,23 @@ export class CuraFamilyExporter {
 
     let objects = "";
     let items = "";
+    // Lot 190 (Q36 A): with the extruders, each part is a mesh of the
+    // group of its object, with the settings of the object and its
+    // extruder (the settings of a group are not those of its meshes)
+    const partIds: (number[] | null)[] = plate.extruders
+      ? partIdsOf(request.objects)
+      : request.objects.map(() => null);
+    const metadataGroup = (settings: Record<string, string>): string =>
+      "   <metadatagroup>\n" +
+      Object.entries(settings)
+        .map(
+          ([key, value]) =>
+            `    <metadata name="cura:${xmlText(key)}" preserve="true" type="xs:string">${xmlText(value)}</metadata>\n`,
+        )
+        .join("") +
+      "   </metadatagroup>\n";
+    const extruderOf = (slot: number | undefined): Record<string, string> =>
+      plate.extruders ? { [CURA_EXTRUDER_KEY]: String((slot ?? 1) - 1) } : {};
 
     request.objects.forEach((object, index) => {
       const id = index + 1;
@@ -261,19 +283,31 @@ export class CuraFamilyExporter {
         .map(modelNumber)
         .join(" ");
       const settings = plate.objects[index]?.settings ?? {};
+      const ids = partIds[index];
 
-      objects += `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n`;
-      objects += "   <metadatagroup>\n";
-
-      for (const [key, value] of Object.entries(settings)) {
-        objects += `    <metadata name="cura:${xmlText(key)}" preserve="true" type="xs:string">${xmlText(value)}</metadata>\n`;
+      if (object.parts && ids) {
+        object.parts.forEach((part, partIndex) => {
+          objects += `  <object id="${ids[partIndex]}" name="${xmlText(part.name ?? object.name)}" type="model">\n`;
+          objects += metadataGroup({ ...settings, ...extruderOf(part.filamentSlot) });
+          objects += meshXml(partPositions(object.positions, part));
+          objects += "  </object>\n";
+        });
+        objects += `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n`;
+        objects += "   <components>\n";
+        objects += ids.map((partId) => `    <component objectid="${partId}"/>\n`).join("");
+        objects += "   </components>\n";
+        objects += "  </object>\n";
+      } else {
+        objects += `  <object id="${id}" name="${xmlText(object.name)}" type="model">\n`;
+        objects += metadataGroup({ ...settings, ...extruderOf(object.filamentSlot) });
+        objects += meshXml(object.positions);
+        objects += "  </object>\n";
       }
 
-      objects += "   </metadatagroup>\n";
-      objects += meshXml(object.positions);
-      objects += "  </object>\n";
       items += `  <item objectid="${id}" transform="${transform}" printable="1"/>\n`;
     });
+    const firstBlockerId =
+      Math.max(request.objects.length, ...partIds.flatMap((ids) => ids ?? [])) + 1;
 
     // Lot 182 (Q8 A): blockers on the zones left without support, placed
     // on the plate (the box is drawn where it stands)
@@ -292,7 +326,7 @@ export class CuraFamilyExporter {
       .slice(0, MAX_BLOCKERS);
 
     boxes.forEach((box, index) => {
-      const id = request.objects.length + index + 1;
+      const id = firstBlockerId + index;
 
       objects += `  <object id="${id}" name="${xmlText(BLOCKER_NAME)}" type="model">\n`;
       objects += "   <metadatagroup>\n";

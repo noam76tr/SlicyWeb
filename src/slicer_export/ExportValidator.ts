@@ -81,8 +81,21 @@ export class ExportValidator {
     }
 
     issues.push(...this.checkScene(request));
+    issues.push(...this.checkSlots(request));
 
     return issues;
+  }
+
+  /**
+   * Lot 190 (Q16 A): every slot of the filaments has a material (EXP_020);
+   * slot 1 is the material of the request
+   */
+  private checkSlots(request: ExportRequest): ExportIssue[] {
+    return (request.filamentSlots ?? []).flatMap((slot, index) =>
+      index > 0 && !slot.material
+        ? [error("EXP_020", "export.issue.slotMaterial", { number: String(index + 1) })]
+        : [],
+    );
   }
 
   /** Rule 3: a recommendation up to date for the selection (EXP_003) */

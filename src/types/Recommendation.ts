@@ -49,6 +49,16 @@ export interface CoolingSettings {
   minimumLayerTime: number;
 }
 
+/**
+ * Values of the filament profile of one slot of the filaments (Phase 20,
+ * lot 190): temperatures, cooling and retraction of its material
+ */
+export interface FilamentValues {
+  temperature: { nozzle: number; bed: number };
+  cooling: CoolingSettings;
+  retraction: RetractionSettings;
+}
+
 export interface RetractionSettings {
   distance: number;
   speed: number;

@@ -46,6 +46,12 @@ export class ObjectDuplicator {
         ? { supportEdits: structuredClone(object.supportEdits) }
         : {}),
 
+      // Lot 190 (Q16 A, Q20 A): the same filament, the same parts
+      ...(object.filamentSlot !== undefined
+        ? { filamentSlot: object.filamentSlot }
+        : {}),
+      ...(object.parts ? { parts: structuredClone(object.parts) } : {}),
+
       transform: {
         position: {
           ...object.transform.position

@@ -39,11 +39,12 @@
 
 import { SLICER_NAMES } from "../constants/SlicerExportConstants";
 import type { BambuMapping } from "../schemas/SlicerMappingSchema";
-import type { RecommendedProfile } from "../types/Recommendation";
+import type { FilamentValues, RecommendedProfile } from "../types/Recommendation";
 import type {
   ExportIssue,
   ExportObject,
   ExportRequest,
+  MappedFilament,
   MappedObject,
   MappedPlate,
 } from "../types/SlicerExport";
@@ -245,34 +246,72 @@ export class SettingsMapper {
 
     const settings = this.mapping.settings;
 
-    let filament: Record<string, string[]> | null = null;
-
-    if (printerNames && filamentProfile) {
-      filament = {};
-
+    const unknownExtruder = request.printer.extruder.type === "unknown";
+    // The values of a filament profile, by the names of the mapping
+    const filamentOf = (values: FilamentValues): Record<string, string[]> => {
+      const result: Record<string, string[]> = {};
       const put = (keys: string[], value: number): void => {
         for (const key of keys) {
-          (filament as Record<string, string[]>)[key] = [slicerNumber(value)];
+          result[key] = [slicerNumber(value)];
         }
       };
 
-      put(settings.filament.nozzleTemperature, first.temperature.nozzle);
-      put(target.bedTemperature, first.temperature.bed);
-      put(settings.filament.fanSpeed, first.cooling.fanSpeed);
-      put(settings.filament.minimumLayerTime, first.cooling.minimumLayerTime);
+      put(settings.filament.nozzleTemperature, values.temperature.nozzle);
+      put(target.bedTemperature, values.temperature.bed);
+      put(settings.filament.fanSpeed, values.cooling.fanSpeed);
+      put(settings.filament.minimumLayerTime, values.cooling.minimumLayerTime);
 
-      if (request.printer.extruder.type === "unknown") {
-        warnings.push(warning("EXP_009", "export.issue.retraction"));
-      } else {
-        put(settings.filament.retractionDistance, first.retraction.distance);
-        put(settings.filament.retractionSpeed, first.retraction.speed);
+      if (!unknownExtruder) {
+        put(settings.filament.retractionDistance, values.retraction.distance);
+        put(settings.filament.retractionSpeed, values.retraction.speed);
       }
+
+      return result;
+    };
+
+    const filament =
+      printerNames && filamentProfile ? filamentOf(first) : null;
+
+    if (filament && unknownExtruder) {
+      warnings.push(warning("EXP_009", "export.issue.retraction"));
     }
+
+    // Lot 190 (Q27 A): one filament profile per slot, with its color
+    const slots = request.filamentSlots ?? [];
+    const filaments: MappedFilament[] = slots.map((slot, index) => {
+      const slotFamily = slot.material ? materialFamily(slot.material.category) : "";
+      const profile =
+        index === 0
+          ? filamentProfile
+          : (printerNames?.filaments[slotFamily as keyof typeof printerNames.filaments] ??
+            null);
+      const values = index === 0 ? null : slot.values;
+
+      if (index > 0 && printerNames && !profile) {
+        warnings.push(
+          warning("EXP_016", "export.issue.noSlotFilament", {
+            number: String(index + 1),
+            material: slotFamily,
+            printer: printerNames.printer,
+            slicer: slicerName,
+          }),
+        );
+      }
+
+      return {
+        slot: index + 1,
+        profile,
+        settings: !profile ? null : index === 0 ? filament : values ? filamentOf(values) : {},
+        color: slot.color,
+        colorName: slot.colorName,
+      };
+    });
 
     return {
       objects,
       process: null,
       filament,
+      ...(filaments.length > 1 ? { filaments } : {}),
       printerProfile: printerNames?.printer ?? null,
       processProfile: printerNames?.process ?? null,
       filamentProfile,

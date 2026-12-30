@@ -16,6 +16,7 @@
  */
 
 import type {
+  ExportedFilamentSlot,
   ExportFile,
   ExportReport,
   ExportRequest,
@@ -27,6 +28,32 @@ import { supportsOf } from "./SettingsMapper";
 
 /** Name of the Custom preset without a preset of the user */
 const CUSTOM_PRESET_NAME = "Custom";
+
+/**
+ * The slots of the filaments to choose in the slicer (lot 190, Q27 A):
+ * none with one slot, or for Cura when the plate is printed with one
+ * filament (EXP_019)
+ */
+export function filamentSlotsOf(
+  request: ExportRequest,
+  plate: MappedPlate,
+): ExportedFilamentSlot[] {
+  const slots = request.filamentSlots;
+
+  if (!slots || slots.length < 2 || (request.slicer === "cura" && !plate.extruders)) {
+    return [];
+  }
+
+  return slots.map((slot, index) => ({
+    slot: index + 1,
+    material: slot.filament
+      ? `${slot.filament.brand} ${slot.filament.name}`
+      : (slot.material?.name ?? ""),
+    color: slot.color,
+    colorName: slot.colorName,
+    profile: plate.filaments?.[index]?.profile ?? null,
+  }));
+}
 
 export const ExportReportBuilder = {
   build(
@@ -97,6 +124,7 @@ export const ExportReportBuilder = {
       printer: `${request.printer.brand} ${request.printer.model}`,
       material,
       manualSettings: plate.manual ? [...plate.manual] : [],
+      filamentSlots: filamentSlotsOf(request, plate),
       warnings: plate.warnings,
     };
   },

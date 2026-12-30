@@ -1,7 +1,7 @@
 {
   "family": "bambu",
   "format": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "settings": {
     "object": {
       "layerHeight": "layer_height",
@@ -238,6 +238,39 @@
             "TPU": "Generic TPU @BBL A1M"
           }
         },
+        "bambu_h2c": {
+          "printer": "Bambu Lab H2C 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2C",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2C 0.4 nozzle",
+            "PETG": "Generic PETG @BBL H2C 0.4 nozzle",
+            "ABS": "Generic ABS @BBL H2C 0.4 nozzle",
+            "ASA": "Generic ASA @BBL H2C 0.4 nozzle",
+            "TPU": "Generic TPU @BBL H2C 0.4 nozzle"
+          }
+        },
+        "bambu_h2d": {
+          "printer": "Bambu Lab H2D 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2D",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2D",
+            "PETG": "Generic PETG @BBL H2D",
+            "ABS": "Generic ABS @BBL H2D",
+            "ASA": "Generic ASA @BBL H2D",
+            "TPU": "Generic TPU @BBL H2D"
+          }
+        },
+        "bambu_h2s": {
+          "printer": "Bambu Lab H2S 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2S",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2S",
+            "PETG": "Generic PETG @BBL H2S",
+            "ABS": "Generic ABS @BBL H2S 0.4 nozzle",
+            "ASA": "Generic ASA @BBL H2S 0.4 nozzle",
+            "TPU": "Generic TPU @BBL H2S"
+          }
+        },
         "bambu_p1p": {
           "printer": "Bambu Lab P1P 0.4 nozzle",
           "process": "0.20mm Standard @BBL P1P",
@@ -258,6 +291,17 @@
             "ABS": "Generic ABS",
             "ASA": "Generic ASA",
             "TPU": "Generic TPU"
+          }
+        },
+        "bambu_p2s": {
+          "printer": "Bambu Lab P2S 0.4 nozzle",
+          "process": "0.20mm Standard @BBL P2S",
+          "filaments": {
+            "PLA": "Generic PLA @BBL P2S",
+            "PETG": "Generic PETG @BBL P2S",
+            "ABS": "Generic ABS @BBL P2S",
+            "ASA": "Generic ASA @BBL P2S",
+            "TPU": "Generic TPU @BBL P2S"
           }
         },
         "bambu_x1c": {
@@ -414,6 +458,17 @@
             "TPU": "Generic TPU @Ender-3 V3 SE-all"
           }
         },
+        "creality_ender3_v4": {
+          "printer": "Creality Ender-3 V4 0.4 nozzle",
+          "process": "0.20mm Standard @Creality Ender-3 V4 0.4 nozzle",
+          "filaments": {
+            "PLA": "Generic PLA @Ender-3 V4-all",
+            "PETG": "Generic PETG @Ender-3 V4-all",
+            "ABS": "Generic ABS @Ender-3 V4-all",
+            "ASA": "Generic ASA @System",
+            "TPU": "Generic TPU @Ender-3 V4-all"
+          }
+        },
         "creality_ender5_max": {
           "printer": "Creality Ender-5 Max 0.4 nozzle",
           "process": "0.2mm Standard @Creality Ender-5 Max 0.4 nozzle",
@@ -546,6 +601,17 @@
             "TPU": "Generic TPU @System"
           }
         },
+        "elegoo_centauri_carbon_2": {
+          "printer": "Elegoo Centauri Carbon 2 0.4 nozzle",
+          "process": "0.20mm Standard @Elegoo CC2 0.4 nozzle",
+          "filaments": {
+            "PLA": "Generic PLA @Elegoo Centauri",
+            "PETG": "Generic PETG @System",
+            "ABS": "Generic ABS @Elegoo Centauri",
+            "ASA": "Generic ASA @System",
+            "TPU": "Generic TPU @System"
+          }
+        },
         "elegoo_neptune4": {
           "printer": "Elegoo Neptune 4 0.4 nozzle",
           "process": "0.20mm Standard @Elegoo N4 0.4 nozzle",
@@ -587,6 +653,17 @@
             "PETG": "Generic PETG @Elegoo",
             "ABS": "Generic ABS @Elegoo",
             "ASA": "Generic ASA @Elegoo",
+            "TPU": "Generic TPU @System"
+          }
+        },
+        "elegoo_orangestorm_giga": {
+          "printer": "Elegoo OrangeStorm Giga 0.4 nozzle",
+          "process": "0.20mm Standard @Elegoo Giga 0.4 nozzle",
+          "filaments": {
+            "PLA": "Generic PLA @System",
+            "PETG": "Generic PETG @System",
+            "ABS": "Generic ABS @System",
+            "ASA": "Generic ASA @System",
             "TPU": "Generic TPU @System"
           }
         },
@@ -763,6 +840,39 @@
             "TPU": "Generic TPU @BBL A1M"
           }
         },
+        "bambu_h2c": {
+          "printer": "Bambu Lab H2C 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2C",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2C 0.4 nozzle",
+            "PETG": "Generic PETG @BBL H2C 0.4 nozzle",
+            "ABS": "Generic ABS @BBL H2C 0.4 nozzle",
+            "ASA": "Generic ASA @BBL H2C 0.4 nozzle",
+            "TPU": "Generic TPU @BBL H2C 0.4 nozzle"
+          }
+        },
+        "bambu_h2d": {
+          "printer": "Bambu Lab H2D 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2D",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2D",
+            "PETG": "Generic PETG @BBL H2D",
+            "ABS": "Generic ABS @BBL H2D",
+            "ASA": "Generic ASA @BBL H2D",
+            "TPU": "Generic TPU @BBL H2D"
+          }
+        },
+        "bambu_h2s": {
+          "printer": "Bambu Lab H2S 0.4 nozzle",
+          "process": "0.20mm Standard @BBL H2S",
+          "filaments": {
+            "PLA": "Generic PLA @BBL H2S",
+            "PETG": "Generic PETG @BBL H2S",
+            "ABS": "Generic ABS @BBL H2S 0.4 nozzle",
+            "ASA": "Generic ASA @BBL H2S 0.4 nozzle",
+            "TPU": "Generic TPU @BBL H2S"
+          }
+        },
         "bambu_p1p": {
           "printer": "Bambu Lab P1P 0.4 nozzle",
           "process": "0.20mm Standard @BBL P1P",
@@ -783,6 +893,17 @@
             "ABS": "Generic ABS",
             "ASA": "Generic ASA",
             "TPU": "Generic TPU"
+          }
+        },
+        "bambu_p2s": {
+          "printer": "Bambu Lab P2S 0.4 nozzle",
+          "process": "0.20mm Standard @BBL P2S",
+          "filaments": {
+            "PLA": "Generic PLA @BBL P2S",
+            "PETG": "Generic PETG @BBL P2S",
+            "ABS": "Generic ABS @BBL P2S",
+            "ASA": "Generic ASA @BBL P2S",
+            "TPU": "Generic TPU @BBL P2S"
           }
         },
         "bambu_x1c": {

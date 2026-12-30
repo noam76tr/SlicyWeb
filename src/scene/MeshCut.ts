@@ -334,6 +334,70 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
   };
 }
 
+/** Lot 190: triangles of a part of an object, one after the other */
+export interface MeshPartRange {
+  triangleStart: number;
+  triangleCount: number;
+}
+
+/** Lot 190: a part after the cut, and its place in the parts given */
+export interface CutPart extends MeshPartRange {
+  index: number;
+}
+
+/**
+ * Lot 190 (Q20 A): each part cut on its own, so each stays closed; a part
+ * all under the plate is left out. The triangles one part after the
+ * other; source gives the triangles of the whole mesh.
+ */
+function cutEachPart(
+  placed: Float64Array,
+  parts: readonly MeshPartRange[],
+): { cut: MeshCutResult; parts: CutPart[] } {
+  const chunks: MeshCutResult[] = [];
+  const kept: CutPart[] = [];
+  let next = 0;
+
+  parts.forEach((part, index) => {
+    const cut = cutMesh(
+      placed.subarray(part.triangleStart * 9, (part.triangleStart + part.triangleCount) * 9),
+      0,
+    );
+    const count = cut.positions.length / 9;
+
+    if (count === 0) {
+      return;
+    }
+
+    chunks.push({
+      ...cut,
+      source: cut.source.map((from) => (from >= 0 ? from + part.triangleStart : -1)),
+    });
+    kept.push({ index, triangleStart: next, triangleCount: count });
+    next += count;
+  });
+
+  const positions = new Float32Array(next * 9);
+  const source = new Int32Array(next);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    positions.set(chunk.positions, offset * 9);
+    source.set(chunk.source, offset);
+    offset += chunk.positions.length / 9;
+  }
+
+  return {
+    cut: {
+      positions,
+      source,
+      closed: chunks.every((chunk) => chunk.closed),
+      cutArea: chunks.reduce((sum, chunk) => sum + chunk.cutArea, 0),
+    },
+    parts: kept,
+  };
+}
+
 /**
  * The object cut at the plate (Z = 0), in coordinates of the plate, with
  * the transform of the cut part: no rotation, scale 1, its center as the
@@ -343,14 +407,22 @@ export function cutMesh(triangles: ArrayLike<number>, level: number): MeshCutRes
 export function cutAtPlate(
   transform: Transform,
   positions: ArrayLike<number>,
-): (MeshCutResult & { transform: Transform; depth: number }) | null {
+  parts?: readonly MeshPartRange[],
+): (MeshCutResult & {
+  transform: Transform;
+  depth: number;
+  /** Lot 190: the parts left, each cut and closed on its own */
+  parts: CutPart[] | null;
+}) | null {
   const depth = sinkDepth(transform, positions);
 
   if (depth === 0) {
     return null;
   }
 
-  const cut = cutMesh(placedTriangles(transform, positions), 0);
+  const placed = placedTriangles(transform, positions);
+  const cutParts = parts ? cutEachPart(placed, parts) : null;
+  const cut = cutParts?.cut ?? cutMesh(placed, 0);
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
 
@@ -374,6 +446,7 @@ export function cutAtPlate(
   return {
     ...cut,
     depth,
+    parts: cutParts?.parts ?? null,
     transform: {
       position: { x: center[0], y: center[1], z: center[2] },
       rotation: { x: 0, y: 0, z: 0 },

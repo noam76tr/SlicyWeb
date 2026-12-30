@@ -49,6 +49,7 @@ import { create } from "zustand";
 import { AnalysisService } from "../../services/AnalysisService";
 import { ArrangeService } from "../../services/ArrangeService";
 import { ObjectEditService } from "../../services/ObjectEditService";
+import { FilamentSlotService } from "../../services/FilamentSlotService";
 import { CHOSEN_PRESET_CATEGORIES } from "../../constants/PresetConstants";
 import { optimizeOrientation } from "../../services/OptimizationService";
 import { PrintSettingsService } from "../../services/PrintSettingsService";
@@ -80,6 +81,11 @@ import {
 import { deleteSelectedObjects } from "../dialogs/DeleteObjectsDialog";
 import { useTranslation } from "../hooks/useTranslation";
 import { IMPORT_ACCEPT, openImportDialog } from "../import/openImportDialog";
+import {
+  SlotDot,
+  useProjectSlots,
+  useSlotLabel,
+} from "../sidebar/ProjectFilamentsSection";
 import { renameSelection, useRenameStore } from "../sidebar/renameStore";
 
 export type ContextMenuKind = "object" | "scene";
@@ -135,9 +141,10 @@ interface ContextMenuItem {
 
   /**
    * The item opens a submenu: the presets (Phase 15, lot 123, ADR-041;
-   * decision 135, Q6 A), for every selected object, one action
+   * decision 135, Q6 A), for every selected object, one action; the
+   * slots of the filaments of the project (Phase 20, lot 190, Q17 A)
    */
-  submenu?: "preset";
+  submenu?: "preset" | "filament";
 
   /**
    * Enabled only when objects are selected, or the scene has objects, or
@@ -258,6 +265,12 @@ const OBJECT_MENU: ContextMenuItem[][] = [
       action: () => undefined,
     },
     {
+      key: "contextMenu.filament",
+      needs: "selection",
+      submenu: "filament",
+      action: () => undefined,
+    },
+    {
       key: "transform.centerOnBed",
       needs: "movable",
       action: () => {
@@ -368,6 +381,13 @@ export default function ContextMenu(): JSX.Element {
     return presets.size === 1 ? [...presets][0] : null;
   });
 
+  // Lot 190 (Q17 A): the slots, the one of the selection checked
+  const slots = useProjectSlots();
+  const slotLabel = useSlotLabel();
+  const selectionSlot = useObjectStore((state) =>
+    FilamentSlotService.commonSlot(state.selectedObjectIds),
+  );
+
   // Lot 126 (Q9 A): "My presets", then "This project", by name
   const userPresets = usePresetStore((state) => state.userPresets);
   const projectPresets = usePresetStore((state) => state.projectPresets);
@@ -450,7 +470,36 @@ export default function ContextMenu(): JSX.Element {
                 {index > 0 && <DropdownMenuSeparator />}
 
                 {group.map((item) =>
-                  item.submenu ? (
+                  item.submenu === "filament" ? (
+                    <DropdownMenuSub key={item.key}>
+                      <DropdownMenuSubTrigger
+                        disabled={isDisabled(item)}
+                        data-context-submenu={item.submenu}
+                      >
+                        {t(item.key)}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent
+                        aria-label={t(item.key)}
+                        data-context-menu="filament"
+                      >
+                        {slots.map((slot, slotIndex) => (
+                          <DropdownMenuItem
+                            key={slotIndex}
+                            data-filament-choice={slotIndex + 1}
+                            onClick={() => {
+                              FilamentSlotService.assign(selection(), slotIndex + 1);
+                            }}
+                          >
+                            <span className="inline-block w-3 text-center" aria-hidden="true">
+                              {selectionSlot === slotIndex + 1 ? "✓" : ""}
+                            </span>
+                            <SlotDot color={slot.color} />
+                            <bdi>{slotLabel(slot, slotIndex + 1)}</bdi>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  ) : item.submenu ? (
                     <DropdownMenuSub key={item.key}>
                       <DropdownMenuSubTrigger
                         disabled={isDisabled(item)}

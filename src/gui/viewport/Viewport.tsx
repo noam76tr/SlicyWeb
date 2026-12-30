@@ -95,6 +95,7 @@ import {
 } from "../../scene/ObjectTransform";
 import { useAnalysisStore } from "../../state/analysisStore";
 import { useAnalysisTaskStore } from "../../state/analysisTaskStore";
+import { useFilamentSlotStore } from "../../state/filamentSlotStore";
 import { useObjectStore } from "../../state/objectStore";
 import { usePlateCheckStore } from "../../state/plateCheckStore";
 import { usePrinterStore } from "../../state/printerStore";
@@ -568,7 +569,11 @@ export default function Viewport({
     const syncObjects = (): void => {
       const { objects, selectedObjectIds } = useObjectStore.getState();
       const { outsideObjectIds } = usePlateCheckStore.getState();
-      objectRenderer.sync(objects, selectedObjectIds, outsideObjectIds);
+      // Lot 190 (Q17 A): the colors of the slots of the filaments
+      const slotColors = useFilamentSlotStore
+        .getState()
+        .slots.map((slot) => slot.color);
+      objectRenderer.sync(objects, selectedObjectIds, outsideObjectIds, slotColors);
       syncOverhangs();
       container.dataset.outsideObjects = String(outsideObjectIds.length);
 
@@ -591,6 +596,7 @@ export default function Viewport({
     };
     syncObjects();
     const unsubscribeObjects = useObjectStore.subscribe(syncObjects);
+    const unsubscribeSlots = useFilamentSlotStore.subscribe(syncObjects);
     // Objects out of the build volume, in orange (lot 101); their number is
     // read by the end-to-end tests
     const unsubscribePlateCheck = usePlateCheckStore.subscribe(
@@ -746,6 +752,7 @@ export default function Viewport({
       unsubscribeAnalyses();
       unsubscribePlateCheck();
       unsubscribeObjects();
+      unsubscribeSlots();
       resizeObserver.disconnect();
       interaction.dispose();
       gizmo.dispose();

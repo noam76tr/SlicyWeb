@@ -107,6 +107,12 @@ What is written:
 
 Hidden objects are not exported. When objects of the same plate have different settings that apply to the whole plate (temperature, layer height in Cura…), SlicyWeb says so and gives the value used.
 
+### Several filaments
+
+With a printer that takes several filaments (AMS, CFS, several heads…), add them in the Printer tab, section **Filaments of the project**: **Add a filament**, then its color and its material. Filament 1 is the one of the Material and Filament sections. Then give each object a filament: Object tab, section **Filament**, or right click > **Filament**. A 3MF file of OrcaSlicer, Bambu Studio or PrusaSlicer keeps its parts and their filaments; each part is chosen in the list **Parts** of the Object tab. Each object and each part is shown in the color of its filament.
+
+At the export: OrcaSlicer and Bambu Studio get one filament profile per filament, with its color (import them all together); PrusaSlicer needs the printer with MMU3 or several heads; Cura gives each object a filament only on a printer with two heads (UltiMaker S5 to S8, Factor 4 Plus), otherwise the whole plate goes with filament 1. The report says which filament to choose for each slot.
+
 ### Expert settings
 
 For each object, SlicyWeb adds settings computed from its shape, listed in the report under “Expert settings”:

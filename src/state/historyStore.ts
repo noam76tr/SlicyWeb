@@ -67,8 +67,17 @@ export type SceneActionType = "DELETE" | "DUPLICATE";
  * SUPPORT_ZONES (Phase 19, lot 182, decision 187, Q24 A): a zone of
  * support added or removed by a click, or the zones reset
  */
+/**
+ * FILAMENT (Phase 20, lot 190, ADR-050, Q17 A): the slot of the
+ * filaments of objects or of a part chosen
+ */
 export type ObjectStateActionType =
-  "RENAME" | "VISIBILITY" | "LOCK" | "PRINT_SETTINGS" | "SUPPORT_ZONES";
+  | "RENAME"
+  | "VISIBILITY"
+  | "LOCK"
+  | "PRINT_SETTINGS"
+  | "SUPPORT_ZONES"
+  | "FILAMENT";
 
 export type HistoryActionType =
   TransformActionType | SceneActionType | ObjectStateActionType;
@@ -77,7 +86,13 @@ export type HistoryActionType =
 export type ObjectState = Partial<
   Pick<
     Object3D,
-    "name" | "visible" | "locked" | "printSettings" | "supportEdits"
+    | "name"
+    | "visible"
+    | "locked"
+    | "printSettings"
+    | "supportEdits"
+    | "filamentSlot"
+    | "parts"
   >
 >;
 
@@ -186,7 +201,8 @@ export function isObjectStateEntry(
     entry.type === "VISIBILITY" ||
     entry.type === "LOCK" ||
     entry.type === "PRINT_SETTINGS" ||
-    entry.type === "SUPPORT_ZONES"
+    entry.type === "SUPPORT_ZONES" ||
+    entry.type === "FILAMENT"
   );
 }
 

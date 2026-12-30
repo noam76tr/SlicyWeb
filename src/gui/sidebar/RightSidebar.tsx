@@ -83,9 +83,11 @@ import AnalysisSection from "./AnalysisSection";
 import EstimationSection from "./EstimationSection";
 import FilamentSection from "./FilamentSection";
 import MaterialSection from "./MaterialSection";
+import ObjectFilamentSection from "./ObjectFilamentSection";
 import { getDisplayNames } from "./objectNames";
 import PrinterSection from "./PrinterSection";
 import PresetSection from "./PresetSection";
+import ProjectFilamentsSection from "./ProjectFilamentsSection";
 import RecommendationSection from "./RecommendationSection";
 import SidebarSection from "./SidebarSection";
 import TransformSection from "./TransformSection";
@@ -239,6 +241,11 @@ export default function RightSidebar(): JSX.Element {
           <SidebarSection title={t("filament.title")}>
             <FilamentSection />
           </SidebarSection>
+
+          {/* Lot 190 (Q17 A): the slots of the filaments of the project */}
+          <SidebarSection title={t("filamentSlots.title")}>
+            <ProjectFilamentsSection />
+          </SidebarSection>
         </TabsContent>
 
         <TabsContent {...panelProps("object")}>
@@ -250,6 +257,15 @@ export default function RightSidebar(): JSX.Element {
               : selectedObject
                 ? selectedName
                 : noObject}
+          </SidebarSection>
+
+          {/* Lot 190 (Q17 A): the filament of the objects and parts */}
+          <SidebarSection title={t("objectFilament.title")}>
+            {selectedObjects.length > 0 ? (
+              <ObjectFilamentSection objects={selectedObjects} />
+            ) : (
+              noObject
+            )}
           </SidebarSection>
 
           <SidebarSection title={t("transform.title")}>

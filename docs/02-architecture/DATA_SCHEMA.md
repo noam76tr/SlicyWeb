@@ -1,6 +1,6 @@
 # DATA SCHEMA
 
-Version: 3.32.0
+Version: 3.33.0
 
 Status: Approved
 
@@ -948,6 +948,8 @@ The WYPROJ format version is 3.0.0 (format and project.version).
 
 Since 3.31.0 (lot 182, Phase 19 subject 3, ADR-049, decision 187 Q4 A): SlicyWeb writes WYPROJ 3.1.0 and opens 3.0.0 and 3.1.0. 3.1.0 only adds fields (Object.supportEdits, Analysis.supportZones): a 3.0.0 file opens as it is, without conversion, and is written as 3.1.0 at its next save. A SlicyWeb older than lot 182 refuses a 3.1.0 file with PROJ_003 ("created by a newer version of SlicyWeb"); a version above 3.1.0 is refused the same way. The error message gives the version of the file and 3.1.0.
 
+Since 3.33.0 (lot 190, Phase 20 subject 2, ADR-050, decision 199 Q16 A): SlicyWeb writes WYPROJ 3.2.0 and opens 3.0.0, 3.1.0 and 3.2.0. 3.2.0 only adds fields (Project.filamentSlots, Object.filamentSlot, Object.parts): a 3.0.0 or 3.1.0 file opens as it is, with one slot (the material and the filament of the project), and is written as 3.2.0 at its next save. SlicyWeb 1.2.0 and older refuse a 3.2.0 file with PROJ_003; a version above 3.2.0 is refused the same way. The error message gives the version of the file and 3.2.0.
+
 A file with another version, or without a version, is refused at load (ERROR_CODES_SPEC.md, PROJ_003 Project Version Mismatch). The error message gives the version of the file and the supported version.
 
 No migration exists from WYPROJ 2.0.0: no 2.0.0 file was distributed.
@@ -1042,6 +1044,37 @@ cura           Cura
 ```
 
 Any other value refuses the file (PROJ_002). The names of the slicers are not translated (they are product names).
+
+Filaments Of The Project (3.33.0, lot 190, Phase 20 subject 2, ADR-050; decision 199 of Noam, Q16 A, Q18 A; Filament Slot Schema):
+
+```text
+filamentSlots  the slots of the filaments of the project, slot 1 first;
+               1 to 64 slots. Optional in the file: a project without it
+               (WYPROJ 3.0.0 or 3.1.0) is read with one slot, the
+               material and the filament of the project, color #B4B8C0
+slot 1         its material and filament equal those of the project (the
+               Material and Filament sections); PROJ_002 otherwise
+rule           the filamentSlot of each object and of each part is at
+               most the number of slots (PROJ_002 otherwise)
+not language-dependent: the names of the colors of SlicyWeb are
+               translated by the window, never written
+```
+
+Filament Slot Schema (3.33.0):
+
+```text
+color      "#RRGGBB", upper case (the color shown in the viewport and
+           given to the slicer)
+colorName  the name given by the user (trimmed, 40 characters at most),
+           or null: the name of the color of SlicyWeb
+material   a full copy of a material (Complete Material Schema), or null
+           (not chosen: the export stops, EXP_020)
+filament   a full copy of a filament of the family of the material, or
+           null
+strict: any other field refuses the project (PROJ_002)
+```
+
+Colors of SlicyWeb (Q18 A), slot 1 to 8, then again from slot 1: #B4B8C0 gray (the color of the objects), #2E7DD7 blue, #F2C94C yellow, #27AE60 green, #9B51E0 purple, #F2F2F2 white, #333333 black, #EB5757 red.
 
 Analysis And Recommendations Indexing (ADR-026):
 
@@ -1484,6 +1517,22 @@ not language-dependent
 ```
 
 The WYPROJ format becomes 3.1.0 (WYPROJ Version Rule, 3.31.0): the field is added.
+
+filamentSlot (3.33.0, lot 190, Phase 20 subject 2, ADR-050; decision 199 of Noam, Q17 A): the slot of the filament of the object, from 1; optional, written only when it is not 1. A slot above the number of slots is refused (PROJ_002); in the window, a slot that no longer exists is read as slot 1.
+
+parts (3.33.0, lot 190; Q20 A): the parts of an object of a 3MF file (Object Part Schema), optional, 2 to 1000, one after the other from the first triangle of the mesh; the last part ends at the last triangle (PROJ_002 otherwise). An object with parts takes the slot of each part.
+
+```text
+Object Part Schema {
+  name           the name of the part in the 3MF file (trimmed, 100
+                 characters at most), or null
+  triangleStart  first triangle of the part in the mesh of the object
+  triangleCount  its triangles, 1 or more
+  filamentSlot   the slot of its filament, from 1
+}
+kept by: Duplicate (a copy), the history (action FILAMENT)
+strict: any other field refuses the project (PROJ_002)
+```
 
 Conversion at export (3MF build item, transform attribute, row vectors of the 3MF Core Specification: point of the plate = point of the object · M):
 

@@ -3,7 +3,7 @@
 # PROJECT ROADMAP
 
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved
 
@@ -1660,6 +1660,8 @@ Update System
 2.7.1 (technical Phase 19, lot 187, decision 196): Phase 19, Targeted Supports And Expert Settings, Completed (2026-12-27): SlicyWeb 1.2.0 published for Windows and online at https://slicyweb.pages.dev/, with the printer profiles v1.4.0.
 
 2.8.0 (ADR-050, technical Phase 20, lot 189, decisions 198 and 199): multi-material and multi-color. From an imported STL or 3MF, a filament for each object and each part, the painted colors of a 3MF and the multi-material settings, exported to the four slicers. Five subjects, in this order: the number of filaments of the printers and the printer profiles v1.5.0 (lot 189), a filament per object and per part, the painted colors, the multi-material settings, then SlicyWeb 1.3.0 for Windows and the site.
+
+2.9.0 (ADR-050 amendment, technical Phase 20, lot 190, decisions 200 and 201): a sixth subject, the infill adapted to the part (from the analysis, the infill of each object and each part, exported to the four slicers), after the multi-material settings and before SlicyWeb 1.3.0. Subject 1 Completed (profiles v1.5.0 published); subject 2, a filament per object and per part (lot 190).
 
 
 

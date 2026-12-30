@@ -30,9 +30,16 @@
  */
 
 import { ImportCancelledError, ImportError } from "../importer/ImportError";
-import { ImportManager, type PlateChooser } from "../importer/ImportManager";
+import {
+  ImportManager,
+  type ImportedFilaments,
+  type PlateChooser,
+} from "../importer/ImportManager";
+import type { ObjectState } from "../state/historyStore";
 import { useImportStore } from "../state/importStore";
+import { useObjectStore } from "../state/objectStore";
 
+import { FilamentSlotService } from "./FilamentSlotService";
 import { ProjectService } from "./ProjectService";
 
 /** Time a successful import stays displayed, in milliseconds */
@@ -115,6 +122,59 @@ export const ImportService = {
   },
 };
 
+/**
+ * The extruders of a 3MF file given to its objects and parts (lot 190,
+ * Q20 A): slots are added up to the largest extruder, within the limit of
+ * the printer (FilamentSlotService.ensure); an extruder above the slots
+ * takes the last slot (Q7 A: one slot for a printer of one filament).
+ * Part of the import, outside the history. Returns the number of slots
+ * when some extruders did not fit (warning MF_007), null otherwise.
+ */
+function applyImportedFilaments(filaments: ImportedFilaments[]): number | null {
+  const wanted = Math.max(
+    1,
+    ...filaments.flatMap((entry) => [
+      entry.extruder ?? 1,
+      ...(entry.parts ?? []).map((part) => part ?? entry.extruder ?? 1),
+    ]),
+  );
+
+  if (wanted <= 1) {
+    return null;
+  }
+
+  const count = FilamentSlotService.ensure(wanted);
+  const slot = (extruder: number | null): number => Math.min(extruder ?? 1, count);
+  const states: Record<string, ObjectState> = {};
+  const objects = new Map(
+    useObjectStore.getState().objects.map((object) => [object.objectId, object]),
+  );
+
+  for (const entry of filaments) {
+    const object = objects.get(entry.objectId);
+
+    if (!object) {
+      continue;
+    }
+
+    states[entry.objectId] = {
+      filamentSlot: slot(entry.extruder),
+      ...(object.parts && entry.parts && entry.parts.length === object.parts.length
+        ? {
+            parts: object.parts.map((part, index) => ({
+              ...part,
+              filamentSlot: slot(entry.parts?.[index] ?? entry.extruder),
+            })),
+          }
+        : {}),
+    };
+  }
+
+  useObjectStore.getState().updateObjectStates(states);
+
+  return wanted > count ? count : null;
+}
+
 async function importOne(taskId: string, file: File): Promise<void> {
   const store = useImportStore.getState();
   const controller = controllers.get(taskId);
@@ -136,17 +196,26 @@ async function importOne(taskId: string, file: File): Promise<void> {
 
     controllers.delete(taskId);
 
+    // Lot 190 (Q20 A, Q7 A): the filaments of the file become slots
+    const limited = applyImportedFilaments(outcome.filaments);
+    const warningCodes = [
+      ...(outcome.warningCode ? [outcome.warningCode] : []),
+      ...(limited !== null ? ["MF_007"] : []),
+    ];
+
     // An import is a change of the project (lot 111, Q11 A)
     ProjectService.markChanged();
 
     store.updateTask(taskId, {
       status: "done",
       progress: 1,
-      warningCode: outcome.warningCode,
+      warningCode: warningCodes[0] ?? null,
+      warningCodes,
+      ...(limited !== null ? { warningCount: limited } : {}),
     });
 
     // A warning stays until closed (MF_005, lot 135)
-    if (outcome.warningCode === null) {
+    if (warningCodes.length === 0) {
       setTimeout(() => {
         useImportStore.getState().removeTask(taskId);
       }, DONE_DISPLAY_MS);

@@ -44,6 +44,7 @@ import { ImportCancelledError, ImportError } from "./ImportError";
 import { READ_SHARE, type ImportProgress } from "./ImportRunner";
 import { STLImporter } from "./STLImporter";
 import { ThreeMFImporter } from "./ThreeMFImporter";
+import type { ThreeMFObject } from "./ThreeMFParser";
 
 export type ImportPhase = "reading" | "analyzing";
 
@@ -73,13 +74,40 @@ export type PlateChooser = (request: {
 }) => Promise<number[] | null>;
 
 /** Warning of a file imported (ERROR_CODES_SPEC.md) */
-export type ImportWarningCode = "MF_005";
+/**
+ * MF_005: plates not read (lot 135); MF_006: parts not printed left out;
+ * MF_007: more filaments in the file than the printer accepts (lot 190)
+ */
+export type ImportWarningCode = "MF_005" | "MF_006" | "MF_007";
+
+/** The extruders of an object of a 3MF file (lot 190, Q20 A) */
+export interface ImportedFilaments {
+  objectId: string;
+  /** Extruder of the object (from 1), or null */
+  extruder: number | null;
+  /** Extruder of each part, or null (the one of the object); null: no parts */
+  parts: (number | null)[] | null;
+}
 
 export interface ImportOutcome {
   /** objectId of each object imported */
   objectIds: string[];
   /** Warning shown with the success; null when none */
   warningCode: ImportWarningCode | null;
+  /** The extruders given by the file (lot 190); empty for an STL */
+  filaments: ImportedFilaments[];
+}
+
+/** The extruders of the objects registered, in the same order */
+function filamentsOf(
+  objectIds: string[],
+  objects: ThreeMFObject[],
+): ImportedFilaments[] {
+  return objectIds.map((objectId, index) => ({
+    objectId,
+    extruder: objects[index]?.extruder ?? null,
+    parts: objects[index]?.parts?.map((part) => part.extruder) ?? null,
+  }));
 }
 
 export class ImportManager {
@@ -134,12 +162,19 @@ export class ImportManager {
 
     if (fileType === "3mf") {
       const result = await this.threeMFImporter.import(file, progress, signal);
-      const warningCode = result.platesUnread ? "MF_005" : null;
+      const warningCode = result.platesUnread
+        ? "MF_005"
+        : result.partsSkipped > 0
+          ? "MF_006"
+          : null;
 
       if (!result.plates || !choosePlates) {
+        const objectIds = registerImportedObjects(file.name, fileType, result.objects);
+
         return {
-          objectIds: registerImportedObjects(file.name, fileType, result.objects),
+          objectIds,
           warningCode,
+          filaments: filamentsOf(objectIds, result.objects),
         };
       }
 
@@ -162,25 +197,24 @@ export class ImportManager {
       // One plate after the other, each at the free place nearest to the
       // center (Q9 A)
       const objectIds: string[] = [];
+      const filaments: ImportedFilaments[] = [];
 
       for (const plate of result.plates) {
         if (chosen.includes(plate.number)) {
-          objectIds.push(
-            ...registerImportedObjects(
-              file.name,
-              fileType,
-              plate.objectIndexes.flatMap((index) => {
-                const object = result.objects[index];
-                return object ? [object] : [];
-              }),
-            ),
-          );
+          const objects = plate.objectIndexes.flatMap((index) => {
+            const object = result.objects[index];
+            return object ? [object] : [];
+          });
+          const ids = registerImportedObjects(file.name, fileType, objects);
+
+          objectIds.push(...ids);
+          filaments.push(...filamentsOf(ids, objects));
         }
       }
 
       selectImportedObject(objectIds[0]);
 
-      return { objectIds, warningCode };
+      return { objectIds, warningCode, filaments };
     }
 
     const result = await this.stlImporter.import(file, progress, signal);
@@ -188,6 +222,7 @@ export class ImportManager {
     return {
       objectIds: [registerImportedObject(file.name, fileType, result)],
       warningCode: null,
+      filaments: [],
     };
   }
 

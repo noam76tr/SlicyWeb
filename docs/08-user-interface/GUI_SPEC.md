@@ -2,7 +2,7 @@
 
 # GUI SPECIFICATION
 
-Version: 2.20.0
+Version: 2.21.0
 
 Status: Approved
 
@@ -978,6 +978,7 @@ Lock
 Optimize Orientation
 Optimize Time And Material…
 Preset                      ›
+Filament                    ›
 Center On Bed
 Reset Rotation And Scale
 ─────────────────────────────
@@ -992,6 +993,7 @@ Recompute Analysis
 - Recompute Analysis is that of the Tools Menu;
 - Optimize Time And Material… (2.5.0, ADR-041) is that of the Tools Menu (one object selected);
 - Preset (2.5.0, ADR-041, Q6 A) opens a submenu: Automatic, then the 11 shipped presets; the choice applies to every selected object, one action of the history; ✓ marks the preset common to the selection (Print Preset Section); since 2.6.0 (ADR-042, Q9 A), after a separator, the presets of the user ("My presets", then the copies of "This project"), by name;
+- Filament (2.21.0, lot 190, ADR-050, Q17 A) opens a submenu: one line per slot of the filaments of the project ("2 · PETG · Blue", with the dot of its color); the choice gives the slot to every selected object and to all their parts, one action FILAMENT of the history; ✓ marks the slot common to the selection;
 - Rename (lot 106, Q18 A) opens the name field of the selected object in the Object Panel; disabled while several objects are selected;
 - Hide and Lock (lot 106, Q18 A): the line says what it does for the selection: Hide when at least one object selected is shown (it hides them all), otherwise Show; Lock when at least one is not locked (it locks them all), otherwise Unlock;
 - Center On Bed and Reset Rotation And Scale are disabled while an object of the selection is locked or hidden (lot 106).
@@ -1835,6 +1837,35 @@ Retraction Profile
 ```
 
 Phase 8 (ADR-033 D9; lot 70): a selector of the filaments of the selected family (all the filaments when no material is selected), with "No filament" first, grouped by brand ("My filaments" first for the filaments of the user); choosing a filament also chooses its family. Then the brand, the color and the price per kg ("Not specified" when they are null, as for a shipped filament, a product line; lot 71), the temperature ranges of the manufacturer and its single values (manufacturerSettings, "Values of the manufacturer"); a value not published shows "Not published". Filament > Select Filament opens this selector; Filament > Manage Filaments and a "Manage…" button under the selector open the Filament Manager (lot 71). The last choice is kept in the settings. Phase 12 (ADR-037, Q10 A): the price per kg is the one given in the Costs section for a shipped filament, shown with the currency of the preferences ("25,00 €", Estimation Section, number format).
+
+# Filaments Of The Project
+
+Phase 20, subject 2 (2.21.0, lot 190, ADR-050; decision 199 of Noam, Q6 A, Q7 A, Q16 A to Q18 A; DATA_SCHEMA.md 3.33.0). Section "Filaments of the project" of the Printer tab, after the Filament Section:
+
+```text
+1  [color] [name of the color]          PLA · Brand Name — chosen above
+2  [color] [name of the color] Remove   [material ▾] [filament ▾]
+[Add a filament]
+```
+
+- slot 1 is the material and the filament of the Material and Filament Sections; only its color and the name of its color are chosen here;
+- the color: the color field of the system; the name: free text, 40 characters at most; empty, the name of the color of SlicyWeb (Gray, Blue, Yellow, Green, Purple, White, Black, Red, translated) or the color itself;
+- slots 2 and more: a material and a filament of its family ("No filament" allowed); a material not in the lists stays shown;
+- Add a filament: a new slot with the material and the filament of slot 1 and the next color of SlicyWeb; greyed, with the reason under it, without a printer ("Choose a printer first."), for a printer of one filament ("This printer prints one filament at a time.") and when the slots reach the number of filaments of the printer (Printer Section, line Filaments: "This printer accepts N filaments at most.");
+- Remove (slot 2 and more): its objects and parts take slot 1, the slots after it move down by one; outside the history, as the material;
+- more slots than the printer accepts (another printer chosen): a line in the color of the warnings says the objects of the slots beyond are exported with the last slot accepted; nothing is removed.
+
+The slots are part of the project (a change makes the project modified).
+
+# Filament Of The Object
+
+Phase 20, subject 2 (2.21.0, lot 190, ADR-050; Q17 A, Q20 A). Section "Filament" of the Object tab, before the Transform Section, for the objects selected:
+
+- "Filament of the object": the list of the slots ("1 · PLA · Gray", with the dot of the color of the slot chosen); "Several filaments" when the objects or the parts of the selection have different slots; a choice gives the slot to every selected object and to all their parts, one action FILAMENT of the history;
+- one slot only: a line says the filaments are added in the Printer tab, section Filaments of the project;
+- one object of a 3MF file with parts: the list "Parts", one row per part (dot of its color, name of the part or "Part N", list of the slots); a choice is one action FILAMENT.
+
+Object Panel: with two slots or more, the row of an object shows the dot of the color of its slot; the parts of an object are listed under its row (dot of the color of their slot, name), a click selects the object. Viewport: each object, and each part, in the color of its slot; selected, out of the build volume, red overhangs and green supports keep their colors.
 
 ---
 

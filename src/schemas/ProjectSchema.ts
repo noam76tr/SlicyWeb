@@ -32,6 +32,12 @@
 
 import { z } from "zod";
 
+import {
+  MAX_COLOR_NAME_LENGTH,
+  MAX_FILAMENT_SLOTS,
+  MAX_OBJECT_PARTS,
+  SLOT_COLOR_PATTERN,
+} from "../constants/FilamentSlotConstants";
 import { MAX_NAME_LENGTH } from "../constants/ObjectConstants";
 import { AnalysisSchema, ResultStatusSchema } from "./AnalysisSchema";
 import { FilamentSchema } from "./FilamentSchema";
@@ -160,6 +166,54 @@ export const SupportEditsSchema = z
   })
   .strict();
 
+/** Number of a slot of the filaments of the project (lot 190), from 1 */
+export const FilamentSlotNumberSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_FILAMENT_SLOTS);
+
+/**
+ * A part of an object of a 3MF file (DATA_SCHEMA.md 3.33.0, Object Part
+ * Schema; lot 190, ADR-050, Q20 A)
+ */
+export const ObjectPartSchema = z
+  .object({
+    name: z
+      .string()
+      .min(1)
+      .refine(
+        (name) =>
+          name === name.trim() && [...name].length <= MAX_NAME_LENGTH,
+        "Invalid name",
+      )
+      .nullable(),
+    triangleStart: z.number().int().min(0).max(MAX_PROJECT_TRIANGLES),
+    triangleCount: z.number().int().min(1).max(MAX_PROJECT_TRIANGLES),
+    filamentSlot: FilamentSlotNumberSchema,
+  })
+  .strict();
+
+/**
+ * The parts of an object: two or more, one after the other from the
+ * first triangle (each starts where the one before ends)
+ */
+export function partsAreContiguous(
+  parts: readonly { triangleStart: number; triangleCount: number }[],
+): boolean {
+  let next = 0;
+
+  for (const part of parts) {
+    if (part.triangleStart !== next) {
+      return false;
+    }
+
+    next += part.triangleCount;
+  }
+
+  return true;
+}
+
 /**
  * Object of the scene (DATA_SCHEMA.md 3.16.0, Object Schema): its
  * fields, its transform, its geometry and its mesh statistics (the object
@@ -187,6 +241,15 @@ export const ProjectObjectFieldsSchema = z
     // DATA_SCHEMA.md 3.31.0 (lot 182, ADR-049): zones of support changed
     // by the user; optional
     supportEdits: SupportEditsSchema.optional(),
+    // DATA_SCHEMA.md 3.33.0 (lot 190, ADR-050, Q16 A, Q20 A): the slot of
+    // the filaments of the object, and its parts; optional
+    filamentSlot: FilamentSlotNumberSchema.optional(),
+    parts: z
+      .array(ObjectPartSchema)
+      .min(2)
+      .max(MAX_OBJECT_PARTS)
+      .refine(partsAreContiguous, "The parts must follow each other.")
+      .optional(),
     transform: TransformSchema,
     geometry: GeometrySchema,
     mesh: MeshStatisticsSchema,
@@ -210,7 +273,44 @@ export const ProjectObjectSchema = ProjectObjectFieldsSchema.extend({
         message: "meshData does not hold the triangles of the object.",
       });
     }
+
+    // Lot 190: the parts hold all the triangles of the object
+    const parts = object.parts;
+
+    if (
+      parts &&
+      parts[parts.length - 1].triangleStart +
+        parts[parts.length - 1].triangleCount !==
+        object.mesh.triangles
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["parts"],
+        message: "The parts must hold all the triangles of the object.",
+      });
+    }
   });
+
+/**
+ * A slot of the filaments of the project (DATA_SCHEMA.md 3.33.0,
+ * Filament Slot Schema; lot 190, ADR-050, Q16 A, Q18 A)
+ */
+export const FilamentSlotSchema = z
+  .object({
+    color: z.string().regex(SLOT_COLOR_PATTERN),
+    colorName: z
+      .string()
+      .min(1)
+      .refine(
+        (name) =>
+          name === name.trim() && [...name].length <= MAX_COLOR_NAME_LENGTH,
+        "Invalid name",
+      )
+      .nullable(),
+    material: MaterialSchema.nullable(),
+    filament: FilamentSchema.nullable(),
+  })
+  .strict();
 
 export const ProjectSceneSchema = z
   .object({
@@ -243,6 +343,13 @@ export const ProjectSchema = z
     // DATA_SCHEMA.md 3.23.0 (lot 126, ADR-042): copies of the presets of
     // the user the objects use; optional
     userPresets: z.array(UserPresetSchema).max(MAX_USER_PRESETS).optional(),
+    // DATA_SCHEMA.md 3.33.0 (lot 190, ADR-050, Q16 A): the slots of the
+    // filaments, slot 1 first; optional (one slot when missing)
+    filamentSlots: z
+      .array(FilamentSlotSchema)
+      .min(1)
+      .max(MAX_FILAMENT_SLOTS)
+      .optional(),
   })
   .strict()
   .superRefine((project, context) => {
@@ -288,6 +395,53 @@ export const ProjectSchema = z
         message: "The filament must belong to the family of the material.",
       });
     }
+
+    // Lot 190: slot 1 is the material and the filament of the project;
+    // each filament belongs to the family of the material of its slot
+    const slots = project.filamentSlots;
+
+    if (
+      slots &&
+      (JSON.stringify(slots[0].material) !== JSON.stringify(project.material) ||
+        JSON.stringify(slots[0].filament) !== JSON.stringify(project.filament))
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["filamentSlots", 0],
+        message: "Slot 1 must hold the material and the filament of the project.",
+      });
+    }
+
+    (slots ?? []).forEach((slot, index) => {
+      if (
+        slot.filament &&
+        (!slot.material || slot.filament.material !== slot.material.category)
+      ) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["filamentSlots", index, "filament", "material"],
+          message: "The filament must belong to the family of the material.",
+        });
+      }
+    });
+
+    // Lot 190: each object and each part points to a slot of the project
+    const slotCount = slots?.length ?? 1;
+
+    project.scene.objects.forEach((object, index) => {
+      const numbers = [
+        object.filamentSlot ?? 1,
+        ...(object.parts ?? []).map((part) => part.filamentSlot),
+      ];
+
+      if (numbers.some((slot) => slot > slotCount)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["scene", "objects", index, "filamentSlot"],
+          message: "An object or a part points to a slot that does not exist.",
+        });
+      }
+    });
 
     for (const [key, entry] of Object.entries(project.analysis)) {
       // Rule 3: the key equals the objectId of the entry.

@@ -49,6 +49,11 @@ export class ProjectSerializer {
           locked: object.locked,
           printSettings: object.printSettings,
           supportEdits: object.supportEdits,
+          // DATA_SCHEMA.md 3.33.0 (lot 190): only when given
+          ...(object.filamentSlot !== undefined
+            ? { filamentSlot: object.filamentSlot }
+            : {}),
+          ...(object.parts ? { parts: object.parts } : {}),
           transform: object.transform,
           geometry: object.geometry,
           mesh: object.mesh,
@@ -67,6 +72,8 @@ export class ProjectSerializer {
       ...(project.userPresets && project.userPresets.length > 0
         ? { userPresets: project.userPresets }
         : {}),
+      // DATA_SCHEMA.md 3.33.0 (lot 190)
+      ...(project.filamentSlots ? { filamentSlots: project.filamentSlots } : {}),
     };
   }
 }

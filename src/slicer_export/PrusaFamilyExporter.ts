@@ -37,6 +37,7 @@ import type {
 import {
   CONTENT_TYPES,
   RELATIONSHIPS,
+  keptTriangleCounts,
   layerConfigRanges,
   layerHeightsProfile,
   meshXml,
@@ -47,6 +48,9 @@ import {
 
 /** Painting of the zones of support for PrusaSlicer (3mf.cpp, lot 182) */
 export const PRUSA_PAINT_SUPPORTS_ATTRIBUTE = "slic3rpe:custom_supports";
+
+/** Lot 190: the extruder of an object or a volume (from 1) */
+export const PRUSA_EXTRUDER_KEY = "extruder";
 
 /** Namespace of the metadata of PrusaSlicer in a 3MF */
 export const SLIC3RPE_NAMESPACE = "http://schemas.slic3r.org/3mf/2017/06";
@@ -129,9 +133,43 @@ export class PrusaFamilyExporter {
         config += `  <metadata type="object" key="${xmlText(key)}" value="${xmlText(value)}"/>\n`;
       }
 
-      config += `  <volume firstid="0" lastid="${Math.max(triangles - 1, 0)}">\n`;
-      config += `   <metadata type="volume" key="name" value="${xmlText(object.name)}"/>\n`;
-      config += "  </volume>\n </object>\n";
+      // Lot 190 (Q35 A): the extruder of each part (3mf.cpp, volume
+      // metadata read in the config of the volume)
+      const multiple = (request.filamentSlots?.length ?? 1) > 1;
+      const slot = object.parts?.[0]?.filamentSlot ?? object.filamentSlot ?? 1;
+
+      if (multiple) {
+        config += `  <metadata type="object" key="${PRUSA_EXTRUDER_KEY}" value="${slot}"/>\n`;
+      }
+
+      if (object.parts) {
+        const counts = keptTriangleCounts(object.positions, object.parts);
+        let first = 0;
+
+        object.parts.forEach((part, partIndex) => {
+          const count = counts[partIndex];
+
+          if (count === 0) {
+            return;
+          }
+
+          config += `  <volume firstid="${first}" lastid="${first + count - 1}">\n`;
+          config += `   <metadata type="volume" key="name" value="${xmlText(part.name ?? object.name)}"/>\n`;
+          config += `   <metadata type="volume" key="${PRUSA_EXTRUDER_KEY}" value="${multiple ? part.filamentSlot : 1}"/>\n`;
+          config += "  </volume>\n";
+          first += count;
+        });
+        config += " </object>\n";
+      } else {
+        config += `  <volume firstid="0" lastid="${Math.max(triangles - 1, 0)}">\n`;
+        config += `   <metadata type="volume" key="name" value="${xmlText(object.name)}"/>\n`;
+
+        if (multiple) {
+          config += `   <metadata type="volume" key="${PRUSA_EXTRUDER_KEY}" value="${slot}"/>\n`;
+        }
+
+        config += "  </volume>\n </object>\n";
+      }
     });
 
     config += "</config>\n";

@@ -4,7 +4,7 @@
  *
  * Based on:
  * - DATA_SCHEMA.md (Object Schema, 3.14.0: name; 3.22.0: printSettings;
- *   3.31.0: supportEdits)
+ *   3.31.0: supportEdits; 3.33.0: filamentSlot, parts)
  */
 
 import type { PrintSettings } from "./PrintSettings";
@@ -66,6 +66,27 @@ export interface SupportEdits {
   };
 }
 
+/**
+ * A part of an object of a 3MF file (Phase 20, subject 2, ADR-050;
+ * decision 199 of Noam, Q20 A): triangles of the mesh of the object, one
+ * after the other, with their filament. The parts move together; the
+ * analysis, the orientation and the recommendation are those of the whole
+ * object.
+ */
+export interface ObjectPart {
+  /** Name of the part in its file; null when none */
+  name: string | null;
+
+  /** First triangle of the part in the mesh of the object */
+  triangleStart: number;
+
+  /** Number of triangles of the part */
+  triangleCount: number;
+
+  /** Slot of the filaments of the project (from 1) */
+  filamentSlot: number;
+}
+
 export interface Object3D {
   objectId: string;
 
@@ -95,6 +116,18 @@ export interface Object3D {
 
   /** Zones of support changed by the user (lot 182); missing: none */
   supportEdits?: SupportEdits;
+
+  /**
+   * Slot of the filaments of the project (from 1) of the object (lot 190,
+   * Q16 A); missing: 1. A slot that no longer exists is read as 1.
+   */
+  filamentSlot?: number;
+
+  /**
+   * The parts of an object of a 3MF file, two or more, in the order of
+   * the triangles (lot 190, Q20 A); missing: one part, the object
+   */
+  parts?: ObjectPart[];
 
   transform: Transform;
 

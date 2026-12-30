@@ -52,6 +52,8 @@ import type { UserPreset } from "../types/UserPreset";
 
 import { MeshDataCodec } from "./MeshDataCodec";
 import { ProjectDeserializer } from "./ProjectDeserializer";
+import { SLOT_1_COLOR, usedSlot } from "../constants/FilamentSlotConstants";
+import type { FilamentSlot } from "../types/FilamentSlot";
 import { ProjectError } from "./ProjectError";
 import { ProjectValidator } from "./ProjectValidator";
 import { WYPROJExporter } from "./WYPROJExporter";
@@ -73,6 +75,11 @@ export interface ProjectContent {
   targetSlicer?: TargetSlicer | null;
   /** Presets of the user the objects use (DATA_SCHEMA.md 3.23.0) */
   userPresets?: UserPreset[];
+  /**
+   * The slots of the filaments of the project (DATA_SCHEMA.md 3.33.0,
+   * lot 190); missing: one slot, the material and the filament
+   */
+  filamentSlots?: FilamentSlot[];
 }
 
 /** Identity of a project already saved */
@@ -140,6 +147,7 @@ export class ProjectManager {
   ): Project {
     const timestamp = new Date().toISOString();
     const objectIds = new Set(content.objects.map((object) => object.objectId));
+    const slotCount = content.filamentSlots?.length ?? 1;
 
     const project: Project = {
       projectId: identity?.projectId ?? randomUUID(),
@@ -168,6 +176,19 @@ export class ProjectManager {
             locked: object.locked,
             printSettings: object.printSettings,
             supportEdits: object.supportEdits,
+            // Lot 190: the slot of the object and its parts, when given; a
+            // slot that no longer exists is slot 1
+            ...(usedSlot(object.filamentSlot, slotCount) !== 1
+              ? { filamentSlot: usedSlot(object.filamentSlot, slotCount) }
+              : {}),
+            ...(object.parts
+              ? {
+                  parts: object.parts.map((part) => ({
+                    ...part,
+                    filamentSlot: usedSlot(part.filamentSlot, slotCount),
+                  })),
+                }
+              : {}),
             transform: object.transform,
             geometry: object.geometry,
             mesh: object.mesh,
@@ -193,6 +214,15 @@ export class ProjectManager {
       material: content.material,
       filament: content.filament,
       targetSlicer: content.targetSlicer ?? null,
+      // Lot 190 (Q16 A): always written in 3.2.0, slot 1 first
+      filamentSlots: content.filamentSlots ?? [
+        {
+          color: SLOT_1_COLOR,
+          colorName: null,
+          material: content.material,
+          filament: content.filament,
+        },
+      ],
     };
 
     // Lot 126 (Q17 A): a copy of each preset of the user an object uses;

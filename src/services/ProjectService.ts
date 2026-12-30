@@ -53,7 +53,10 @@ import { AnalysisSchema } from "../schemas/AnalysisSchema";
 import { FilamentSchema } from "../schemas/FilamentSchema";
 import { MaterialSchema } from "../schemas/MaterialSchema";
 import { PrinterSchema } from "../schemas/PrinterSchema";
-import { ProjectObjectFieldsSchema } from "../schemas/ProjectSchema";
+import {
+  FilamentSlotSchema,
+  ProjectObjectFieldsSchema,
+} from "../schemas/ProjectSchema";
 import { defaultPrintSettings } from "../schemas/PrintSettingsSchema";
 import { RecommendationSchema } from "../schemas/RecommendationSchema";
 import { TargetSlicerSchema } from "../schemas/SlicerMappingSchema";
@@ -62,6 +65,7 @@ import { ProjectPreferencesSchema } from "../schemas/UserPreferencesSchema";
 import { useAnalysisStore } from "../state/analysisStore";
 import { useAnalysisTaskStore } from "../state/analysisTaskStore";
 import { useExportStore } from "../state/exportStore";
+import { useFilamentSlotStore } from "../state/filamentSlotStore";
 import { useFilamentStore } from "../state/filamentStore";
 import { useHistoryStore } from "../state/historyStore";
 import { useMaterialStore } from "../state/materialStore";
@@ -87,6 +91,7 @@ import type { Recommendation } from "../types/Recommendation";
 import type { UserPreset } from "../types/UserPreset";
 import { canReopenFiles, isWeb } from "../utils/Platform";
 
+import { FilamentSlotService } from "./FilamentSlotService";
 import { RecommendationService } from "./RecommendationService";
 import { SlicerExportService } from "./SlicerExportService";
 import { withHeightInLimits } from "./TransformService";
@@ -132,6 +137,8 @@ const OpenedSchema = z.object({
     targetSlicer: TargetSlicerSchema.nullable().optional(),
     // Lot 126 (DATA_SCHEMA.md 3.23.0); missing when none is used
     userPresets: z.array(UserPresetSchema).optional(),
+    // Lot 190 (DATA_SCHEMA.md 3.33.0); one slot when missing
+    filamentSlots: z.array(FilamentSlotSchema).optional(),
   }),
   meshes: z.record(z.string(), z.instanceof(Float32Array)),
   token: z.string().nullable(),
@@ -315,6 +322,11 @@ export function collectContent(): Record<string, unknown> {
       printSettings: object.printSettings,
       // Lot 182: only when the user changed a zone of support
       ...(object.supportEdits ? { supportEdits: object.supportEdits } : {}),
+      // Lot 190 (Q16 A, Q20 A): its filament and its parts
+      ...(object.filamentSlot !== undefined
+        ? { filamentSlot: object.filamentSlot }
+        : {}),
+      ...(object.parts ? { parts: object.parts } : {}),
       transform: object.transform,
       geometry: object.geometry,
       mesh: object.mesh,
@@ -356,6 +368,8 @@ export function collectContent(): Record<string, unknown> {
     material: useMaterialStore.getState().selectedMaterial,
     filament: useFilamentStore.getState().selectedFilament,
     targetSlicer: useExportStore.getState().targetSlicer,
+    // Lot 190 (Q16 A): the slots of the filaments, slot 1 first
+    filamentSlots: FilamentSlotService.slots(),
   };
 }
 
@@ -419,6 +433,8 @@ function clearScene(): void {
   useAnalysisStore.getState().clearAnalysis();
   useRecommendationStore.getState().clearRecommendations();
   useRecommendationTaskStore.getState().clearErrors();
+  // Lot 190: one slot of filament again
+  FilamentSlotService.reset();
   // Lot 123: the messages of the print settings name objects that leave
   usePrintSettingsMessageStore.getState().clear();
 
@@ -572,6 +588,9 @@ export function applyProject(opened: Opened, recovered: boolean): void {
       usePresetStore.getState().userPresets,
     );
     usePresetStore.getState().setProjectPresets(presets.projectPresets);
+
+    // Lot 190 (Q16 A): the slots of the filaments, before the objects
+    FilamentSlotService.load(project.filamentSlots);
 
     // The selection is taken by the recommendations before the
     // recommendations of the file are put (rule 11)
@@ -918,6 +937,12 @@ export const ProjectService = {
       }),
       useFilamentStore.subscribe((state, before) => {
         if (state.selectedFilament?.id !== before.selectedFilament?.id) {
+          ProjectService.markChanged();
+        }
+      }),
+      // Lot 190: a slot of filament added, removed or changed
+      useFilamentSlotStore.subscribe((state, before) => {
+        if (state.slots !== before.slots && !applying) {
           ProjectService.markChanged();
         }
       }),

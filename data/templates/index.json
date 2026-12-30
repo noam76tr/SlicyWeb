@@ -1,12 +1,12 @@
 {
   "type": "template-index",
   "version": "1.0.0",
-  "tag": "v1.2.0",
+  "tag": "v1.5.1",
   "profiles": [
     {
       "file": "bambu_family/mapping.json",
       "id": "bambu_family",
-      "sha256": "3419dff24767432d73760805344f83b273587a292aa435f9a75195cb9e2bd67e"
+      "sha256": "a94c55fc9b3f95575e2710e07695bca3b33d5867708ebcf30dfbeadbe3bcfc5e"
     },
     {
       "file": "cura_family/mapping.json",

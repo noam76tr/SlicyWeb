@@ -108,7 +108,8 @@ export function cutSunkObjects(request: ExportRequest): {
   const errors: ExportIssue[] = [];
   const cutDepths = new Map<string, number>();
   const objects = request.objects.map((object) => {
-    const cut = cutAtPlate(object.transform, object.positions);
+    // Lot 190 (Q20 A): each part cut on its own
+    const cut = cutAtPlate(object.transform, object.positions, object.parts);
 
     if (!cut) {
       return object;
@@ -126,8 +127,22 @@ export function cutSunkObjects(request: ExportRequest): {
 
     cutDepths.set(object.objectId, cut.depth);
 
+    const whole = { ...object };
+
+    delete whole.parts;
+    const parts = object.parts && cut.parts
+      ? cut.parts.map((part) => ({
+          ...object.parts![part.index],
+          triangleStart: part.triangleStart,
+          triangleCount: part.triangleCount,
+        }))
+      : null;
+
     return {
-      ...object,
+      ...whole,
+      // Two parts left or more; one part left: the object takes its slot
+      ...(parts && parts.length > 1 ? { parts } : {}),
+      ...(parts && parts.length === 1 ? { filamentSlot: parts[0].filamentSlot } : {}),
       transform: cut.transform,
       positions: cut.positions,
       // Lot 182: the zones of support follow their triangles in the cut

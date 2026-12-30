@@ -1,7 +1,7 @@
 # SlicyWeb SMART SLICER
 # IMPORT EXPORT SPECIFICATION
 
-Version: 3.12.0
+Version: 3.13.0
 
 Status: Approved
 
@@ -725,6 +725,8 @@ Codes of ERROR_CODES_SPEC.md used by the import (src/importer/StlParser.ts, Thre
 | MF_003 | Corrupted archive (part larger than its declared size, encrypted part, unknown compression method, duplicate part); invalid XML or UTF-8; DOCTYPE; no model element; invalid number, vertex index or transform; unknown unit; object or model part not found; component cycle or nesting deeper than 32; no build item; no triangle |
 | MF_004 | 3MF content over the archive extraction limits (SECURITY_SPEC.md, Archive Extraction Limits) |
 | MF_005 | Warning, the file is imported (3.10.0, lot 135): the plates of Bambu Studio or OrcaSlicer cannot be read; all the objects are imported together (Plates Of Bambu Studio And OrcaSlicer) |
+| MF_006 | Warning, the file is imported (3.13.0, lot 190): parts that are not printed (modifiers, support blockers or enforcers, negative volumes) were left out (Parts And Filaments Of A 3MF File); MF_005 is shown first when both apply |
+| MF_007 | Warning, the file is imported (3.13.0, lot 190): the file uses more filaments than the printer chosen accepts; the parts beyond take the last slot; shown after the other warning of the file |
 
 Every import refusal has a code of ERROR_CODES_SPEC.md (KI-018 resolved in 0.1.44).
 
@@ -763,7 +765,7 @@ The 3MF import follows the 3MF Core Specification and the Production extension (
 | Mirror transform | triangle order reversed, normals stay outward |
 | Mesh Statistics | vertices: vertices of the meshes used by the object; triangles: triangles produced |
 
-Not read: materials, colors, textures, thumbnails, slicer settings (Metadata/), except the plates of Bambu Studio and OrcaSlicer (below).
+Not read: materials, colors, textures, thumbnails, slicer settings (Metadata/), except the plates of Bambu Studio and OrcaSlicer, and since 3.13.0 the parts and the filaments of each object (below).
 
 ## Plates Of Bambu Studio And OrcaSlicer
 
@@ -795,6 +797,35 @@ Not read  config not valid XML or UTF-8, a plate number not valid or
 ```
 
 The same for File > Import, the Import button and a file dropped on the view. The import stays not undoable; the project becomes modified. Code: src/importer/ThreeMFPlates.ts (pure, in the import Web Worker), ImportManager (chooser of the plates), ImportService, PlateChoiceDialog.
+
+## Parts And Filaments Of A 3MF File
+
+3.13.0 (lot 190, Phase 20 subject 2, ADR-050; decision 199 of Noam, Q20 A). The parts of an object are kept: each component (Bambu Studio, OrcaSlicer) or each volume (PrusaSlicer) is a part, in the order of its triangles (DATA_SCHEMA.md 3.33.0, Object Part Schema), with the slot of its filament. Read in the code of OrcaSlicer 2.5.2 (bbs_3mf.cpp), Bambu Studio master 9d78c04 and PrusaSlicer 2.9.2 (3mf.cpp).
+
+```text
+Part      Metadata/model_settings.config (Bambu Studio, OrcaSlicer):
+          <object id> with metadata extruder, <part id subtype> with
+          name and extruder (the id of the component object), or
+          firstid lastid (older files);
+          Metadata/Slic3r_PE_model.config (PrusaSlicer): <volume firstid
+          lastid> with metadata name, extruder, volume_type, modifier
+Printed   subtype normal_part, volume_type ModelPart (or none); the
+          others (modifier_part, support_blocker, support_enforcer,
+          negative_part, ParameterModifier, SupportBlocker,
+          SupportEnforcer, NegativeVolume, modifier 1) are left out with
+          their triangles, warning MF_006
+Extruder  from 1; 0 or missing: the extruder of the object, then 1
+Slots     the project gets the slots of the largest extruder, within the
+          printer (Printer tab); an extruder beyond takes the last slot,
+          warning MF_007; without a printer, one slot
+Parts     2 to 1000 parts with triangles: Object.parts; one part: the
+          object has its slot (Object.filamentSlot); more than 1000:
+          one part
+Not read  config not valid: no parts and no extruders (the file is
+          imported as before)
+```
+
+The import stays not undoable. Code: src/importer/ThreeMFParts.ts (pure, in the import Web Worker), ThreeMFParser, ImportManager, ImportService, SceneIntegration.
 
 ---
 

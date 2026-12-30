@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.31.0
+Version: 2.32.0
 
 Status: Approved
 
@@ -2561,22 +2561,28 @@ Goal (Noam, 2026-12-27): from an imported STL or 3MF (no design of objects, no G
 
 Subjects (Q1 A):
 
-- Subject 1, data (In Progress, lot 189; Q3 to Q15 A; DATA_SCHEMA.md 3.32.0): the number of filaments of the printers in a folder of its own of slicyweb-profiles (filament-systems/), proved accepted by SlicyWeb 1.2.0; the line Filaments of the Printer section; the printer profiles v1.5.0 (Bambu Lab H2D, H2S, P2S, Creality Ender-3 V4, Anycubic Kobra 4, Elegoo Centauri Carbon 2, OrangeStorm Giga, Prusa XL+ 5-Toolhead)
-- Subject 2, a filament per object and per part, with the export (Planned)
+- Subject 1, data (Completed, lot 189; tests of Noam on 2026-12-28, profiles v1.5.0 signed and published, decision 201; Q3 to Q15 A; DATA_SCHEMA.md 3.32.0): the number of filaments of the printers in a folder of its own of slicyweb-profiles (filament-systems/), proved accepted by SlicyWeb 1.2.0; the line Filaments of the Printer section; the printer profiles v1.5.0 (Bambu Lab H2D, H2S, P2S, Creality Ender-3 V4, Anycubic Kobra 4, Elegoo Centauri Carbon 2, OrangeStorm Giga, Prusa XL+ 5-Toolhead)
+- Subject 2, a filament per object and per part, with the export (In Progress, lot 190; Q16 to Q21, Q27, Q35 to Q37 A; DATA_SCHEMA.md 3.33.0, WYPROJ 3.2.0, SLICER_EXPORT_SPEC.md 2.9.0): the filaments of the project (Printer tab), the filament of each object and each part (Object tab, right click), the parts of a 3MF kept, the colors in the 3D view, the export to OrcaSlicer, Bambu Studio, PrusaSlicer and Cura (2 heads or more), in Windows and in the site; the names of the printers of the profiles v1.5.0 in the slicers (profiles v1.5.1)
 - Subject 3, the painted colors of a 3MF (Planned)
 - Subject 4, the multi-material settings (Planned)
-- Subject 5, SlicyWeb 1.3.0 for Windows and the site (Planned)
+- Subject 5, the infill adapted to the part (Planned; added by Noam on 2026-12-28, decision 200; questions in LOT190-QUESTIONS.md)
+- Subject 6, SlicyWeb 1.3.0 for Windows and the site (Planned)
 
 electron-builder 27 checked again at the start of the phase (KI-038): not stable on 2026-12-27 (next 27.0.0-alpha.18).
 
 Lots:
 
 - Lot 188 (2026-12-27, decision 198): analysis and questions Q1 to Q38, with the closure documents of Phase 19; answers of Noam = decision 199 (2026-12-28), all A, with a precision on Q4
-- Lot 189 (2026-12-28, decision 199): subject 1, with ADR-050, ROADMAP.md 2.8.0 and this plan 2.31.0 (Q2 A), and the printer profiles v1.5.0 in the same delivery (Q15 A)
+- Lot 189 (2026-12-28, decision 199): subject 1, with ADR-050, ROADMAP.md 2.8.0 and this plan 2.31.0 (Q2 A), and the printer profiles v1.5.0 in the same delivery (Q15 A); validated by Noam (decision 201)
+- Lot 190 (2026-12-28, decision 201): subject 2, with the closure of subject 1 (decision 185), the profiles v1.5.1 (mapping of the slicers) and the 13 questions of subject 5 (decision 200)
 
 ## Validation (subject 1)
 
-npm test passes (OldVersionUpdate.test.ts: the profiles v1.5.0 accepted by the four lists of SlicyWeb 1.2.0, filament-systems/ never read by them; FilamentSystems.test.ts); npm run test:e2e passes (printer.spec.ts: 87 printers, the line Filaments). The profiles v1.5.0 signed by Noam (npm run profiles:sign, five index.json) and published in slicyweb-profiles (release v1.5.0). 2 checks at most at the closure of the subject.
+npm test passes (OldVersionUpdate.test.ts: the profiles v1.5.0 accepted by the four lists of SlicyWeb 1.2.0, filament-systems/ never read by them; FilamentSystems.test.ts); npm run test:e2e passes (printer.spec.ts: 87 printers, the line Filaments). The profiles v1.5.0 signed by Noam (npm run profiles:sign, five index.json) and published in slicyweb-profiles (release v1.5.0). 2 checks at most at the closure of the subject. Done: lot 189 tests of Noam (900 keys, 48 channels, 1229 passed and 1 skipped under Windows), profiles v1.5.0 published (release v1.5.0) and received by SlicyWeb 1.2.0 (Refresh Profiles); no check needed (decision 201).
+
+## Validation (subject 2)
+
+npm test passes (FilamentSlotExport.test.ts: the four slicers, EXP_019, EXP_020, a sunk object with parts; ThreeMFParts.test.ts; FilamentSlotService.test.ts; WYPROJ 3.2.0 and 3.1.0); npm run test:e2e passes (filaments.spec.ts: the slots, the right click with Ctrl+Z, the 3MF parts, the export to Cura and OrcaSlicer); npm run test:e2e:web passes (two filaments on the site). The profiles v1.5.1 signed and published. At the closure of the subject, 2 checks: OrcaSlicer, the two filament files and the 3MF, each cube on its filament; Cura on an UltiMaker S5, each cube on its extruder.
 
 ---
 

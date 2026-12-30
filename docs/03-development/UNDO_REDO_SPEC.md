@@ -2,7 +2,7 @@
 
 # UNDO REDO SPECIFICATION
 
-Version: 2.9.0
+Version: 2.10.0
 
 Status: Approved
 
@@ -793,6 +793,8 @@ Phase 15 (2.8.1, ADR-042, Q11 A): choosing a preset of the user (list, Preset su
 # Support Zone Actions
 
 Phase 19 (2.9.0, lot 182, ADR-049; decision 187 of Noam, Q24 A; SupportZoneService): a click on a zone of support (Support Display on) and "Back to the zones of SlicyWeb" are each one action SUPPORT_ZONES. before and after hold the supportEdits of the object (DATA_SCHEMA.md 3.31.0), as the other actions on the state of the objects; nothing is recorded when nothing changes, nor during a gesture. Undo and redo write the supportEdits back; the object becomes the selection. The zones computed by the analysis are not part of the history: an Undo of a rotation computes them again, and the corrections apply again when the object is back in their placement.
+
+Phase 20 (2.10.0, lot 190, ADR-050; decision 199 of Noam, Q17 A; FilamentSlotService): the slot of the filament of objects (Object tab, right click > Filament) and of one part (Object tab, list of the parts) is one action FILAMENT. before and after hold filamentSlot and parts of each object changed (DATA_SCHEMA.md 3.33.0); nothing is recorded when nothing changes, nor during a gesture. Undo and redo write them back; the objects become the selection. The slots of the project (Printer tab: add, remove, color, material) are outside the history, as the material of the project; removing a slot moves its objects and parts to slot 1, outside the history too.
 
 
 

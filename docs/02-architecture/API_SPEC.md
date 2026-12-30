@@ -3,7 +3,7 @@
 # API SPECIFICATION
 
 
-Version: 2.17.0
+Version: 2.18.0
 
 Status: Approved
 
@@ -321,7 +321,7 @@ Projects (DATA_SCHEMA.md 3.16.0, Project File; IMPORT_EXPORT_SPEC.md 3.2.0; DECI
 
 A project read is sent as `{ project, meshes, token, projectName, recentProjects }`: project without the meshData of its objects; meshes = the triangles of each object as a Float32Array, by objectId; projectName = the file name without .wyproj.
 
-content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament, targetSlicer, userPresets }`: userPresets (2.5.0, optional) = the presets of the user its objects use, copied in the file only for the objects that use them (DATA_SCHEMA.md 3.23.0); meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null; targetSlicer is a Target Slicer Value or null (DATA_SCHEMA.md 3.18.0; lot 117, optional for a window of an older version). identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
+content (sent by the window) = `{ objects, meshes, analysis, recommendations, printer, material, filament, targetSlicer, userPresets }`: userPresets (2.5.0, optional) = the presets of the user its objects use, copied in the file only for the objects that use them (DATA_SCHEMA.md 3.23.0); meshes as Float32Array by objectId; printer, material and filament are the profiles of the project or null; targetSlicer is a Target Slicer Value or null (DATA_SCHEMA.md 3.18.0; lot 117, optional for a window of an older version); filamentSlots (2.18.0, lot 190, optional) the slots of the filaments of the project, 64 at most (DATA_SCHEMA.md 3.33.0, Filament Slot Schema), and each object may carry filamentSlot and parts. identity = `{ projectId, createdAt }` of the project opened or saved, or null for a new project.
 
 | Channel | Payload | Response data |
 |---|---|---|
@@ -348,6 +348,8 @@ Export to a target slicer (Phase 14, lot 117; SLICER_EXPORT_SPEC.md 2.1.0; DECIS
 request (sent by the window) = `{ slicer, name, objects, hiddenCount, printer, material, filament }`: slicer a Target Slicer Value; name the name proposed for the files (the project, otherwise the first object, at most 200 characters; the main process removes the extension .stl or .3mf of the file of an object, 2.4.1, lot 121); objects the visible objects, 1 to 500, each `{ objectId, name, transform, positions, recommendation }` with positions the triangles as a Float32Array (9 finite numbers per triangle, 20 000 000 triangles at most in all) and recommendation the Recommendation Schema or null; hiddenCount the number of hidden objects; printer, material (Printer Schema, Complete Material Schema) and filament (Filament Schema or null) selected. Each object is validated strictly.
 
 supports (2.15.0, lot 182, Phase 19 subject 3, ADR-049; SLICER_EXPORT_SPEC.md 2.7.0, Support Zones): each object may carry `supports: { enabled, zones, blocked, onPart }`: enabled true when the supports of the object are on and at least one zone is kept; zones the zones kept (chosen by SlicyWeb with the corrections of the user), blocked the zones left without support, each zone a Uint32Array of triangle indices; onPart true when a zone kept is on the part itself. 100 000 zones at most in each list; every index must be below the number of triangles of positions, otherwise the request is refused as any invalid request. Without the field (an older window), the export uses the automatic supports of the slicer, as before. No channel is added (48).
+
+filamentSlots (2.18.0, lot 190, Phase 20 subject 2, ADR-050; SLICER_EXPORT_SPEC.md 2.9.0, Filament Slots): with two slots or more, the request carries `filamentSlots`, 2 to 64 entries `{ material, filament, color, colorName, values }`: slot 1 is the material and the filament of the request; material a Complete Material Schema or null (not chosen: EXP_020 stops the export); color "#RRGGBB"; colorName the name shown (the name given, or the name of the color of SlicyWeb translated by the window, or the color); values `{ temperature: { nozzle, bed }, cooling: { fanSpeed, minimumLayerTime }, retraction: { distance, speed } }` computed by the window (RecommendationEngine.filamentValues) or null. Each object may carry `filamentSlot` (from 1) and `parts` (2 to 1000 `{ name, triangleStart, triangleCount, filamentSlot }`, one after the other, ending at the last triangle of positions); a slot above the number of slots, or parts not valid, refuse the request as any invalid request. The window sends only the slots the printer accepts; an object of a slot beyond takes the last one. The check gives the same fields; the report gives `filamentSlots`: `{ slot, material, color, colorName, profile }` of each slot to choose in the slicer (empty with one slot, and for Cura when the plate is printed with one filament, EXP_019). Without the fields (one slot), the export is the one of before. No channel is added (48).
 
 | Channel | Payload | Response data |
 |---|---|---|
@@ -410,7 +412,7 @@ Files of the computer, subject 2 (2.12.0, lot 172; decision 175 Q12 to Q17, Q23 
 | Open dialog (project:open, profile:read) | the Open window of the browser; the file is read and put at its path for the handler, then removed after the channel | the file dialog of the browser (file input); the same |
 | Save dialog (project:saveAs, profile:export) | the Save window of the browser, the name proposed by the handler; the file written by the handler is written to the file chosen | no window: the file written by the handler is downloaded, with the name proposed |
 | project:save | the same file of the computer (permission to write asked once); a project without a file of the computer (dropped, recovered) asks where to save it, once | downloaded again, with the same name |
-| export:slicer | downloaded, 1 to 3 files (Q14 A) | the same |
+| export:slicer | downloaded, 1 to 3 files (Q14 A); since 2.18.0 the 3MF and one filament profile per slot of the filaments (lot 190) | the same |
 | export:showInFolder | does nothing (the window shows no folder and no button) | the same |
 | project:recent, project:openRecent | the projects opened or saved; the file of each one is kept by the browser (IndexedDB) and asked for permission again when opened; permission refused: `{ cancelled: true }` | always `{ recentProjects: [] }` |
 | project:autosave, project:recovery | the copy of the automatic save is kept in the browser (/userData/recovery), offered at the next start (Q17 A) | the same |

@@ -3,7 +3,7 @@
 # ERROR CODES SPECIFICATION
 
 
-Version: 2.19.0
+Version: 2.20.0
 
 Status: Approved
 
@@ -230,6 +230,27 @@ The content of the 3MF file is over the archive extraction limits (SECURITY_SPEC
 Severity: Warning, non-blocking (2.15.0, lot 135, ADR-044; decision 145 of Noam, Q6 and Q16 A). The plates of a 3MF file of Bambu Studio or OrcaSlicer (Metadata/model_settings.config) cannot be read: not valid XML or UTF-8, a plate number not a whole number from 1 or twice, an object or an instance unknown, an instance on two plates, more than 1000 plates (IMPORT_EXPORT_SPEC.md 3.10.0, Plates Of Bambu Studio And OrcaSlicer). The file is not refused: all the objects are imported together, as before. The line of the import shows "The plates of this file could not be read: all the objects are imported together" in the color of the warnings (key import.warning.MF_005), until closed. Not an ImportError: the import succeeds.
 
 
+
+
+## MF_006
+
+```text
+
+3MF Parts Not Printed Left Out
+
+```
+
+Severity: Warning, non-blocking (2.20.0, lot 190, Phase 20 subject 2, ADR-050; decision 199 of Noam, Q20 A). A 3MF file of Bambu Studio, OrcaSlicer or PrusaSlicer has parts that are not printed (modifiers, support blockers or enforcers, negative volumes): their triangles are left out, the printed parts are imported (IMPORT_EXPORT_SPEC.md 3.13.0, Parts And Filaments Of A 3MF File). Key import.warning.MF_006. When the plates cannot be read too, MF_005 is shown.
+
+## MF_007
+
+```text
+
+More Filaments Than The Printer Accepts
+
+```
+
+Severity: Warning, non-blocking (2.20.0, lot 190, ADR-050; Q7 A, Q20 A). The objects and parts of a 3MF file use more extruders than the printer chosen accepts (or no printer is chosen): the parts beyond take the last slot. Key import.warning.MF_007, or import.warningMore.MF_007 after another warning of the file, with the number of the slot.
 
 ---
 
@@ -1161,6 +1182,26 @@ Cut Of A Sunk Object Not Closed
 
 Severity: Error, blocking (2.16.0, lot 139, ADR-045; decision 148 of Noam, Q18 A). An object sunk under the plate is cut at Z = 0 before the export (SLICER_EXPORT_SPEC.md 2.4.0, Sunk Objects); its mesh is open or damaged and the cut cannot be closed. Nothing is written. Message: "<object>: the cut under the plate could not be closed. Raise it or repair the model." The analysis of this object is the analysis of the whole object, with ANA_002.
 
+
+## EXP_019
+
+```text
+
+Cura Prints The Plate With One Filament
+
+```
+
+Severity: Warning, non-blocking (2.20.0, lot 190, Phase 20 subject 2, ADR-050; decision 199 of Noam, Q36 A). The project has two slots of filaments or more and an object or a part uses a slot above 1, but the printer has fewer heads than slots: Cura gives a mesh to an extruder (cura:extruder_nr) only on a printer with that many heads. The plate is exported with filament 1 (SLICER_EXPORT_SPEC.md 2.9.0, Filament Slots). Key export.issue.curaOneFilament.
+
+## EXP_020
+
+```text
+
+Slot Of The Filaments Without A Material
+
+```
+
+Severity: Error, blocking (2.20.0, lot 190, ADR-050; Q16 A). A slot of the filaments of the project (from slot 2) has no material: the export stops until a material is chosen in the Printer tab, section Filaments of the project. Key export.issue.slotMaterial, with the number of the slot.
 
 ---
 

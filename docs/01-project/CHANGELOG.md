@@ -6257,7 +6257,7 @@ Release Type:
 Feature and data (Phase 20 subject 1: number of filaments of the printers; printer profiles v1.5.0)
 
 Status:
-In Progress (waiting for the tests of Noam and the publication of the profiles v1.5.0)
+Completed (Noam, 2026-12-28, decision 201: 900 keys, 48 channels, typecheck and lint 0, 1229 passed + 1 skipped under Windows; the profiles v1.5.0 signed, published and received by SlicyWeb 1.2.0)
 
 Date:
 2026-12-28
@@ -6284,6 +6284,40 @@ Date:
 ## Validation Result
 
 - Linux (2026-12-28): see docs/lots/LOT189.md
+- Windows (Noam, 2026-12-28): npm test 1229 passed + 1 skipped (1230 in all; LOT189.md wrote 1230 + 1); test:e2e and test:e2e:web run with lot 190
+
+---
+
+# VERSION 0.1.190
+
+Release Type:
+Feature and data (Phase 20 subject 2: a filament per object and per part, exported to the four slicers; closure of subject 1; profiles v1.5.1: mapping of the slicers)
+
+Status:
+In Progress (waiting for the tests of Noam, the publication of the profiles v1.5.1 and the 2 checks of the closure)
+
+Date:
+2026-12-28
+
+## Added
+
+- Filaments of the project (Q16 to Q18 A): 1 to 64 slots (slot 1 = the material and the filament of the project), up to the filaments of the printer; a section Filaments of the project in the Printer tab; the Filament section of the Object tab and right click > Filament, for the selected objects and each part of a 3MF; one history action FILAMENT (UNDO_REDO_SPEC.md 2.10.0); the color of each slot in the 3D view and the Object Panel (Q18, Q19 A)
+- WYPROJ 3.2.0 (DATA_SCHEMA.md 3.33.0): filamentSlots of the project, filamentSlot and parts of an object; reads 3.0.0, 3.1.0 and 3.2.0; SlicyWeb 1.2.0 refuses a file 3.2.0 (PROJ_003)
+- The parts of an object of a 3MF of Bambu Studio, OrcaSlicer and PrusaSlicer, with their extruders (Q20, Q21 A; IMPORT_EXPORT_SPEC.md 3.13.0): MF_006 (modifier parts left out), MF_007 (extruders beyond the slots of the printer)
+- The export (Q27, Q35 to Q37 A; SLICER_EXPORT_SPEC.md 2.9.0): the extruder of each object and part for OrcaSlicer, Bambu Studio and PrusaSlicer; one filament profile per slot with its color for OrcaSlicer and Bambu Studio; cura:extruder_nr for Cura on a printer with as many heads as slots, EXP_019 otherwise; EXP_020 for a slot without a material; the slots in the report and the steps of the export window; the same on the site
+- src/constants/FilamentSlotConstants.ts, src/types/FilamentSlot.ts, src/state/filamentSlotStore.ts, src/services/FilamentSlotService.ts, src/importer/ThreeMFParts.ts, src/gui/sidebar/ProjectFilamentsSection.tsx, src/gui/sidebar/ObjectFilamentSection.tsx; 43 keys (943 in all); the manual, section Several filaments, in three languages
+- Tests: FilamentSlotExport.test.ts, ThreeMFParts.test.ts, FilamentSlotService.test.ts, tests/helpers/parts3mf.ts, filaments.spec.ts, a test of the site in files.spec.ts; context-menu.spec.ts (the item Filament) and estimation.spec.ts (the heading Filament found exactly); WYPROJ 3.2.0 in ProjectFile.test.ts and ProjectService.test.ts
+- docs/lots/LOT190-QUESTIONS.md: the 13 questions of subject 5, infill adapted to the part (decision 200, option A recommended)
+
+## Changed
+
+- data/templates/bambu_family/mapping.json 1.1.0: the slicer names of the printers of the profiles v1.5.0, read in the code of each slicer (OrcaSlicer 2.5.2: H2C, H2D, H2S, P2S, Ender-3 V4, Centauri Carbon 2, OrangeStorm Giga; Bambu Studio: H2C, H2D, H2S, P2S); data/templates/index.json tag v1.5.1, SOURCES.md (index.json.sig written by npm run profiles:sign on the PC of Noam)
+- ADR-050 amended (subject 2, subject 5 infill, subject 6 the release), PHASES_IMPLEMENTATION_PLAN.md 2.32.0, ROADMAP.md 2.9.0, API_SPEC.md 2.18.0, ERROR_CODES_SPEC.md 2.20.0, GUI_SPEC.md 2.21.0, TEST_PLAN.md 2.27.0 (lot 189: 1229 passed + 1 skipped under Windows), FILE_STRUCTURE.md 2.23.0, DIRECTORY_PURPOSES.md 2.22.0
+- No change of the version of SlicyWeb (1.2.0); the recommendations and the estimations stay those of slot 1 until subject 4
+
+## Validation Result
+
+- Linux (2026-12-28): see docs/lots/LOT190.md
 
 ---
 

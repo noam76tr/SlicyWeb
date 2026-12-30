@@ -2,7 +2,7 @@
 
 # SLICER EXPORT SPECIFICATION
 
-Version: 2.8.0
+Version: 2.9.0
 
 Status: Approved (Bambu Family implemented in lot 117, Cura Family in lot 118, Prusa Family in lot 119; Phase 14 closed in lot 121)
 
@@ -634,6 +634,8 @@ filament   "Generic <family>" made for that printer, otherwise the
 
 Lot 117: 58 printers of SlicyWeb have names in OrcaSlicer, 19 in Bambu Studio (Bambu Studio has no BIQU printer). The printers without names, and why, are listed in data/templates/SOURCES.md.
 
+Lot 190 (2.9.0, Phase 20 subject 2, decision 13 of lot 189): the 8 printers of the profiles v1.5.0 read in the code of each slicer on 2026-12-28 (OrcaSlicer 2.5.2, Bambu Studio master 9d78c04, Cura 5.13.0). The rule for a printer with several nozzles or heads: its profile named exactly brand, model and "0.4 nozzle" (this also names the Bambu Lab H2C). OrcaSlicer: H2C, H2D, H2S, P2S, Creality Ender-3 V4, Elegoo Centauri Carbon 2, Elegoo OrangeStorm Giga (65 printers); Bambu Studio: H2C, H2D, H2S, P2S (23 printers). Not named: Anycubic Kobra 4 (no profile in OrcaSlicer or Bambu Studio), Prusa XL+ 5-Toolhead (OrcaSlicer has "Prusa XL 5T", another model), and none of the 8 in Cura (no definition). The mapping file is 1.1.0 (templates/ of the profiles v1.5.1).
+
 Cura (2.2.0, lot 118; read in resources/definitions of Cura 5.13.0 on 2026-11-29):
 
 ```text
@@ -654,6 +656,43 @@ plateShifted yes when the center of the plate of the printer in Cura is
 25 printers of SlicyWeb have a printer in Cura. Cura has no filament profile to name: the material is chosen in Cura (step 3).
 
 PrusaSlicer (2.3.0, lot 119): no profile of PrusaSlicer is named. The user chooses the printer, the filament and the print settings in PrusaSlicer (step 1); EXP_016 is never given.
+
+---
+
+# Filament Slots
+
+Phase 20, subject 2 (2.9.0, lot 190, ADR-050; decision 199 of Noam, Q16 A to Q21 A, Q27 A, Q35 A, Q36 A). The project has 1 to 64 slots of filaments (DATA_SCHEMA.md 3.33.0); each object, and each part of an object of a 3MF file, has a slot. With one slot, every export is the one of before. With two slots or more:
+
+```text
+OrcaSlicer,    one filament profile per slot: "<name> - filament N.json",
+ Bambu Studio  named "<name> - SlicyWeb N <family> <color name>", inherits
+               the generic filament of the printer for its family, with
+               the values of its material (temperatures within the
+               printer, cooling, retraction) and default_filament_colour
+               (the color of the slot, read by the slicer for the slot:
+               PresetComboBoxes.cpp); no file for a slot without a
+               generic filament (EXP_016). In model_settings.config: the
+               metadata extruder of each object (from 1), and of each
+               part; an object with parts is written with components,
+               each part an object of its own (ids after the objects of
+               the plate), part subtype normal_part with its extruder
+               (bbs_3mf.cpp: the extruder of the only part of an object
+               is not read, the one of the object is)
+PrusaSlicer    the metadata extruder of the object and of each volume
+               (Slic3r_PE_model.config, volume firstid lastid by the
+               triangles written); the filaments are chosen in
+               PrusaSlicer, on a printer with as many extruders (MMU3,
+               several heads)
+Cura           cura:extruder_nr of each mesh (from 0, ThreeMFReader.py),
+               only when the printer has as many heads as slots (the
+               UltiMaker S5 to S8 and the Factor 4 Plus: 2); an object
+               with parts is a group, each part a mesh with the settings
+               of the object and its extruder (the settings of a group
+               are not those of its meshes). Otherwise one filament for
+               the plate, EXP_019
+```
+
+Rules: the window sends only the slots the printer accepts (the objects of a slot beyond take the last one, shown in the Printer tab); a slot without a material stops the export (EXP_020); a sunk object with parts is cut part by part, each part closed on its own; a part all under the plate is left out. The report lists the slots to choose in the slicer ("Filament 2 (Blue): choose …"); Bambu Studio adds the sync of the AMS. Recommendations and estimations stay those of slot 1 (subject 4).
 
 ---
 
@@ -783,6 +822,8 @@ Family EXP of ERROR_CODES_SPEC.md 2.10.0 (Q31 A):
 | EXP_016 | Warning | Printer, or material family, without equivalent in the target slicer |
 | EXP_017 | Warning | Objects shifted in the target slicer: its plate has another size (Cura, 2.2.0) |
 | EXP_018 | Error | The cut of a sunk object under the plate could not be closed (2.4.0, lot 139) |
+| EXP_019 | Warning | Cura: the plate is printed with filament 1, the printer has fewer heads than the slots of the filaments (2.9.0, lot 190) |
+| EXP_020 | Error | A slot of the filaments without a material (2.9.0, lot 190) |
 
 All user-facing messages use the internationalization system (src/i18n/). No message text is hardcoded.
 

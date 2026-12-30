@@ -67,11 +67,21 @@ import {
   MAX_EXPORT_OBJECTS,
   MAX_EXPORT_TRIANGLES,
 } from "../../constants/SlicerExportConstants";
+import {
+  MAX_COLOR_NAME_LENGTH,
+  MAX_FILAMENT_SLOTS,
+  MAX_OBJECT_PARTS,
+  SLOT_COLOR_PATTERN,
+} from "../../constants/FilamentSlotConstants";
 import { MAX_NAME_LENGTH } from "../../constants/ObjectConstants";
 import { FilamentSchema } from "../../schemas/FilamentSchema";
 import { MaterialSchema } from "../../schemas/MaterialSchema";
 import { PrinterSchema } from "../../schemas/PrinterSchema";
-import { TransformSchema } from "../../schemas/ProjectSchema";
+import {
+  FilamentSlotNumberSchema,
+  TransformSchema,
+  partsAreContiguous,
+} from "../../schemas/ProjectSchema";
 import { RecommendationSchema } from "../../schemas/RecommendationSchema";
 import { TargetSlicerSchema } from "../../schemas/SlicerMappingSchema";
 import { asExportError } from "../../slicer_export/ExportError";
@@ -98,6 +108,40 @@ const FORBIDDEN_FILE_CHARACTERS = /[<>:"/\\|?*]/g;
 /** Zones of support of one object, at most (lot 182) */
 const MAX_SUPPORT_ZONES = 100_000;
 
+/** Lot 190: a part of an object, triangles of positions */
+const ExportPartSchema = z
+  .object({
+    name: z.string().min(1).max(MAX_NAME_LENGTH * 4).nullable(),
+    triangleStart: z.number().int().min(0),
+    triangleCount: z.number().int().min(1),
+    filamentSlot: FilamentSlotNumberSchema,
+  })
+  .strict();
+
+const FinitePositive = z.number().finite().min(0).max(100_000);
+
+/** Lot 190: a slot of the filaments, slot 1 the material of the request */
+const ExportFilamentSlotSchema = z
+  .object({
+    material: MaterialSchema.nullable(),
+    filament: FilamentSchema.nullable(),
+    color: z.string().regex(SLOT_COLOR_PATTERN),
+    colorName: z.string().min(1).max(MAX_COLOR_NAME_LENGTH * 4),
+    values: z
+      .object({
+        temperature: z.object({ nozzle: FinitePositive, bed: FinitePositive }).strict(),
+        cooling: z
+          .object({ fanSpeed: FinitePositive, minimumLayerTime: FinitePositive })
+          .strict(),
+        retraction: z
+          .object({ distance: FinitePositive, speed: FinitePositive })
+          .strict(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
 const ExportObjectSchema = z
   .object({
     objectId: z.string().min(1).max(200),
@@ -123,8 +167,18 @@ const ExportObjectSchema = z
       })
       .strict()
       .optional(),
+    filamentSlot: FilamentSlotNumberSchema.optional(),
+    parts: z.array(ExportPartSchema).min(2).max(MAX_OBJECT_PARTS).optional(),
   })
   .strict()
+  .refine(
+    (object) =>
+      !object.parts ||
+      (partsAreContiguous(object.parts) &&
+        object.parts.reduce((sum, part) => sum + part.triangleCount, 0) ===
+          object.positions.length / 9),
+    "The parts are not valid.",
+  )
   .refine(
     (object) =>
       !object.supports ||
@@ -143,8 +197,25 @@ export const ExportRequestSchema = z
     printer: PrinterSchema,
     material: MaterialSchema,
     filament: FilamentSchema.nullable(),
+    filamentSlots: z
+      .array(ExportFilamentSlotSchema)
+      .min(2)
+      .max(MAX_FILAMENT_SLOTS)
+      .optional(),
   })
   .strict()
+  .refine(
+    (request) => {
+      const count = request.filamentSlots?.length ?? 1;
+
+      return request.objects.every(
+        (object) =>
+          (object.filamentSlot ?? 1) <= count &&
+          (object.parts ?? []).every((part) => part.filamentSlot <= count),
+      );
+    },
+    "The slots of the filaments are not valid.",
+  )
   .refine(
     (request) =>
       request.objects.reduce(

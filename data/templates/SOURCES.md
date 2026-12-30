@@ -30,11 +30,13 @@ filament   for each family, the system filament profile named
            when the slicer has neither
 ```
 
+Lot 190 (Phase 20 subject 2, ADR-050, decision 13 of lot 189): the 8 printers of the profiles v1.5.0 were looked for in the code of each slicer on 2026-12-28 (OrcaSlicer 2.5.2, Bambu Studio master 02.09.00.89 of 2026-12-21, Cura 5.13.0), with the same rule, except one change: a printer with several nozzles or heads is now taken when its profile has exactly the name of the brand and the model followed by "0.4 nozzle" (one name for all its nozzles in the slicer; the slicer chooses the nozzle of each filament). This change also gives a name to bambu_h2c. When the printer has no default_print_profile of its own, the one of its printer model is taken (Bambu Lab H2D: "Bambu Lab H2D" in BBL/machine).
+
 A printer without a name gives the warning EXP_016 (the objects and their own settings are exported, the common settings are not). A family without a filament name gives the same warning for the filament.
 
 ## OrcaSlicer
 
-58 printers of SlicyWeb have a name in OrcaSlicer.
+65 printers of SlicyWeb have a name in OrcaSlicer (58 in lot 117, 7 added in lot 190).
 
 | SlicyWeb printer | Printer profile | Process profile | Filaments |
 |------------------|-----------------|-----------------|-----------|
@@ -52,8 +54,12 @@ A printer without a name gives the warning EXP_016 (the objects and their own se
 | artillery_sidewinder_x4_pro | Artillery Sidewinder X4 Pro 0.4 nozzle | 0.20mm Standard @Artillery X4Pro 0.4 nozzle | PLA: Generic PLA @System, PETG: Generic PETG @System, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @System |
 | bambu_a1 | Bambu Lab A1 0.4 nozzle | 0.20mm Standard @BBL A1 | PLA: Generic PLA @BBL A1, PETG: Generic PETG @BBL A1, ABS: Generic ABS @BBL A1, ASA: Generic ASA @BBL A1, TPU: Generic TPU @BBL A1 |
 | bambu_a1_mini | Bambu Lab A1 mini 0.4 nozzle | 0.20mm Standard @BBL A1M | PLA: Generic PLA @BBL A1M, PETG: Generic PETG @BBL A1M, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @BBL A1M |
+| bambu_h2c | Bambu Lab H2C 0.4 nozzle | 0.20mm Standard @BBL H2C | PLA: Generic PLA @BBL H2C 0.4 nozzle, PETG: Generic PETG @BBL H2C 0.4 nozzle, ABS: Generic ABS @BBL H2C 0.4 nozzle, ASA: Generic ASA @BBL H2C 0.4 nozzle, TPU: Generic TPU @BBL H2C 0.4 nozzle |
+| bambu_h2d | Bambu Lab H2D 0.4 nozzle | 0.20mm Standard @BBL H2D | PLA: Generic PLA @BBL H2D, PETG: Generic PETG @BBL H2D, ABS: Generic ABS @BBL H2D, ASA: Generic ASA @BBL H2D, TPU: Generic TPU @BBL H2D |
+| bambu_h2s | Bambu Lab H2S 0.4 nozzle | 0.20mm Standard @BBL H2S | PLA: Generic PLA @BBL H2S, PETG: Generic PETG @BBL H2S, ABS: Generic ABS @BBL H2S 0.4 nozzle, ASA: Generic ASA @BBL H2S 0.4 nozzle, TPU: Generic TPU @BBL H2S |
 | bambu_p1p | Bambu Lab P1P 0.4 nozzle | 0.20mm Standard @BBL P1P | PLA: Generic PLA @BBL P1P, PETG: Generic PETG @BBL P1P, ABS: Generic ABS @BBL P1P, ASA: Generic ASA @BBL P1P, TPU: Generic TPU @BBL P1P |
 | bambu_p1s | Bambu Lab P1S 0.4 nozzle | 0.20mm Standard @BBL X1C | PLA: Generic PLA, PETG: Generic PETG, ABS: Generic ABS, ASA: Generic ASA, TPU: Generic TPU |
+| bambu_p2s | Bambu Lab P2S 0.4 nozzle | 0.20mm Standard @BBL P2S | PLA: Generic PLA @BBL P2S, PETG: Generic PETG @BBL P2S, ABS: Generic ABS @BBL P2S, ASA: Generic ASA @BBL P2S, TPU: Generic TPU @BBL P2S |
 | bambu_x1c | Bambu Lab X1 Carbon 0.4 nozzle | 0.20mm Standard @BBL X1C | PLA: Generic PLA, PETG: Generic PETG, ABS: Generic ABS, ASA: Generic ASA, TPU: Generic TPU |
 | biqu_b1 | BIQU B1 (0.4 nozzle) | 0.20mm Standard @BIQU B1 (0.4 nozzle) | PLA: Generic PLA @System, PETG: Generic PETG @System, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @System |
 | biqu_bx | BIQU BX (0.4 nozzle) | 0.20mm Standard @BIQU BX (0.4 nozzle) | PLA: Generic PLA @System, PETG: Generic PETG @System, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @System |
@@ -68,6 +74,7 @@ A printer without a name gives the warning EXP_016 (the objects and their own se
 | creality_ender3_v3_ke | Creality Ender-3 V3 KE 0.4 nozzle | 0.20mm Standard @Creality Ender3V3KE | PLA: Generic PLA @Creality Ender-3V3-all, PETG: Generic PETG @Creality Ender-3V3-all, ABS: Generic ABS @Creality Ender-3V3-all, ASA: Generic ASA @Creality Ender-3V3-all, TPU: Generic TPU @Creality Ender-3V3-all |
 | creality_ender3_v3_plus | Creality Ender-3 V3 Plus 0.4 nozzle | 0.20mm Standard @Creality Ender-3 V3 Plus | PLA: Generic PLA @Ender-3 V3 Plus-all, PETG: Generic PETG @Ender-3 V3 Plus-all, ABS: Generic ABS @Ender-3 V3 Plus-all, ASA: Generic ASA @Ender-3 V3 Plus-all, TPU: Generic TPU @Ender-3 V3 Plus-all |
 | creality_ender3_v3_se | Creality Ender-3 V3 SE 0.4 nozzle | 0.20mm Standard @Creality Ender3V3SE 0.4 | PLA: Generic PLA @Creality Ender-3V3-all, PETG: Generic PETG @Ender-3 V3 SE-all, ABS: Generic ABS @Creality Ender-3V3-all, ASA: Generic ASA @Creality Ender-3V3-all, TPU: Generic TPU @Ender-3 V3 SE-all |
+| creality_ender3_v4 | Creality Ender-3 V4 0.4 nozzle | 0.20mm Standard @Creality Ender-3 V4 0.4 nozzle | PLA: Generic PLA @Ender-3 V4-all, PETG: Generic PETG @Ender-3 V4-all, ABS: Generic ABS @Ender-3 V4-all, ASA: Generic ASA @System, TPU: Generic TPU @Ender-3 V4-all |
 | creality_ender5_max | Creality Ender-5 Max 0.4 nozzle | 0.2mm Standard @Creality Ender-5 Max 0.4 nozzle | PLA: Generic PLA @Creality Ender-5Max-all, PETG: Generic PETG @Creality Ender-5Max-all, ABS: Generic ABS @Creality Ender-5Max-all, ASA: Generic ASA @Creality Ender-5Max-all, TPU: Generic TPU @Creality Ender-5Max-all |
 | creality_hi | Creality Hi 0.4 nozzle | 0.20mm Standard @Creality Hi | PLA: Generic PLA @Creality Hi-all, PETG: Generic PETG @Hi-all, ABS: Generic ABS @Hi-all, ASA: Generic ASA @Creality Hi-all, TPU: Generic TPU @Creality Hi-all |
 | creality_k1 | Creality K1 (0.4 nozzle) | 0.20mm Standard @Creality K1 (0.4 nozzle) | PLA: Generic PLA @Creality, PETG: Generic PETG @Creality, ABS: Generic ABS @Creality, ASA: Generic ASA @Creality, TPU: Generic TPU @Creality |
@@ -80,10 +87,12 @@ A printer without a name gives the warning EXP_016 (the objects and their own se
 | creality_k2_se | Creality K2 SE 0.4 nozzle | 0.20mm Standard @Creality K2 SE 0.4 nozzle | PLA: Generic PLA @K2 SE-all, PETG: Generic PETG @K2 SE-all, ABS: Generic ABS @K2 SE-all, ASA: Generic ASA @K2 SE-all, TPU: Generic TPU @K2 SE-all |
 | creality_sparkx_i7 | Creality SPARKX i7 0.4 nozzle | 0.20mm Standard @Creality SPARKX i7 0.4 nozzle | PLA: Generic PLA @SPARKX i7-all, PETG: Generic PETG @SPARKX i7-all, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @SPARKX i7-all |
 | elegoo_centauri_carbon | Elegoo Centauri Carbon 0.4 nozzle | 0.20mm Standard @Elegoo CC 0.4 nozzle | PLA: Generic PLA @Elegoo Centauri, PETG: Generic PETG @System, ABS: Generic ABS @Elegoo Centauri, ASA: Generic ASA @System, TPU: Generic TPU @System |
+| elegoo_centauri_carbon_2 | Elegoo Centauri Carbon 2 0.4 nozzle | 0.20mm Standard @Elegoo CC2 0.4 nozzle | PLA: Generic PLA @Elegoo Centauri, PETG: Generic PETG @System, ABS: Generic ABS @Elegoo Centauri, ASA: Generic ASA @System, TPU: Generic TPU @System |
 | elegoo_neptune4 | Elegoo Neptune 4 0.4 nozzle | 0.20mm Standard @Elegoo N4 0.4 nozzle | PLA: Generic PLA @Elegoo, PETG: Generic PETG @Elegoo, ABS: Generic ABS @Elegoo, ASA: Generic ASA @Elegoo, TPU: Generic TPU @System |
 | elegoo_neptune4_max | Elegoo Neptune 4 Max 0.4 nozzle | 0.20mm Standard @Elegoo N4Max 0.4 nozzle | PLA: Generic PLA @Elegoo, PETG: Generic PETG @Elegoo, ABS: Generic ABS @Elegoo, ASA: Generic ASA @Elegoo, TPU: Generic TPU @System |
 | elegoo_neptune4_plus | Elegoo Neptune 4 Plus 0.4 nozzle | 0.20mm Standard @Elegoo N4Plus 0.4 nozzle | PLA: Generic PLA @Elegoo, PETG: Generic PETG @Elegoo, ABS: Generic ABS @Elegoo, ASA: Generic ASA @Elegoo, TPU: Generic TPU @System |
 | elegoo_neptune4_pro | Elegoo Neptune 4 Pro 0.4 nozzle | 0.20mm Standard @Elegoo N4Pro 0.4 nozzle | PLA: Generic PLA @Elegoo, PETG: Generic PETG @Elegoo, ABS: Generic ABS @Elegoo, ASA: Generic ASA @Elegoo, TPU: Generic TPU @System |
+| elegoo_orangestorm_giga | Elegoo OrangeStorm Giga 0.4 nozzle | 0.20mm Standard @Elegoo Giga 0.4 nozzle | PLA: Generic PLA @System, PETG: Generic PETG @System, ABS: Generic ABS @System, ASA: Generic ASA @System, TPU: Generic TPU @System |
 | flashforge_ad5x | Flashforge AD5X 0.4 nozzle | 0.20mm Standard @FF AD5X | PLA: Generic PLA @Flashforge, PETG: Generic PETG @Flashforge, ABS: Generic ABS @Flashforge, ASA: Generic ASA @Flashforge, TPU: Generic TPU @System |
 | flashforge_adventurer_5m | Flashforge Adventurer 5M 0.4 Nozzle | 0.20mm Standard @Flashforge AD5M 0.4 Nozzle | PLA: Generic PLA @Flashforge, PETG: Generic PETG @Flashforge, ABS: Generic ABS @Flashforge, ASA: Generic ASA @Flashforge, TPU: Generic TPU @Flashforge |
 | flashforge_adventurer_5m_pro | Flashforge Adventurer 5M Pro 0.4 Nozzle | 0.20mm Standard @Flashforge AD5M Pro 0.4 Nozzle | PLA: Generic PLA @Flashforge, PETG: Generic PETG @Flashforge, ABS: Generic ABS @Flashforge, ASA: Generic ASA @Flashforge, TPU: Generic TPU @Flashforge |
@@ -100,7 +109,7 @@ A printer without a name gives the warning EXP_016 (the objects and their own se
 Without a name in OrcaSlicer (EXP_016):
 
 ```text
-bambu_h2c                        no printer profile of 0.4 mm with one nozzle under this name
+anycubic_kobra4                  no printer profile under this name in OrcaSlicer 2.5.2
 flashforge_creator_5             no printer profile of 0.4 mm with one nozzle under this name
 flashforge_creator_5_pro         no printer profile of 0.4 mm with one nozzle under this name
 makerbot_sketch_sprint           no printer profile of 0.4 mm with one nozzle under this name
@@ -109,6 +118,7 @@ prusa_core_one_plus              no printer profile of 0.4 mm with one nozzle un
 prusa_mini_plus                  no printer profile of 0.4 mm with one nozzle under this name
 prusa_mk4s                       no process profile found for this printer
 prusa_xl_plus                    no printer profile of 0.4 mm with one nozzle under this name
+prusa_xl_plus_5_toolhead         profiles "Prusa XL 5T" only (without "+")
 qidi_max4                        no printer profile of 0.4 mm with one nozzle under this name
 qidi_plus4                       no printer profile of 0.4 mm with one nozzle under this name
 qidi_plus5                       no printer profile of 0.4 mm with one nozzle under this name
@@ -125,14 +135,18 @@ ultimaker_s8                     no printer profile of 0.4 mm with one nozzle un
 
 ## Bambu Studio
 
-19 printers of SlicyWeb have a name in Bambu Studio.
+23 printers of SlicyWeb have a name in Bambu Studio (19 in lot 117, 4 added in lot 190).
 
 | SlicyWeb printer | Printer profile | Process profile | Filaments |
 |------------------|-----------------|-----------------|-----------|
 | bambu_a1 | Bambu Lab A1 0.4 nozzle | 0.20mm Standard @BBL A1 | PLA: Generic PLA @BBL A1, PETG: Generic PETG @BBL A1, ABS: Generic ABS @BBL A1, ASA: Generic ASA @BBL A1, TPU: Generic TPU @BBL A1 |
 | bambu_a1_mini | Bambu Lab A1 mini 0.4 nozzle | 0.20mm Standard @BBL A1M | PLA: Generic PLA @BBL A1M, PETG: Generic PETG @BBL A1M, TPU: Generic TPU @BBL A1M (none for ABS, ASA) |
+| bambu_h2c | Bambu Lab H2C 0.4 nozzle | 0.20mm Standard @BBL H2C | PLA: Generic PLA @BBL H2C 0.4 nozzle, PETG: Generic PETG @BBL H2C 0.4 nozzle, ABS: Generic ABS @BBL H2C 0.4 nozzle, ASA: Generic ASA @BBL H2C 0.4 nozzle, TPU: Generic TPU @BBL H2C 0.4 nozzle |
+| bambu_h2d | Bambu Lab H2D 0.4 nozzle | 0.20mm Standard @BBL H2D | PLA: Generic PLA @BBL H2D, PETG: Generic PETG @BBL H2D, ABS: Generic ABS @BBL H2D, ASA: Generic ASA @BBL H2D, TPU: Generic TPU @BBL H2D |
+| bambu_h2s | Bambu Lab H2S 0.4 nozzle | 0.20mm Standard @BBL H2S | PLA: Generic PLA @BBL H2S, PETG: Generic PETG @BBL H2S, ABS: Generic ABS @BBL H2S 0.4 nozzle, ASA: Generic ASA @BBL H2S 0.4 nozzle, TPU: Generic TPU @BBL H2S |
 | bambu_p1p | Bambu Lab P1P 0.4 nozzle | 0.20mm Standard @BBL P1P | PLA: Generic PLA @BBL P1P, PETG: Generic PETG @BBL P1P, ABS: Generic ABS @BBL P1P, ASA: Generic ASA @BBL P1P, TPU: Generic TPU @BBL P1P |
 | bambu_p1s | Bambu Lab P1S 0.4 nozzle | 0.20mm Standard @BBL X1C | PLA: Generic PLA, PETG: Generic PETG, ABS: Generic ABS, ASA: Generic ASA, TPU: Generic TPU |
+| bambu_p2s | Bambu Lab P2S 0.4 nozzle | 0.20mm Standard @BBL P2S | PLA: Generic PLA @BBL P2S, PETG: Generic PETG @BBL P2S, ABS: Generic ABS @BBL P2S, ASA: Generic ASA @BBL P2S, TPU: Generic TPU @BBL P2S |
 | bambu_x1c | Bambu Lab X1 Carbon 0.4 nozzle | 0.20mm Standard @BBL X1C | PLA: Generic PLA, PETG: Generic PETG, ABS: Generic ABS, ASA: Generic ASA, TPU: Generic TPU |
 | creality_ender3_s1 | Creality Ender-3 S1 0.4 nozzle | 0.20mm Standard @Creality Ender3S1 | PLA: Generic PLA @Creality, PETG: Generic PETG @Creality, ABS: Generic ABS @Creality, ASA: Generic ASA @Creality, TPU: Generic TPU @Creality |
 | creality_ender3_s1_pro | Creality Ender-3 S1 Pro 0.4 nozzle | 0.20mm Standard @Creality Ender3S1Pro | PLA: Generic PLA @Creality, PETG: Generic PETG @Creality, ABS: Generic ABS @Creality, ASA: Generic ASA @Creality, TPU: Generic TPU @Creality |
@@ -159,12 +173,12 @@ anycubic_kobra2_pro              no printer profile of 0.4 mm with one nozzle un
 anycubic_kobra3                  no printer profile of 0.4 mm with one nozzle under this name
 anycubic_kobra3_max              no printer profile of 0.4 mm with one nozzle under this name
 anycubic_kobra3_v2               no printer profile of 0.4 mm with one nozzle under this name
+anycubic_kobra4                  no printer profile of 0.4 mm under this name
 anycubic_kobra_s1                no printer profile of 0.4 mm with one nozzle under this name
 anycubic_kobra_s1_max            no printer profile of 0.4 mm with one nozzle under this name
 anycubic_kobra_x                 no printer profile of 0.4 mm with one nozzle under this name
 artillery_sidewinder_x4_plus     no printer profile of 0.4 mm with one nozzle under this name
 artillery_sidewinder_x4_pro      no printer profile of 0.4 mm with one nozzle under this name
-bambu_h2c                        no printer profile of 0.4 mm with one nozzle under this name
 biqu_b1                          no printer profile of 0.4 mm with one nozzle under this name
 biqu_bx                          no printer profile of 0.4 mm with one nozzle under this name
 biqu_hurakan                     no printer profile of 0.4 mm with one nozzle under this name
@@ -172,6 +186,7 @@ creality_ender3_neo              no printer profile of 0.4 mm with one nozzle un
 creality_ender3_pro              no printer profile of 0.4 mm with one nozzle under this name
 creality_ender3_v2_neo           no printer profile of 0.4 mm with one nozzle under this name
 creality_ender3_v3_se            no printer profile of 0.4 mm with one nozzle under this name
+creality_ender3_v4               no printer profile of 0.4 mm under this name
 creality_ender5_max              no printer profile of 0.4 mm with one nozzle under this name
 creality_hi                      no printer profile of 0.4 mm with one nozzle under this name
 creality_k1_se                   no printer profile of 0.4 mm with one nozzle under this name
@@ -181,6 +196,8 @@ creality_k2_pro                  no printer profile of 0.4 mm with one nozzle un
 creality_k2_se                   no printer profile of 0.4 mm with one nozzle under this name
 creality_sparkx_i7               no printer profile of 0.4 mm with one nozzle under this name
 elegoo_centauri_carbon           no printer profile of 0.4 mm with one nozzle under this name
+elegoo_centauri_carbon_2         no printer profile of 0.4 mm under this name
+elegoo_orangestorm_giga          no printer profile of 0.4 mm under this name
 flashforge_ad5x                  no printer profile of 0.4 mm with one nozzle under this name
 flashforge_adventurer_5m         no printer profile of 0.4 mm with one nozzle under this name
 flashforge_adventurer_5m_pro     no printer profile of 0.4 mm with one nozzle under this name
@@ -193,6 +210,7 @@ prusa_core_one_plus              no printer profile of 0.4 mm with one nozzle un
 prusa_mini_plus                  no printer profile of 0.4 mm with one nozzle under this name
 prusa_mk4s                       no printer profile of 0.4 mm with one nozzle under this name
 prusa_xl_plus                    no printer profile of 0.4 mm with one nozzle under this name
+prusa_xl_plus_5_toolhead         no printer profile of 0.4 mm under this name
 qidi_max4                        no printer profile of 0.4 mm with one nozzle under this name
 qidi_plus4                       no printer profile of 0.4 mm with one nozzle under this name
 qidi_plus5                       no printer profile of 0.4 mm with one nozzle under this name
@@ -216,7 +234,7 @@ ultimaker_s8                     no printer profile of 0.4 mm with one nozzle un
 
 Printers of the user (Local Custom) never have a name (EXP_016).
 
-Not taken although a profile with a near name exists (the name is not clear; to check with the maker before an addition): bambu_h2c (two nozzles in the slicer), prusa_core_one_plus, prusa_core_one_l_plus, prusa_mini_plus, prusa_xl_plus (profiles without "+"), prusa_mk4s in OrcaSlicer (no process profile found), qidi_max4, qidi_plus4, qidi_plus5 (profiles "Qidi X-Max 4", "Qidi X-Plus 4", "Qidi X-Plus 5"), raise3d_pro3, raise3d_pro3_plus (profiles for the left, right or both heads), snapmaker_j1, snapmaker_u1 (profiles "(0.4 nozzle)" with several heads), ultimaker_s5 (two profiles).
+Not taken although a profile with a near name exists (the name is not clear; to check with the maker before an addition): prusa_core_one_plus, prusa_core_one_l_plus, prusa_mini_plus, prusa_xl_plus (profiles without "+"), prusa_mk4s in OrcaSlicer (no process profile found), qidi_max4, qidi_plus4, qidi_plus5 (profiles "Qidi X-Max 4", "Qidi X-Plus 4", "Qidi X-Plus 5"), raise3d_pro3, raise3d_pro3_plus (profiles for the left, right or both heads), snapmaker_j1, snapmaker_u1 (profiles "(0.4 nozzle)" with several heads), ultimaker_s5 (two profiles).
 
 ## Cura
 
@@ -278,6 +296,7 @@ anycubic_kobra2_plus             a printer with a near name only (another model)
 anycubic_kobra2_pro              a printer with a near name only (another model): not taken
 anycubic_kobra3                  a printer with a near name only (another model): not taken
 anycubic_kobra3_max              a printer with a near name only (another model): not taken
+anycubic_kobra4                  no visible definition of Cura 5.13.0 under this brand and model
 anycubic_kobra_s1_max            a printer with a near name only (another model): not taken
 anycubic_kobra_x                 no visible definition of Cura 5.13.0 under this brand and model
 artillery_sidewinder_x4_plus     a printer with a near name only (another model): not taken
@@ -285,12 +304,16 @@ artillery_sidewinder_x4_pro      a printer with a near name only (another model)
 bambu_a1                         no visible definition of Cura 5.13.0 under this brand and model
 bambu_a1_mini                    no visible definition of Cura 5.13.0 under this brand and model
 bambu_h2c                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_h2d                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_h2s                        no visible definition of Cura 5.13.0 under this brand and model
 bambu_p1p                        no visible definition of Cura 5.13.0 under this brand and model
 bambu_p1s                        no visible definition of Cura 5.13.0 under this brand and model
+bambu_p2s                        no visible definition of Cura 5.13.0 under this brand and model
 bambu_x1c                        no visible definition of Cura 5.13.0 under this brand and model
 creality_ender3_neo              no visible definition of Cura 5.13.0 under this brand and model
 creality_ender3_v3               no visible definition of Cura 5.13.0 under this brand and model
 creality_ender3_v3_plus          no visible definition of Cura 5.13.0 under this brand and model
+creality_ender3_v4               no visible definition of Cura 5.13.0 under this brand and model
 creality_ender5_max              no visible definition of Cura 5.13.0 under this brand and model
 creality_hi                      no visible definition of Cura 5.13.0 under this brand and model
 creality_k1                      a printer with a near name only (another model): not taken
@@ -301,6 +324,8 @@ creality_k2_plus                 no visible definition of Cura 5.13.0 under this
 creality_k2_pro                  no visible definition of Cura 5.13.0 under this brand and model
 creality_k2_se                   no visible definition of Cura 5.13.0 under this brand and model
 creality_sparkx_i7               no visible definition of Cura 5.13.0 under this brand and model
+elegoo_centauri_carbon_2         no visible definition of Cura 5.13.0 under this brand and model
+elegoo_orangestorm_giga          no visible definition of Cura 5.13.0 under this brand and model
 flashforge_ad5x                  no visible definition of Cura 5.13.0 under this brand and model
 flashforge_adventurer_5m         no visible definition of Cura 5.13.0 under this brand and model
 flashforge_adventurer_5m_pro     no visible definition of Cura 5.13.0 under this brand and model
@@ -312,6 +337,7 @@ prusa_core_one_plus              no visible definition of Cura 5.13.0 under this
 prusa_mini_plus                  no visible definition of Cura 5.13.0 under this brand and model
 prusa_mk4s                       no visible definition of Cura 5.13.0 under this brand and model
 prusa_xl_plus                    no visible definition of Cura 5.13.0 under this brand and model
+prusa_xl_plus_5_toolhead         no visible definition of Cura 5.13.0 under this brand and model
 qidi_max4                        no visible definition of Cura 5.13.0 under this brand and model
 qidi_plus4                       no visible definition of Cura 5.13.0 under this brand and model
 qidi_plus5                       no visible definition of Cura 5.13.0 under this brand and model

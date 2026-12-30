@@ -32,7 +32,7 @@
 import { ListChecks, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 
-import { formatQuantity } from "../../i18n/NumberFormatter";
+import { formatNumber, formatQuantity } from "../../i18n/NumberFormatter";
 import {
   EXPORTED_SLICERS,
   SLICER_NAMES,
@@ -60,6 +60,7 @@ import {
 } from "../components/ui/dialog";
 import { useTranslation } from "../hooks/useTranslation";
 import { getDisplayNames } from "../sidebar/objectNames";
+import { useSlotColorName } from "../sidebar/ProjectFilamentsSection";
 import { presetKey } from "../sidebar/RecommendationSection";
 import { isolateName } from "../sidebar/userPresets";
 
@@ -422,6 +423,17 @@ function Report(): JSX.Element | null {
   const slicer = SLICER_NAMES[report.slicer];
   const model = report.files[0];
   const steps: string[] = [];
+  // Lot 190 (Q27 A): one line per slot of the filaments
+  const slotSteps = (key: string): string[] =>
+    report.filamentSlots.map((slot) =>
+      t(slot.profile ? `${key}Profile` : key, {
+        number: formatNumber(slot.slot, language),
+        material: slot.material,
+        color: slot.colorName,
+        profile: slot.profile ?? "",
+        slicer,
+      }),
+    );
 
   if (report.slicer === "prusaslicer") {
     // PrusaSlicer (lot 119): the profiles of PrusaSlicer, then the 3MF
@@ -433,6 +445,15 @@ function Report(): JSX.Element | null {
         material: report.material,
       }),
     );
+
+    if (report.filamentSlots.length > 0) {
+      steps.push(
+        t("export.step.prusaSlots", {
+          count: formatNumber(report.filamentSlots.length, language),
+        }),
+        ...slotSteps("export.step.slot"),
+      );
+    }
 
     if (report.manualSettings.length > 0) {
       steps.push(t("export.step.prusaManual"));
@@ -465,13 +486,30 @@ function Report(): JSX.Element | null {
       steps.push(t("export.step.curaSelectProfile", profile));
     }
 
+    steps.push(...slotSteps("export.step.curaSlot"));
+
     steps.push(t("export.step.curaOpenFile", { file: model }));
   } else {
     // OrcaSlicer, Bambu Studio. Lot 181 (decision 187, Q21 A): one file to
     // import (the filament), a process of the slicer chosen
     const process = report.processProfile ?? "";
 
-    if (report.presetName && report.printerProfile) {
+    const filamentFiles = report.files.slice(1);
+
+    if (report.presetName && report.printerProfile && filamentFiles.length > 1) {
+      steps.push(
+        t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
+        t("export.step.importConfigs", {
+          count: formatNumber(filamentFiles.length, language),
+          files: filamentFiles.join(", "),
+        }),
+        t("export.step.selectPrinterProcess", {
+          printer: report.printerProfile,
+          process,
+        }),
+        ...slotSteps("export.step.slot"),
+      );
+    } else if (report.presetName && report.printerProfile) {
       steps.push(
         t("export.step.addPrinter", { slicer, printer: report.printerProfile }),
         t("export.step.importConfig", { file: report.files[1] }),
@@ -491,6 +529,10 @@ function Report(): JSX.Element | null {
       );
     } else {
       steps.push(t("export.step.choosePrinter"));
+    }
+
+    if (report.slicer === "bambustudio" && report.filamentSlots.length > 0) {
+      steps.push(t("export.step.bambuSync"));
     }
 
     steps.push(t("export.step.openProject", { file: model }));
@@ -664,6 +706,13 @@ export default function ExportDialog(): JSX.Element {
       SlicerExportService.setNames(namesOf(objects));
     }
   }, [open, objects]);
+
+  // Lot 190: the names of the colors of the slots, in the language shown
+  const colorName = useSlotColorName();
+
+  useEffect(() => {
+    SlicerExportService.setColorNames(colorName);
+  }, [colorName]);
 
   const close = (): void => {
     SlicerExportService.closeWindow();

@@ -130,6 +130,8 @@ test("right click on an object not selected: selected, its menu, Duplicate", asy
     en["tools.optimizeOrientation"],
     en["tools.optimizeTimeMaterial"],
     en["contextMenu.preset"],
+    // Filament of the selected objects (lot 190, Q17 A)
+    en["contextMenu.filament"],
     en["transform.centerOnBed"],
     en["contextMenu.resetRotationScale"],
     en["tools.recomputeAnalysis"],

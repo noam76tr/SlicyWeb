@@ -26,6 +26,7 @@
 import fs from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
 
 import en from "../../public/locales/en.json";
 import { cubeStl, openTab } from "../e2e/fixtures";
@@ -311,4 +312,49 @@ test("closing with changes: the question of the browser only; the copy of the au
   await expect(second.locator("[data-unsaved-changes]")).toHaveCount(0);
 
   expect(firstErrors).toEqual([]);
+});
+
+test("two filaments on the site (lot 190, Q37 A): right click > Filament > 2, export to Cura with the extruder", async ({
+  page,
+}) => {
+  const errors = consoleErrors(page);
+  await openSite(page);
+  await importCube(page);
+  await openTab(page, "printer");
+  await page.getByLabel(en["printer.selector"]).selectOption("ultimaker_s5");
+  await page.getByLabel(en["material.selector"]).selectOption("pla");
+  await page.locator("[data-slot-add]").click();
+  await expect(page.locator("[data-filament-slot]")).toHaveCount(2);
+
+  await page
+    .getByRole("list", { name: en["objects.title"] })
+    .locator("[data-object-row]")
+    .first()
+    .click({ button: "right" });
+  await page.locator('[data-context-submenu="filament"]').click();
+  await page.locator('[data-context-menu="filament"] [data-filament-choice="2"]').click();
+  await openTab(page, "object");
+  await expect(page.locator("[data-object-filament-select]")).toHaveValue("2");
+
+  const models: string[] = [];
+  page.on("download", async (download) => {
+    if (download.suggestedFilename().endsWith(".3mf")) {
+      const file = await download.path();
+      models.push(
+        strFromU8(unzipSync(fs.readFileSync(file))["3D/3dmodel.model"]),
+      );
+    }
+  });
+
+  await page.keyboard.press("Control+e");
+  const dialog = page.locator("[data-export-window]");
+  await expect(dialog).toBeVisible();
+  await dialog.locator('[data-export-slicer="cura"]').check();
+  await expect(dialog.locator("[data-export-confirm]")).toBeEnabled();
+  await dialog.locator("[data-export-confirm]").click();
+  await expect(dialog.locator("[data-export-report]")).toBeVisible();
+  await expect.poll(() => models.length).toBe(1);
+  expect(models[0]).toMatch(/cura:extruder_nr" preserve="true" type="xs:string">1</);
+
+  expect(errors).toEqual([]);
 });

@@ -35,7 +35,7 @@ import type { Material } from "../types/Material";
 import type { PrintPreset } from "../types/PrintPreset";
 import type { Printer } from "../types/Printer";
 import type { PrintSettings } from "../types/PrintSettings";
-import type { Recommendation } from "../types/Recommendation";
+import type { FilamentValues, Recommendation } from "../types/Recommendation";
 
 import { DecisionEngine, isWarpFamily } from "./DecisionEngine";
 import { ValidationEngine } from "./ValidationEngine";
@@ -131,6 +131,42 @@ export class RecommendationEngine {
 
   private readonly recommendationBuilder =
     new RecommendationBuilder();
+
+  /**
+   * Values of the filament profile of one slot of the filaments (Phase 20,
+   * lot 190, Q27 A, Q33 A): temperatures (at most those of the printer), cooling
+   * and retraction of its material and filament, by the same rules as a
+   * recommendation (steps 4 and 5). Null when a value is not known.
+   */
+  public filamentValues(
+    printer: Printer,
+    material: Material,
+    filament: Filament | null,
+  ): FilamentValues | null {
+    const nozzle = this.decisionEngine.temperature("nozzle", material, filament);
+    const bed = this.decisionEngine.temperature("bed", material, filament);
+    const cooling = this.decisionEngine.cooling(material.category, filament);
+
+    if (nozzle === null || bed === null || cooling === null) {
+      return null;
+    }
+
+    const capped = (value: number, max: number | null): number =>
+      max === null ? value : Math.min(value, max);
+
+    return {
+      temperature: {
+        nozzle: capped(nozzle.value, printer.thermal.maxNozzleTemp),
+        bed: capped(bed.value, printer.thermal.maxBedTemp),
+      },
+      cooling,
+      retraction: this.decisionEngine.retraction(
+        printer,
+        material.category,
+        filament,
+      ).retraction,
+    };
+  }
 
   /**
    * Generates the recommendation of one object.

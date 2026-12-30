@@ -41,6 +41,7 @@ import {
   SINK_CUT_COLOR,
   SINK_CUT_LIFT_MM,
 } from "../constants/ViewportConstants";
+import { usedSlot } from "../constants/FilamentSlotConstants";
 import { GeometryRegistry } from "../scene/GeometryRegistry";
 import { plateCrossing, sinkDepth } from "../scene/MeshCut";
 import { objectMatrix } from "../scene/ObjectTransform";
@@ -216,6 +217,12 @@ export class ObjectRenderer {
     clippingPlanes: PLATE_CLIP,
   });
 
+  /**
+   * Material of each color of the slots of the filaments (Phase 20, lot
+   * 190, Q17 A): the object, or each part, in the color of its slot
+   */
+  private readonly slotMaterials = new Map<string, THREE.MeshStandardMaterial>();
+
   /** Red triangles of each object, built from these triangle indices */
   private readonly overhangs = new Map<
     string,
@@ -256,12 +263,15 @@ export class ObjectRenderer {
   /**
    * Brings the meshes in line with the objects of the scene; the selected
    * objects (one or several) are shown in the accent color, the objects
-   * out of the build volume in orange (bright when selected).
+   * out of the build volume in orange (bright when selected), the others
+   * in the color of the slot of their filament, each part in the color of
+   * its slot (lot 190).
    */
   public sync(
     objects: Object3D[],
     selectedObjectIds: string[],
     outsideObjectIds: string[] = [],
+    slotColors: readonly string[] = [],
   ): void {
     const present = new Set<string>();
     const selected = new Set(selectedObjectIds);
@@ -303,7 +313,7 @@ export class ObjectRenderer {
           : this.outsideMaterial
         : isSelected
           ? this.selectedMaterial
-          : this.material;
+          : this.colorMaterial(object, geometry, slotColors);
       this.syncCut(object, geometry);
     }
 
@@ -319,6 +329,58 @@ export class ObjectRenderer {
         this.removeCut(objectId);
       }
     }
+  }
+
+  /** Material of a color of a slot, made once */
+  private slotMaterial(color: string): THREE.MeshStandardMaterial {
+    let material = this.slotMaterials.get(color);
+
+    if (!material) {
+      material = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.6,
+        metalness: 0.05,
+        clippingPlanes: PLATE_CLIP,
+      });
+      this.slotMaterials.set(color, material);
+    }
+
+    return material;
+  }
+
+  /**
+   * The object in the color of its slot; an object with parts gets one
+   * group of triangles per part, each in the color of the slot of the part
+   */
+  private colorMaterial(
+    object: Object3D,
+    geometry: THREE.BufferGeometry,
+    slotColors: readonly string[],
+  ): THREE.Material | THREE.Material[] {
+    if (slotColors.length === 0) {
+      return this.material;
+    }
+
+    const colorOf = (slot: number | undefined): THREE.MeshStandardMaterial =>
+      this.slotMaterial(slotColors[usedSlot(slot, slotColors.length) - 1]);
+
+    if (!object.parts) {
+      return colorOf(object.filamentSlot);
+    }
+
+    const key = object.parts
+      .map((part) => `${part.triangleStart}:${part.triangleCount}`)
+      .join(",");
+
+    if (geometry.userData.partGroups !== key) {
+      geometry.clearGroups();
+      object.parts.forEach((part, index) => {
+        geometry.addGroup(part.triangleStart * 3, part.triangleCount * 3, index);
+      });
+      geometry.userData.partGroups = key;
+    }
+
+    return object.parts.map((part) => colorOf(part.filamentSlot));
   }
 
   /** Line of the cut of a sunk object at the level of the plate (Q9 A) */
@@ -568,5 +630,11 @@ export class ObjectRenderer {
     this.outsideSelectedMaterial.dispose();
     this.overhangMaterial.dispose();
     this.supportMaterial.dispose();
+
+    for (const material of this.slotMaterials.values()) {
+      material.dispose();
+    }
+
+    this.slotMaterials.clear();
   }
 }

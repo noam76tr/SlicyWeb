@@ -155,7 +155,7 @@ describe("ProjectManager (save and open, Q6 A)", { timeout: FILE_TEST_TIMEOUT_MS
     expect(opened.project.preset).toBeNull();
     expect(opened.project.settings).toEqual({});
     // Lot 182 (Q4 A): WYPROJ 3.1.0
-    expect(opened.project.version).toBe("3.1.0");
+    expect(opened.project.version).toBe("3.2.0");
   });
 
   it("keeps projectId and createdAt at each save; updatedAt changes", async () => {
@@ -331,7 +331,7 @@ describe("Files refused (Q16 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
     const manager = new ProjectManager();
 
     for (const [version, newer] of [
-      ["3.2.0", true],
+      ["3.3.0", true],
       ["4.0.0", true],
       ["2.0.0", false],
     ] as const) {
@@ -348,7 +348,7 @@ describe("Files refused (Q16 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
         expect((error as ProjectError).code).toBe("PROJ_003");
         expect((error as ProjectError).params).toEqual({
           fileVersion: version,
-          supportedVersion: "3.1.0",
+          supportedVersion: "3.2.0",
           newer,
         });
       }
@@ -554,7 +554,7 @@ describe("Zones of support changed by the user (Phase 19, lot 182, Q4 A)", { tim
     },
   };
 
-  it("writes WYPROJ 3.1.0 and keeps the zones changed of each object", async () => {
+  it("writes WYPROJ 3.2.0 (lot 190) and keeps the zones changed of each object", async () => {
     const manager = new ProjectManager();
     const filePath = path.join(folder, "cube.wyproj");
     const saved = content();
@@ -565,7 +565,7 @@ describe("Zones of support changed by the user (Phase 19, lot 182, Q4 A)", { tim
     const file = JSON.parse(fs.readFileSync(filePath, "utf8"));
     const opened = await manager.open(filePath);
 
-    expect(file.version).toBe("3.1.0");
+    expect(file.version).toBe("3.2.0");
     expect(opened.project.scene.objects[0].supportEdits).toEqual(edits);
     expect(opened.project.scene.objects[1].supportEdits).toBeUndefined();
     expect("supportEdits" in file.project.scene.objects[1]).toBe(false);
@@ -592,5 +592,75 @@ describe("Zones of support changed by the user (Phase 19, lot 182, Q4 A)", { tim
 
     expect(await codeOf(new ProjectManager().open(key))).toBe("PROJ_002");
     expect(await codeOf(new ProjectManager().open(field))).toBe("PROJ_002");
+  });
+});
+
+describe("Filaments of the project (Phase 20, lot 190, Q16 A, Q20 A)", { timeout: FILE_TEST_TIMEOUT_MS }, () => {
+  const slots = (saved: ReturnType<typeof content>) => [
+    { color: "#B4B8C0", colorName: null, material: saved.material, filament: saved.filament },
+    { color: "#2E7DD7", colorName: "Bleu nuit", material: saved.material, filament: null },
+  ];
+
+  it("writes WYPROJ 3.2.0 with the slots, the slot of each object and its parts", async () => {
+    const manager = new ProjectManager();
+    const filePath = path.join(folder, "robot.wyproj");
+    const saved = content();
+
+    saved.filamentSlots = slots(saved);
+    saved.objects[0] = {
+      ...saved.objects[0],
+      filamentSlot: 2,
+      parts: [
+        { name: "Body", triangleStart: 0, triangleCount: 10, filamentSlot: 1 },
+        { name: null, triangleStart: 10, triangleCount: 2, filamentSlot: 2 },
+      ],
+    };
+
+    await manager.save(filePath, saved, null);
+
+    const file = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const opened = await manager.open(filePath);
+
+    expect(file.version).toBe("3.2.0");
+    expect(opened.project.filamentSlots?.map((slot) => [slot.color, slot.colorName])).toEqual([
+      ["#B4B8C0", null],
+      ["#2E7DD7", "Bleu nuit"],
+    ]);
+    expect(opened.project.scene.objects[0].filamentSlot).toBe(2);
+    expect(opened.project.scene.objects[0].parts?.map((part) => part.filamentSlot)).toEqual([1, 2]);
+    // Slot 1: nothing written for the object
+    expect("filamentSlot" in file.project.scene.objects[1]).toBe(false);
+  });
+
+  it("opens a project of WYPROJ 3.1.0 (lot 189 or before): one slot, the material of the project", async () => {
+    const filePath = await changedFile((file) => {
+      file.version = "3.1.0";
+      file.project.version = "3.1.0";
+      delete (file.project as Record<string, unknown>).filamentSlots;
+    });
+    const opened = await new ProjectManager().open(filePath);
+
+    expect(opened.project.version).toBe("3.1.0");
+    expect(opened.project.filamentSlots).toHaveLength(1);
+    expect(opened.project.filamentSlots?.[0].material?.id).toBe(opened.project.material?.id);
+  });
+
+  it("refuses slots not valid (PROJ_002): an object of a slot missing, parts with a gap, a color", async () => {
+    const slot = await changedFile((file) => {
+      file.project.scene.objects[0].filamentSlot = 3;
+    });
+    const gap = await changedFile((file) => {
+      file.project.scene.objects[0].parts = [
+        { name: null, triangleStart: 0, triangleCount: 5, filamentSlot: 1 },
+        { name: null, triangleStart: 6, triangleCount: 6, filamentSlot: 1 },
+      ];
+    });
+    const color = await changedFile((file) => {
+      (file.project.filamentSlots as { color: string }[])[0].color = "gray";
+    });
+
+    expect(await codeOf(new ProjectManager().open(slot))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(gap))).toBe("PROJ_002");
+    expect(await codeOf(new ProjectManager().open(color))).toBe("PROJ_002");
   });
 });

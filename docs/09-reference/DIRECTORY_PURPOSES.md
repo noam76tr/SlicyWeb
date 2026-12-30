@@ -2,7 +2,7 @@
 
 # DIRECTORY PURPOSES
 
-Version: 2.21.0
+Version: 2.22.0
 
 Status: Approved  
 
@@ -398,6 +398,8 @@ They are on GitHub with the lot, for the reviewer of Noam. They describe a deliv
 | `PresetSection.tsx` | Print Preset section (Phase 15 lot 123, ADR-041, Q4 A): list "Automatic (<preset>)" then the 11 presets for one object, "Custom (from <preset>)" under it; through PrintSettingsService |
 | `SettingsDetails.tsx` | "Details" of the Recommendation section with the values that can be changed (lot 123, Q7 to Q11 A), the print speed shown only, "Back to the recommendation" |
 | `SupportZonesRow.tsx` | Line Supports of the Recommendation section (lot 182, Q24 to Q26 A): "Yes (type), zones: count, area" or "No", the hint while the Support Display is on, the message when the corrections no longer apply, "Back to the zones of SlicyWeb" |
+| `ProjectFilamentsSection.tsx` | Filaments of the project in the Printer tab (lot 190, ADR-050, Q17 A): slot 1 is the material and the filament of the project, the other slots with their material, filament and color; Add up to the filaments of the printer, the reason when it cannot; remove a slot (its objects go to slot 1) |
+| `ObjectFilamentSection.tsx` | Filament section of the Object tab (lot 190, Q17 A): the slot of the selected objects, "Several" when they differ, the slot of each part of a 3MF |
 | `ValueField.tsx` | One value of "Details" (lot 123): a number field with its unit (left to right, also in Hebrew) or a list; dot and ↺ for a value changed; "Lowered to … (limit)"; "Type a number." |
 | `renameStore.ts` | Object whose name is edited in its row of the Object Panel (lot 106): startRename (double-click, F2, context menu), renameSelection (one object selected), request counter that opens a collapsed Object Panel |
 
@@ -677,6 +679,7 @@ SupportOptimizer.ts, SpeedOptimizer.ts and MaterialOptimizer.ts (numbers without
 | `workers/stlParser.worker.ts` | Web Worker running StlParser, with progress messages (ADR-029) |
 | `ThreeMFParser.ts` | Parses 3MF files (fflate, fast-xml-parser): units, build items, components, Production extension; archive extraction limits; one object per build item (ADR-030); the plates of Bambu Studio and OrcaSlicer (lot 135) |
 | `ThreeMFPlates.ts` | Plates of a 3MF file of Bambu Studio or OrcaSlicer (lot 135, ADR-044; IMPORT_EXPORT_SPEC.md 3.10.0), pure: the plates of Metadata/model_settings.config, the plate of each object, an object on no plate with the first plate; plates not read (MF_005) |
+| `ThreeMFParts.ts` | Parts of an object of a 3MF file (lot 190, ADR-050, Q20 A; IMPORT_EXPORT_SPEC.md 3.13.0), pure: the components of OrcaSlicer and Bambu Studio and the volumes of PrusaSlicer, the extruder of each part, modifiers left out (MF_006, MF_007) |
 | `ThreeMFImporter.ts` | Reads a 3MF file (progress) and parses it in the Web Worker |
 | `ZipReader.ts` | Reads the central directory of a ZIP archive (data descriptor, Zip64) and decompresses the parts asked for, by chunks, stopped at their declared size; extraction limits (ADR-030) |
 | `workers/threeMfParser.worker.ts` | Web Worker running ThreeMFParser, with progress messages (ADR-030) |
@@ -1067,6 +1070,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `PresetLibraryService.ts` | Preset Library (Phase 15 lot 126, ADR-042): save as preset, update, rename, delete through preset:add, preset:update, preset:remove; the name proposed and its errors; the objects that use a preset |
 | `SlicerExportService.ts` | Export window (Phase 14 lot 117): slicer of the project, otherwise the last one (export.lastSlicer), otherwise OrcaSlicer; waits for the analyses and recommendations of the visible objects, checks the plate through export:slicer 150 ms after a change, Export… and the report, Show in folder; a slicer chosen marks the project modified and is saved in the settings |
 | `SupportZoneService.ts` | Plan of the supports of an object (lot 182, Q24 and Q25 A): zones of SlicyWeb with the corrections of the user while the placement is the same, click on a zone and Back to the zones of SlicyWeb (one action SUPPORT_ZONES each), refused during a gesture |
+| `FilamentSlotService.ts` | Filaments of the project (lot 190, ADR-050, Q16 to Q18 A): add and remove a slot, its material, filament and color; the slot of the selected objects and of a part, one action FILAMENT each; the slots a printer can take |
 | `StorageService.ts` | Storage service for the cache and the user settings |
 | `TransformService.ts` | The only way to change the transform of an object (fields, actions, gizmos): refuses invalid values, places the object on the plate (except the live steps of a rotation with the gizmo; a sunk object stays sunk while its rotation and scale do not change, lot 139), setPositionZ and sinkDepth of a sunk object, heightLimits and withHeightInLimits (lot 139, ADR-045), writes the object store; records each change for undo and redo (a gesture is one action), undo(), redo() (also of Delete and Duplicate through ObjectSnapshots, lot 100) groups of objects (moveGroup, rotateGroup, scaleGroup, setGroupSize, groupInfo); option actionType of applyMany: the orientations of the optimization recorded as one action OPTIMIZATION (Phase 11 lot 98); |
 | `ObjectEditService.ts` | Edit > Delete and Edit > Duplicate (lot 100): objects deleted as one history action DELETE; a copy of each object (new objectId, no analysis, Object Reference Rule 7, own geometry) placed as a block at a free place inside the plate, to the right of the group when free, otherwise the nearest one (lot 101, PlateLayout.findFreePlace; no free place or no printer: right of the group, 5 mm from it), selected, one action DUPLICATE; nothing during a gesture |
@@ -1111,6 +1115,7 @@ SessionRestorer.ts removed in Phase 13 (lot 111, Q22 A): a normal start opens an
 | `analysisStore.ts` | Zustand store for analysis state |
 | `analysisTaskStore.ts` | Zustand store of the computation of the analyses (Phase 9 lot 80): objects being analyzed or waiting, objects with a mesh not closed (ANA_002), messages ANA_001 and ANA_002, triangles beyond 45 degrees of the last analysis of each object (Overhang Display, lot 82), areas of the faces of each object (Phase 12 lot 108); not saved |
 | `filamentStore.ts` | Zustand store for filaments (list and selection) |
+| `filamentSlotStore.ts` | Zustand store of the slots after slot 1 of the project (lot 190), saved in the project |
 | `materialStore.ts` | Zustand store for materials (list and selection) |
 | `objectStore.ts` | Zustand store for 3D objects (list, selection of one or several objects, add, remove; several removed or put back at their place at once, lot 100) |
 | `presetStore.ts` | Zustand store for the list of the print presets (the selection of the application was removed in lot 123, ADR-041 Q27 A: the preset is chosen for each object, printSettings) |
@@ -1167,6 +1172,7 @@ No other store keeps a copy of a selection.
 |------|------|
 | `AnalysisConstants.ts` | Analysis constants (score ranges, risk and confidence levels, object categories) |
 | `CostConstants.ts` | Numbers of the estimation (line width factor 1.0, 45 degrees, speed factor 1.88: measured against Cura, lot 151), the 8 currencies, the currency of each language, decimals of a currency, limits of a price and a power (Phase 12, ADR-037) |
+| `FilamentSlotConstants.ts` | Slots and parts (lot 190): 64 slots and 1000 parts at most, the pattern of a color, the default colors of the slots |
 | `ApplicationConstants.ts` | Global application constants (name, version, language, theme, autosave) |
 | `PresetConstants.ts` | Preset constants (categories, infill patterns, support types without organic, adhesion, layer heights) |
 | `OptimizationConstants.ts` | Numbers of the orientation search (Phase 11 lot 97): candidates (1 %, 50 faces, 1 degree), convex hull of the candidates, weights of the Orientation Score, Reliability Rules (AI_ENGINE_SPEC.md 1.1.0, PERFORMANCE_SPEC.md 1.4.0) |
@@ -1691,6 +1697,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `gui/dialogs/filamentForm.test.ts` | Form of the Filament Manager: empty value and empty color = null (never 0), comma as decimal separator, required and invalid fields, fan over 100 %, maximum below its minimum, filament unchanged through the form (also in French and Hebrew, numbers with the separator of the language) |
 | `gui/dialogs/printerForm.test.ts` | Form of the Printer Manager: empty limit = null (never 0), comma as decimal separator, lists of nozzles and materials, required and invalid fields, default nozzle in the list, printer unchanged through the form; numbers shown with the separator of the language and read back unchanged in English, French and Hebrew |
 | `gui/hooks/UndoRedoShortcuts.test.ts` | Keys of undo and redo: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Cmd, AZERTY letter, Hebrew layout (key position), Alt and other keys ignored |
+| `importer/ThreeMFParts.test.ts` | Parts of a 3MF (lot 190): the export of OrcaSlicer and of PrusaSlicer read back with the extruder of each part; a modifier of PrusaSlicer left out |
 | `importer/ThreeMFPlates.test.ts` | Plates of a 3MF file of Bambu Studio and OrcaSlicer (lot 135, ADR-044): two plates read, an object on no plate with the first plate, one plate as before, plates not read (MF_005) with all the objects, each instance of an object, objects without triangles left out |
 | `i18n/NumberFormatter.test.ts` | Numbers in the format of the language: decimal separator (comma in French, point in English and Hebrew), 2 decimals at most, -0 shown as 0, digit grouping only for a value read, never in a field, ASCII minus sign in a field; values with a unit, isolated in Hebrew only (lot 89) |
 | `preset_engine/PresetLoading.test.ts` | The 11 presets of data/presets/: valid (PresetSchema, strict), values of Preset Values, id = category; field fanSpeed, support type organic, unknown field and wall count not whole refused; damaged file and invalid preset refused (SCH_001) without stopping the others; other source and duplicate id refused; preset:getAll returns the 11 presets |
@@ -1723,6 +1730,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `services/ProfileSync.test.ts` | Check of the profile repository: new index.json written then printers reloaded, once a day unless forced (also after a restart), damaged cache rebuilt, profiles older than the application never kept, failed download keeps the profiles (SYNC_002), repository without a published version (notPublished), cache not written (SYNC_001), one check at a time; cache used only when complete and unchanged, file name with a folder refused, tag of data/printers/index.json |
 | `services/PropertiesTab.test.ts` | Open tab of the Properties Panel (lot 95): Printer at start, tab chosen opened and never saved |
 | `services/SlicerExportProfile.test.ts` | Stable profile of Cura (lot 181, ADR-049, Q22 A): new the first time, unchanged with the same fingerprint, changed with another; the last profile first, 50 at most |
+| `services/FilamentSlotService.test.ts` | Filaments of the project (lot 190): add up to the printer, remove with the objects on slot 1, the slot of objects and parts, undo and redo |
 | `services/SupportZoneService.test.ts` | Corrections of the zones (lot 182): added and removed, ignored after a rotation, a scale or a sink (message), click on a zone and Back to the zones of SlicyWeb with undo and redo, refused during a gesture |
 | `services/UndoRedo.test.ts` | Undo and redo: one action per change and per gesture, redo cleared by a new action, 50 actions at most, object selected, object removed, no action when a field is left after an undo |
 | `services/TransformService.test.ts` | Transform changes: object always on the plate, scale with and without the lock, size in mm, Center On Bed, Reset actions, refused values; gesture state (isGestureActive, onGestureEnd); sunk object (lot 139): Position Z, limits, kept by a move, reset by a rotation or a scale, undo, locked, limits at the opening of a project |
@@ -1732,6 +1740,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 | `scene/MeshCut.test.ts` | Lot 139 (ADR-045): depth under the plate; a cube cut (area, volume, center), a square tube with its hole, an open mesh not closed, the segments of the cut |
 | `slicer_export/SinkExport.test.ts` | Lot 139: sunk object cut at the export (OrcaSlicer and Cura), only the part above the plate in the 3MF, depth in the report, EXP_018 for a cut not closed |
 | `slicer_export/SupportExport.test.ts` | Zones of support exported (lot 182): paint_supports and slic3rpe:custom_supports on the triangles kept, tree(manual) or normal(manual), support_material_auto 0, build plate only when no zone is on the part, nothing without zones or for a vase, the blockers of Cura and their settings, the sunk object, triangle indices refused by the request |
+| `slicer_export/FilamentSlotExport.test.ts` | A filament per object and part (lot 190): OrcaSlicer and Bambu Studio (extruders, one filament file per slot with its color), PrusaSlicer (volumes), Cura (extruder_nr on 2 heads, EXP_019 on one), EXP_020, a sunk object with parts |
 | `slicer_export/ExpertExport.test.ts` | Expert settings (lot 183): seam and scarf by category, ironing threshold and figurines, variable layers on a sphere and none on a cube, narrow stem and thin wall, small part, vase mode; the keys of OrcaSlicer, Bambu Studio, PrusaSlicer and Cura, the layer heights and ranges files, the adaptive layers of Cura and their own profile, the codes of the report |
 | `scene/PlateLayout.test.ts` | Lot 101: inside against an edge, outside in X, in Y, too high; Arrange in rows without contact, block centered, deepest first, new row toward the back, objects that do not fit to the right of the plate, block centered on the origin without a printer; free place of a copy (right, nearest, past a neighbour, none) |
 | `scene/ObjectTransform.test.ts` | Transform Rules (ADR-031): degrees, right-hand rule, order X then Y then Z around the plate axes, scale along the object axes, placement on the plate, 3MF export transform |
@@ -1769,6 +1778,7 @@ Run with Vitest (`npm test`, vitest.config.mts). One folder per source folder:
 
 | File | Role |
 |------|------|
+| `parts3mf.ts` | Builds a 3MF file with an object in parts and the extruder of each part (lot 190) |
 | `plates3mf.ts` | Builds a 3MF file as Bambu Studio and OrcaSlicer write it, with its plates in Metadata/model_settings.config (lot 135, ADR-044, Q17 A): cubes with their names, objects on no plate, a config written as is |
 | `profileSigning.ts` | Keys made for the tests and signed fake repositories (index.json.sig served next to each index.json) (lot 148) |
 
@@ -1791,6 +1801,7 @@ Run with Playwright (`npm run test:e2e`: builds the application, then starts it 
 |------|-------|
 | `fixtures.ts` | Starts the built application (dist/electron/main.js) in a new user data folder; writes the test files (STL cube); imports with the Import button; openTab() opens a tab of the Properties Panel (lot 93); killApp() kills the main process of SlicyWeb by its id read inside Electron and waits for its end (on Windows, Playwright starts Electron through cmd.exe, so app.process() is cmd.exe), startDirect() starts SlicyWeb without Playwright for a start that quits at once (lot 154 v4) |
 | `sink.spec.ts` | Sunk object (lot 139, ADR-045): Position Z typed, limits, line "Sunk by N mm", undo, greyed out for several objects; the project reopened; the export to OrcaSlicer: the line of the report and the 3MF read back (only the part above the plate) |
+| `filaments.spec.ts` | Filaments (lot 190): the reason on a printer with one filament; on an UltiMaker S5 two slots, right click > Filament, Ctrl+Z and Ctrl+Y, the export to Cura; a 3MF in parts on a Bambu Lab H2D and the export to OrcaSlicer with one filament file per slot |
 | `supports.spec.ts` | Support Display (lot 182): a mushroom with a small island; green zones, legend, Overhangs turned off; the line Supports; seen from below, a click on the cap removes its zone, Ctrl+Z and Ctrl+Y, Back to the zones of SlicyWeb, View > Show Supports; the export to OrcaSlicer painted, tree or normal (manual), build plate only |
 | `import-plates.spec.ts` | Plates of a 3MF file (lot 135, ADR-044): the window "This file has 2 plates" (plates, names, objects, all checked), Uncheck all, plate 2 alone, both plates; Cancel imports nothing from the file and the next file goes on; plates not read: all the objects and the warning MF_005 |
 | `analysis.spec.ts` | Analysis (Phase 9 lot 80): cube of 20 mm analyzed after the import (Up to date, 20 × 20 × 20 mm, 8 cm³, 24 cm², no overhang, no bridge, contact 4 cm², risk 0 Very low, status bar); analyzed again after a scale of 50 %; mesh not closed: ANA_002 over the viewport and in the section, closed; Tools menu and Analyze button disabled without object, Recompute Analysis; "Select a single object" for two objects |

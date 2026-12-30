@@ -35,6 +35,12 @@
  *   config) give the plate of each object (lot 135, ADR-044, KI-019;
  *   ThreeMFPlates.ts); a part of plates that cannot be read gives the
  *   warning MF_005, and the objects are imported together as before.
+ * - the parts of each object and their extruder (Phase 20, lot 190,
+ *   ADR-050, Q20 A; ThreeMFParts.ts): each mesh of a component is a part,
+ *   in the order of the triangles; the settings of OrcaSlicer, Bambu
+ *   Studio (model_settings.config) and PrusaSlicer (Slic3r_PE_model.
+ *   config) give their name and their extruder, and the parts not printed
+ *   (modifiers, support blockers and enforcers) are left out (MF_006).
  *
  * Security (SECURITY_SPEC.md, 3MF Validation, 3MF Rejection Conditions,
  * Archive Extraction Limits):
@@ -75,6 +81,12 @@ import {
   type PlateReading,
   type ThreeMFPlate,
 } from "./ThreeMFPlates";
+import {
+  collectObjectSettings,
+  partRanges,
+  PRUSA_PARTS_PART,
+  type ObjectSetting,
+} from "./ThreeMFParts";
 import { extractZipParts, readZipDirectory } from "./ZipReader";
 
 /** One object of the 3MF file (one build item), millimeters */
@@ -84,6 +96,24 @@ export interface ThreeMFObject extends TriangleData {
 
   /** Name of the object in the file (attribute name); null when none */
   name: string | null;
+
+  /** Extruder of the object in the settings of a slicer (from 1), or null */
+  extruder: number | null;
+
+  /**
+   * Its parts (lot 190), two or more, in the order of the triangles; null:
+   * one part
+   */
+  parts: ThreeMFPart[] | null;
+}
+
+/** A part of an object (lot 190, Q20 A) */
+export interface ThreeMFPart {
+  name: string | null;
+  triangleStart: number;
+  triangleCount: number;
+  /** Extruder of the part (from 1); null: the extruder of the object */
+  extruder: number | null;
 }
 
 export interface ThreeMFParseResult {
@@ -98,6 +128,9 @@ export interface ThreeMFParseResult {
 
   /** The plates of the file could not be read: warning MF_005 */
   platesUnread: boolean;
+
+  /** Parts not printed left out (modifiers…): warning MF_006 (lot 190) */
+  partsSkipped: number;
 }
 
 /** Progress callback: fraction from 0 to 1 */
@@ -295,7 +328,9 @@ export function parse3mf(
 
   const objects: ThreeMFObject[] = [];
   const plateItems: PlateItem[] = [];
+  const settings = readObjectSettings(parts);
   let built = 0;
+  let partsSkipped = 0;
 
   for (const { item, triangles } of items) {
     plateItems.push({
@@ -310,6 +345,8 @@ export function parse3mf(
     const collector = new TriangleCollector(triangles, "MF_003");
     const counter = { vertices: 0 };
     const matrix = multiply(item.transform, scaleMatrix(scale));
+    const setting = settings.get(item.objectId);
+    const emitted: ThreeMFPart[] = [];
 
     emitObject(
       item.path ?? rootName,
@@ -318,7 +355,23 @@ export function parse3mf(
       getModel,
       collector,
       counter,
+      {
+        setting,
+        objectId: item.objectId,
+        parts: emitted,
+        skip: () => {
+          partsSkipped += 1;
+        },
+      },
     );
+
+    // Only parts left out: nothing of this object to print
+    if (collector.count === 0) {
+      plateItems[plateItems.length - 1].objectIndex = null;
+      continue;
+    }
+
+    const objectParts = emitted.filter((part) => part.triangleCount > 0);
 
     objects.push({
       ...collector.data(),
@@ -328,6 +381,8 @@ export function parse3mf(
         item.objectId,
         item.path ?? rootName,
       ).name,
+      extruder: setting?.extruder ?? null,
+      parts: objectParts.length >= 2 ? objectParts : null,
     });
     built += triangles;
     onProgress(
@@ -344,7 +399,44 @@ export function parse3mf(
 
   onProgress(1);
 
-  return { objects, plates: reading.plates, platesUnread: reading.unread };
+  return {
+    objects,
+    plates: reading.plates,
+    platesUnread: reading.unread,
+    partsSkipped,
+  };
+}
+
+/**
+ * The settings of the objects of OrcaSlicer, Bambu Studio or PrusaSlicer
+ * (ThreeMFParts.ts, lot 190): settings that cannot be read are ignored,
+ * each object is then one part, as before
+ */
+function readObjectSettings(
+  parts: Map<string, Uint8Array>,
+): Map<string, ObjectSetting> {
+  for (const name of [PLATES_PART, PRUSA_PARTS_PART]) {
+    const bytes = parts.get(name);
+
+    if (!bytes) {
+      continue;
+    }
+
+    try {
+      const text = decode(name, bytes);
+      const read = collectObjectSettings((handler) =>
+        readXml(name, text, handler),
+      );
+
+      if (read.size > 0) {
+        return read;
+      }
+    } catch {
+      // Ignored: one part per object
+    }
+  }
+
+  return new Map();
 }
 
 /**
@@ -394,7 +486,8 @@ function unzip(
         lower.endsWith(".rels") ||
         lower.endsWith(".model") ||
         lower === "[content_types].xml" ||
-        lower === PLATES_PART
+        lower === PLATES_PART ||
+        lower === PRUSA_PARTS_PART
       );
     },
     { maxPartBytes: MAX_PART_BYTES, maxTotalBytes: MAX_TOTAL_BYTES },
@@ -825,6 +918,15 @@ function countTriangles(
   return count;
 }
 
+/** The parts of the object of a build item being written (lot 190) */
+interface PartTracker {
+  setting: ObjectSetting | undefined;
+  /** Object of the build item */
+  objectId: string;
+  parts: ThreeMFPart[];
+  skip: () => void;
+}
+
 /** Writes the triangles of an object (and its components) with a transform */
 function emitObject(
   partName: string,
@@ -833,6 +935,7 @@ function emitObject(
   getModel: ModelGetter,
   collector: TriangleCollector,
   counter: { vertices: number },
+  tracker: PartTracker,
 ): void {
   const object = resolve(getModel(partName), objectId, partName);
 
@@ -841,8 +944,32 @@ function emitObject(
   }
 
   if (object.mesh) {
-    emitMesh(object.mesh, matrix, collector);
-    counter.vertices += object.mesh.vertexCount;
+    // Lot 190: the parts of this mesh (all of it without settings)
+    const { ranges, skipped } = partRanges(
+      tracker.setting,
+      objectId,
+      tracker.objectId,
+      object.mesh.triangleCount,
+      object.name,
+    );
+
+    for (let i = 0; i < skipped; i += 1) tracker.skip();
+
+    for (const range of ranges) {
+      const start = collector.count;
+
+      emitMesh(object.mesh, matrix, collector, range.from, range.to);
+      tracker.parts.push({
+        name: range.name,
+        triangleStart: start,
+        triangleCount: collector.count - start,
+        extruder: range.extruder,
+      });
+    }
+
+    if (ranges.length > 0) {
+      counter.vertices += object.mesh.vertexCount;
+    }
   }
 
   for (const component of object.components) {
@@ -853,6 +980,7 @@ function emitObject(
       getModel,
       collector,
       counter,
+      tracker,
     );
   }
 }
@@ -861,6 +989,8 @@ function emitMesh(
   mesh: MeshData,
   m: Matrix,
   collector: TriangleCollector,
+  from = 0,
+  to = mesh.triangleCount,
 ): void {
   // A mirror transform reverses the winding: keep normals outward
   const determinant =
@@ -872,7 +1002,7 @@ function emitMesh(
   const t = mesh.triangles;
   const triangle = new Array<number>(9);
 
-  for (let i = 0; i < mesh.triangleCount; i += 1) {
+  for (let i = from; i < to; i += 1) {
     for (let k = 0; k < 3; k += 1) {
       const corner = mirrored && k > 0 ? 3 - k : k;
       const index = t[i * 3 + corner] * 3;

@@ -2,7 +2,7 @@
 
 # FILE STRUCTURE
 
-Version: 2.22.0
+Version: 2.23.0
 
 Status: Approved
 
@@ -428,6 +428,8 @@ src/gui/
 │   ├── PrinterSection.tsx     = Printer section of the Properties Panel (Phase 7)
 │   ├── MaterialSection.tsx    = Material section of the Properties Panel (Phase 8)
 │   ├── FilamentSection.tsx    = Filament section of the Properties Panel (Phase 8)
+│   ├── ProjectFilamentsSection.tsx = Filaments of the project of the Printer tab: slots, colors, add and remove (lot 190, ADR-050)
+│   ├── ObjectFilamentSection.tsx = Filament section of the Object tab: slot of the object and of each part (lot 190, ADR-050)
 │   ├── AnalysisSection.tsx    = Analysis section of the Properties Panel (Phase 9)
 │   ├── RecommendationSection.tsx = Recommendation section of the Properties Panel (Phase 10)
 │   ├── PresetSection.tsx      = Print Preset section: list Automatic and the 11 presets (Phase 15)
@@ -676,6 +678,7 @@ src/importer/
 ├── ThreeMFImporter.ts
 ├── ThreeMFParser.ts           = 3MF parser with fflate and fast-xml-parser (no DOM, ADR-030)
 ├── ThreeMFPlates.ts           = plates of Bambu Studio and OrcaSlicer, pure (lot 135, ADR-044)
+├── ThreeMFParts.ts            = parts of an object of a 3MF and their extruders, pure (lot 190, ADR-050)
 ├── ZipReader.ts               = ZIP central directory, parts decompressed by chunks with limits
 ├── ImportRunner.ts            = file reading with progress, parser worker, cancel (STL and 3MF)
 ├── ImportManager.ts
@@ -840,7 +843,7 @@ src/slicer_export/
 
 ├── SlicerExportManager.ts     = mapping file of each family read once (EXP_005), check, export, files written through temporary files (EXP_006) (Phase 14, ADR-040)
 ├── ExportValidator.ts         = Validation Rules: EXP_001, EXP_003, EXP_004, EXP_013, EXP_014
-├── SettingsMapper.ts          = settings of each object and of the plate with the names of the slicer, profile names, EXP_007 to EXP_016
+├── SettingsMapper.ts          = settings of each object and of the plate with the names of the slicer, profile names, EXP_007 to EXP_016, a filament profile per slot (lot 190)
 ├── BambuFamilyExporter.ts     = 3MF and the two profiles of OrcaSlicer and Bambu Studio
 ├── CuraSettingsMapper.ts      = settings of each object and of the plate with the names of Cura, plate rules of Cura (lot 118)
 ├── CuraFamilyExporter.ts      = 3MF with the settings cura:* of each object and the profile .curaprofile of Cura (lot 118)
@@ -880,6 +883,7 @@ src/services/
 ├── AnalysisService.ts         = automatic analysis, Tools menu, validation and storage of the results (Phase 9)
 ├── FilamentService.ts
 ├── FilamentSystemService.ts   = filament systems of the printers in the main process, SCH_001 (lot 189, ADR-050)
+├── FilamentSlotService.ts     = filaments of the project and of each object and part, one history action FILAMENT (lot 190, ADR-050)
 ├── FilamentCapacity.ts        = the line Filaments of the Printer section (lot 189, ADR-050)
 ├── MaterialService.ts
 ├── PrinterService.ts
@@ -917,6 +921,7 @@ src/services/
 src/state/
 
 ├── filamentStore.ts
+├── filamentSlotStore.ts       = filaments of the project after slot 1, saved in the project (lot 190)
 ├── presetStore.ts             = list of the presets (the selection of the application removed in Phase 15)
 ├── printSettingsMessageStore.ts = messages of the print settings over the viewport (Phase 15)
 ├── objectStore.ts
@@ -953,6 +958,7 @@ src/types/
 ├── Material.ts
 ├── Filament.ts
 ├── FilamentSystem.ts          = number of filaments of a printer (lot 189, ADR-050)
+├── FilamentSlot.ts            = filament of a slot of the project (lot 190, ADR-050)
 ├── PrintPreset.ts
 ├── Analysis.ts
 ├── Classification.ts
@@ -1010,6 +1016,7 @@ src/constants
 ├── AnalysisConstants.ts
 ├── ApplicationConstants.ts
 ├── CostConstants.ts           = numbers of the estimation, currencies (Phase 12)
+├── FilamentSlotConstants.ts   = limits of the slots and parts, default colors (lot 190)
 ├── ObjectConstants.ts         = longest name of an object, name kept for a text (lot 106, Phase 13)
 ├── PresetConstants.ts
 ├── RecommendationConstants.ts = numbers of the recommendation rules (Phase 10)
@@ -1067,6 +1074,7 @@ tests/
 │   │   └── hooks/
 │   │       └── UndoRedoShortcuts.test.ts = keys of undo and redo (Phase 6)
 │   ├── importer/
+│   │   ├── ThreeMFParts.test.ts = parts of a 3MF of OrcaSlicer and PrusaSlicer read back, modifier left out (lot 190)
 │   │   └── ThreeMFPlates.test.ts = plates of a 3MF file of Bambu Studio and OrcaSlicer, MF_005 (lot 135)
 │   ├── filament_systems/
 │   │   └── FilamentSystems.test.ts = data/filament-systems/, schema, service, line Filaments, SYNC_004 (lot 189)
@@ -1108,6 +1116,7 @@ tests/
 │   │   ├── exportTestData.ts = requests of an export made by the real engines (Phase 14)
 │   │   ├── SinkExport.test.ts = sunk object cut at the export, depth in the report, EXP_018 (lot 139)
 │   │   ├── SupportExport.test.ts = zones of support painted for OrcaSlicer and PrusaSlicer, manual type, build plate only, blockers of Cura (lot 182)
+│   │   ├── FilamentSlotExport.test.ts = a filament per object and part for the four slicers, EXP_019, EXP_020, sunk parts (lot 190)
 │   │   ├── ExpertExport.test.ts = expert settings of each object, the settings and layer files of each slicer, the codes of the report (lot 183)
 │   │   ├── PrusaExport.test.ts = PrusaSlicer: mapping file, settings of each object, values by hand, 3MF read back, placement (lot 119)
 │   │   └── SlicerExport.test.ts = mapping file, conversions, plate rules, Validation Rules, 3MF and profiles read back, files written (Phase 14)
@@ -1119,6 +1128,7 @@ tests/
 │   │   ├── Arrange.test.ts = Plate Check, Arrange, copy inside the plate (lot 101), space of the preferences (lot 114)
 │   │   ├── CostEstimation.test.ts = estimation of the objects, prices and powers, values typed in the Costs section (Phase 12)
 │   │   ├── AnalysisService.test.ts = automatic analysis, gesture, dropped computation, ANA_001, ANA_002, Tools menu (Phase 9)
+│   │   ├── FilamentSlotService.test.ts = slots of the project, object and parts, removal, undo and redo (lot 190)
 │   │   ├── GroupTransform.test.ts = several objects selected (Phase 6)
 │   │   ├── ObjectEdit.test.ts = Delete and Duplicate, undo and redo (lot 100)
 │   │   ├── ObjectState.test.ts = Rename, Hide, Lock, Arrange around a locked object, undo and redo (lot 106)
@@ -1144,6 +1154,7 @@ tests/
 ├── fixtures/
 │   └── ki032/ = the 3 STL models of the measure against Cura and the numbers of Cura 5.13.0 (cura-5.13.0.json) (lot 151)
 ├── helpers/
+│   ├── parts3mf.ts = 3MF files with parts and extruders (lot 190)
 │   ├── plates3mf.ts = 3MF files with plates of Bambu Studio and OrcaSlicer (lot 135)
 │   └── profileSigning.ts = keys of the tests, signed fake repositories (lot 148)
 ├── e2e/
@@ -1152,6 +1163,7 @@ tests/
     ├── app.spec.ts = main window, languages, numbers in the format of the language
     ├── estimation.spec.ts = Estimation section, Costs page of the Preferences window, Plate in the status bar, amounts in three languages (Phase 12)
     ├── hebrew-units.spec.ts = in Hebrew, every number drawn at the left of its unit, on every screen (lot 109)
+    ├── filaments.spec.ts = filaments of the project, right click and undo, parts of a 3MF, export to Cura and OrcaSlicer (lot 190)
     ├── edit.spec.ts = Edit > Delete and Edit > Duplicate, Delete key, Ctrl+D, confirmation, undo (lot 100)
     ├── export.spec.ts = Export window, 3MF and profiles written, report, Show in folder, EXP_013 (Phase 14); Cura (lot 118); PrusaSlicer (lot 119)
     ├── import.spec.ts = STL and 3MF import, refused files
