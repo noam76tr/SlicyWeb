@@ -87,7 +87,9 @@ test("a painted 3MF file: its filaments, its painted triangles drawn and exporte
   const slots = texts.findIndex((text) => text.startsWith("Once the project is open"));
 
   expect(open).toBeGreaterThan(0);
-  expect(slots).toBe(open + 1);
+  // Decision 203: the colors are right only after the profiles are chosen
+  expect(texts[open + 1]).toBe(en["export.step.slotColors"]);
+  expect(slots).toBe(open + 2);
   expect(texts[slots + 4]).toBe(en["export.step.slotWrongProfile"]);
 
   // Q24 A: the text of each painted triangle

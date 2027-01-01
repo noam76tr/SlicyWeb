@@ -941,6 +941,7 @@
   "export.step.slot": "פילמנט {number} ({color}): בחרו פילמנט „{material}” של מדפסת זו.",
   "export.step.slotProfile": "פילמנט {number} ({color}): בחרו בדיוק „{profile}”.",
   "export.step.slotWrongProfile": "אם הסלייסר מציג „Plate 1: … is not suggested for use printing filament … please set this filament's bed temperature to a number that is not zero”, בשורה אחת עדיין יש פרופיל של היצרן: השם בסוגריים הוא הפרופיל הזה. בחרו את פרופיל SlicyWeb של השורה הזו.",
+  "export.step.slotColors": "חשוב: בפתיחת הפרויקט, הסלייסר נותן לשורות הפילמנט צבעים משלו. הצבעים של האובייקט יהיו נכונים רק אחרי שתבחרו את פרופיל SlicyWeb של כל שורה.",
   "export.step.slotsAfterOpen": "אחרי פתיחת הפרויקט, ברשימת Filament (משמאל) יש {count} שורות. בכל שורה, כולל שורה 1, פתחו את הרשימה ובחרו בדיוק את הפרופיל שמופיע למטה (לא פרופיל של היצרן).",
   "export.step.curaSlot": "אקסטרודר {number}: טענו חומר „{material}” ({color}).",
   "export.step.prusaSlots": "עבור המדפסת, בחרו את הגרסה שלה עם {count} פילמנטים (עם MMU3 או כמה ראשים), ואז פילמנט לכל אקסטרודר:",

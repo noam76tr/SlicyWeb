@@ -6356,6 +6356,30 @@ Date:
 
 ---
 
+# VERSION 0.1.192
+
+Release Type:
+Fix (Phase 20 subject 3: the export step on the colors of the slicer; profiles:sign lists the folders written)
+
+Status:
+In Progress (waiting for the tests of Noam and the result of the check of subject 3)
+
+Date:
+2026-12-31
+
+## Changed
+
+- The export window for OrcaSlicer and Bambu Studio with several filament files (decision 203): right after Open Project, "Important: … the colors of the object are right only after you choose the SlicyWeb profile of each line"; 1 key (947 in all); the manual in three languages
+- No color of a slot in the 3MF: checked in Plater.cpp of OrcaSlicer 2.5.2 and Bambu Studio (only Metadata/project_settings.config carries colors, read as a whole project config); SLICER_EXPORT_SPEC.md 2.10.1, GUI_SPEC.md 2.22.1
+- scripts/build/profile-signing.mjs: each folder written is listed with its number of files; DEVELOPER_MANUAL.md 1.8.1
+- ADR-050 amended, PHASES_IMPLEMENTATION_PLAN.md 2.33.1, TEST_PLAN.md 2.28.1, PASSATION.md
+
+## Validation Result
+
+- Linux (2026-12-31): see docs/lots/LOT192.md
+
+---
+
 # VERSION 0.2.0
 
 Release Type:

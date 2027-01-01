@@ -941,6 +941,7 @@
   "export.step.slot": "Filament {number} ({color}): choose a “{material}” filament of this printer.",
   "export.step.slotProfile": "Filament {number} ({color}): choose exactly “{profile}”.",
   "export.step.slotWrongProfile": "If the slicer shows “Plate 1: … is not suggested for use printing filament … please set this filament's bed temperature to a number that is not zero”, a line still has a factory profile: the name in brackets is that profile. Choose the SlicyWeb profile of that line.",
+  "export.step.slotColors": "Important: when the project opens, the slicer gives the filament lines its own colors. The colors of the object are right only after you choose the SlicyWeb profile of each line.",
   "export.step.slotsAfterOpen": "Once the project is open, the Filament list (on the left) has {count} lines. For each line, line 1 included, open the list and choose exactly the profile given below (not a factory profile).",
   "export.step.curaSlot": "Extruder {number}: load a “{material}” material ({color}).",
   "export.step.prusaSlots": "For the printer, choose its version with {count} filaments (with MMU3 or several heads), then a filament for each extruder:",

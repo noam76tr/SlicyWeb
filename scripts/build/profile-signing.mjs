@@ -44,7 +44,9 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -268,6 +270,7 @@ export async function signAndPrepare(privateKey) {
   rmSync(PUBLISH_FOLDER, { recursive: true, force: true });
   const target = join(PUBLISH_FOLDER, "slicyweb-profiles");
   const tags = new Set();
+  const copied = [];
   let offline = false;
 
   for (const { list, bytes, text } of signatures) {
@@ -299,9 +302,17 @@ export async function signAndPrepare(privateKey) {
       );
     }
     tags.add(tag);
+    // Lot 191 (remark of Noam, decision 203): each list copied is shown,
+    // with its number of files, so that a missing folder is seen at once
+    copied.push({
+      folder: join(target, list.remote),
+      count: readdirSync(join(target, list.remote), { recursive: true }).filter((name) =>
+        statSync(join(target, list.remote, name)).isFile(),
+      ).length,
+    });
   }
 
-  return { folder: target, tags: [...tags], offline };
+  return { folder: target, tags: [...tags], offline, copied };
 }
 
 /** Lines typed when the input is not a terminal (tests, pipes) */
@@ -371,11 +382,17 @@ export function askPassword(question) {
 }
 
 /** What to do after a signature, in short sentences */
-export function printNextSteps({ folder, tags, offline }) {
+export function printNextSteps({ folder, tags, offline, copied = [] }) {
   console.log(
     "Signed: data/printers, data/materials, data/filaments, data/templates, data/filament-systems (index.json.sig).",
   );
   console.log(`Ready to publish: ${folder}`);
+  for (const list of copied) {
+    console.log(`  Written: ${list.folder} (${list.count} files)`);
+  }
+  console.log(
+    "  If a window of this folder was open, close it and open the folder again: it was emptied and filled again.",
+  );
   console.log(
     "  Drag everything inside this folder to the root of slicyweb-profiles on GitHub.",
   );

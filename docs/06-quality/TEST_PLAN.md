@@ -2,7 +2,7 @@
 
 # TEST PLAN
 
-Version: 2.28.0
+Version: 2.28.1
 
 Status: Approved
 
@@ -2667,6 +2667,9 @@ the painted colors of a 3MF.
   end-to-end, 22 of the site.
 - At the closure of the subject, 1 check: OrcaSlicer, the painted test file exported, its
   faces in their colors, sliced without the message of the plate.
+- Lot 192 (decision 203): paint.spec.ts checks the step on the colors of the slicer, right
+  after Open Project. Expected under Windows: 947 keys, 48 channels, 1272 passed + 1 skipped,
+  124 end-to-end, 22 of the site.
 ---
 
 # PERFORMANCE TESTS

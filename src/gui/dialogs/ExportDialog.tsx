@@ -540,6 +540,9 @@ function Report(): JSX.Element | null {
 
     if (slotsAfterOpen) {
       steps.push(
+        // Decision 203: the slicer gives the new lines its own colors
+        // (no color can go in the 3MF without a whole project config)
+        t("export.step.slotColors"),
         t("export.step.slotsAfterOpen", {
           count: formatNumber(report.filamentSlots.length, language),
         }),

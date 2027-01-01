@@ -2,7 +2,7 @@
 
 # IMPLEMENTATION PLAN
 
-Version: 2.33.0
+Version: 2.33.1
 
 Status: Approved
 
@@ -2576,6 +2576,7 @@ Lots:
 - Lot 189 (2026-12-28, decision 199): subject 1, with ADR-050, ROADMAP.md 2.8.0 and this plan 2.31.0 (Q2 A), and the printer profiles v1.5.0 in the same delivery (Q15 A); validated by Noam (decision 201)
 - Lot 190 (2026-12-28, decision 201): subject 2, with the closure of subject 1 (decision 185), the profiles v1.5.1 (mapping of the slicers) and the 13 questions of subject 5 (decision 200); validated by Noam (decision 202)
 - Lot 191 (2026-12-30, decision 202): subject 3, with the closure of subject 2 (decision 185), the export steps and the profiles v1.5.2 asked by Noam
+- Lot 192 (2026-12-31, decision 203): the export step on the colors of the slicer before the profiles are chosen, and profiles:sign lists the folders it writes; lot 191 applied, profiles v1.5.2 published
 
 ## Validation (subject 1)
 

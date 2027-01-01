@@ -2,7 +2,7 @@
 
 # DEVELOPER MANUAL
 
-Version: 1.8.0
+Version: 1.8.1
 
 Status: Approved
 
@@ -99,6 +99,8 @@ Create the release named by the command (the tag written exactly as in index.jso
 The folder holds the four index.json.sig, and the index.json and files of each list that differs from main of slicyweb-profiles.
 
 If you delete a release, delete its tag too (Releases > Tags), so that the tag can be created again on the right commit (lot 191, decision 202 of Noam).
+
+The command lists each folder it writes with its number of files ("Written: …\templates\ (6 files)", lot 192, decision 203). The folder is emptied and filled again at each run: close a window of it that was open, then open it again, before dragging its content.
 
 ## Lost Key Or Lost Password
 
